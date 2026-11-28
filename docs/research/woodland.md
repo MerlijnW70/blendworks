@@ -1,6 +1,6 @@
 # Woodland structure: stands, edges and understorey
 
-Sources and the values the `woodland` tool takes from them (job `woodland-edges`). Each rule names the module that
+Sources and the values the `woodland` tool takes from them. Each rule names the module that
 implements it.
 
 ## Spacing of stems

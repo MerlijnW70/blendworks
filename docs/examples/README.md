@@ -2,7 +2,7 @@
 
 ## Engraved rings
 
-`engraved_rings.py` builds an engraved brass ring pair on a marble plinth with Blendworks commands only, and renders close-ups. It is the acceptance build of the `modeling-3` job.
+`engraved_rings.py` builds an engraved brass ring pair on a marble plinth with Blendworks commands only, and renders close-ups. It is the build of the `modeling-3` example.
 
 ```
 blender --background --factory-startup --python docs/examples/engraved_rings.py -- out
@@ -23,7 +23,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## Noise terrain
 
-`noise_terrain.py` builds a 2 x 2 set of 100 m terrain tiles with ridged, domain-warped noise and a rock made with `noise_displace` on a subdivided ico sphere, with commands only, and renders close-ups. It is the acceptance build of the `noise-terrain` job.
+`noise_terrain.py` builds a 2 x 2 set of 100 m terrain tiles with ridged, domain-warped noise and a rock made with `noise_displace` on a subdivided ico sphere, with commands only, and renders close-ups. It is the build of the `noise-terrain` example.
 
 ```
 blender --background --factory-startup --python docs/examples/noise_terrain.py -- out
@@ -43,7 +43,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## Scatter rocks
 
-`scatter_rocks.py` scatters a rock set over a 100 m `heightfield` tile with commands only and renders it. It is the acceptance build of the `scatter` job.
+`scatter_rocks.py` scatters a rock set over a 100 m `heightfield` tile with commands only and renders it. It is the build of the `scatter` example.
 
 ```
 blender --background --factory-startup --python docs/examples/scatter_rocks.py -- out
@@ -64,7 +64,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## Phyllotaxis
 
-`phyllotaxis.py` builds a sunflower head, a pine cone and a succulent rosette with commands only, with materials, and renders close-ups. It is the acceptance build of the `phyllotaxis` job.
+`phyllotaxis.py` builds a sunflower head, a pine cone and a succulent rosette with commands only, with materials, and renders close-ups. It is the build of the `phyllotaxis` example.
 
 ```
 blender --background --factory-startup --python docs/examples/phyllotaxis.py -- out
@@ -87,7 +87,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## Natural dressing
 
-`natural_dressing.py` dresses the terrain and rock of `noise_terrain.py` with natural materials, with commands only, and renders close-ups. It is the acceptance build of the `natural-materials` job.
+`natural_dressing.py` dresses the terrain and rock of `noise_terrain.py` with natural materials, with commands only, and renders close-ups. It is the build of the `natural-materials` example.
 
 ```
 blender --background --factory-startup --python docs/examples/natural_dressing.py -- out
@@ -102,7 +102,7 @@ The close-ups are `rock`, `rock-top`, `log`, `leaf`, `ground-close` and the over
 
 ## Eroded terrain
 
-`eroded_terrain.py` builds a 2 x 2 set of 100 m tiles from `heightfield`, erodes them as one grid with `erode` (hydraulic droplets, then thermal talus slides), dresses them with one `material_nodes` graph masked by the `slope`, `erosion` and `deposition` attributes, and renders them in low sun, with commands only. It is the acceptance build of the `erode` job.
+`eroded_terrain.py` builds a 2 x 2 set of 100 m tiles from `heightfield`, erodes them as one grid with `erode` (hydraulic droplets, then thermal talus slides), dresses them with one `material_nodes` graph masked by the `slope`, `erosion` and `deposition` attributes, and renders them in low sun, with commands only. It is the build of the `erode` example.
 
 ```
 blender --background --factory-startup --python docs/examples/eroded_terrain.py -- out
@@ -122,7 +122,7 @@ It runs these steps in order, and stops at the first failing command:
 `BLENDWORKS_TERRAIN_RESOLUTION`, `BLENDWORKS_DROPLETS`, `BLENDWORKS_SWEEPS`, `BLENDWORKS_SHOT_SIZE` and `BLENDWORKS_SHOT_SAMPLES` make a smaller, faster run.
 ## Shells
 
-`shells.py` builds three shells with commands only, gives each a material and renders them. It is the acceptance build of the `shell` job.
+`shells.py` builds three shells with commands only, gives each a material and renders them. It is the build of the `shell` example.
 
 ```
 blender --background --factory-startup --python docs/examples/shells.py -- out
@@ -144,7 +144,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## Grow trees
 
-`grow_trees.py` grows three tree skeletons with roots by commands only and renders them. It is the acceptance build of the `tree-skeleton` job.
+`grow_trees.py` grows three tree skeletons with roots by commands only and renders them. It is the build of the `tree-skeleton` example.
 
 ```
 blender --background --factory-startup --python docs/examples/grow_trees.py -- out
@@ -165,7 +165,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## Rock realism
 
-`rock_realism.py` is the acceptance build of the `rock-realism` job: a granite boulder seen from about a metre, a ledge of sandstone beds and a bar of river cobbles (granite, basalt and sandstone, scattered with `scatter`), each built with commands only from the `stone` preset with a `lithology` and rendered with `render_final` at its default settings, so the relief is displaced near the camera. The lake example's shore close-up (`liquid_lake.py`, shot `rocks`) shows the shore stones in granite.
+`rock_realism.py` is the build of the `rock-realism` example: a granite boulder seen from about a metre, a ledge of sandstone beds and a bar of river cobbles (granite, basalt and sandstone, scattered with `scatter`), each built with commands only from the `stone` preset with a `lithology` and rendered with `render_final` at its default settings, so the relief is displaced near the camera. The lake example's shore close-up (`liquid_lake.py`, shot `rocks`) shows the shore stones in granite.
 
 ```
 blender --background --factory-startup --python docs/examples/rock_realism.py -- out
@@ -175,7 +175,7 @@ It writes `boulder.png`, `ledge.png`, `cobbles.png` and `summary.json` (each ren
 
 ## Rocks
 
-`rocks.py` builds a fractured boulder with its fragments, a chipped block and three worn stones with commands only, renders them and exports each stone. It is the acceptance build of the `rocks` job.
+`rocks.py` builds a fractured boulder with its fragments, a chipped block and three worn stones with commands only, renders them and exports each stone. It is the build of the `rocks` example.
 
 ```
 blender --background --factory-startup --python docs/examples/rocks.py -- out
@@ -196,7 +196,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## L-system plants
 
-`lsystem_plants.py` grows four kinds of plant from the presets of *The Algorithmic Beauty of Plants* by commands only, gives them leaf and flower organs and materials, and renders them. It is the acceptance build of the `lsystem` job.
+`lsystem_plants.py` grows four kinds of plant from the presets of *The Algorithmic Beauty of Plants* by commands only, gives them leaf and flower organs and materials, and renders them. It is the build of the `lsystem` example.
 
 ```
 blender --background --factory-startup --python docs/examples/lsystem_plants.py -- out
@@ -219,7 +219,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## Tree meshes
 
-`tree_meshes.py` turns the oak, conifer and windswept skeletons of `grow_trees.py` (it imports that script and grows the same three trees) into bark meshes with leaves, by commands only, and renders them. It is the acceptance build of the `tree-mesh` job.
+`tree_meshes.py` turns the oak, conifer and windswept skeletons of `grow_trees.py` (it imports that script and grows the same three trees) into bark meshes with leaves, by commands only, and renders them. It is the build of the `tree-mesh` example.
 
 ```
 blender --background --factory-startup --python docs/examples/tree_meshes.py -- out
@@ -241,7 +241,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## Tree shapes
 
-`tree_shapes.py` grows, meshes and leafs a weeping willow, a gnarled old oak and a wind-bent coastal tree from the three `grow_tree` form presets, by commands only, and renders them. It is the acceptance build of the `tree-shape` job.
+`tree_shapes.py` grows, meshes and leafs a weeping willow, a gnarled old oak and a wind-bent coastal tree from the three `grow_tree` form presets, by commands only, and renders them. It is the build of the `tree-shape` example.
 
 ```
 blender --background --factory-startup --python docs/examples/tree_shapes.py -- out
@@ -263,7 +263,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## Tree species
 
-`tree_species.py` grows, meshes and leafs the six species presets (oak, birch, pine, willow, maple and olive) in a row, by commands only, measures each crown and renders each tree at mid and close range. It is the acceptance build of the `tree-realism` job.
+`tree_species.py` grows, meshes and leafs the six species presets (oak, birch, pine, willow, maple and olive) in a row, by commands only, measures each crown and renders each tree at mid and close range. It is the build of the `tree-realism` example.
 
 ```
 blender --background --factory-startup --python docs/examples/tree_species.py -- out
@@ -284,7 +284,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## Characters
 
-`characters.py` builds a stylised humanoid, a four-legged fox and a treasure chest from primitives and shape tools, rigs, skins and animates them, exports each and writes a judge spec for each, by commands only. It is the acceptance build of the `rig-animation` job; the models are in `character_models.py`.
+`characters.py` builds a stylised humanoid, a four-legged fox and a treasure chest from primitives and shape tools, rigs, skins and animates them, exports each and writes a judge spec for each, by commands only. It is the build of the `rig-animation` example; the models are in `character_models.py`.
 
 ```
 blender --background --factory-startup --python docs/examples/characters.py -- out
@@ -310,7 +310,7 @@ It runs these steps for each asset, in a new scene, and stops at the first faili
 
 ## Meadow cover
 
-`meadow_cover.py` dresses a meadow with grass, flowers and litter with commands only, and renders it before and after. It is the acceptance build of the `ground-cover` job.
+`meadow_cover.py` dresses a meadow with grass, flowers and litter with commands only, and renders it before and after. It is the build of the `ground-cover` example.
 
 ```
 blender --background --factory-startup --python docs/examples/meadow_cover.py -- out
@@ -333,7 +333,7 @@ It runs these steps in order, and stops at the first failing command:
 
 ## Weather scene
 
-`weather_scene.py` builds an outdoor scene with Blendworks commands only and renders it under several weathers and times of day. It is the acceptance scene of the `sky-weather` job.
+`weather_scene.py` builds an outdoor scene with Blendworks commands only and renders it under several weathers and times of day. It is the scene of the `sky-weather` example.
 
 ```
 blender --background --factory-startup --python docs/examples/weather_scene.py -- out [presets] [times]
@@ -346,7 +346,7 @@ blender --background --factory-startup --python docs/examples/weather_scene.py -
 
 ## Liquid scenes
 
-`liquid_lake.py` and `liquid_still_life.py` build the two acceptance scenes of the `liquids` job with Blendworks commands only and render them with `render_final`.
+`liquid_lake.py` and `liquid_still_life.py` build the two scene of the `liquids` example with Blendworks commands only and render them with `render_final`.
 
 ```
 blender --background --factory-startup --python docs/examples/liquid_lake.py -- out
@@ -362,7 +362,7 @@ blender --background --factory-startup --python docs/examples/liquid_honey_class
 
 ## World scale
 
-`world_scale.py` builds a landscape at world scale with Blendworks commands only. It is the acceptance scene of the `world-scale` job.
+`world_scale.py` builds a landscape at world scale with Blendworks commands only. It is the scene of the `world-scale` example.
 
 ```
 blender --background --factory-startup --python docs/examples/world_scale.py -- out

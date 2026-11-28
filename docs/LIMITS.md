@@ -66,9 +66,9 @@ triangles from the tube area before remeshing, and a skin-joined bark mesh witho
 shrinkwrap over a subdivision; those are still refused once the modifier has been evaluated (or applied), against
 `mesh_vertices`, and the call is undone.
 
-## Known gaps outside this job
+## Known gaps
 
-These keep a 10 km figure in code this job may not change; they are left to the jobs that own those files:
+These keep a 10 km figure in code that the limits table does not govern, so they stay as they are:
 - `weather_build.py` (`HAZE_REACH`, 10 km): `weather` only adds haze when the visibility is under 10 km and caps its
   haze there. For landscape haze call `atmosphere` with the visibility you need, as `docs/examples/world_scale.py` does.
 - `commands/lights.py`: `add_camera` sets a far clip of 10 km. Set `clip_end` with `camera_setup` (up to `length`).

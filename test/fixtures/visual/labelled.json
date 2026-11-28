@@ -5,42 +5,42 @@
       "asset": "$proof/crate.glb",
       "spec": "specs/crate.json",
       "expected": "pass",
-      "note": "the paid proof asset of jobs/asset-crate"
+      "note": "the proof asset asset-crate"
     },
     {
       "id": "torch-proof",
       "asset": "$proof/torch.glb",
       "spec": "specs/torch.json",
       "expected": "pass",
-      "note": "the paid proof asset of jobs/asset-torch"
+      "note": "the proof asset asset-torch"
     },
     {
       "id": "rocks-proof",
       "asset": "$proof/rocks.glb",
       "spec": "specs/rocks.json",
       "expected": "pass",
-      "note": "the paid proof asset of jobs/asset-rocks"
+      "note": "the proof asset asset-rocks"
     },
     {
       "id": "pickaxe-proof",
       "asset": "$proof/pickaxe.glb",
       "spec": "specs/pickaxe.json",
       "expected": "pass",
-      "note": "the paid proof asset of jobs/asset-pickaxe-fix"
+      "note": "the proof asset asset-pickaxe-fix"
     },
     {
       "id": "drill-rig-proof",
       "asset": "$proof/drill-rig.glb",
       "spec": "specs/drill-rig.json",
       "expected": "pass",
-      "note": "the paid proof asset of jobs/asset-drill-rig"
+      "note": "the proof asset asset-drill-rig"
     },
     {
       "id": "armillary-proof",
       "asset": "$proof/armillary.glb",
       "spec": "specs/armillary.json",
       "expected": "pass",
-      "note": "the paid proof asset of jobs/asset-armillary"
+      "note": "the proof asset asset-armillary"
     },
     {
       "id": "torch-as-crate",

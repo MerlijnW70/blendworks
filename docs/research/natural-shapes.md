@@ -156,7 +156,7 @@ Blender says scripts that use its Python API must, if published, be shared under
 |---|---|---|
 | Poly Haven | CC0. "You can use our assets for any purpose", redistribution allowed, no credit needed. Site text, logos and renders are not CC0, and scraping needs permission [S45] | already in Blendworks (`library_*`, DESIGN section 6); calibration set for judge rules; kitbash source |
 | ambientCG | "All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License"; no credit required [S46] | textures and calibration; a second CC0 source |
-| Quixel Megascans (Fab) | Fab sells under its Standard licence, with Personal and Professional tiers by revenue below or above USD 100,000, or under CC-BY [S47]. Epic said in 2024 that most Megascans would stop being free in 2025 [S48] | reference viewing only, until a hirer's own licence covers it. Whether the Standard licence allows redistribution inside a delivered asset is **not verified** |
+| Quixel Megascans (Fab) | Fab sells under its Standard licence, with Personal and Professional tiers by revenue below or above USD 100,000, or under CC-BY [S47]. Epic said in 2024 that most Megascans would stop being free in 2025 [S48] | reference viewing only, until the user's own licence covers it. Whether the Standard licence allows redistribution inside a delivered asset is **not verified** |
 
 Scans are a reference and a source, but not drop-in assets:
 - **Open shells [M].** Three of the ten rock objects measured here are open: `coast_rocks_05` has 1,113 boundary edges, `namaqualand_boulder_02` 396 and one rock of `rock_moss_set_01` 18, counted after merging vertices closer than 1 µm. The two large scans are open where they met the ground. They would fail `manifold: true` as they are.
@@ -290,8 +290,8 @@ Notes on the run:
 - **Choice of scans.** 12 rocks, 11 trees and logs, 12 plants and shrubs. `tree_small_02` because its 2.06 million triangles are over the judge's cap.
 - **Procedural assets.** A third group, beside the scans and the primitive stand-ins: four rocks built through the bridge with `noise_displace` (`scripts/lib/natural-sources.ts`). One is the rock of `docs/examples/noise_terrain.py` (billow, warped ridged Worley and fine fBm layers on a 6-subdivision ico sphere); the others are its billow layer alone, one ridged Worley layer, and the example with a fourth, 8 cm layer. Each gets the example's `boulder` stone material, baked to a 512 px base-colour texture. They are measured and scored against the defaults, but they set no threshold. The script asks the bridge which commands it has and lists a recipe as not built when one is missing. Three of the four pass the rock defaults; the billow-only rock fails solidity (0.993) and roughness (p90 5.1°). The example rock passes solidity only narrowly (0.975 against 0.976), and every procedural albedo CV (0.054–0.064) sits near the moon rocks at the bottom of the scans, far below the typical scan (median 0.25).
 - **Changes from section 2.7.** The silhouettes keep alpha cut-outs (most plant scans are leaf cards), the box count averages over grid offsets on an 8-neighbour edge (a circle gives 1.00, see `docs/DESIGN.md`), and the mesh is not subdivided before the roughness is measured. The numbers are close to the earlier sample (`rock_09`: solidity 0.932 against 0.936, p90 39.1° against 40.0°).
-- **What it changed.** Solidity (`max` 0.976 for rocks) and the p90 roughness (`p90Min` 14 for rocks) keep their starting values. The rock flat share does not separate: the coarse `moon_rock_01` has a flat share of 0.43, above the displaced sphere's 0.29. The albedo lower bound falls from 0.15 to 0.026, because the moon rock scans vary little (0.047 and 0.054). The plant `D` of 1.4 is not a default: the 40-cylinder tree built here has a `D` of 1.23, above the plant scans' 5th percentile (1.17, the fern and the weed), so `D` separates bushy plants only with a limit the hirer chooses.
-- **Part two (P11, job B).** The run adds three measures. Repetition is measured on the judge's own renders (front, right, top and three-quarter at 512 px, so the run renders every asset) and on each scan's base-colour images; only the renders set a default. The size exponent is fitted to the bounding-sphere sizes of each asset's pieces. Each stand-in counts only for the measures it stands in for, and a measure separates only when at least 90 % of the class's scans have a value. Repetition separates every class (rock 0.754, tree 0.763, plant 0.717, against 0.965 for a tiled plane); the upper size limit separates plants only (−1.07, from their leaf pieces), because no rock scan and only 4 tree scans have 50 pieces. Every value of part one is unchanged by the second run.
+- **What it changed.** Solidity (`max` 0.976 for rocks) and the p90 roughness (`p90Min` 14 for rocks) keep their starting values. The rock flat share does not separate: the coarse `moon_rock_01` has a flat share of 0.43, above the displaced sphere's 0.29. The albedo lower bound falls from 0.15 to 0.026, because the moon rock scans vary little (0.047 and 0.054). The plant `D` of 1.4 is not a default: the 40-cylinder tree built here has a `D` of 1.23, above the plant scans' 5th percentile (1.17, the fern and the weed), so `D` separates bushy plants only with a limit the spec author chooses.
+- **Part two (P11, the second group).** The run adds three measures. Repetition is measured on the judge's own renders (front, right, top and three-quarter at 512 px, so the run renders every asset) and on each scan's base-colour images; only the renders set a default. The size exponent is fitted to the bounding-sphere sizes of each asset's pieces. Each stand-in counts only for the measures it stands in for, and a measure separates only when at least 90 % of the class's scans have a value. Repetition separates every class (rock 0.754, tree 0.763, plant 0.717, against 0.965 for a tiled plane); the upper size limit separates plants only (−1.07, from their leaf pieces), because no rock scan and only 4 tree scans have 50 pieces. Every value of part one is unchanged by the second run.
 - **Check.** `npm run calibrate:natural -- --verify` judges `rock_09` and `namaqualand_boulder_02` and the stand-ins `clouds-ico` and `jittered-ico` with a rock spec built from the defaults, and exits 0 when the scans pass and the stand-ins fail.
 
 <!-- natural-calibration:start -->
@@ -391,9 +391,9 @@ Measured by `npm run calibrate:natural` in Blender 5.2.3 on 35 Poly Haven scans 
 
 <!-- natural-calibration:end -->
 
-### 2.9 Repetition, copies, branching and sizes (P11, job B)
+### 2.9 Repetition, copies, branching and sizes (P11, the second group)
 
-The four rules of job B are measured in the judge (`docs/DESIGN.md`, Natural measures 6 to 9). These are the measurements behind their definitions and defaults.
+The four rules of the second group are measured in the judge (`docs/DESIGN.md`, Natural measures 6 to 9). These are the measurements behind their definitions and defaults.
 
 **Repetition on renders [M].** Section 2.7 measured repetition on texture images. A judge view is a render: smooth shading and a flat grey background around the asset. On the judge's own 512 px views (front, right, top, three-quarter) of the fixtures of `test/judge/natural_fixtures.py`, the measure of 2.7 (mean-subtracted luminance, normalised over the overlap) gave:
 
@@ -510,7 +510,7 @@ The judge already has rules a natural asset needs: manifold, shells, floating pa
 Ordered by value per effort. Each item is meant to become one change of its own. Effort is the size of one change:
 - **S:** one module and its tests, about a day of agent work.
 - **M:** two or three modules.
-- **L:** worth splitting into two jobs.
+- **L:** worth splitting into two changes.
 
 The licence column states the licence of the method's source. Section 6 explains why every item is written from the papers, not ported from GPL add-ons.
 
@@ -592,9 +592,9 @@ The licence column states the licence of the method's source. Section 6 explains
 - **Effort:** M.
 - **Licence:** own code.
 
-### P5. `grow_tree`: skeleton, radii and mesh, roots included (L, two jobs)
+### P5. `grow_tree`: skeleton, radii and mesh, roots included (L, two parts)
 
-**Job A, skeleton:**
+**Part one, skeleton:**
 - **Parameters:**
   - `method` (`colonization`, `levels`);
   - colonisation: `envelope` (a mesh object or a built-in shape from the Weber–Penn `Shape` table [S3]), `points` (N), `influence` (`di`), `kill` (`dk`), `step` (`D`), `tropism` (vector `g`), `seed` [S2];
@@ -603,7 +603,7 @@ The licence column states the licence of the method's source. Section 6 explains
 - **Output:** a skeleton (nodes with position, parent and radius) stored as a custom property and returned.
 - **Radii:** the pipe model `r^n = Σ r_i^n` from the tips down, with `n` defaulting to 2 [S2, S53].
 
-**Job B, mesh:**
+**Part two, mesh:**
 - **Parameters:** `tip_radius`, `ring_segments`, `junction` (`skin`, `voxel`), `flare`, `bark_noise` (P1).
 - **Method:** tubes from the skeleton, joined by an applied skin or voxel step [S22, S24].
 
@@ -699,8 +699,8 @@ The licence column states the licence of the method's source. Section 6 explains
 ### P11. Judge rules for natural assets (M + S)
 
 Section 5 specifies them.
-- **Job A:** `natural.silhouetteDimension`, `natural.solidity`, `natural.surfaceRoughness` and `natural.albedoVariation`, measured in the existing sandbox.
-- **Job B:** `natural.repetition`, `natural.instanceRepetition`, `natural.leonardo` and `natural.sizeDistribution`.
+- **First group:** `natural.silhouetteDimension`, `natural.solidity`, `natural.surfaceRoughness` and `natural.albedoVariation`, measured in the existing sandbox.
+- **Second group:** `natural.repetition`, `natural.instanceRepetition`, `natural.leonardo` and `natural.sizeDistribution`.
 
 Each rule has fixtures generated in Blender: a sphere, a displaced sphere, a cylinder tree and a tiled plane as fails, and procedural stand-ins built by P1, P5 and P7 as passes. CC0 reference scans are downloaded at test time through the library client and are never committed.
 
@@ -715,7 +715,7 @@ Each rule has fixtures generated in Blender: a sphere, a displaced sphere, a cyl
 
 ## 5. Judge rules for natural assets
 
-The first four rules (P11 job A) are now in the judge as the optional `natural` group, with defaults from the calibration of section 2.8; `docs/DESIGN.md` documents them. The other four (job B) followed, with the measurements of section 2.9: repetition with calibrated defaults per class, Leonardo with Eloy's range for trees, instance repetition with the starting value below, and the size distribution with a calibrated upper limit for plants only. The thresholds below are the starting values. The source is a paper or a measurement from section 2.7 on a small sample, so the values should be recalibrated with P12 before a hirer relies on them.
+The first four rules (P11, the first group) are now in the judge as the optional `natural` group, with defaults from the calibration of section 2.8; `docs/DESIGN.md` documents them. The other four (the second group) followed, with the measurements of section 2.9: repetition with calibrated defaults per class, Leonardo with Eloy's range for trees, instance repetition with the starting value below, and the size distribution with a calibrated upper limit for plants only. The thresholds below are the starting values. The source is a paper or a measurement from section 2.7 on a small sample, so the values should be recalibrated with P12 before a spec author relies on them.
 
 | Rule | Measure | Starting threshold | Justification |
 |---|---|---|---|

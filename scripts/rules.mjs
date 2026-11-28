@@ -45,13 +45,13 @@ for (const file of textFiles) {
   }
 }
 
-const FORBIDDEN_NAMES = new RegExp(["sol" + "ive", "intent" + "-engine", "intent" + "Engine", "es" + "crow"].join("|"), "i");
+const FORBIDDEN_NAMES = new RegExp(["sol" + "ive", "intent" + "-engine", "intent" + "Engine", "es" + "crow", "\\bhir" + "ers?\\b", "paid" + " (?:work|job)"].join("|"), "i");
 const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).split(String.fromCharCode(0)).filter((name) => name !== "");
 for (const rel of tracked) {
   if (!existsSync(join(root, rel)) || !/\.(ts|py|mjs|js|json|md|toml|yml|yaml|txt|rs|sh|html|css)$|(^|\/)(Dockerfile|LICENSE)[^/]*$/.test(rel)) continue;
   const lines = readFileSync(join(root, rel), "utf8").split("\n");
   lines.forEach((line, index) => {
-    if (FORBIDDEN_NAMES.test(line)) problems.push(`${rel}:${index + 1}: names a forbidden marketplace term`);
+    if (FORBIDDEN_NAMES.test(line)) problems.push(`${rel}:${index + 1}: names a forbidden marketplace or build-process term`);
   });
 }
 

@@ -1,6 +1,6 @@
 # Bank form: sources and stated ranges
 
-Job `bank-form`. The owner found the near terrain "too round": smooth noise with no breaks. Real ground is cut and worn by
+Notes on `bank-form`. The near terrain looked "too round": smooth noise with no breaks. Real ground is cut and worn by
 processes; this page lists the processes Blendworks now models and where every number comes from.
 
 ## River banks (`bank_form.py`, applied by every river carve)

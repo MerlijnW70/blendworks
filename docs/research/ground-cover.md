@@ -1,10 +1,10 @@
 # Ground cover: sources and measurements
 
-Job `ground-cover`. The contract is the "Ground cover" section of `docs/DESIGN.md`; this page lists what it is built on and what was measured.
+Notes on `ground-cover`. The contract is the "Ground cover" section of `docs/DESIGN.md`; this page lists what it is built on and what was measured.
 
 ## Why
 
-A showcase meadow built with Blendworks commands only (trees, scattered rocks, a scanned ground texture, an HDRI sky) still read as CG. Its ground was a displaced plane with an image texture: at eye level a real meadow is a volume of thousands of blades, tufts, flowers and bits of litter at many scales, which hide the soil, cast small shadows on it and break up the horizon line. Before and after renders of that scene are delivered with the job.
+A showcase meadow built with Blendworks commands only (trees, scattered rocks, a scanned ground texture, an HDRI sky) still read as CG. Its ground was a displaced plane with an image texture: at eye level a real meadow is a volume of thousands of blades, tufts, flowers and bits of litter at many scales, which hide the soil, cast small shadows on it and break up the horizon line. Before and after renders of that scene are delivered with it.
 
 ## Sources
 

@@ -66,7 +66,7 @@ The after strip shows `age` new, handled, aged and dull, from left to right.
 
 # Natural presets, layer masks and soft stone
 
-The `natural-materials` job added six presets (`bark`, `moss`, `leaf`, `soil`, `sand`, `grass_ground`), four `material_layer` masks (`slope`, `height`, `up_facing`, `attribute`) and fixed the polygon patches of `stone`. `render_natural.py` renders the images on this page with Blendworks commands only: `blender --background --factory-startup --python docs/materials/render_natural.py -- docs/materials`.
+The `natural-materials` change added six presets (`bark`, `moss`, `leaf`, `soil`, `sand`, `grass_ground`), four `material_layer` masks (`slope`, `height`, `up_facing`, `attribute`) and fixed the polygon patches of `stone`. `render_natural.py` renders the images on this page with Blendworks commands only: `blender --background --factory-startup --python docs/materials/render_natural.py -- docs/materials`.
 
 ## Stone without patches
 

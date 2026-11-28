@@ -1,6 +1,6 @@
 # Trees that pass for photographs
 
-The trees of the earlier presets read as computer graphics in a scene with an HDRI sky and scanned textures: crowns too sparse, leaves too large and identical, one leaf texture, no small leaf clusters at the twigs, and a weeping willow whose strands hung evenly spaced and equally long, like a comb. This note records what was measured, what was changed and where the numbers come from. The design is in `docs/DESIGN.md` (Tree skeletons, Tree meshes); the job is `jobs/tree-realism/SPEC.md`.
+The trees of the earlier presets read as computer graphics in a scene with an HDRI sky and scanned textures: crowns too sparse, leaves too large and identical, one leaf texture, no small leaf clusters at the twigs, and a weeping willow whose strands hung evenly spaced and equally long, like a comb. This note records what was measured, what was changed and where the numbers come from. The design is in `docs/DESIGN.md` (Tree skeletons, Tree meshes); the numbers behind it are below.
 
 ## Sources
 

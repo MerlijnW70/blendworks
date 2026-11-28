@@ -17,7 +17,7 @@ Saved by the coordinator from the research agent's report (the agent could not w
 ## Decisions
 CPU-first Rust core (judge is CPU-only; CPU analytical solver ~parity with GPU at 1024²; GPU solvers lack lake routing). Write kernels from papers (FastScapeLib GPL-3.0, Badlands LGPL/GPL; Schott code MIT as reference). Braun–Willett implicit + coarse-to-fine spin-up as engine. Learned DEM-trained generators excluded (no downloaded data).
 
-## Jobs
+## Stages
 - J0 Rust kernels: BFS receiver queue with levels, D8/MFD, accumulation, Cordonnier 2019 basin-MST lake routing, Priority-Flood+eps + flats, implicit stream power, ADI diffusion. Target: stream-power step <= 0.5 µs/cell single-thread at 2049²; integer outputs bit-identical Win/Linux.
 - J1 Fluvial core: 2048² at 30 m (61 km) <= 120 s CPU on 4 threads; zero pits; Hack 0.5–0.6 over >= 1.5 decades; trunk order >= 6 at 60 km with base level on one edge; aspect share 0.50±0.05; dendritic clay hillshade.
 - J2 Glacial swath: median valley exponent b >= 1.5 on glaciated trunks; hanging steps; hypsometric mode within ±300 m of ELA; <= 3x fluvial step.

@@ -1,6 +1,6 @@
 # Rock realism: sources and measured ranges
 
-Job `rock-realism`. The owner found the shore stones of the lake example smooth and "almost alien": pillow shapes, no
+Notes on `rock-realism`. The shore stones of the lake example looked smooth and "almost alien": pillow shapes, no
 surface relief, one uniform grey and a plastic sheen. This page lists where every number of the fix comes from.
 
 ## Granite measured as a petrographer would

@@ -1,6 +1,6 @@
 # Meadow structure: sources and measurements
 
-Job `meadow-structure`. The contract is the "Meadow structure" section of `docs/DESIGN.md`; this page lists what it is built on, which values are taken from sources and which are chosen, and what the tests measure.
+Notes on `meadow-structure`. The contract is the "Meadow structure" section of `docs/DESIGN.md`; this page lists what it is built on, which values are taken from sources and which are chosen, and what the tests measure.
 
 ## Why
 

@@ -35,7 +35,7 @@ describe("the anthropic-api provider", () => {
     });
     expect(FALLBACK_BETA).toBe("server-side-fallback-2026-07-01");
     expect(trustedBlock(BRIEF, RUBRIC)).toBe(
-      `The hirer's brief:\n<brief>\n${BRIEF}\n</brief>\n\nThe rubric. Score every id:\n- matches-brief: Does the asset match the brief?\n- detail: Is the stated detail present and legible?`,
+      `The user's brief:\n<brief>\n${BRIEF}\n</brief>\n\nThe rubric. Score every id:\n- matches-brief: Does the asset match the brief?\n- detail: Is the stated detail present and legible?`,
     );
   });
 
