@@ -1,5 +1,16 @@
 # Contributing
 
+Thanks for helping. Bug reports, renders that show something looking wrong, and pull requests are all welcome.
+
+- **Issues:** describe what you did, what you expected and what you got. Add the Blender version, your OS and a render or log if you can.
+- **Pull requests:** keep them small and focused on one thing. Include a test that fails without your change, and run `npm run check` before you open it.
+- **Realism:** values come from measurements or published sources, and are cited in the code or docs. No hand-tuning for one scene, and no downloaded models or scans in generated content.
+- **License:** by contributing you agree that your work is released under the [GPL-3.0](LICENSE), the same license as the project.
+
+The rest of this guide covers how the project is built and tested.
+
+## How the project is built
+
 Blendworks is built as paid jobs. A job spec in `jobs/<job>/SPEC.md` says what to build; `docs/DESIGN.md` is the contract; `jobs/TEMPLATE.md` is the shape of a new spec. The judge pays when `npm run check` passes on a fresh clone with the patch applied and every acceptance item holds.
 
 ## Rules
