@@ -36,6 +36,7 @@
     "doctor": "tsx scripts/doctor.mjs",
     "tools:gltfpack": "tsx scripts/tools.mjs",
     "clean": "tsx scripts/clean.mjs",
+    "queue": "tsx scripts/queue.mjs",
     "fixtures": "tsx scripts/fixtures.mjs",
     "equivalence": "tsx scripts/judge-equivalence.mjs",
     "judge:image": "tsx scripts/judge-image.mjs",

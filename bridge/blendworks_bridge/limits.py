@@ -68,6 +68,7 @@ MAX_BAKE_SAMPLES = limit("bake_samples", 1024, "samples", TIME, "Beyond 1024 sam
 MAX_BAKE_SECONDS = 600.0
 BAKE_SECONDS = limit("bake_seconds", MAX_BAKE_SECONDS, "s", TIME, "The longest call the MCP server waits for.")
 DEFAULT_BAKE_SECONDS = 100.0
+GPU_WAIT_SECONDS = limit("gpu_wait_seconds", 600.0, "s", TIME, "A render waits at most one long call for a free GPU slot before it moves to the CPU.")
 MAX_BAKE_MARGIN = limit("bake_margin", 64, "px", PHYSICAL, "Island margins wider than 64 px only waste the atlas.")
 
 DEFAULT_AUTOSAVE_SECONDS = 30.0

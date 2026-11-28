@@ -4,11 +4,18 @@ import os
 
 import bpy
 
+from . import host_slots, limits
 from .errors import bad_args, failed
+from .schema import number
 
 ENVIRONMENT = "BLENDWORKS_DEVICE"
 MODES = ("auto", "gpu", "cpu")
 BACKENDS = ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI")
+GPU_WAIT = number(
+    "Seconds to wait for a free GPU slot (BLENDWORKS_GPU_JOBS, one per GPU) before rendering on the CPU instead; the result says so. Default: wait for the GPU.",
+    0,
+    limits.GPU_WAIT_SECONDS,
+)
 
 
 def requested_mode(explicit=None):
@@ -56,9 +63,13 @@ class Choice:
         self.backend = backend
         self.names = list(names)
         self.fallback = fallback
+        self.gpu_wait = None
 
     def report(self):
-        return {"device": self.device, "backend": self.backend, "names": self.names, "fallback": self.fallback}
+        report = {"device": self.device, "backend": self.backend, "names": self.names, "fallback": self.fallback}
+        if self.gpu_wait is not None:
+            report["gpu_wait_seconds"] = round(self.gpu_wait, 2)
+        return report
 
     def label(self):
         if self.device == "gpu":
@@ -80,16 +91,30 @@ def choose_device(mode, probe=None):
     return Choice("cpu", fallback=reason)
 
 
+def claim_gpu(choice, wait_seconds=None):
+    lease, granted = host_slots.take_gpu(len(choice.names), wait_seconds)
+    if granted:
+        choice.gpu_wait = lease.waited
+        return choice, lease
+    fallback = Choice("cpu", fallback=f"every GPU slot stayed busy for {lease.waited:.1f} s, so the render moved to the CPU")
+    fallback.gpu_wait = lease.waited
+    return fallback, lease
+
+
 class DeviceScope:
-    def __init__(self, scene, choice):
+    def __init__(self, scene, choice, gpu_wait=None):
         self.scene = scene
         self.choice = choice
+        self.gpu_wait = gpu_wait
+        self.lease = None
         self.preferences = cycles_preferences()
         self.saved_device = scene.cycles.device
         self.saved_backend = None
         self.saved_use = {}
 
     def __enter__(self):
+        if self.choice.device == "gpu":
+            self.choice, self.lease = claim_gpu(self.choice, self.gpu_wait)
         if self.choice.device == "cpu" or self.preferences is None:
             self.scene.cycles.device = "CPU"
             return self
@@ -103,6 +128,9 @@ class DeviceScope:
         return self
 
     def __exit__(self, kind, error, trace):
+        if self.lease is not None:
+            self.lease.release()
+            self.lease = None
         self.scene.cycles.device = self.saved_device
         if self.saved_backend is not None:
             for device in self.preferences.devices:

@@ -49,13 +49,14 @@ def keep_image_settings(scope, scene):
     scope.keep(scene.render.image_settings, "media_type", "file_format", "color_mode", "color_depth", "exr_codec", "compression", "quality")
 
 
-def on_device(scene, choice, requested, work):
+def on_device(scene, choice, requested, work, gpu_wait=None):
+    scope = device.DeviceScope(scene, choice, gpu_wait)
     try:
-        with device.DeviceScope(scene, choice):
-            return work(), choice
+        with scope:
+            return work(), scope.choice
     except RuntimeError as error:
-        if choice.device != "gpu" or device.requested_mode(requested) != "auto":
-            raise failed(f"rendering on {choice.label()} failed: {error}") from error
+        if scope.choice.device != "gpu" or device.requested_mode(requested) != "auto":
+            raise failed(f"rendering on {scope.choice.label()} failed: {error}") from error
         fallback = device.Choice("cpu", fallback=f"{choice.backend} did not render: {error}")
         with device.DeviceScope(scene, fallback):
             return work(), fallback

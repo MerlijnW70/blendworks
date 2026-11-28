@@ -7,9 +7,11 @@ const UNREADABLE_GRACE_MS = 5_000;
 const RECLAIM_GRACE_MS = 10_000;
 const BUSY_CODES = new Set(["EEXIST", "EPERM", "EACCES", "EBUSY"]);
 
-export type Owner = { pid: number; token: string; since: number; file?: string; needMb?: number; stage?: string };
+export type Owner = { pid: number; token: string; since: number; file?: string; needMb?: number; stage?: string; checkout?: string; cache?: string; label?: string };
 
-export type OwnerDetails = Pick<Owner, "file" | "needMb" | "stage">;
+export type OwnerDetails = Pick<Owner, "file" | "needMb" | "stage" | "checkout" | "cache" | "label">;
+
+const TEXT_FIELDS = ["file", "stage", "checkout", "cache", "label"] as const;
 
 export type FileLock = { path: string; token: string; release(): boolean };
 
@@ -52,7 +54,10 @@ export function readOwner(path: string): Owner | "unreadable" | undefined {
   try {
     const parsed = JSON.parse(text) as Partial<Owner>;
     if (typeof parsed.pid === "number" && typeof parsed.token === "string") {
-      return { pid: parsed.pid, token: parsed.token, since: parsed.since ?? 0, ...(typeof parsed.file === "string" ? { file: parsed.file } : {}), ...(typeof parsed.needMb === "number" ? { needMb: parsed.needMb } : {}), ...(typeof parsed.stage === "string" ? { stage: parsed.stage } : {}) };
+      const owner: Owner = { pid: parsed.pid, token: parsed.token, since: typeof parsed.since === "number" ? parsed.since : 0 };
+      for (const field of TEXT_FIELDS) if (typeof parsed[field] === "string") owner[field] = parsed[field];
+      if (typeof parsed.needMb === "number") owner.needMb = parsed.needMb;
+      return owner;
     }
   } catch {
     return "unreadable";

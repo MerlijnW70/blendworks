@@ -68,6 +68,7 @@ def plan_bake(args, state):
         "material": ref(string("Name of the rewired material. Default: prefix_baked. Not with atlas_sizes that name materials: each gets material_baked."), "material", ENSURES),
         "pack": boolean("Pack the baked images into the scene so .blend files keep them.", True),
         "device": string("auto: GPU when usable, else CPU; gpu: fail without a GPU; cpu. Default: BLENDWORKS_DEVICE or auto.", list(device.MODES)),
+        "gpu_wait": device.GPU_WAIT,
         "time_limit": number("Seconds; the bake fails and is undone once it runs longer.", limits.LEAST_BAKE_SECONDS, limits.BAKE_SECONDS, limits.DEFAULT_BAKE_SECONDS),
     },
     ["names"],
@@ -90,11 +91,12 @@ def bake(ctx, args):
     swap.check()
     targets = baking.TargetNodes(ctx, plan["targets"])
     report = []
-    scope = device.DeviceScope(ctx.scene, choice)
+    scope = device.DeviceScope(ctx.scene, choice, args.get("gpu_wait"))
     try:
         settings.prepare(args["ao_distance"] if "ao" in args["channels"] else None)
         targets.prepare()
         scope.__enter__()
+        choice = scope.choice
         for channel in args["channels"]:
             check_time(started, args["time_limit"], channel)
             try:

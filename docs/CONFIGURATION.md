@@ -6,7 +6,9 @@ Environment variables read by Blendworks.
 |---|---|---|
 | `BLENDER` | The Blender 5.2 binary | Standard install folders, then `PATH` |
 | `BLENDWORKS_DEVICE` | Render and bake device: `auto`, `gpu` or `cpu` | `auto` |
-| `BLENDWORKS_JOBS` | Most Blender processes at once, across tests, bridge tests and builds | `2` |
+| `BLENDWORKS_JOBS` | Most Blender processes at once on this machine, across checkouts, tests, bridge tests, builds and scripts | `2` |
+| `BLENDWORKS_GPU_JOBS` | Most Cycles GPU renders and bakes at once on this machine | one per GPU |
+| `BLENDWORKS_SLOTS_DIR` | The machine-wide folder of Blender and GPU slots | `%LOCALAPPDATA%/blendworks/slots`, `~/Library/Caches/blendworks/slots`, or `$XDG_CACHE_HOME` (else `~/.cache`) `/blendworks/slots` |
 | `BLENDWORKS_PORT` | Port where the MCP server looks for the desktop add-on | `9876` |
 | `BLENDWORKS_LIVE` | `1` runs the Poly Haven tests against the real API | off |
 | `BLENDWORKS_GLTFPACK` | A gltfpack 1.3 binary built with BasisU, for KTX2 textures in `package`; `npm run tools:gltfpack` installs the official, hash-checked one in the cache folder instead | the installed binary, then the npm build (no KTX2) |

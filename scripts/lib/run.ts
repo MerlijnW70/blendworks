@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { blenderJobs, blenderThreadArguments } from "../../src/blender.js";
-import { type Slot, type SlotOptions, withSlot } from "./slots.js";
+import { HELD_VARIABLE, type Slot, type SlotOptions, withSlot } from "./slots.js";
 
 export type RunOptions = Omit<SlotOptions, "timeoutMs"> & { cwd?: string; env?: NodeJS.ProcessEnv; timeoutMs?: number; waitTimeoutMs?: number; onStart?: () => void; onSpawn?: (pid: number, slot?: Pick<Slot, "attach">) => void; onStdout?: (chunk: Buffer) => void; signal?: AbortSignal };
 
@@ -56,7 +56,8 @@ export function runUnderSlot(command: string, args: string[], options: RunOption
       slot.attach(pid);
       options.onSpawn?.(pid, slot);
     };
-    return { ...(await run(command, args, { ...options, onSpawn })), waitedSeconds: slot.waitedMs / 1000 };
+    const env = options.env === undefined ? undefined : { ...options.env, [HELD_VARIABLE]: process.env[HELD_VARIABLE] };
+    return { ...(await run(command, args, { ...options, onSpawn, ...(env === undefined ? {} : { env }) })), waitedSeconds: slot.waitedMs / 1000 };
   }, slotOptions);
 }
 

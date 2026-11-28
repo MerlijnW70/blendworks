@@ -82,7 +82,7 @@ def main():
     from blendworks_bridge import Handler
     from blendworks_bridge.commands.scene import reset_scene
 
-    handler = Handler(arguments.workspace, allow_python=arguments.allow_python, desktop=False)
+    handler = Handler(arguments.workspace, allow_python=arguments.allow_python, desktop=False, queue="none")
     reset_scene(bpy.context.scene)
     print(f"blendworks session ready, workspace {handler.workspace.root}", file=sys.stderr, flush=True)
     try:

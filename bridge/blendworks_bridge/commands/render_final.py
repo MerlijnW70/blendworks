@@ -64,6 +64,7 @@ MOTION["description"] = "Motion blur for animated scenes: objects, cameras and d
         ),
         "seed": integer("Noise seed; the same seed gives the same image on the same CPU.", 0, MAX_SEED, 0),
         "device": string("auto: GPU when usable, else CPU; gpu: fail without one; cpu. Default: BLENDWORKS_DEVICE or auto.", list(device.MODES)),
+        "gpu_wait": device.GPU_WAIT,
         "frame": integer("Frame to render. Default: the current frame.", -MAX_FRAME, MAX_FRAME),
         "motion_blur": MOTION,
         "passes": array(
@@ -146,7 +147,7 @@ def render_final(ctx, args):
         with render_view.RenderView(scene, ctx.view_layer, shading, camera, args["wire_width"], args["wire_triangles"]) as view:
             with cloud_forms.FinalForm(scene) as cloud_form, camera_reach.ClipCovers(scene, ctx.view_layer, camera) as clip:
                 with rock_relief.RenderDetail(scene, ctx.view_layer, camera, shading == "shaded") as detail, ground_relief.RenderDetail(scene, camera, shading == "shaded") as ground:
-                    (layers_path, passes_path), choice = render_outputs.on_device(scene, choice, args.get("device"), work)
+                    (layers_path, passes_path), choice = render_outputs.on_device(scene, choice, args.get("device"), work, args.get("gpu_wait"))
             result = write_outputs(ctx, scene, camera, args, outputs, passes, haze, (layers_path, passes_path), folder, counter.most)
         result["shading"] = shading
         result.update(clip.report)

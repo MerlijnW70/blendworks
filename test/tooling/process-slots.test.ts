@@ -17,17 +17,18 @@ process.stdout.write(String(fs.existsSync(dir) ? fs.readdirSync(dir).filter((nam
 `;
 
 
-const saved = { cache: process.env["BLENDWORKS_CACHE"], jobs: process.env["BLENDWORKS_JOBS"] };
+const saved = { cache: process.env["BLENDWORKS_CACHE"], jobs: process.env["BLENDWORKS_JOBS"], slots: process.env["BLENDWORKS_SLOTS_DIR"] };
 let root = "";
 
 beforeEach(() => {
   root = scratch("process-slots");
   process.env["BLENDWORKS_CACHE"] = root;
+  process.env["BLENDWORKS_SLOTS_DIR"] = join(root, "slots");
   process.env["BLENDWORKS_JOBS"] = "1";
 });
 
 afterEach(() => {
-  for (const [name, value] of [["BLENDWORKS_CACHE", saved.cache], ["BLENDWORKS_JOBS", saved.jobs]] as const) {
+  for (const [name, value] of [["BLENDWORKS_CACHE", saved.cache], ["BLENDWORKS_JOBS", saved.jobs], ["BLENDWORKS_SLOTS_DIR", saved.slots]] as const) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
   }
@@ -121,7 +122,7 @@ describe("Blender slots across test files", { timeout: 120_000 }, () => {
   it("with BLENDWORKS_JOBS=1 never overlap, and a file between two processes does not block another file", async () => {
     const log = join(root, "files.txt");
     writeFileSync(log, "");
-    const env = { ...process.env, BLENDWORKS_JOBS: "1", BLENDWORKS_CACHE: root, SLOT_LOG: log, BLENDWORKS_FIXTURES: "skip" };
+    const env = { ...process.env, BLENDWORKS_JOBS: "1", BLENDWORKS_CACHE: root, BLENDWORKS_SLOTS_DIR: join(root, "slots"), SLOT_LOG: log, BLENDWORKS_FIXTURES: "skip" };
     const output = await new Promise<{ code: number | null; text: string }>((done, fail) => {
       const child = spawn(process.execPath, [resolve("node_modules", "vitest", "vitest.mjs"), "run", "--config", join("test", "tooling", "slot-files", "vitest.config.ts")], { env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
       let text = "";

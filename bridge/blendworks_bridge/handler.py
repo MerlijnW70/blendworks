@@ -8,6 +8,7 @@ import bpy
 
 from . import commands
 from . import floating_origin
+from . import host_slots
 from .autosave import FOLDER, Autosave, interval_from_environment, journaled
 from .errors import BridgeError, bad_args, failed, forbidden
 from .journal import ReadRecorder, RecordingWorkspace
@@ -41,8 +42,11 @@ class Context:
 
 
 class Handler:
-    def __init__(self, workspace, allow_python=False, desktop=False, autosave_seconds=FROM_ENVIRONMENT):
+    def __init__(self, workspace, allow_python=False, desktop=False, autosave_seconds=FROM_ENVIRONMENT, queue=host_slots.PROCESS):
         commands.load()
+        if queue not in host_slots.SCOPES:
+            raise ValueError(f"queue must be one of {', '.join(host_slots.SCOPES)}, not {queue}")
+        self.queue = host_slots.NONE if desktop and not bpy.app.background else queue
         self.workspace = workspace if isinstance(workspace, Workspace) else Workspace(workspace)
         self.allow_python = bool(allow_python)
         self.desktop = bool(desktop)
@@ -91,11 +95,12 @@ class Handler:
         recorder = ReadRecorder(self.workspace.root, os.path.join(self.workspace.root, FOLDER))
         watched = self.autosave.enabled and journaled(command)
         started = time.perf_counter()
-        if watched:
-            with recorder:
-                result = self.execute(command, cleaned, RecordingWorkspace(self.workspace, recorder))
-        else:
-            result = self.execute(command, cleaned)
+        with host_slots.machine_slot(self.queue):
+            if watched:
+                with recorder:
+                    result = self.execute(command, cleaned, RecordingWorkspace(self.workspace, recorder))
+            else:
+                result = self.execute(command, cleaned)
         seconds = time.perf_counter() - started
         self.autosave.after(command, args, recorder.paths, seconds)
         return result

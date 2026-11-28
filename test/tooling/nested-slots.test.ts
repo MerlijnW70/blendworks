@@ -1,20 +1,22 @@
+import { join } from "node:path";
 import { readdirSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { activeSlots, queueDirectory, slotsDirectory } from "../../scripts/lib/slots.js";
 import { NestedSlotError, slotsHeld, takeSlot, untilProcessExits, whileProcessRunsSync } from "../setup/slot.js";
 import { scratch } from "./probes.js";
 
-const saved = { cache: process.env["BLENDWORKS_CACHE"], jobs: process.env["BLENDWORKS_JOBS"] };
+const saved = { cache: process.env["BLENDWORKS_CACHE"], jobs: process.env["BLENDWORKS_JOBS"], slots: process.env["BLENDWORKS_SLOTS_DIR"] };
 let root = "";
 
 beforeEach(() => {
   root = scratch("nested-slots");
   process.env["BLENDWORKS_CACHE"] = root;
+  process.env["BLENDWORKS_SLOTS_DIR"] = join(root, "slots");
   process.env["BLENDWORKS_JOBS"] = "2";
 });
 
 afterEach(() => {
-  for (const [name, value] of [["BLENDWORKS_CACHE", saved.cache], ["BLENDWORKS_JOBS", saved.jobs]] as const) {
+  for (const [name, value] of [["BLENDWORKS_CACHE", saved.cache], ["BLENDWORKS_JOBS", saved.jobs], ["BLENDWORKS_SLOTS_DIR", saved.slots]] as const) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
   }

@@ -14,7 +14,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `__init__`: Blender add-on entry point: preferences, and start and stop of the bridge server inside a desktop Blender. | fn: launch_options preferences + | test: addon
 - `server`: Threaded socket server of the desktop add-on: queues each client's requests and runs them on Blender's main thread. | fn: stopped_reply Job + | test: addon
 
-### bridge/blendworks_bridge/ (35)
+### bridge/blendworks_bridge/ (39)
 
 - `__init__`: Blendworks bridge package: the command registry and handlers that run inside Blender.
 - `autosave`: Autosave of the headless session: interval from the environment and the journal of replayable commands. | fn: interval_from_environment now_text + | test: autosave autosave_bench +1
@@ -25,6 +25,10 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `exr_read`: Minimal OpenEXR header and part reader. | fn: ExrError Part + | test: air_and_light camera_photography +12
 - `gltf_extras`: Reads and writes glTF files to add skeleton extras. | fn: skeleton_extras read_glb + | test: autosave checkpoints +2
 - `handler`: Request handler: validates a request, runs a command in a context and encodes the reply. | fn: Context Handler + | test: crate describe +2
+- `host_locks`: File locks shared with the Node side: exclusive owner files, liveness, stale reclaim and a heartbeat process. | fn: read windows_alive + | test: host_slots
+- `host_processes`: Parent processes of this Blender, so a slot its launcher already holds is not taken twice. | fn: windows_parents linux_parent + | test: host_slots
+- `host_queue`: Machine-wide Blender and GPU slots, taken from inside Blender with the same lock protocol as the Node side. | fn: Pool whole_number + | test: host_slots
+- `host_slots`: Slot client scopes: a machine slot per process or per command for Blender run without Node, and the GPU slot. | fn: State covered + | test: host_slots
 - `image_header`: Reads image dimensions from PNG, JPEG, WebP and EXR headers without loading pixels. | fn: image_dimensions dimensions_of + | test: images
 - `images`: Image helpers: colour space keys, size checks, lookup and loading. | fn: colorspace_key is_data + | test: images
 - `inspect_scene`: Scene inspection: totals, collections, matching objects and paged listings. | fn: Listing totals + | test: describe scene_info

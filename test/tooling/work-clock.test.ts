@@ -46,7 +46,7 @@ function nested(files: string[], extra: Record<string, string>): Promise<Nested>
   const root = scratch("work-clock");
   const report = join(root, "report.json");
   const log = join(root, "timings.jsonl");
-  const env = { ...process.env, BLENDWORKS_JOBS: "1", BLENDWORKS_CACHE: root, BLENDWORKS_FIXTURES: "skip", BLENDWORKS_TIMINGS: log, BLENDWORKS_STAGE: "work-proof", ...extra };
+  const env = { ...process.env, BLENDWORKS_JOBS: "1", BLENDWORKS_CACHE: root, BLENDWORKS_SLOTS_DIR: join(root, "slots"), BLENDWORKS_FIXTURES: "skip", BLENDWORKS_TIMINGS: log, BLENDWORKS_STAGE: "work-proof", ...extra };
   const args = [resolve("node_modules", "vitest", "vitest.mjs"), "run", "--config", join("test", "tooling", "work-files", "vitest.config.ts"), "--reporter=json", `--outputFile=${report}`, ...files];
   return new Promise((done, fail) => {
     const child = spawn(process.execPath, args, { env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });

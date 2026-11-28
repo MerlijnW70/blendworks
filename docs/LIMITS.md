@@ -202,6 +202,7 @@ These keep a 10 km figure in code this job may not change; they are left to the 
 | `frame` | 1,048,574 | frames | blender | Blender's frame range ends at 1 048 574 (MAXFRAME). | - | `animation_preset.start`, `clip_edit.frame_start`, `clip_edit.frame_end`, `clip_keys.keys[].frame`, `clip_pose.frame`, `render_final.frame` |
 | `gear_teeth` | 400 | teeth | physical | Teeth of one gear or sprocket; at 400 a tooth spans under one degree of the pitch circle and reads as a knurl. | - | `gear.teeth`, `sprocket.teeth` |
 | `glow_temperature` | 3000 | degC | physical | Molten metals pour below about 3000 degrees Celsius (iron 1538, platinum 1768). | - | `material_liquid.temperature` |
+| `gpu_wait_seconds` | 600 | s | time | A render waits at most one long call for a free GPU slot before it moves to the CPU. | - | `bake.gpu_wait`, `render_final.gpu_wait`, `render_preview.gpu_wait` |
 | `grammar_constants` | 64 | constants | protocol | Named numbers of one grammar sent inline. | - | `lsystem.constants` |
 | `grammar_name_length` | 32 | characters | protocol | Names of grammar constants, written out in every condition and successor that uses them. | - | `lsystem.constants[].name` |
 | `grammar_number` | 1e+09 | - | physical | Numbers in a grammar are lengths, angles, widths and counts; a billion is past them all. | - | `lsystem.constants[].value` |

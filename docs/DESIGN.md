@@ -1300,6 +1300,16 @@ Paid code jobs are judged on Linux, in the judge image, with fewer CPUs than a d
 
 The final per-step summaries and the slowest-files report are unchanged.
 
+### One queue per machine
+
+Blender slots are not per checkout. Every checkout on a machine, and every Blender run straight from a Blendworks script, takes its slot from one per-user folder: `BLENDWORKS_SLOTS_DIR`, else `%LOCALAPPDATA%/blendworks/slots` on Windows, `~/Library/Caches/blendworks/slots` on macOS and `$XDG_CACHE_HOME/blendworks/slots` (else `~/.cache/blendworks/slots`) elsewhere; when that folder is not writable, `<temp>/blendworks/slots`. `BLENDWORKS_JOBS` caps the Blender processes of the whole machine.
+
+- **Lock protocol.** A slot is the file `slot-<n>.lock` (`gpu-<n>.lock` for the GPU), created exclusively, holding JSON with the pid, a token, the start time, the checkout, the cache folder and a label. The holder touches the file every 2 s; a holder whose process is gone, or whose file has not been touched for 30 s, is dead, and the next request removes its file under a `.reclaim` guard. Requests wait in order as ticket files in `queue/` (`gpu-queue/` for the GPU), named by time, sequence and pid, so slots go first come, first served across processes and languages. Machine slots are taken under the memory gate lock (`slots-gate/memory.lock`); waiting time is not counted in work budgets.
+- **Node side** (`scripts/lib/slots.ts` with `slot-holders.ts`, `slot-queue.ts`, `slot-cover.ts`, `queue-report.ts`, `gpu-slots.ts`). While a Node process holds a machine slot it sets `BLENDWORKS_SLOT_HELD` to the lock path, so the Blender it starts knows a slot already covers it.
+- **Bridge side** (`host_locks.py`, `host_queue.py`, `host_processes.py`, `host_slots.py`, standard library only). A `Handler` takes a machine slot before its first command and holds it until Blender exits (`queue="process"`, the default for scripts and the add-on run from the command line), around each command (`queue="command"`), or never (`queue="none"`: the headless session behind the MCP server and the interactive add-on). It takes none when `BLENDWORKS_SLOT_HELD` is set or when a parent process, or the slot's attached child, already holds one. Its heartbeat is a small Python process fed through a pipe, so it beats while Blender renders and stops when Blender dies; the lock is removed at exit.
+- **GPU slot.** `render_preview`, `render_final` and `bake` on a Cycles GPU take a GPU slot (`BLENDWORKS_GPU_JOBS`, default one per GPU of the chosen backend) for the length of the render, after the machine slot. With `gpu_wait` the call renders on the CPU when no GPU slot frees up in that many seconds, and its `device` says so (`fallback`, `gpu_wait_seconds`); without it the render waits.
+- **Visible queue.** `npm run queue` lists the holders (pid, checkout, label, start time and memory) and the waiting requests in order; `npm run queue -- --log <file> [--every <ms>]` appends one JSON sample per interval with the most slots held so far. A request that waits longer than a minute prints its queue position and the holders once a minute.
+
 ### Throughput of the check
 
 The check uses the CPUs and memory it is given, with the same tests and the same results at any setting:

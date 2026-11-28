@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { LineSplitter } from "./progress.js";
-import { type Holder, slotHolders } from "./slots.js";
+import { type Holder, slotHolders } from "./slot-holders.js";
 import { topLevelRun } from "./durations.js";
 import type { Peaks } from "./memory.js";
 
@@ -86,7 +86,7 @@ export function defaultSource(intervalMs: number): ProcessSource | undefined {
   return undefined;
 }
 
-function descendants(table: ProcessTable, root: number, includeRoot: boolean): number[] {
+export function descendants(table: ProcessTable, root: number, includeRoot: boolean): number[] {
   const children = new Map<number, number[]>();
   for (const info of table.values()) {
     if (info.pid === info.ppid) continue;
@@ -131,6 +131,7 @@ export class MemoryMeter {
     private readonly directory: string,
     private readonly source: ProcessSource,
     intervalMs: number,
+    private readonly checkout?: string,
   ) {
     this.timer = setInterval(() => this.sample(), intervalMs);
     this.timer.unref();
@@ -140,9 +141,14 @@ export class MemoryMeter {
     const table = this.source.table();
     if (table === undefined) return;
     this.samples += 1;
-    for (const [file, mb] of Object.entries(filePeaks(slotHolders(this.directory), table))) {
+    for (const [file, mb] of Object.entries(filePeaks(this.holders(), table))) {
       if (mb > (this.peaks.get(file) ?? 0)) this.peaks.set(file, mb);
     }
+  }
+
+  private holders(): Holder[] {
+    const all = slotHolders(this.directory);
+    return this.checkout === undefined ? all : all.filter((holder) => holder.checkout === this.checkout);
   }
 
   sampleCount(): number {
@@ -157,7 +163,7 @@ export class MemoryMeter {
   }
 }
 
-export function startMemoryMeter(directory: string, intervalMs: number = process.platform === "win32" ? 1000 : 250): MemoryMeter | undefined {
+export function startMemoryMeter(directory: string, intervalMs: number = process.platform === "win32" ? 1000 : 250, checkout?: string): MemoryMeter | undefined {
   const source = defaultSource(intervalMs);
-  return source === undefined ? undefined : new MemoryMeter(directory, source, intervalMs);
+  return source === undefined ? undefined : new MemoryMeter(directory, source, intervalMs, checkout);
 }

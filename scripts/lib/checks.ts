@@ -8,7 +8,7 @@ import { startMemoryMeter } from "./memory-meter.js";
 import { cacheRoot, ensureCacheRoot, repoRoot } from "./paths.js";
 import { npmStep, runPhases, type Step, VITEST_REPORTERS } from "./pipeline.js";
 import { bridgePassList, mergePassLists, passListLines, readVitestPassList, writePassList } from "./pass-list.js";
-import { slotsDirectory } from "./slots.js";
+import { chosenSlotsDirectory } from "./slots.js";
 import { readTimingLog, timingReport, TIMINGS_VARIABLE } from "./timings.js";
 
 export function vitestReporters(report?: string): string[] {
@@ -50,7 +50,7 @@ async function timedPhases(name: string, phases: (vitestReport: string) => Step[
   process.env[TIMINGS_VARIABLE] = log;
   const root = ensureCacheRoot(cacheRoot());
   const vitestReport = log.replace(/\.jsonl$/, "-vitest.json");
-  const meter = startMemoryMeter(slotsDirectory(root));
+  const meter = startMemoryMeter(chosenSlotsDirectory(), undefined, repoRoot);
   const cpuBefore = cgroupCpuSeconds();
   const { passed, seconds } = await runPhases(phases(vitestReport));
   const cpuAfter = cgroupCpuSeconds();

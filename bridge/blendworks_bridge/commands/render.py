@@ -57,6 +57,7 @@ FOCUS["description"] = "Close-up: frame an object or a point at a chosen width i
         "samples": integer("Render samples.", 1, limits.MAX_PREVIEW_SAMPLES, limits.DEFAULT_PREVIEW_SAMPLES),
         "engine": string("auto: Cycles headless, EEVEE in the desktop add-on.", ["auto", "cycles", "eevee"], "auto"),
         "device": string("Cycles device. auto: GPU when usable, else CPU; gpu: fail without one; cpu. Default: BLENDWORKS_DEVICE or auto.", list(device.MODES)),
+        "gpu_wait": device.GPU_WAIT,
         "format": string("png, or jpeg for smaller results.", list(FORMATS), "png"),
         "quality": integer(f"JPEG quality. Default: {limits.DEFAULT_JPEG_QUALITY}.", 1, limits.MAX_JPEG_QUALITY),
     },
@@ -243,7 +244,7 @@ def render_all(scene, shots, folder, args, choice, rig, haze=None):
 
     if choice is None:
         return work(), None
-    return render_outputs.on_device(scene, choice, args.get("device"), work)
+    return render_outputs.on_device(scene, choice, args.get("device"), work, args.get("gpu_wait"))
 
 
 def render_view(scene, shot, folder, args, rig, haze=None):

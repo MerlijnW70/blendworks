@@ -25,7 +25,7 @@ The rest of this guide covers how the project is built and tested.
 
 ## Working fast and safely
 
-Blender is heavy, and a developer machine froze once under parallel load. At most `BLENDWORKS_JOBS` (default 2) Blender processes run at once, across vitest workers, `npm run test:bridge`, builds and fixture generation. A lock in the cache folder enforces it, and hands the slots out first come, first served. Do not raise it, and do not run several full checks at once.
+Blender is heavy, and a developer machine froze once under parallel load. At most `BLENDWORKS_JOBS` (default 2) Blender processes run at once, across vitest workers, `npm run test:bridge`, builds and fixture generation. Locks in one per-user folder enforce it for the whole machine, so every checkout and every Blender run straight from a Blendworks script shares the same slots, handed out first come, first served; GPU renders also take a GPU slot. `npm run queue` shows who holds and who waits. Do not raise it, and do not run several full checks at once.
 
 | Command | Use |
 |---|---|
