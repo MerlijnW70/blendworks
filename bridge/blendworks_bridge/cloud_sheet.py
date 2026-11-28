@@ -4,10 +4,10 @@ import math
 
 import bpy
 
-from . import cloud_field, sky_nodes, sky_sun, sky_world, weather_objects, weather_rain
+from . import cloud_field, cloud_shell, sky_nodes, sky_sun, sky_world, weather_objects, weather_rain
 from .edge_order import canonical_edges
 
-EARTH_RADIUS = 6_371_000.0
+EARTH_RADIUS = cloud_shell.EARTH_RADIUS
 AEROSOL_HEIGHT = 1500.0
 PHASE_G = 0.8
 DIFFUSE_G = 0.85
@@ -80,10 +80,15 @@ def sun_terms(graph, sky, layer):
     }
 
 
-def aerial(graph, distance, height, visibility):
+def aerial_rate(height, visibility):
+    """Haze extinction per metre along a slant path from the ground to a height: the ground value scaled by the mean
+    of the aerosol's exponential profile over that height."""
     sigma = 3.912 / visibility
-    reach = AEROSOL_HEIGHT * (1.0 - math.exp(-height / AEROSOL_HEIGHT)) / height
-    return graph.exp(graph.mul(distance, -sigma * reach))
+    return sigma * AEROSOL_HEIGHT * (1.0 - math.exp(-height / AEROSOL_HEIGHT)) / height
+
+
+def aerial(graph, distance, height, visibility):
+    return graph.exp(graph.mul(distance, -aerial_rate(height, visibility)))
 
 
 def build(world, layers, sky, centre, cover_total, visibility, switch_on, rain=None):
@@ -111,11 +116,8 @@ def build(world, layers, sky, centre, cover_total, visibility, switch_on, rain=N
         slant = graph.maximum(mu_view, layer["min_mu"])
         alpha = graph.sub(1.0, graph.exp(graph.div(graph.mul(depth, -1.0), slant)))
         alpha = graph.mul(alpha, above)
-        if layer["volume"] and layer["genus"] == "cumulonimbus":
+        if layer["volume"]:
             alpha = graph.mul(alpha, graph.sub(1.0, switch))
-        elif layer["volume"]:
-            beyond = graph.smooth(layer["radius"] * 0.85, layer["radius"], graph.math("SQRT", graph.add(graph.mul(px, px), graph.mul(py, py))))
-            alpha = graph.mul(alpha, graph.mix_value(switch, 1.0, beyond))
         radiance = layer_radiance(graph, layer, light, view, sun_terms(graph, sky, layer), depth, mu_view, alpha)
         seen = graph.mix(aerial(graph, distance, height, visibility), airlight, radiance)
         colour = graph.mix(alpha, colour, seen)
@@ -133,7 +135,7 @@ def build(world, layers, sky, centre, cover_total, visibility, switch_on, rain=N
     return switch
 
 
-def shadow_material(name, layer, beyond_volume):
+def shadow_material(name, layer, volume_switch):
     material = bpy.data.materials.new(name)
     tree = material.node_tree
     tree.nodes.clear()
@@ -142,12 +144,8 @@ def shadow_material(name, layer, beyond_volume):
     x, y, _ = graph.separate(geometry.outputs["Position"])
     _, depth, _ = cloud_field.column(graph, x, y, layer)
     opacity = graph.sub(1.0, graph.exp(graph.mul(depth, -1.0)))
-    if beyond_volume is not None:
-        centre, radius, switch = beyond_volume
-        dx = graph.sub(x, centre[0])
-        dy = graph.sub(y, centre[1])
-        far = graph.smooth(radius * 0.85, radius, graph.math("SQRT", graph.add(graph.mul(dx, dx), graph.mul(dy, dy))))
-        opacity = graph.mul(opacity, graph.mix_value(graph.value(switch, SWITCH_NODE), 1.0, far))
+    if volume_switch is not None:
+        opacity = graph.mul(opacity, graph.sub(1.0, graph.value(volume_switch, SWITCH_NODE)))
     transparent = graph.node("ShaderNodeBsdfTransparent")
     block = graph.node("ShaderNodeBsdfDiffuse")
     block.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1.0)
@@ -162,7 +160,7 @@ def shadow_material(name, layer, beyond_volume):
     return material
 
 
-def shadow_plane(scene, name, layer, centre, size, beyond_volume):
+def shadow_plane(scene, name, layer, centre, size, volume_switch):
     half = size / 2.0
     height = layer["base"] + layer["thickness"] * 0.5
     mesh = bpy.data.meshes.new(name)
@@ -171,7 +169,7 @@ def shadow_plane(scene, name, layer, centre, size, beyond_volume):
     mesh.from_pydata(corners, [], [(0, 1, 2, 3)])
     canonical_edges(mesh)
     mesh.update()
-    mesh.materials.append(shadow_material(name, layer, beyond_volume))
+    mesh.materials.append(shadow_material(name, layer, volume_switch))
     obj = bpy.data.objects.new(name, mesh)
     weather_objects.link(scene, obj, "cloud_shadow")
     for flag in ("visible_camera", "visible_diffuse", "visible_glossy", "visible_transmission", "visible_volume_scatter"):

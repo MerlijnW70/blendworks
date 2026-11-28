@@ -30,9 +30,17 @@ def side_view(bridge, sun, dark=True, slab=True, depth=120.0):
     data.clip_start = distance - depth / 2.0 if slab else 1.0
     data.clip_end = distance + depth / 2.0 if slab else 20_000.0
     layer = LAYER if slab else dict(LAYER, coverage=0.1)
-    bridge.ok("clouds", layers=[layer], form="volume", radius=3000.0, bounces=4)
+    result = bridge.ok("clouds", layers=[layer], form="volume", radius=3000.0, bounces=4)
+    near_only(result)
     if dark:
         bpy.context.scene.world.node_tree.nodes["Sky Background"].inputs["Strength"].default_value = 0.0
+
+
+def near_only(result):
+    """Hide the volume rings beyond the near disc: Cycles does not cut volumes at the clip planes, so the view takes the
+    disc from the near clip plane to its edge, about a kilometre, and the rings would add every cloud to the horizon."""
+    for name in result["objects"]["volumes"]:
+        bpy.data.objects[name].hide_render = "ring" in name
 
 
 def side(bridge, name, alpha=False):

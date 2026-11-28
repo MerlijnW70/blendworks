@@ -91,7 +91,8 @@ def test_forms_and_objects(bridge):
     bridge.ok("add_camera", name="Eye", location=[0.0, 0.0, 1.7], target=[0.0, 100.0, 10.0])
     result = bridge.ok("clouds", layers=[{"genus": "cumulus"}, {"genus": "cirrus"}, {"genus": "cumulonimbus"}], form="auto")
     volumes = [bpy.data.objects[name] for name in result["objects"]["volumes"]]
-    assert len(volumes) == 2 and all(obj.hide_render for obj in volumes)
+    assert len(volumes) >= 3 and all(obj.hide_render for obj in volumes)
+    assert sum("cumulonimbus" in obj.name for obj in volumes) == 1 and sum("ring" in obj.name for obj in volumes) >= 2
     assert len(result["objects"]["shadows"]) == 2
     assert result["cameras"]["Eye"] > 15000.0
     storm = next(layer for layer in result["layers"] if layer["genus"] == "cumulonimbus")
@@ -124,7 +125,9 @@ def test_cloud_bases_are_ragged_and_uneven(bridge):
     data = bpy.data.objects["Side"].data
     data.clip_start = 1940.0
     data.clip_end = 2060.0
-    bridge.ok("clouds", layers=[{"genus": "cumulus", "coverage": 0.3, "base": 1200.0, "thickness": 600.0, "cell": 600.0, "seed": 4}], form="volume", radius=6000.0, bounces=1)
+    result = bridge.ok("clouds", layers=[{"genus": "cumulus", "coverage": 0.3, "base": 1200.0, "thickness": 600.0, "cell": 600.0, "seed": 4}], form="volume", radius=6000.0, bounces=1)
+    for name in result["objects"]["volumes"]:
+        bpy.data.objects[name].hide_render = "ring" in name
     bpy.context.scene.world.node_tree.nodes["Sky Background"].inputs["Strength"].default_value = 0.0
     pixels = luminance(render(bridge, "side", 340, 16, "Side", height=41))
     bases = cloud_bases(pixels, width / 340, bottom)

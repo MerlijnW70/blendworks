@@ -4,17 +4,21 @@ sky, clouds, weather, atmosphere, mist, camera, lights, previews, final renders,
 
 One line per module: its docstring, its first public names (`fn`, `+` means more), the commands it registers (`cmd`) and its tests (`test`). Bridge tests are `bridge/tests/test_<name>.py`; vitest ones are `test/<name>.test.ts`. A module with no `test` is covered only by the core tests (smoke, describe, crate, scene).
 
-### bridge/blendworks_bridge/ (30)
+### bridge/blendworks_bridge/ (34)
 
 - `atmosphere_haze`: Haze maths: extinction, layered density, optical depth and transmittance. | fn: extinction layers_of + | test: air_and_light atmosphere +2
 - `camera_exposure`: Exposure and colour the way a camera makes them. | fn: ev100 exposure_from_ev + | test: camera_photography camera_setup
 - `camera_reach`: Far clips that cover the scene. A camera's far clip is raised to reach the farthest corner of every visible object's | fn: scene_reach covering_clip + | test: camera_photography camera_setup
-- `cloud_field`: Cloud field coordinates: seeds, wind frame, layer coordinates and column coverage. | fn: seed_offset wind_frame + | test: cloud_look clouds
-- `cloud_forms`: Final cloud forms: volume switches and the cloud report. | fn: stored switches + | test: cloud_look clouds
-- `cloud_genera`: Cloud genus presets (cumulus to cumulonimbus) and their thresholds. | fn: threshold genus | test: cloud_look clouds
-- `cloud_layers`: Cloud layers: observer, resolution against the sky and light at a layer. | fn: observer view_heading + | test: cloud_look clouds
-- `cloud_sheet`: Cloud sheet radiance: transmittance, phase function and sun terms for a layer. | fn: direction shell_distance + | test: cloud_look clouds
-- `cloud_volume`: Cloud volume domains: bounds, radial fade, scattering lobes and the domain material. | fn: domain_bounds radial_fade + | test: cloud_look clouds
+- `cloud_aerial`: Aerial perspective inside the cloud volumes: haze between the observer and a cloud dims the cloud's own light by the | fn: horizon_airlight transmittance + | test: cloud_bases cloud_horizon +2
+- `cloud_base`: Cumulus bases: the per-cloud condensation level, its undulation, the adiabatic rise of density and fractus below it. | fn: per_cloud local_base + | test: cloud_bases
+- `cloud_field`: Cloud field coordinates: seeds, wind frame, layer coordinates and column coverage. | fn: layer_coordinates footprint + | test: cloud_bases
+- `cloud_forms`: Final cloud forms: volume switches and the cloud report. | fn: stored switches + | test: cloud_bases cloud_horizon +2
+- `cloud_genera`: Cloud genus presets (cumulus to cumulonimbus) and their thresholds. | fn: threshold genus | test: cloud_bases cloud_horizon +2
+- `cloud_layers`: Cloud layers: observer, resolution against the sky and light at a layer. | fn: observer observer_height + | test: cloud_bases
+- `cloud_noise`: Cloud noise terms: seed offsets, the wind frame and Blender noise rescaled by its measured distribution. | fn: seed_offset wind_frame + | test: cloud_bases cloud_horizon +2
+- `cloud_sheet`: Cloud sheet radiance: transmittance, phase function and sun terms for a layer. | fn: direction shell_distance + | test: cloud_bases cloud_horizon +2
+- `cloud_shell`: Curved cloud shells: the Earth's curvature under a layer and the ring domains that carry its volumes to the horizon. | fn: drop horizon + | test: cloud_horizon
+- `cloud_volume`: Cloud volume domains: curved disc and rings to the horizon, fades, scattering lobes and the domain materials. | fn: storm_bounds heights + | test: cloud_horizon
 - `floating_origin`: Camera-relative rendering for worlds far larger than float32 keeps precise. | fn: begin report + | test: floating_origin
 - `floating_shaders`: World-space shader coordinates during a camera-relative render. | fn: shader_trees world_outputs + | test: floating_origin
 - `mist_depth`: Valley mist in the depth method of atmosphere: when the haze is applied per pixel from the depth pass, the mist volumes | fn: mist_objects top_grid + | test: valley_mist
@@ -23,7 +27,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `render_view`: A rendered view: the objects shown and the run of all views. | fn: rendered_objects run_all + | test: render_views render_views_copies +3
 - `rig`: Preview rig of camera and lights, and the render settings it sets. | fn: PreviewRig sphere_of + | test: objects
 - `sky_measure`: Measures the sky: sun irradiance, hemisphere and luminance with a probe scene. | fn: copy_sky ProbeScene + | test: air_and_light
-- `sky_nodes`: Node graph helper for the sky shader. | fn: Graph | test: sky
+- `sky_nodes`: Node graph helper for the sky shader. | fn: Graph | test: cloud_bases
 - `sky_sun`: Solar position from date, time and place. | fn: direction angles + | test: sky
 - `sky_world`: Sky world nodes: build, store and place the sun lamp. | fn: node_settings build + | test: camera_photography grass_light +1
 - `valley_mist`: Mist that lies in low ground. The ground under a square around a centre is measured on a grid by ray casts; the low | fn: burn_off formation + | test: valley_mist air_and_light

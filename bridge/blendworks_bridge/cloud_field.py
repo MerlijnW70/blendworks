@@ -1,19 +1,14 @@
 """Cloud field coordinates: seeds, wind frame, layer coordinates and column coverage."""
 
-import math
-
-from . import cloud_genera
+from . import cloud_base, cloud_genera, cloud_shell
+from .cloud_noise import seed_offset, wind_frame
 
 FOOTPRINT_DETAIL = 2.0
 FOOTPRINT_ROUGHNESS = 0.5
 BREAKUP_FREQUENCY = 3.1
 BREAKUP_WEIGHT = 0.35
-SEED_STEP = (7.31, 3.77, 11.13)
-SEED_WRAP = 97.0
 SIDE_SCALE = 3.0
 ANVIL_LENGTH = 1.7
-BASE_METRES = 60.0
-BASE_GRAIN = 140.0
 BASE_STEEPNESS = 3.0
 FRAY_SCALE = 0.06
 FRAY_STORM = 0.12
@@ -21,16 +16,6 @@ MARGIN = 6.0
 MARGIN_METRES = 160.0
 STORM_MARGIN_METRES = 450.0
 ANVIL_LOW = 0.8
-
-
-def seed_offset(seed):
-    return tuple(((seed + 1) * step) % SEED_WRAP + 13.0 for step in SEED_STEP)
-
-
-def wind_frame(layer):
-    angle = math.radians(layer["wind_direction"])
-    along = (math.sin(angle), math.cos(angle))
-    return along, (along[1], -along[0])
 
 
 def layer_coordinates(graph, x, y, layer):
@@ -66,21 +51,6 @@ def column_share(graph, excess, layer):
     if layer["flat_top"] <= 0.0:
         return rounded
     return graph.mix_value(layer["flat_top"], rounded, graph.smooth(0.0, 0.15, share))
-
-
-def base_offset(graph, position, u, v, excess, layer):
-    """Height above a ragged underside, in thicknesses: each cloud's base sits a little higher or lower,
-    sags in its middle, and frays into wisps that hang below it."""
-    x, y, z = graph.separate(position)
-    height = graph.div(graph.sub(z, layer["base"]), layer["thickness"])
-    metres = BASE_METRES / layer["thickness"]
-    offset = seed_offset(layer["seed"] + 41)
-    per_cloud = graph.noise(graph.combine(graph.add(graph.mul(u, 0.7), offset[0]), graph.add(graph.mul(v, 0.7), offset[1]), offset[2]), 1.0, 1.0, 0.5)
-    ragged = graph.noise(graph.vector("ADD", graph.vector("SCALE", position, None, 1.0 / BASE_GRAIN), offset), 1.0, 4.0, 0.6)
-    sag = graph.mul(graph.clamp01(graph.div(excess, span_of(layer["threshold"]))), metres * 0.9)
-    shift = graph.add(graph.remap(per_cloud, 0.3, 0.7, -metres * 1.3, metres * 1.3, False), sag)
-    shift = graph.add(graph.remap(ragged, 0.3, 0.7, -metres * 0.8, metres * 0.8, False), shift)
-    return graph.add(height, shift)
 
 
 def towers(graph, u, v, layer):
@@ -119,32 +89,39 @@ def billows(graph, position, layer):
     warp = graph.noise(point, 0.5, 2.0, 0.5)
     point = graph.vector("ADD", point, graph.combine(warp, graph.mul(warp, -0.7), graph.mul(warp, 0.4)))
     coarse = bubble(graph, point, 1.0)
-    if layer["detail"] <= 0.0:
+    if layer["detail"] <= 0.0 or layer.get("far", False):
         return coarse
     return graph.madd(bubble(graph, point, 2.9), layer["detail"], coarse)
 
 
 def density(graph, position, layer):
-    """Extinction per metre at a world position, for the volume form: flat base, dome or slab top, round turrets."""
+    """Extinction per metre at a world position, for the volume form: the layer follows the curved Earth, each cloud
+    sits on its own rounded base (cloud_base), with a dome or slab top and round turrets."""
+    position = cloud_shell.curved(graph, position, layer["observer"])
     x, y, z = graph.separate(position)
     u, v = layer_coordinates(graph, x, y, layer)
     field = footprint(graph, u, v, layer["seed"])
     excess = graph.sub(field, layer["threshold"])
-    height = graph.div(graph.sub(z, layer["base"]), layer["thickness"])
-    underside = graph.mul(base_offset(graph, position, u, v, excess, layer), BASE_STEEPNESS)
-    if layer["genus"] == "cumulonimbus":
-        shape = graph.minimum(anvil_excess(graph, x, y, z, layer), underside)
+    share = graph.div(excess, span_of(layer["threshold"]))
+    above = graph.sub(z, cloud_base.local_base(graph, position, u, v, share, layer))
+    height = graph.div(above, layer["thickness"])
+    storm = layer["genus"] == "cumulonimbus"
+    if storm:
+        shape = graph.minimum(anvil_excess(graph, x, y, z, layer), graph.mul(height, BASE_STEEPNESS))
     else:
         top = graph.mul(column_share(graph, excess, layer), towers(graph, u, v, layer))
-        side = graph.mul(graph.div(excess, span_of(layer["threshold"])), SIDE_SCALE)
-        shape = graph.minimum(graph.minimum(graph.sub(top, height), underside), side)
+        side = graph.mul(graph.sub(share, cloud_base.inset(graph, above, layer)), SIDE_SCALE)
+        shape = graph.minimum(graph.sub(top, height), side)
     lift = graph.smooth(0.0, 0.2, height)
-    if layer["genus"] == "cumulonimbus":
+    if storm:
         lift = graph.mul(lift, graph.sub(1.0, graph.smooth(ANVIL_LOW - 0.08, ANVIL_LOW + 0.02, height)))
     shape = graph.add(shape, graph.mul(billows(graph, position, layer), graph.mul(lift, layer["billow"])))
     fill = vapour(graph, position, shape, layer)
-    if layer["genus"] == "cumulonimbus":
+    if storm:
         fill = graph.mul(fill, anvil_streaks(graph, u, v, height, layer))
+    else:
+        inside = graph.smooth(0.05, 0.3, share)
+        fill = graph.maximum(graph.mul(fill, cloud_base.transition(graph, above)), cloud_base.fractus(graph, position, u, v, inside, above, layer))
     if layer["fibres"] > 0.0:
         fill = graph.mul(fill, fibres(graph, u, v, z, layer))
     return graph.mul(fill, layer["extinction"] * layer["density"])
@@ -163,13 +140,14 @@ def vapour(graph, position, shape, layer):
     offset = seed_offset(layer["seed"] + 47)
     scale = FRAY_STORM if layer["genus"] == "cumulonimbus" else FRAY_SCALE
     point = graph.vector("ADD", graph.vector("SCALE", position, None, 1.0 / (layer["cell"] * scale)), offset)
-    fray = graph.remap(graph.noise(point, 1.0, 4.0, 0.6), 0.3, 0.7, -1.0, 1.0, False)
+    octaves = 1.0 if layer.get("far", False) else 4.0
+    fray = graph.remap(graph.noise(point, 1.0, octaves, 0.6), 0.3, 0.7, -1.0, 1.0, False)
     if layer["genus"] == "cumulonimbus":
         soft = STORM_MARGIN_METRES * 0.25 / layer["tower_radius"]
     else:
         soft = min(layer["edge"] * MARGIN, MARGIN_METRES / layer["thickness"])
     margin = graph.smooth(0.0, soft, graph.madd(fray, soft * 0.6, shape))
-    parcels = graph.remap(graph.noise(graph.vector("SCALE", point, None, 0.35), 1.0, 3.0, 0.5), 0.3, 0.7, 0.45, 1.15)
+    parcels = graph.remap(graph.noise(graph.vector("SCALE", point, None, 0.35), 1.0, min(octaves, 3.0), 0.5), 0.3, 0.7, 0.45, 1.15)
     return graph.mul(graph.power(margin, 1.6), parcels)
 
 

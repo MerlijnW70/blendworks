@@ -2,7 +2,9 @@
 
 import json
 
-from . import cloud_sheet, weather_objects, world_background
+from mathutils import Vector
+
+from . import camera_reach, cloud_sheet, weather_objects, world_background
 
 
 def stored(scene):
@@ -38,7 +40,8 @@ def use_volumes(scene, bounces):
 
 
 class FinalForm:
-    """Inside render_final, clouds made with form auto render as volumes: the volumes show and the sheet steps back."""
+    """Inside render_final, clouds made with form auto render as volumes: the volumes show, the camera reaches them and
+    the sheet steps back."""
 
     def __init__(self, scene):
         self.scene = scene
@@ -60,10 +63,27 @@ class FinalForm:
         for obj in weather_objects.objects(self.scene, ("cloud_volume", "rain_veil")):
             self.keep(obj, "hide_render")
             obj.hide_render = False
+        self.cover(self.scene.camera)
         for node in switches(self.scene):
             self.keep(node.outputs[0], "default_value")
             node.outputs[0].default_value = 1.0
         return self
+
+    def cover(self, camera):
+        """The volumes stay out of the viewport, so a far clip fitted to the scene misses them: raise it to their
+        farthest corner for this render, unless the clip was set explicitly. The volume form leaves the clip alone:
+        clouds raised it when it built them, and a clip set since then is the user's."""
+        if camera is None or camera_reach.is_explicit(camera):
+            return
+        origin = camera.matrix_world.translation
+        farthest = 0.0
+        for obj in weather_objects.objects(self.scene, ("cloud_volume",)):
+            for corner in obj.bound_box:
+                farthest = max(farthest, (obj.matrix_world @ Vector(corner) - origin).length)
+        needed = farthest * camera_reach.MARGIN
+        if needed > camera.data.clip_end:
+            self.keep(camera.data, "clip_end")
+            camera.data.clip_end = needed
 
     def __exit__(self, kind, error, trace):
         for owner, name, value in reversed(self.saved):

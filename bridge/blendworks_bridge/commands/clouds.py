@@ -5,7 +5,7 @@ import math
 
 import bpy
 
-from .. import cloud_forms, cloud_genera, cloud_layers, cloud_sheet, cloud_volume, sky_world, weather_objects, world_background
+from .. import cloud_aerial, cloud_forms, cloud_genera, cloud_layers, cloud_sheet, cloud_volume, sky_world, weather_objects, world_background
 from ..errors import bad_args
 from ..limits import (FRACTION, LEAST_EXTINCTION_SCALE, MAX_BRIGHTNESS_SCALE, MAX_CLOUD_LAYERS, MAX_EXTINCTION_SCALE,
                       MAX_LENGTH, MAX_RELIEF, MAX_SEED, MAX_VOLUME_BOUNCES, TURN)
@@ -35,7 +35,7 @@ LAYER = obj(
 CLOUD_FIELDS = {
     "layers": array(LAYER, "Cloud layers, each one genus.", 1, MAX_LAYERS),
     "form": string("auto: sheet in previews and EEVEE, volumes in render_final; volume: volumes everywhere; sheet: no volumes.", list(cloud_layers.FORMS), "auto"),
-    "radius": length("Radius in metres of the volume region around the centre; sheets continue to the horizon.", cloud_layers.DEFAULT_RADIUS),
+    "radius": length("Radius in metres of the finest volume disc around the centre; coarser volume rings continue to the horizon.", cloud_layers.DEFAULT_RADIUS),
     "centre": point2("Observer [x, y] in metres the sheet is seen from. Default: the active camera, else the origin."),
     "visibility": length("Visibility in metres used to fade distant clouds into the horizon.", cloud_layers.SKY_VISIBILITY),
     "bounces": integer("Volume bounces for the volume form (render setting).", 1, MAX_VOLUME_BOUNCES, DEFAULT_BOUNCES),
@@ -89,6 +89,10 @@ def build(ctx, args):
     centre = cloud_layers.observer(scene, args.get("centre"))
     radius = args["radius"]
     layers = [cloud_layers.resolve(entry, index, scene, centre, radius) for index, entry in enumerate(args["layers"])]
+    airlight = cloud_aerial.horizon_airlight(sky)
+    for layer in layers:
+        layer["visibility"] = args["visibility"]
+        layer["airlight"] = airlight
     form = args["form"]
     for layer in layers:
         layer["volume"] = form != "sheet" and layer["volume"] and not under_deck(layer, layers)
@@ -154,15 +158,15 @@ def add_objects(scene, layers, sky, centre, radius, form):
     for index, layer in enumerate(layers):
         name = f"Cloud {index} {layer['genus']}"
         if layer["volume"]:
-            domain = cloud_volume.add_domain(scene, name, layer, centre, radius, visible=form == "volume")
-            names["volumes"].append(domain.name)
+            domains = cloud_volume.add_domains(scene, name, layer, radius, visible=form == "volume")
+            names["volumes"].extend(domain.name for domain in domains)
             if layer["genus"] == "cumulonimbus":
                 continue
-            beyond = (centre, radius, 1.0 if form == "volume" else 0.0)
+            switch = 1.0 if form == "volume" else 0.0
         else:
-            beyond = None
+            switch = None
         size = cloud_sheet.shadow_size(layer, sky["elevation"], radius)
-        plane = cloud_sheet.shadow_plane(scene, name + " shadow", layer, centre, size, beyond)
+        plane = cloud_sheet.shadow_plane(scene, name + " shadow", layer, centre, size, switch)
         names["shadows"].append(plane.name)
     return names
 

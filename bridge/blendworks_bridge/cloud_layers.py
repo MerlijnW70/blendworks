@@ -27,6 +27,11 @@ def observer(scene, given):
     return [0.0, 0.0]
 
 
+def observer_height(scene):
+    camera = scene.camera
+    return max(float(camera.matrix_world.translation.z), 0.0) if camera is not None else 0.0
+
+
 def view_heading(scene):
     camera = scene.camera
     if camera is None:
@@ -51,6 +56,8 @@ def resolve(entry, index, scene, centre, radius):
     layer["tint"] = list(entry.get("tint", [1.0, 1.0, 1.0]))
     layer["offset"] = [0.0, 0.0]
     layer["radius"] = radius
+    layer["observer"] = list(centre)
+    layer["observer_height"] = observer_height(scene)
     layer["min_mu"] = MIN_MU["fibres" if layer["fibres"] > 0.0 else layer["profile"]]
     if layer["genus"] == "cumulonimbus":
         heading = view_heading(scene)
