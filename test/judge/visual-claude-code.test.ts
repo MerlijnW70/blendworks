@@ -109,7 +109,7 @@ describe("the claude-code provider", () => {
       [{ stdout: cliOutput([CLI_INIT, cliResult({ structured_output: { ...answer([2, 0.5]) } })]) }, "malformed", "malformed"],
       [{ stdout: cliOutput([CLI_INIT, cliResult({ result: "plain text" })]) }, "malformed", "malformed"],
       [{ stdout: cliOutput([{ ...CLI_INIT, tools: ["StructuredOutput", "Read", "Bash"] }, cliResult({ structured_output: answer([1, 1]) })]) }, "error", "not_isolated"],
-      [{ stdout: cliOutput([{ ...CLI_INIT, mcp_servers: [{ name: "solive" }] }, cliResult({ structured_output: answer([1, 1]) })]) }, "error", "not_isolated"],
+      [{ stdout: cliOutput([{ ...CLI_INIT, mcp_servers: [{ name: "other-server" }] }, cliResult({ structured_output: answer([1, 1]) })]) }, "error", "not_isolated"],
       [{ stdout: cliOutput([cliResult({ structured_output: answer([1, 1]) })]) }, "error", "not_isolated"],
       [{ timedOut: true, code: null }, "error", "timeout"],
       [{ missing: true, code: null }, "error", "unavailable"],

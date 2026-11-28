@@ -14,10 +14,10 @@ export const ENTRY_USAGE = `usage: blendworks-judge asset [--spec <file>] [--art
        blendworks-judge patch [--artifact <file or folder>]
        blendworks-judge probe [--try <path>]...
 
-Runs inside the judge image as Solive's --run command. asset judges the delivered asset against
+Runs inside the judge image as the container command. asset judges the delivered asset against
 the asset spec (the first \`\`\`json block of the job spec) with blendworks judge; patch applies the
 delivered patch to the image's commit and runs npm run check. Both read only the input folder
-(/judge: SPEC_PATH and ARTIFACT_PATH from Solive), write only the work folder, refuse to run outside
+(/judge: SPEC_PATH and ARTIFACT_PATH from the sandbox), write only the work folder, refuse to run outside
 a sealed container, print one ${RESULT_PREFIX.trim()} JSON line and exit 0 on pass, 1 on fail and
 75 when nothing was judged, which means try again later, never rejected. probe prints what the
 container can reach.`;

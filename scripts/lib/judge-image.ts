@@ -23,8 +23,8 @@ export const JUDGE_IMAGE_USAGE = `usage: npm run judge:image -- --commit <sha> [
 
 Builds the judge image: Blender ${BLENDER_LINUX.version} for Linux (its sha256 checked against blender.org's
 published checksum), Node and Blendworks at the commit with the dependencies of its lockfile, and the
-asset and patch entry points of this checkout. Prints the image digest and the reference to pass to
-intent-engine judge --sandbox-image. The same commit gives the same digest.`;
+asset and patch entry points of this checkout. Prints the image digest and the reference to run
+with docker. The same commit gives the same digest.`;
 
 export type ImageRecord = { commit: string; name: string; tag: string; digest: string; image: string; entryCommit: string; entryClean: boolean; blenderSha256: string };
 

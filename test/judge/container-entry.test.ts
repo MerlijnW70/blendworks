@@ -65,7 +65,7 @@ describe("the entry points' input folder", () => {
     expect(refused(() => assetSpecFrom("# Job\n\n```sh\nnpm test\n```\n"))).toMatchObject({ verdict: "error" });
   });
 
-  it("uses Solive's folders by default", () => {
+  it("uses the /judge folders by default", () => {
     expect(layoutFrom({})).toMatchObject({ root: "/judge", work: join("/judge", "work"), spec: join("/judge", "spec"), scratch: "/tmp/blendworks", blendworks: "/opt/blendworks", blender: "/opt/blender/blender" });
   });
 });

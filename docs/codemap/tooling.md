@@ -32,7 +32,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 
 - `compare.mjs`: Compares tree benchmark results.
 
-### scripts/ (21)
+### scripts/ (20)
 
 - `bridge-tests.mjs`: CLI of `npm run test:bridge`: runs bridge test files inside Blender.
 - `build-native.mjs`: CLI of `npm run build:native`: builds the native terrain core with cargo.
@@ -47,7 +47,6 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `doctor.mjs`: CLI of `npm run doctor`: reports Node, Blender, GPU, sandbox and cache.
 - `durations.mjs`: CLI of `npm run durations`: saves file times to scripts/durations.json.
 - `fixtures.mjs`: CLI that generates the judge fixtures.
-- `judge-command.mjs`: CLI that runs the judge command the way the paying judge does.
 - `judge-equivalence.mjs`: CLI that compares judge runs for equivalence.
 - `judge-image.mjs`: CLI that builds the Blendworks judge image.
 - `mutation-study.mjs`: Entry point of npm run study:mutation, the proof that check:affected selects every test a change can break.
@@ -77,7 +76,6 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `fixtures.ts`: Generates and caches the judge fixtures.
 - `gpu-slots.ts`: The GPU slot pool from Node: BLENDWORKS_GPU_JOBS and acquireGpuSlot.
 - `heartbeat.ts`: Heartbeats that show a slot holder is alive.
-- `judge-command.ts`: Builds the judge command line and its sandbox environment.
 - `judge-image.ts`: Builds the judge Docker image from a commit.
 - `locks.ts`: File locks with owners, liveness and wait observers.
 - `memory-meter.ts`: Samples the peak memory of processes on Linux and Windows.
@@ -101,6 +99,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `queue-main.ts`: npm run queue: list holders with memory and waiting requests, or log samples.
 - `queue-report.ts`: Queue listing and the once-a-minute report of a long wait.
 - `run.ts`: Runs Blender or another process under a slot.
+- `sandbox.ts`: The docker run arguments and limits of the sealed judge container.
 - `slot-cover.ts`: BLENDWORKS_SLOT_HELD for child processes while a machine slot is held.
 - `slot-holders.ts`: Slot pools and their live holders, read from the lock files.
 - `slot-queue.ts`: Queue tickets: join, leave, mark held and count the requests ahead.
@@ -115,7 +114,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 
 ### Tests
 
-- `test/` (vitest, 95 files without Blender): cpu-quota judge/container-entry judge/device judge/diff judge/infrastructure judge/integrity-rules judge/judge-command judge/kernel-cache judge/motion-rules judge/natural-measures judge/natural-repetition judge/natural-rules judge/natural-sets-measures judge/natural-sets-rules judge/natural-templates-sets judge/natural-templates judge/onepass judge/reference judge/rules judge/silhouette judge/spec judge/texture-rules judge/untrusted judge/visual-anthropic judge/visual-claude-code judge/visual-eval judge/visual-math judge/visual-stage library-client library-download library-live library-mcp library-refusals library-search library-tolerant mcp-connection mcp-desktop mcp-ground-cover mcp-install mcp-liquids mcp-long-calls mcp-photography mcp-recovery-message mcp-robust mcp-routing-tiers mcp-routing mcp-stdio mcp-tools mcp-weather mcp-workspace package/equivalence package/gltfpack package/ktx2-native package/ktx2 package/memory package/native-install package/native-run package/native-select package/rules package/texture-check package/zip tooling/blender-path tooling/bridge-runner tooling/check-stream tooling/check-watch tooling/concurrency tooling/container-check tooling/doctor tooling/durations tooling/entry-cache tooling/entry-use tooling/equivalence-tolerance tooling/fair-queue tooling/fixture-binaries tooling/fixture-deps tooling/fixture-key tooling/host-queue tooling/judge-budgets tooling/lock-heartbeat tooling/machine-slots tooling/memory-gate tooling/native-core tooling/native-dist tooling/native-repro tooling/natural-calibration tooling/nested-slots tooling/overlap tooling/phases tooling/process-slots tooling/scheduling tooling/session-threads tooling/slot-busy tooling/wall-clock-lint tooling/work-clock tree-realism-docs
+- `test/` (vitest, 97 files without Blender): cpu-quota judge/container-entry judge/device judge/diff judge/infrastructure judge/integrity-rules judge/judge-image judge/kernel-cache judge/motion-rules judge/natural-measures judge/natural-repetition judge/natural-rules judge/natural-sets-measures judge/natural-sets-rules judge/natural-templates-sets judge/natural-templates judge/onepass judge/reference judge/rules judge/sandbox-args judge/silhouette judge/spec judge/texture-rules judge/untrusted judge/visual-anthropic judge/visual-claude-code judge/visual-eval judge/visual-math judge/visual-stage library-client library-download library-live library-mcp library-refusals library-search library-tolerant mcp-connection mcp-desktop mcp-ground-cover mcp-install mcp-liquids mcp-long-calls mcp-photography mcp-recovery-message mcp-robust mcp-routing-tiers mcp-routing mcp-stdio mcp-tools mcp-weather mcp-workspace package/equivalence package/gltfpack package/ktx2-native package/ktx2 package/memory package/native-install package/native-run package/native-select package/rules package/texture-check package/zip tooling/blender-path tooling/bridge-runner tooling/check-stream tooling/check-watch tooling/concurrency tooling/container-check tooling/doctor tooling/durations tooling/entry-cache tooling/entry-use tooling/equivalence-tolerance tooling/fair-queue tooling/fixture-binaries tooling/fixture-deps tooling/fixture-key tooling/host-queue tooling/judge-budgets tooling/lock-heartbeat tooling/machine-slots tooling/memory-gate tooling/native-core tooling/native-dist tooling/native-repro tooling/natural-calibration tooling/nested-slots tooling/neutral-names tooling/overlap tooling/phases tooling/process-slots tooling/scheduling tooling/session-threads tooling/slot-busy tooling/wall-clock-lint tooling/work-clock tree-realism-docs
 
 - `test/` (vitest, 84 files that start Blender through `useBlenderSlot()`): autosave-crash blender characters-example eroded-terrain-example export-options horizon-views-example host-queue-blender judge/broken judge/characters judge/closeups judge/container judge/delivery judge/equivalence judge/external-references judge/fixtures judge/floating judge/hardening judge/infrastructure-stages judge/integrity judge/isolation judge/kernel-seal judge/motion judge/natural-sets judge/natural judge/old-specs judge/one-process judge/path-policy judge/preview judge/render-profile judge/require-isolation judge/rocks judge/sandbox-mounts judge/sandbox judge/shared-access judge/silhouettes judge/stage-crash judge/stage-isolation judge/textures judge/tree-bark judge/tree-species judge/validator judge/verdict judge/vertex-colours judge/visibility-sampling judge/visual-judge judge/visual-live library-blender library-textures liquid-scenes-example lsystem-example mcp-bridge-extras mcp-e2e mcp-engraving mcp-modeling-kit mcp-polish-2 mcp-recovery mcp-routing-bench mcp-textures meadow-cover-example noise-terrain-example package/package phyllotaxis-example rocks-example scatter-example session-ready session shells-example thread-independence tooling/affected tooling/codemap tooling/guard tooling/mutation-study tooling/natural-calibration-offline tooling/shared-blender tree-batch-speed tree-example tree-mesh-example tree-shape-example tree-skeleton-extras tree-species-example uv/uv-pack weather-scene-example world-scale-example world-scale-mcp
 

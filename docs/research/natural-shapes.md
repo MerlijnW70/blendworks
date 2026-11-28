@@ -751,7 +751,7 @@ These rubric criteria should be used beside the measured rules, never instead of
 
 Two practical changes:
 - **Close-ups.** Natural assets need close-ups at more than one distance to show multi-scale detail. The nine close-ups could take a scale ladder (1×, 4× and 16× magnification) in place of only fixed angles.
-- **Reference masks.** Hirers can pin a reference silhouette mask of a real plant or rock, made from a CC0 scan with `blendworks silhouettes`, for the reference IoU rules that already exist.
+- **Reference masks.** Spec authors can pin a reference silhouette mask of a real plant or rock, made from a CC0 scan with `blendworks silhouettes`, for the reference IoU rules that already exist.
 
 ## 6. Licences
 

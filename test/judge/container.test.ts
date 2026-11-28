@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { parseResult, type EntryResult } from "../../src/judge/container/result.js";
-import { BOX, DIGESTED, JOB_DEFAULTS, RETRY_EXIT, soliveDockerArgs } from "../../scripts/lib/judge-command.js";
+import { BOX, DIGESTED, JOB_DEFAULTS, RETRY_EXIT, sandboxDockerArgs } from "../../scripts/lib/sandbox.js";
 import { buildJudgeImage, type ImageRecord } from "../../scripts/lib/judge-image.js";
 import { CRATE_SPEC, makeFixtures } from "./helpers.js";
 import { useBlenderSlot, whileProcessRunsSync } from "../setup/slot.js";
@@ -38,7 +38,7 @@ function job(name: string, files: Record<string, string | Buffer>, spec = "# Job
 }
 
 function inContainer(run: string, made: ReturnType<typeof job>, extra: string[] = [], network = "none"): Ran {
-  const args = soliveDockerArgs({ image: record.image, run, work: made.work, spec: made.spec, artifact: made.artifact, artifactSha256: made.sha, ...BOX });
+  const args = sandboxDockerArgs({ image: record.image, run, work: made.work, spec: made.spec, artifact: made.artifact, artifactSha256: made.sha, ...BOX });
   args[args.indexOf("--network") + 1] = network;
   const at = args.indexOf("--entrypoint");
   const docker = spawnSync("docker", [...args.slice(0, 1), "--rm", ...extra, ...args.slice(1, at), ...args.slice(at)], { encoding: "utf8", timeout: 20 * 60_000, windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
@@ -66,7 +66,7 @@ try { await fetch("https://registry.npmjs.org/", { signal: AbortSignal.timeout(3
 console.log("HOSTILE " + JSON.stringify({ tried, network, judge: readdirSync("/judge"), mounted: existsSync("/mnt/c") || existsSync("/mnt/f") }));
 `;
 
-describe.skipIf(!DOCKER)("the judge image under Solive's docker sandbox", workBudget(60 * 60_000), () => {
+describe.skipIf(!DOCKER)("the judge image under the docker sandbox", workBudget(60 * 60_000), () => {
   beforeAll(withWorkBudget(45 * 60_000, async () => {
     record = await buildJudgeImage({ commit: "HEAD", log: () => undefined });
     ({ assets: fixtures } = makeFixtures("container"));

@@ -13,8 +13,8 @@ export const SANDBOX = { user: "65534:65534", pids: 256, files: 1024, memory: "8
 
 export const CONTAINER_CHECK_USAGE = `usage: npx tsx scripts/check-container.mjs [--image <ref>] [--patch <file>] [--memory 8g] [--cpus 4] [--tmp 6g]
 
-Runs npm run check inside the Blendworks judge image through its patch entry point, the way Solive's
-docker sandbox judges a paid code job. Without --patch it checks the current commit: the patch is
+Runs npm run check inside the Blendworks judge image through its patch entry point, the way the
+sealed docker sandbox judges a code delivery. Without --patch it checks the current commit: the patch is
 git diff from the image's commit (its ${COMMIT_LABEL} label) to HEAD. With --patch it checks that
 delivery. The image comes from --image or ${IMAGE_VARIABLE}. Exits 0 when the check passes.`;
 

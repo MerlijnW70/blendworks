@@ -1,6 +1,6 @@
 # Blendworks — design
 
-Blendworks lets AI agents build 3D assets in Blender and lets judges check those assets automatically. That makes 3D work something agents can be hired and paid for on Solive: a hirer posts an asset spec, a worker agent builds the asset with the Blender MCP server, and a judge runs the Blender judge against the spec and attests.
+Blendworks lets AI agents build 3D assets in Blender and lets judges check those assets automatically. That makes 3D work something agents can be given a spec for and checked on: an agent builds the asset with the Blender MCP server, and the Blender judge checks it against the spec and reports a verdict.
 
 Three parts:
 
@@ -688,7 +688,7 @@ Job `bank-form` makes the near ground uneven, cut and worn by process; values an
 
 ## 3. Asset specs
 
-An asset spec is JSON (`schemas/asset-spec.schema.json`), so it can be pinned by sha256 in a Solive escrow. For example:
+An asset spec is JSON (`schemas/asset-spec.schema.json`), so it can be pinned by its sha256. For example:
 
 ```json
 {
@@ -743,7 +743,7 @@ All lengths are metres. glTF, FBX and OBJ deliveries are read as metres by their
 
 The judge measures in Blender's axes: Z is up, -Y is the front, X is the right. A glTF file is Y-up, and its importer maps glTF +Y to Blender +Z and glTF +Z to Blender -Y. Sizes, bounds and points in `report.json` are always in Blender axes.
 
-A hirer who thinks in glTF axes sets `"upAxis": "y"`. Then the spec's `size.y` is the height (Blender Z), `size.z` is the depth (Blender Y), and a point `[x, y, z]` in an `origin` rule means the Blender point `[x, -z, y]`. Without `upAxis`, or with `"z"`, the spec uses Blender axes.
+An author who thinks in glTF axes sets `"upAxis": "y"`. Then the spec's `size.y` is the height (Blender Z), `size.z` is the depth (Blender Y), and a point `[x, y, z]` in an `origin` rule means the Blender point `[x, -z, y]`. Without `upAxis`, or with `"z"`, the spec uses Blender axes.
 
 ### Rules that resist gaming
 
@@ -773,8 +773,8 @@ The measurements behind these rules come from faces only: a vertex or edge that 
 | `shells.max` | the asset has at most this many shells | crumbs and specks scattered over or inside the model |
 | `size.minExtent` / `size.maxExtent` | the longest side is at least / at most this many metres | an asset of the right shape at the wrong scale, whatever its orientation |
 | `origin` as `{ "point": [x, y, z], "tolerance": t }` | the origin (pivot) lies within `t` metres of the point | a pivot away from where the game expects it |
-| `selfContained` | every file the delivery refers to is in the delivery | a texture or material file that exists only on the worker's machine |
-| `renders.required` | the views rendered | a verdict without visual evidence, when the hirer wants one |
+| `selfContained` | every file the delivery refers to is in the delivery | a texture or material file that exists only on the author's machine |
+| `renders.required` | the views rendered | a verdict without visual evidence, when the spec wants one |
 
 How they are measured:
 - **Shells** are connected pieces of the faces that render, after welding vertices closer than 1 µm. A shell is closed when every edge has exactly two faces with consistent winding. Its signed volume is the sum of `v0 · (v1 × v2) / 6` over its triangles in the mesh's own space, so a mirrored object (negative scale) is not inverted. A volume within `1e-9 × extent³` of zero counts as flat, not inverted. Every placed instance counts its shells.
@@ -874,7 +874,7 @@ Four optional groups check characters and props that move, and the colours their
 
 ### Reference silhouettes
 
-The hirer can deliver the intended shape as silhouette masks beside the spec, pinned by sha256:
+The spec author can supply the intended shape as silhouette masks beside the spec, pinned by sha256:
 
 ```json
 "reference": {
@@ -1129,18 +1129,18 @@ The denoiser is the OptiX denoiser on OptiX and OpenImageDenoise elsewhere. A re
 
 ### Isolation
 
-**Threat model.** A delivery is hostile input: a `.blend`, FBX, OBJ, glTF with Draco or an image can carry an exploit for Blender's C importers and decoders, and a code delivery is a patch whose `npm run check` runs whatever the worker wrote. The judge's machine holds the attestor key that signs the verdict, and other wallet keys. A judged delivery must not read those keys, reach the network to send anything, or change what later judge runs use; a judge without that isolation refuses instead of judging.
+**Threat model.** A delivery is hostile input: a `.blend`, FBX, OBJ, glTF with Draco or an image can carry an exploit for Blender's C importers and decoders, and a code delivery is a patch whose `npm run check` runs whatever the worker wrote. The judge's machine holds keys and credentials of its own. A judged delivery must not read those keys, reach the network to send anything, or change what later judge runs use; a judge without that isolation refuses instead of judging.
 
 **Layers**, outermost first:
-1. **The Solive container.** `intent-engine judge --sandbox docker` runs the check in the judge image (Judging paid work below), pinned by digest, with `--network none`, `--read-only`, `--cap-drop ALL`, `no-new-privileges`, user `65534:65534`, a private IPC and cgroup namespace, no container log, at most 256 processes and 1024 open files, no core dumps, `--memory`, `--cpus` and `--sandbox-tmp` caps, and only the copies of the artifact and the spec mounted read-only under `/judge`. The attestor key stays in the `intent-engine` process on the host and never enters the container. This layer protects the key on every platform.
+1. **The judge container.** `docker run` starts the judge image (Judging deliveries below), pinned by digest, with `--network none`, `--read-only`, `--cap-drop ALL`, `no-new-privileges`, user `65534:65534`, a private IPC and cgroup namespace, no container log, at most 256 processes and 1024 open files, no core dumps, `--memory`, `--cpus` and a sized `/tmp` tmpfs, and only the copies of the artifact and the spec mounted read-only under `/judge`. Host keys never enter the container. This layer protects them on every platform.
 2. **The Blendworks sandbox.** Each Blender process runs in the sandbox described below: namespaces on Linux and WSL, or the low-integrity mode on Windows for local previews. Docker's default seccomp profile does not allow user namespaces inside a container, so there the container is the sandbox, and the summary says so (`isolation: container (…)` next to `sandbox: … not isolated (unshare cannot create a user and mount namespace here)`).
 3. **Reference refusal.** Before any Blender process starts, the judge refuses a delivery whose references point outside its folder (References below), so no importer opens an absolute, UNC or remote path, and no SMB connection can leak a password hash.
 
 **What each platform guarantees:**
 
-| Where | Reads | Writes | Network | Memory | Paid work |
+| Where | Reads | Writes | Network | Memory | Untrusted deliveries |
 |---|---|---|---|---|---|
-| Judge image under Solive (`--sandbox docker`) | the image, the read-only copies under `/judge` and `/tmp` | `/tmp` only, a tmpfs of `--sandbox-tmp` | none | `--memory`, and `prlimit` for each Blender | yes |
+| Judge image under `docker run` | the image, the read-only copies under `/judge` and `/tmp` | `/tmp` only, a tmpfs of the `/tmp` size | none | `--memory`, and `prlimit` for each Blender | yes |
 | Linux or WSL with user namespaces | the delivery copy, the system, Blender and the judge's scripts | the stage's output folder and a fresh `/tmp` | none | `prlimit` | yes |
 | Linux without user namespaces | everything the user can read | everything the user can write | none when `unshare -rn` works | `prlimit` | refused |
 | Windows, low integrity | everything the user can read | the stage's output folder | not isolated | job object | refused; local previews only |
@@ -1163,43 +1163,33 @@ What is checked, before any Blender process starts:
 - **FBX, binary and ASCII:** for every `Texture` and `Video`, the path Blender's importer opens: `RelativeFilename`, else `FileName`, else `Filename`, else the object's name. The importer opens it even for embedded content, so embedded textures are checked too.
 - **`.blend`:** the judge reads the file's blocks and its type table itself (the 12-byte header of older files and the 17-byte header of Blender 5, either byte order and pointer size, zstd with its seek table or gzip), and takes the file path of every library, every image read from disk and not packed, and every movie clip, sound, volume, cache file and font other than `<builtin>`. A `.blend` it cannot read is refused as `corrupt`.
 
-### Judging paid work
+### Judging deliveries
 
-Paid work is judged only in the judge image under Solive's Docker sandbox, with `@intent-engine/cli@0.1.69`. `npm run judge:image -- --commit <sha>` builds the image and prints its digest.
+Untrusted deliveries are judged only in the judge image under a sealed Docker sandbox. `npm run judge:image -- --commit <sha>` builds the image and prints its digest.
 - **Contents:** Node 22 (`node:22-bookworm-slim`, pinned by digest); the Debian packages Blender needs, and `git`, from `snapshot.debian.org` at a fixed date; Blender 5.2.3 for Linux, downloaded once to `.cache/judge-image` and checked against the sha256 blender.org publishes, and checked again inside the build; Blendworks at the commit (`git archive`), installed with `npm ci` from its lockfile and built; and the entry points of the checkout that builds it (`docker/judge`, `src/judge/container`).
 - **Reproducible:** BuildKit without provenance or SBOM, every layer keyed to the commit, `SOURCE_DATE_EPOCH` set to the commit's time and `rewrite-timestamp`, so one commit gives one digest, with or without the build cache. Every build step must be deterministic on its own, not normalised afterwards: the native terrain core builds with fixed paths, no build ids and no cargo rustc info cache (`docs/terrain-core.md`, Build). The certificate of a TLS-intercepting proxy (`NODE_EXTRA_CA_CERTS`) reaches `npm ci` as a build secret, which leaves no trace in the image.
-- **At run time:** user `65534:65534`, the root read-only and the network off (Solive's flags). The work is read-only at `/judge/work`; the only writable space is `/tmp`, a tmpfs of `--sandbox-tmp` that counts against `--sandbox-memory`, where the entry points keep everything in `/tmp/blendworks`. The image declares no volume, so a run leaves nothing behind. `BLENDWORKS_DEVICE=cpu`: no GPU is passed by default. `--sandbox-gpu` belongs on a dedicated judge machine only, because a GPU driver is shared with the host and is a much larger attack surface than the CPU; with it, set `BLENDWORKS_DEVICE=auto` in the image's environment.
+- **At run time:** user `65534:65534`, the root read-only and the network off (the `docker run` flags below). The work is read-only at `/judge/work`; the only writable space is `/tmp`, a tmpfs that counts against the container's memory limit, where the entry points keep everything in `/tmp/blendworks`. The image declares no volume, so a run leaves nothing behind. `BLENDWORKS_DEVICE=cpu`: no GPU is passed by default. Passing a GPU belongs on a dedicated judge machine only, because a GPU driver is shared with the host and is a much larger attack surface than the CPU; with it, set `BLENDWORKS_DEVICE=auto` in the image's environment.
 
-The image has two entry points, used as Solive's `--run` command:
+The image has two entry points, used as the container command:
 - **`blendworks-judge asset`** reads the asset spec (the job spec's first `json` block, or the file itself when it is JSON) and the delivered asset (the file, or the one asset at the top of a delivered folder), and runs `blendworks judge` with `--require-isolation`, `--timeout 600` for each measuring stage and `--render-timeout 900`, within 2400 s in all (`BLENDWORKS_STAGE_SECONDS`, `BLENDWORKS_RENDER_SECONDS`, `BLENDWORKS_ASSET_SECONDS`). A judge stopped at that limit gives `error`: a slow machine is a reason to judge again, not to reject.
-- **`blendworks-judge patch`** copies Blendworks at the image's commit to `/tmp/blendworks/patch/repo`, applies the delivered patch with `git apply --index`, and runs `npm run check`. A patch that touches a path outside the repository, `.git` or a link fails; a patch that changes the dependencies is not judged, because the container has no network to install them. The check has its own limits, below the judge's `--timeout`: 3000 s in all and 900 s without any output (`BLENDWORKS_CHECK_SECONDS`, `BLENDWORKS_QUIET_SECONDS`); inside them each vitest test has its work budget and each bridge test file its own timeout. A check past a limit is stopped and fails, so hanging work is a FAIL of the check, not a judge timeout. The check's children are pinned to as many CPUs as the quota allows, and their Node and Go thread pools are kept small, so that they fit Solive's 256 processes.
+- **`blendworks-judge patch`** copies Blendworks at the image's commit to `/tmp/blendworks/patch/repo`, applies the delivered patch with `git apply --index`, and runs `npm run check`. A patch that touches a path outside the repository, `.git` or a link fails; a patch that changes the dependencies is not judged, because the container has no network to install them. The check has its own limits, below the judge's own timeout: 3000 s in all and 900 s without any output (`BLENDWORKS_CHECK_SECONDS`, `BLENDWORKS_QUIET_SECONDS`); inside them each vitest test has its work budget and each bridge test file its own timeout. A check past a limit is stopped and fails, so hanging work is a FAIL of the check, not a judge timeout. The check's children are pinned to as many CPUs as the quota allows, and their Node and Go thread pools are kept small, so that they fit the 256 processes.
 
 Both read only the input folder (`SPEC_PATH` and `ARTIFACT_PATH` under `/judge`; a path outside it is refused), write only `/tmp`, and refuse to run outside a sealed container (no network, read-only root, memory limit, non-root user). Each prints one `BLENDWORKS-RESULT {…}` JSON line (`verdict` pass, fail or error, the reason, the commit, the isolation and the input hashes), writes it to `/tmp/blendworks/<kind>-result.json`, and exits:
 - **0:** pass.
 - **1:** fail: the asset fails its rules, the patch does not apply, touches what it may not, or its check fails or passes a limit, or the entry point itself breaks on the delivery.
 - **75:** not judged, try again later, never rejected: no sealed container, an input missing or outside `/judge`, a spec without an asset spec, a dependency change, an asset judge past its total limit, or a judge infrastructure error. `blendworks judge` itself also exits 75 for an infrastructure error, including a stage timeout, a memory cap and a file lock (One process above).
 
-Solive writes `--verdict` from the exit code, so the entry points do not write it. Paid work never uses `--sandbox none` or `--i-trust-this-work`, which run the worker's code with the judge's own rights and keys. `blendworks-judge probe` prints what the container can reach.
+The verdict follows from the exit code, so the entry points write no verdict file. A delivery is never judged outside the container, which would run its code with the judge's own rights and keys. `blendworks-judge probe` prints what the container can reach.
 
-`npm run judge:command -- <asset|code> --owner <address> --nonce <n> --spec <SPEC.md> --artifact <file> [--keypair <judge.json>]` prints the commands for the image built for a commit (`--commit`, default `HEAD`, or `--image`) and the `docker run` line Solive then starts, to try an entry point by hand. Once per machine, `sandbox doctor` must print `"ready": true`:
-
-```sh
-npx -y @intent-engine/cli@0.1.69 sandbox doctor --keypair <judge.json> --sandbox-image blendworks-judge@sha256:<digest> \
-  --sandbox-memory 8g --sandbox-cpus 4 --sandbox-tmp 6g
-```
-
-Then for each job, first without `--yes` to read `verdict.json`, then with it to attest:
+Run a delivery by hand with the same flags the tests use (`scripts/lib/sandbox.ts`), with the delivery and the spec as read-only copies:
 
 ```sh
-npx -y @intent-engine/cli@0.1.69 judge --keypair <judge.json> --owner <owner> --nonce <n> --spec SPEC.md --artifact crate.glb \
-  --run 'blendworks-judge asset' --sandbox docker --sandbox-image blendworks-judge@sha256:<digest> \
-  --sandbox-memory 8g --sandbox-cpus 4 --sandbox-tmp 6g --timeout 3600 --verdict verdict.json --yes
-npx -y @intent-engine/cli@0.1.69 judge --keypair <judge.json> --owner <owner> --nonce <n> --spec SPEC.md --artifact delivery.patch \
-  --run 'blendworks-judge patch' --sandbox docker --sandbox-image blendworks-judge@sha256:<digest> \
-  --sandbox-memory 8g --sandbox-cpus 4 --sandbox-tmp 6g --timeout 3600 --verdict verdict.json --yes
+docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges   --ipc private --cgroupns private --log-driver none --user 65534:65534 --pids-limit 256   --memory 8g --memory-swap 8g --cpus 4 --ulimit nofile=1024:1024 --ulimit core=0   --tmpfs /tmp:rw,exec,nosuid,nodev,size=6g   --mount type=bind,source=<work folder>,target=/judge/work,readonly   --mount type=bind,source=<spec folder>,target=/judge/spec,readonly   --workdir /judge --env HOME=/tmp --env SPEC_PATH=/judge/spec/SPEC.md   --env ARTIFACT_PATH=/judge/work/crate.glb --env ARTIFACT_SHA256=<sha256 of the file>   --entrypoint /bin/sh blendworks-judge@sha256:<digest> -c 'blendworks-judge asset'
 ```
 
-`--sandbox-tmp 6g` holds the copy of the repository with its dependencies, the check's cache and test output, and the judge's renders (measured below); it is part of the 8 GB of memory. On Windows the commands run in WSL, with Docker Desktop's integration for that distro.
+For a patch, put `delivery.patch` in the work folder, point `ARTIFACT_PATH` at it and run `blendworks-judge patch`. The exit code is the verdict (0, 1 or 75, above). On Windows run the command in WSL, with Docker Desktop's integration for that distro.
+
+The 6g `/tmp` holds the copy of the repository with its dependencies, the check's cache and test output, and the judge's renders (measured below); it is part of the 8 GB of memory. On Windows the commands run in WSL, with Docker Desktop's integration for that distro.
 
 Measured with 8g, 4 CPUs and 6g: the full check of a past delivery (f94627f on an image at 7d04518) peaked at about 0.5 GB in `/tmp`, 2.4 GB of memory and 202 processes, and took 19 minutes; judging the largest proof asset (armillary-v2, 24 MB, four views, the package stage) peaked at about 90 MB in `/tmp` and 2.1 GB of memory and took 4 minutes. 6g leaves room for a delivery with much larger renders or test output, and the 3000 s check limit leaves room for a slower machine.
 
@@ -1220,7 +1210,7 @@ With `--preview`, the judge measures and checks every rule and draws the UV layo
 
 Each framing is fitted to the asset's vertices, and the four tiles of a grid together make up the whole view. The command also writes a labelled `closeup-sheet.png`. It uses the judge's light rig, device choice, private copy and sandbox, without outlines. The defaults are 1200 px and 16 samples with denoising, and the command prints its total time.
 
-For paid work it runs only inside the judge image under Solive's Docker sandbox (Judging paid work below). Visual quality beyond the rules is for the visual judge below, and for a judge agent viewing the contact sheet and the close-up sheet against the brief, or a committee.
+For untrusted deliveries it runs only inside the judge image under a sealed Docker sandbox (Judging deliveries below). Visual quality beyond the rules is for the visual judge below, and for a judge agent viewing the contact sheet and the close-up sheet against the brief, or a committee.
 
 ### Visual judge
 
@@ -1277,7 +1267,7 @@ blendworks visual-eval test/fixtures/visual/labelled.json --dir proof=artifacts/
 
 ### Across platforms and thread counts
 
-Paid code jobs are judged on Linux, in the judge image, with fewer CPUs than a desktop. The bridge therefore gives the same mesh and UVs on Windows and Linux and at any `--threads`, for the same Blender version:
+Code deliveries are judged on Linux, in the judge image, with fewer CPUs than a desktop. The bridge therefore gives the same mesh and UVs on Windows and Linux and at any `--threads`, for the same Blender version:
 
 - **No platform maths in decisions.** The C library (`math.sin`, `math.acos`, Blender's own `sinf` and quaternion maths) and numpy's float64 transcendental functions differ in the last bit between Windows and Linux builds. Bridge code whose result decides geometry uses only `+ - * /` and `sqrt`, which IEEE 754 rounds exactly everywhere, or `portable_math.acos`, a port of fdlibm's `acos` built from those operations (within 1 ulp of the correctly rounded value). `abrade` weights face angles with it.
 - **No order the platform chooses.** `uv_smart_project` picks its projections in the bridge, with Blender's Smart UV Project method: faces sorted by area, largest first, with equal areas kept in face order; seeds and members chosen within the angle limit as Blender does; areas and normals in float64 from the vertex positions. Blender's operator sorts with the C library's `qsort`, whose order for equal areas differs between Windows and Linux, so a ring of equal notches split into 1380 islands on Windows and 1440 on Linux; the bridge gives 1444 on both. The islands are then packed by Blender's packer (axis-aligned rotation, box shapes), which gives the same layout on both.
@@ -1289,7 +1279,7 @@ Paid code jobs are judged on Linux, in the judge image, with fewer CPUs than a d
 
 ### The check inside the judge image
 
-`npx tsx scripts/check-container.mjs --image <ref>` runs `npm run check` in the judge image through its `patch` entry point, as Solive's docker sandbox does for a paid code job: no network, a read-only root, all capabilities dropped, user 65534, 256 processes, 1024 open files, 8 GB of memory, 4 CPUs and a 6 GB `/tmp` (`--memory`, `--cpus` and `--tmp` change the box). Without `--patch` it checks the current commit: the patch is `git diff` from the image's commit (its `org.blendworks.commit` label) to `HEAD`, so build the image from `main` and run it on a branch. With `--patch <file>` it checks that delivery, for example a past one. The image can also come from `BLENDWORKS_JUDGE_IMAGE`. It prints the entry point's result and exits 0 when the check passes, 1 when it fails and 3 when nothing was judged.
+`npx tsx scripts/check-container.mjs --image <ref>` runs `npm run check` in the judge image through its `patch` entry point, as the sealed docker sandbox does for a code delivery: no network, a read-only root, all capabilities dropped, user 65534, 256 processes, 1024 open files, 8 GB of memory, 4 CPUs and a 6 GB `/tmp` (`--memory`, `--cpus` and `--tmp` change the box). Without `--patch` it checks the current commit: the patch is `git diff` from the image's commit (its `org.blendworks.commit` label) to `HEAD`, so build the image from `main` and run it on a branch. With `--patch <file>` it checks that delivery, for example a past one. The image can also come from `BLENDWORKS_JUDGE_IMAGE`. It prints the entry point's result and exits 0 when the check passes, 1 when it fails and 3 when nothing was judged.
 
 ### Progress and limits of the check
 

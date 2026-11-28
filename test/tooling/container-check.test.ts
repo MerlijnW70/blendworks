@@ -24,7 +24,7 @@ function resultLine(record: Record<string, unknown>): string {
 }
 
 describe("the container check", () => {
-  it("runs the image's patch entry point in Solive's sealed sandbox", () => {
+  it("runs the image's patch entry point in the sealed sandbox", () => {
     const args = dockerArguments({ image: "blendworks-judge@sha256:abc", work: "/w/work", spec: "/w/spec", patchName: "delivery.patch", patchSha256: "f".repeat(64), box: { memory: "8g", cpus: "4", tmp: "6g" }, name: "check-1" });
     const text = args.join(" ");
     for (const flag of ["--network none", "--read-only", "--cap-drop ALL", "--security-opt no-new-privileges", "--user 65534:65534", "--pids-limit 256", "--memory 8g", "--memory-swap 8g", "--cpus 4", "--ulimit nofile=1024:1024", "--tmpfs /tmp:rw,exec,nosuid,nodev,size=6g"]) expect(text).toContain(flag);

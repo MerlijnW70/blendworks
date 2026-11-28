@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
@@ -42,6 +43,16 @@ for (const file of textFiles) {
   } catch {
     problems.push(`${rel}: not valid UTF-8`);
   }
+}
+
+const FORBIDDEN_NAMES = new RegExp(["sol" + "ive", "intent" + "-engine", "intent" + "Engine", "es" + "crow"].join("|"), "i");
+const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).split(String.fromCharCode(0)).filter((name) => name !== "");
+for (const rel of tracked) {
+  if (!existsSync(join(root, rel)) || !/\.(ts|py|mjs|js|json|md|toml|yml|yaml|txt|rs|sh|html|css)$|(^|\/)(Dockerfile|LICENSE)[^/]*$/.test(rel)) continue;
+  const lines = readFileSync(join(root, rel), "utf8").split("\n");
+  lines.forEach((line, index) => {
+    if (FORBIDDEN_NAMES.test(line)) problems.push(`${rel}:${index + 1}: names a forbidden marketplace term`);
+  });
 }
 
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));

@@ -99,9 +99,9 @@ export function containerText(container: ContainerIsolation): string {
 
 export function hostShortfalls(tools: Tools): string[] {
   if (tools.platform === "win32") {
-    return ["on Windows the judge's own sandbox is at most the low-integrity mode, which limits only writes: reads and the network stay open; judge paid work in the judge container, or pass --no-require-isolation for a local preview"];
+    return ["on Windows the judge's own sandbox is at most the low-integrity mode, which limits only writes: reads and the network stay open; judge deliveries in the judge container, or pass --no-require-isolation for a local preview"];
   }
-  if (tools.platform !== "linux") return [`the judge has no sandbox on ${tools.platform}; judge paid work in the judge container`];
+  if (tools.platform !== "linux") return [`the judge has no sandbox on ${tools.platform}; judge deliveries in the judge container`];
   const missing: string[] = [];
   if (tools.mountNamespace !== true) missing.push("no container and no user, mount and PID namespaces (unshare cannot create them, or a read-only mount could not be confirmed): the host's files are not isolated");
   if (!tools.unshare) missing.push("no network namespace: the network is not isolated");

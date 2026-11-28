@@ -25,7 +25,7 @@ function inside(folder: string, path: string): boolean {
 }
 
 export function inputPath(folder: string, given: string | undefined, label: string): string {
-  if (given === undefined || given === "") throw new EntryError("error", `no ${label} was given; Solive sets it in the container`);
+  if (given === undefined || given === "") throw new EntryError("error", `no ${label} was given; the sandbox sets it in the container`);
   const path = resolve(folder, given);
   if (!existsSync(path)) throw new EntryError("error", `the ${label} ${given} does not exist`);
   const real = realpathSync(path);
