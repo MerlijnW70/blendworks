@@ -16,6 +16,17 @@ Waterside plants zone by how long and how deep the ground lies under water, that
   stay bare (ground_form);
 - mosses on damp, shaded ground near the water: the meadow's own moss, which follows the moisture and shade that the
   water raises there.
+In still water the emergent plants form a belt along the margin, not a fill: the belt of small lakes and ponds is 2 to 20 m
+wide (Wetzel 2001; Ostendorp 1989, reed belts of central European lakes), the open water beyond it stays open even where
+it is shallow enough for reeds, and the belt itself is clonal stands with open leads and channels between them (STANDS,
+about half of it open). How wide it is follows the waterside's succession (Hutchinson 1975, hydrosere): from a narrow
+fringe on young or managed water (succession 0, BELT_RANGE[0] metres) to a belt that fills every reach shallow enough
+(succession 1, the full fill); the default is the geometric centre of the typical width, at DEFAULT_SUCCESSION. A small
+pond has no room for a 6 m belt: at the typical stage emergent plants cover a quarter to three quarters of a pond (Biggs et
+al. 2005, "15 years of pond assessment in Britain"), so the belt also ends where it has reached a share of the way to the
+water's middle, the share that leaves half a round pond open (EMERGENT_COVER) at the default and runs from a fringe at
+succession 0 to the whole water at 1.
+
 Each band is a pair of density responses on the meadow field water_height, rising over SOFT metres at its low end and
 falling over SOFT at its high end, so the bands overlap as real zones do.
 
@@ -23,10 +34,20 @@ The drift line: litter the high water leaves along its mark (dead leaves, twigs,
 0.6 m above the summer water level of small lowland rivers and lakes and within 6 m of the water; 50 to 200 fragments per
 square metre (wrack lines of lowland rivers, Gurnell et al. 2008). Gravel lies where the sediment is gravel (grain from
 2 mm) on the lower bank and the bed."""
+import math
+
 from .meadow_fields import CURRENT_SPAN, STREAM_DEPTH_SPAN, WATER_HEIGHT_SPAN, WATER_REACH_SPAN
 from .sediment import CLASSES, grain_field
 
 SOFT = 0.1
+BELT_RANGE = (1.0, 60.0)
+TYPICAL_BELT = (2.0, 20.0)
+BELT_EDGE = 1.0
+REACH_EDGE = 0.05
+BELT_POPULATIONS = ("reeds",)
+EMERGENT_COVER = 0.5
+DEFAULT_REACH = 1.0 - math.sqrt(1.0 - EMERGENT_COVER)
+DEFAULT_SUCCESSION = round(math.log(math.sqrt(TYPICAL_BELT[0] * TYPICAL_BELT[1]) / BELT_RANGE[0]) / math.log(BELT_RANGE[1] / BELT_RANGE[0]), 4)
 BANK_SLOPE = 60.0
 STANDS = {"scale": 7.0, "octaves": 3, "hurst": 0.6, "threshold": 0.5, "softness": 0.25, "seed": 41}
 TUSSOCKS = {"scale": 2.5, "octaves": 2, "hurst": 0.6, "threshold": 0.4, "softness": 0.3, "seed": 43}
@@ -94,3 +115,27 @@ RIPARIAN = [
      "responses": [GRAVEL, respond("water_height", (height(GRAVEL_TOP), height(GRAVEL_TOP + SOFT)), (1.0, 0.0))]},
 ]
 MEADOW_ABOVE = above(MEADOW_FROM)
+
+
+def belt_width(succession):
+    """Width in metres of the emergent belt out from the water line at a succession stage, 0 to 1."""
+    return BELT_RANGE[0] * (BELT_RANGE[1] / BELT_RANGE[0]) ** succession
+
+
+def belt_reach(succession):
+    """The share of the way from the water line to the middle of the water the belt reaches: DEFAULT_REACH at the
+    default stage, the whole way at 1, a fringe at 0."""
+    return DEFAULT_REACH ** ((1.0 - succession) / (1.0 - DEFAULT_SUCCESSION))
+
+
+def belt_responses(succession):
+    """The density responses that end the belt BELT_EDGE metres beyond its width and a little beyond its reach towards the
+    middle; none past the field's span or the whole way out, as in an overgrown water that fills every shallow reach."""
+    found = []
+    width = belt_width(succession)
+    if width + BELT_EDGE < WATER_REACH_SPAN:
+        found.append(respond("offshore", (width / WATER_REACH_SPAN, (width + BELT_EDGE) / WATER_REACH_SPAN), (1.0, 0.0)))
+    share = belt_reach(succession)
+    if share + REACH_EDGE < 1.0:
+        found.append(respond("offshore_share", (share, share + REACH_EDGE), (1.0, 0.0)))
+    return found

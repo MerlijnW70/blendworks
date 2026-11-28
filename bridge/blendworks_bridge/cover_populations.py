@@ -1,6 +1,6 @@
 """Ground cover populations: merging presets with the caller's kind groups."""
 
-from . import stone_contact
+from . import riparian, stone_contact
 from .commands.scatter import NOISE
 from .cover_kinds import BLADE_KINDS, ELEMENT, KINDS, LITTER_KINDS, element_params
 from .cover_presets import PRESET_POPULATIONS
@@ -139,9 +139,12 @@ def resolved_populations(args):
     if len(entries) > MAX_POPULATIONS:
         raise bad_args(f"at most {MAX_POPULATIONS} populations")
     scale = args["density_scale"]
+    belt = riparian.belt_responses(args.get("succession", riparian.DEFAULT_SUCCESSION))
     populations, skipped = [], []
     for entry in entries:
         population = complete(entry)
+        if population["name"] in riparian.BELT_POPULATIONS:
+            population["responses"] = list(population.get("responses", [])) + belt
         population["density"] *= scale
         masks = list(population.get("distance", []))
         cleared, stones = split_stones(args.get("obstacles") or [])

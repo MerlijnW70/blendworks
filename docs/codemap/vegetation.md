@@ -24,7 +24,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `cover_nodes`: Geometry node group that builds ground cover instances. | fn: named switch + | test: woodland woodland_field
 - `cover_plan`: Ground cover planning: drawing candidates, budgets and populations of placed instances. | fn: Draw candidate_limit + | test: cover_budget cover_contact +4
 - `cover_populations`: Ground cover populations: merging presets with the caller's kind groups. | fn: pair kind_group + | test: cover_seam
-- `cover_presets`: Data table of ground cover presets. | fn: respond waterside | test: grass_light meadow_cover +1
+- `cover_presets`: Data table of ground cover presets. | fn: respond waterside | test: grass_light meadow_cover +2
 - `cover_sampling`: Ground cover sampling: view, candidate points, usable areas and barycentric draws. | fn: View Candidates + | test: cover_budget cover_contact +4
 - `cover_shading`: Ground cover shading: preset materials, instance tint and ground darkening. | fn: preset_material instance_tint + | test: cover_budget cover_contact +4
 - `cover_structure`: Ground cover side of the meadow fields. | fn: wanted settings_of + | test: cover_budget cover_contact +4
@@ -50,7 +50,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `meadow_inputs`: Sun, water and shade on the field grid. | fn: sun_direction water_measures + | test: meadow_cover meadow_fields +1
 - `meadow_paths`: Worn paths as least-time routes. | fn: walking_time PathGrid + | test: meadow_cover meadow_fields
 - `meadow_rules`: Cover responses to the meadow fields. | fn: pair check_responses + | test: grass_light meadow_cover +1
-- `riparian`: Riparian ground: the plant communities, sediment and drift of a waterside, as ground-cover populations. | fn: height reach + | test: riparian_ground
+- `riparian`: Riparian ground: the plant communities, sediment and drift of a waterside, as ground-cover populations. | fn: height reach + | test: riparian_ground open_water
 - `tree_axes`: Tree axes and twigs built from a skeleton. | fn: Axis Twig + | test: tree_batch tree_colonization +14
 - `tree_bark`: Bark mesh: tubes skinned or voxel remeshed with density control. | fn: Built build_tubes + | test: tree_batch tree_colonization +14
 - `tree_canopy`: Tree canopy: writes meshes with materials and reports leaf variation and area. | fn: write_mesh with_materials + | test: tree_batch tree_colonization +14

@@ -3,7 +3,7 @@
 import bpy
 import numpy
 
-from .. import liquid_masks
+from .. import liquid_masks, riparian
 from ..cover_contact import contact_shading, write_contact
 from ..cover_far import NEAR_ATTRIBUTE, write_far
 from ..cover_far_probe import calibrate
@@ -210,6 +210,9 @@ def plan_ground_cover(args, state):
         "far_cover": boolean("Give the target's ground materials, and the materials that continue them such as distant land, the cover's far look wherever the instances draw less than the full cover, so the ground looks covered at every distance.", True),
         "view_only": boolean("Only place elements inside the camera's view.", False),
         "view_margin": number("view_only: margin around the frame, as a share of its size.", 0.0, MAX_VIEW_MARGIN, 0.1),
+        "succession": number(f"Waterside succession, 0 (young or managed water: a narrow reed fringe) to 1 (overgrown: reeds fill every "
+                             f"shallow reach). Default {riparian.DEFAULT_SUCCESSION:g}: a belt of {riparian.belt_width(riparian.DEFAULT_SUCCESSION):.1f} m, "
+                             f"the typical {riparian.TYPICAL_BELT[0]:g} to {riparian.TYPICAL_BELT[1]:g} m of lake and pond littorals.", 0.0, FRACTION),
         "budget": integer("Most instances in all; when the populations would place more, the near distance shrinks (or, without a camera or point, every density) until they fit.", 1, MAX_BUDGET, 1_000_000),
         "seed": integer("Random seed; the same seed, surface and settings give the same cover.", 0, MAX_SEED, 0),
         "wind": boolean("Give every element the wind colours, an RGBA colour attribute named wind: R flutter, G phase, B main bend, A height share.", False),

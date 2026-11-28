@@ -19,8 +19,11 @@ The meadow's structure fields: smooth, seeded fields over the ground that the co
 - grain: the sediment the flow leaves on beds and banks (sediment), as (8 - phi) / 16 on the Wentworth phi scale.
 - current: the local speed of flowing water over the ground (sediment.Flow.local_speed), 0 to 1 m/s; 0 on dry ground
   and in lakes.
-- stream_depth: the depth of flowing water over the ground, 0 to 1 m; 0 on dry ground and in still water, so a lake's
-  reed belt follows its depth alone.
+- stream_depth: the depth of flowing water over the ground, 0 to 1 m; 0 on dry ground and in still water.
+- offshore: how far under-water ground lies out from the water line, 0 at the line to 1 at 20 m; 0 on dry ground. The
+  emergent belt of still water keeps to a width of it (riparian).
+- offshore_share: the same distance as a share of the greatest one in its water body (its half-width): 0 at the water
+  line, 1 at the middle of the water farthest from every shore; 0 on dry ground.
 """
 import json
 import math
@@ -33,7 +36,7 @@ from .meadow_inputs import canopy_shadow, caster_points, footprint, incidence, s
 from .meadow_paths import path_distance, path_network
 from .noise_stack import stack_value
 
-FIELDS = ("moisture", "soil", "disturbance", "shade", "grazing", "water_height", "water_reach", "grain", "current", "stream_depth")
+FIELDS = ("moisture", "soil", "disturbance", "shade", "grazing", "water_height", "water_reach", "grain", "current", "stream_depth", "offshore", "offshore_share")
 CURRENT_SPAN = 1.0
 STREAM_DEPTH_SPAN = 1.0
 WATER_HEIGHT_SPAN = (-1.0, 2.0)
@@ -103,6 +106,8 @@ class Terrain:
         self.steep = numpy.clip(slope_tangent(grid) / STEEP_TANGENT, 0.0, 1.0)
         self.wet, self.water_distance, self.water_above = water_measures(grid, scene)
         self.current = sediment.Flow(scene)
+        self.offshore = offshore_distance(grid, self.wet)
+        self.offshore_share = share_of_body(self.offshore, self.wet)
         casters = caster_points(settings.shade, depsgraph, 0.5 * grid.cell)
         rocks = caster_points(settings.obstacles, depsgraph, 0.5 * grid.cell)
         self.canopy = canopy_shadow(grid, casters, self.sun)
@@ -177,6 +182,8 @@ class Terrain:
             "water_height": numpy.clip((elevation - low) / (high - low), 0.0, 1.0),
             "water_reach": numpy.clip(numpy.where(wet, 0.0, distance) / WATER_REACH_SPAN, 0.0, 1.0),
             "grain": grain_near(self.current, points, elevation, distance),
+            "offshore": numpy.clip(sample(self.offshore) / WATER_REACH_SPAN, 0.0, 1.0),
+            "offshore_share": numpy.clip(sample(self.offshore_share), 0.0, 1.0),
             **stream_fields(self.current, points, elevation),
             "moisture": moisture,
             "soil": numpy.clip(soil, 0.0, 1.0),
@@ -184,6 +191,54 @@ class Terrain:
             "shade": numpy.clip(shade, 0.0, 1.0),
             "grazing": numpy.clip(grazing, 0.0, 1.0),
         }
+
+
+def offshore_distance(grid, wet):
+    """Per cell: the horizontal distance from a wet cell to the nearest dry one (the water line), 0 on dry ground."""
+    from mathutils.kdtree import KDTree
+
+    result = numpy.zeros(grid.shape)
+    if not wet.any() or wet.all():
+        return result
+    padded = numpy.pad(wet, 1, mode="edge")
+    neighbour_dry = ~(padded[:-2, 1:-1] & padded[2:, 1:-1] & padded[1:-1, :-2] & padded[1:-1, 2:])
+    xs, ys = grid.centres()
+    dry = ~wet
+    shore = numpy.column_stack([xs[dry & neighbour_dry], ys[dry & neighbour_dry]]) if (dry & neighbour_dry).any() else numpy.column_stack([xs[dry], ys[dry]])
+    tree = KDTree(len(shore))
+    for index, (x, y) in enumerate(shore.tolist()):
+        tree.insert((x, y, 0.0), index)
+    tree.balance()
+    rows, columns = numpy.nonzero(wet)
+    for row, column in zip(rows.tolist(), columns.tolist()):
+        result[row, column] = tree.find((float(xs[row, column]), float(ys[row, column]), 0.0))[2]
+    return result
+
+
+def share_of_body(offshore, wet):
+    """Each wet cell's distance from the shore over the greatest one in its connected water body (4-neighbour)."""
+    from collections import deque
+
+    result = numpy.zeros(offshore.shape)
+    seen = numpy.zeros(offshore.shape, dtype=bool)
+    rows, columns = offshore.shape
+    for start in zip(*numpy.nonzero(wet)):
+        if seen[start]:
+            continue
+        body, queue = [], deque([start])
+        seen[start] = True
+        while queue:
+            row, column = queue.popleft()
+            body.append((row, column))
+            for near in ((row - 1, column), (row + 1, column), (row, column - 1), (row, column + 1)):
+                if 0 <= near[0] < rows and 0 <= near[1] < columns and wet[near] and not seen[near]:
+                    seen[near] = True
+                    queue.append(near)
+        index = tuple(numpy.array(body).T)
+        greatest = float(offshore[index].max())
+        if greatest > 0.0:
+            result[index] = offshore[index] / greatest
+    return result
 
 
 def stream_fields(current, points, elevation):
