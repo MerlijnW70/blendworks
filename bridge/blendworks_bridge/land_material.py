@@ -1,5 +1,5 @@
 """The ground material of distant land: a copy of the region's own material, so the ground continues at the border with
-the same texture, whose fine detail the renderer averages over each pixel's footprint as the land recedes. Away from the
+the same texture and the same far cover layer (cover_far_shading), whose fine detail the renderer averages over each pixel's footprint as the land recedes. Away from the
 border it gains what only shows at landscape scale: broad variation of tone, rock on steep slopes and still water."""
 import math
 
@@ -20,6 +20,8 @@ FIELD_WAVELENGTH = 260.0
 ROCK_FROM = math.radians(28.0)
 ROCK_FULL = math.radians(42.0)
 SURFACE_NODE = "dl_surface"
+BASE_NODE = "dl_base"
+SOURCE_PROPERTY = "blendworks_continues"
 WATER_MIX = "dl_water_mix"
 
 
@@ -52,6 +54,7 @@ def ground_material(name, source, rock_color, variation):
             material = None
         else:
             copied = True
+            material[SOURCE_PROPERTY] = source.name
     if material is None:
         material = bpy.data.materials.new(name)
         tree = material.node_tree
@@ -63,7 +66,10 @@ def ground_material(name, source, rock_color, variation):
         tree.links.new(principled.outputs[0], output.inputs["Surface"])
     principled.name = SURFACE_NODE
     graph = Graph(material.node_tree)
-    base = graph.source_of(principled.inputs["Base Color"])
+    marker = graph.node("NodeReroute")
+    marker.name = BASE_NODE
+    graph.set(marker.inputs[0], graph.source_of(principled.inputs["Base Color"]))
+    base = marker.outputs[0]
     far = attribute(graph, FAR_ATTRIBUTE)
     geometry = graph.node("ShaderNodeNewGeometry")
     broad = graph.noise(geometry.outputs["Position"], 1.0 / BROAD_WAVELENGTH, detail=3.0).outputs["Fac"]

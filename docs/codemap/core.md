@@ -33,7 +33,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `limit_base`: The named limit type: a number that knows its name, unit, kind of reason and reason. | fn: FloatLimit IntLimit + | test: world_scale
 - `limits`: Every limit a tool schema uses, each with the reason for its value. | fn: parse_cgroup_limit physical_memory + | test: autosave cover_review +5
 - `limits_fluvial`: Limits of the fluvial terrain tool. | test: fluvial_terrain
-- `limits_land`: Limits of the distant land, forest, impostor and valley mist tools. | test: distant_land
+- `limits_land`: Limits of the distant land, forest, impostor and valley mist tools. | test: distant_land horizon_seam
 - `limits_meadow`: Limits of the meadow fields. | test: meadow_cover
 - `limits_parts`: Named limits of the shape, terrain, tree, scatter and liquid tools (commands a to l). | test: world_scale
 - `limits_parts_more`: Named limits of the material, mesh, render, rig and weather tools (commands m to z). | test: world_scale

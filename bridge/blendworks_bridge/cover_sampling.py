@@ -6,6 +6,7 @@ import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from .cover_lod import far_fade
 from .scatter_surface import DEGENERATE_AREA
 
 CLUMP_REACH = 4.0
@@ -30,9 +31,7 @@ class View:
             return numpy.full(len(distances), factor)
         reach = factor * self.near
         values = numpy.minimum(1.0, (reach / numpy.maximum(distances, 1e-9)) ** 2)
-        if self.far is not None:
-            values = numpy.where(distances > self.far, 0.0, values)
-        return values
+        return values * far_fade(distances, self.far)
 
 
 class Candidates:

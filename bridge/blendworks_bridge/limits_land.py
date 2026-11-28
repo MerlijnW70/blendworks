@@ -31,6 +31,10 @@ MAX_LAND_MEMORY = limit("land_memory", MAX_LAND_TRIANGLES.plain() * LAND_TRIANGL
 BORDER_TOLERANCE = limit("land_border_tolerance", 0.01, "m", PHYSICAL,
                          "Border heights of distant land are taken from the region's own surface; 1 cm covers the ray "
                          "casts a millimetre inside the border on slopes up to 85 degrees.")
+SLOPE_TOLERANCE = limit("land_slope_tolerance", 0.05, "", PHYSICAL,
+                        "Largest change of the outward slope (rise over run) across the border of distant land, over "
+                        "one region vertex spacing each side: a 3 degree kink, under what the eye reads as an edge in "
+                        "shaded ground.")
 MAX_RANGE_HEIGHT = limit("range_height", 6_000.0, "m", PHYSICAL,
                          "Mountain ranges rise at most about 6 km above the land at their feet (the Himalaya above "
                          "the Ganges plain).")

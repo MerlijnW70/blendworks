@@ -4,7 +4,7 @@ heightfields, fluvial terrain, erosion, noise, land and distant land, liquid_*, 
 
 One line per module: its docstring, its first public names (`fn`, `+` means more), the commands it registers (`cmd`) and its tests (`test`). Bridge tests are `bridge/tests/test_<name>.py`; vitest ones are `test/<name>.test.ts`. A module with no `test` is covered only by the core tests (smoke, describe, crate, scene).
 
-### bridge/blendworks_bridge/ (63)
+### bridge/blendworks_bridge/ (64)
 
 - `abrasion`: Abrasion maths: refines a mesh and splits its faces into a worn, rounded pattern. | fn: mesh_triangles edge_table + | test: rock_shape rocks-example
 - `bank_form`: River banks shaped by their bends: cut banks and point bars, slumps, stage steps and undercut lips. | fn: curvature bend_intensity + | test: bank_form
@@ -20,11 +20,12 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `fracturing`: Fracture maths: random directions and cuts of a convex solid into pieces. | fn: random_direction binary_pieces + | test: rocks-example
 - `fragments`: Fragments of a fractured or chipped solid: materials, slots and the solid read from an object. | fn: fresh_material plan_fresh_material + | test: rock_integration rocks-example
 - `heightgrid`: Height grid tiles and tile sets for terrain. | fn: grid_resolution Tile + | test: eroded-terrain-example
-- `land_border`: How distant land meets the region: at each border point the land takes the region's height and outward slope, and the | fn: fade smooth_periodic + | test: landscape_air
+- `land_border`: How distant land meets the region: at each border point the land takes the region's height and outward slope, and the | fn: fade ramp + | test: landscape_air
 - `land_field`: The height field of distant land: octaves of gradient noise whose amplitudes are calibrated until the land measures as | fn: noise_moments smoothstep + | test: landscape_air
 - `land_material`: The ground material of distant land: a copy of the region's own material, so the ground continues at the border with | fn: principled_of attribute + | test: landscape_air
 - `land_region`: What distant land needs to know about the region it surrounds: its rectangle, its heights on a grid and along its | fn: evaluated_triangles Surface + | test: landscape_air
 - `land_rings`: The ring mesh of distant land: closed rectangular loops around the region at growing offsets, joined loop to loop by | fn: Rect ring_loops + | test: landscape_air
+- `land_seam`: The seam where distant land meets the region: along the border the land shades with the region's own smooth normals, | fn: vertex_normals region_normals + | test: landscape_air
 - `land_stats`: Statistics of a height grid that describe the character of land: relief, slopes, the variance in each octave band of | fn: plane_residual band_wavelengths + | test: distant_land
 - `liquid_bodies`: Liquid bodies: basins, fetch, levels and local bottoms. | fn: default_cell fetch_along + | test: liquid_bodies
 - `liquid_cavity`: The cavity of a container that liquid fills, as voxels and inner faces. | fn: container_arrays welded + | test: liquid_bodies liquid_fill +3

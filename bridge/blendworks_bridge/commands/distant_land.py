@@ -14,11 +14,12 @@ from ..land_field import STYLES, LandField, earth_drop, smoothstep
 from ..camera_reach import raise_all
 from ..land_region import Region, region_material, uv_affine
 from ..land_rings import Rect, RingMesh, estimate_triangles
+from ..land_seam import seam_normals, slope_error
 from ..liquid_world import write_point_attribute
 from ..limits import FRACTION, MAX_COORDINATE, MAX_LENGTH, MAX_SEED
 from ..limits_land import (BORDER_TOLERANCE, DEFAULT_LAND_TRIANGLES, EARTH_RADIUS, LAND_TRIANGLE_BYTES, LEAST_LAND_DETAIL,
                            LEAST_BEHIND, LEAST_LAND_DISTANCE, LEAST_PLANET_RADIUS, MAX_BEHIND, MAX_LAND_DETAIL, MAX_LAND_TRIANGLES,
-                           MAX_PLANET_RADIUS, MAX_RANGE_HEIGHT)
+                           MAX_PLANET_RADIUS, MAX_RANGE_HEIGHT, SLOPE_TOLERANCE)
 from ..registry import command
 from ..schema import CREATES, EXISTS, boolean, color, integer, names, number, obj, point2, ref, string
 from ..util import get_object, link_object, require_free_name, rounded
@@ -211,15 +212,23 @@ class LandSurface:
         inner, _ = self.region.surface_heights(border - normals * step)
         inner = numpy.where(numpy.isnan(inner), top, inner)
         outer, _ = self.synthesized(border + normals * step, spacing)
+
+        def land_height(xy):
+            return self.synthesized(xy, spacing)[0] + correction.apply(xy)[0]
+
         slope_gap = (top - inner) / step - (outer - synthesized_border) / step
-        correction = BorderCorrection(self.rect, border, top - synthesized_border, slope_gap, wet.astype(float), reaches, smooth_length)
+        correction = BorderCorrection(self.rect, border, top - synthesized_border, slope_gap, wet.astype(float), reaches, smooth_length, step)
+        correction.match(slope_error(border, normals, top, inner, step, land_height), step)
         z, water = self.synthesized(rings.xy, rings.spacing)
         added, border_water = correction.apply(rings.xy)
         z = z + added
         water = numpy.maximum(water, border_water)
         z[: rings.border_count] = top
         water[: rings.border_count] = wet
-        return z, water, correction.describe()
+        jump = numpy.abs(slope_error(border, normals, top, inner, step, land_height))
+        report = dict(correction.describe(), slope_step=round(step, 4), slope_jump_max=round(float(jump.max()), 5),
+                      slope_jump_median=round(float(numpy.median(jump)), 5), slope_tolerance=SLOPE_TOLERANCE.plain())
+        return z, water, report
 
 
 def outward_normals(rect, xy):
@@ -244,6 +253,7 @@ def build_object(ctx, args, region, rings, z, water, fine_reach):
     mesh.polygons.foreach_set("use_smooth", numpy.ones(len(faces), dtype=bool))
     mesh.update(calc_edges=True)
     canonical_edges(mesh)
+    seam_normals(mesh, region, rings.xy[: rings.border_count])
     affine = uv_affine(region.objects[0])
     uv_points = rings.xy if affine is None else numpy.column_stack([rings.xy, numpy.ones(len(rings.xy))]) @ affine
     layer = mesh.uv_layers.new(name="UVMap")

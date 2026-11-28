@@ -5,6 +5,7 @@ import math
 import numpy
 from mathutils import Vector
 
+from .cover_lod import density_for_cover, drawn_share
 from .cover_masks import expensive_masks, population_masks, view_mask
 from .cover_sampling import clumped_candidates, expected_count, uniform_candidates
 from .meadow_rules import has_effect, instance_shares, ladder_pick, uses_fields
@@ -59,7 +60,7 @@ def density_share(population, context):
     return context["fields"].triangle_bound(population)
 
 
-def draw_population(surface, tree, population, index, view, factor, seed, context, share):
+def draw_population(surface, tree, population, index, view, factor, seed, context, share, footprint):
     rng = numpy.random.default_rng([seed, index, 0x6C0E7])
     if "clumping" in population:
         candidates = clumped_candidates(surface, tree, rng, population["density"], population["clumping"], view, factor)
@@ -74,6 +75,9 @@ def draw_population(surface, tree, population, index, view, factor, seed, contex
     masks = population_masks(surface, population, candidates, context)
     if context["view_only"]:
         masks *= numpy.max([view_mask(candidates.points, camera, context["scene"], context["view_margin"]) for camera in context["cameras"]], axis=0)
+    if context.get("edges") is not None and context["edges"].active:
+        overlap = population["density"] * footprint * drawn_share(population, view.falloff(distances, factor)) / context["edges"].sines(candidates.points)
+        masks *= density_for_cover(context["edges"].at(candidates.points, candidates.triangle, candidates.weights, factor), overlap)
     masks = numpy.where(uniforms * candidates.bound < view.falloff(distances, factor) * masks, masks, 0.0)
     masks = expensive_masks(population, candidates.points, context, masks)
     keep = numpy.nonzero(masks > 0.0)[0]
@@ -239,10 +243,18 @@ def population_report(population, draw, placed, view, factor, surface_area):
     return report
 
 
+def mean_footprint(population, elements):
+    """Mean ground area one element hides: its footprint times the mean square of its scale."""
+    low, high = population["scale_range"]
+    return float(numpy.mean(elements.footprint)) * (low * low + low * high + high * high) / 3.0
+
+
 def plan_cover(surface, tree, populations, view, budget, seed, context, elements):
     shares = [density_share(population, context) for population in populations]
     start = drawing_factor(surface, populations, view, budget, shares)
-    draws = [draw_population(surface, tree, population, index, view, start, seed, context, share) for index, (population, share) in enumerate(zip(populations, shares))]
+    footprints = [mean_footprint(population, elements[population["name"]]) for population in populations]
+    draws = [draw_population(surface, tree, population, index, view, start, seed, context, share, footprint)
+             for index, (population, share, footprint) in enumerate(zip(populations, shares, footprints))]
     factor = budget_factor(draws, view, start, budget)
     placed = [place_population(surface, tree, draw, population, index, view, factor, seed, elements[population["name"]], context) for index, (draw, population) in enumerate(zip(draws, populations))]
     reports = [population_report(population, draw, item, view, factor, surface.area) for population, draw, item in zip(populations, draws, placed)]

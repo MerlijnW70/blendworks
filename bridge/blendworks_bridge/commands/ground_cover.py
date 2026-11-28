@@ -5,8 +5,12 @@ import numpy
 
 from .. import liquid_masks
 from ..cover_contact import contact_shading, write_contact
+from ..cover_far import NEAR_ATTRIBUTE, write_far
+from ..cover_far_probe import calibrate
+from ..cover_far_shading import far_shading, set_colour
+from ..cover_lod import EdgeFade
 from ..cover_kinds import ELEMENT, FORMS, KINDS, MAX_ELEMENT_TRIANGLES, element_budget, element_params, make_element, material_names, require_free_materials
-from ..cover_masks import camera_object
+from ..cover_masks import camera_object, view_mask
 from ..cover_nodes import points_object, realized_vertices
 from ..cover_plan import plan_cover
 from ..cover_populations import KIND_POPULATION, MAX_POPULATIONS, POPULATION, kind_group, merged, resolved_populations
@@ -16,7 +20,7 @@ from ..cover_shading import CONTACT_DEFAULT
 from ..cover_structure import PROPERTIES as STRUCTURE_PROPERTIES, Structure, wanted
 from ..meadow_rules import has_effect, ladder_params
 from ..errors import bad_args
-from ..limits import (BASE_NAME_LENGTH, MAX_CONTACT_DARKENING, MAX_COVER_INSTANCES, MAX_DENSITY_SCALE, MAX_MESH_VERTICES,
+from ..limits import (BASE_NAME_LENGTH, FRACTION, MAX_CONTACT_DARKENING, MAX_COVER_INSTANCES, MAX_DENSITY_SCALE, MAX_MESH_VERTICES,
                       MAX_SEED, MAX_VIEW_CAMERAS, MAX_VIEW_MARGIN)
 from ..registry import command
 from ..scatter_surface import read_surface
@@ -108,6 +112,28 @@ def build_elements(ctx, population, holder, prefix, seed, wind, cache):
     return collection, ElementSet(population["variants"], len(forms) == 2, objects, meshes)
 
 
+def far_layer(target, surface, populations, placed, view, factor, context, args, elements):
+    """The cover's far look on the ground: the attribute, the layer in the materials and, with a camera, the probe
+    calibration of the far colour under the scene's light."""
+    if not args["far_cover"]:
+        return None
+    look, direction = write_far(target, surface, populations, placed, view, factor, context["edges"], context)
+    changed, skipped = far_shading(target, look, NEAR_ATTRIBUTE)
+    report = dict(look, attribute=NEAR_ATTRIBUTE, materials=changed, unchanged=skipped, edge_fade=context["edges"].describe())
+    if direction is not None and changed:
+        cover = (populations, elements, args["contact_attribute"], args["seed"])
+        colour, report["calibration"] = calibrate(context["scene"], target, direction, cover, NEAR_ATTRIBUTE,
+                                                  lambda value: set_colour(changed, value), look["colour"])
+        report["colour"] = [round(float(v), 5) for v in colour]
+    return report
+
+
+def edge_fade(surface, view, args, cameras, scene):
+    """The fade towards the target's open edges; only cover seen by cameras fades, each judged by the cameras that see it."""
+    sights = [lambda points, camera=camera: view_mask(points, camera, scene, args["view_margin"]) for camera in cameras]
+    return EdgeFade(surface, view, args["edge_fade"] if cameras else 0.0, sights)
+
+
 def view_of(args):
     given = [key for key in ("camera", "cameras", "point") if key in args]
     if len(given) > 1:
@@ -179,7 +205,9 @@ def plan_ground_cover(args, state):
         "cameras": ref(names("Several cameras: the falloff counts from the nearest, and view_only keeps what any of them sees.", 1, MAX_VIEW_CAMERAS), "object", EXISTS),
         "point": point3("Centre of the density falloff instead of a camera."),
         "near": length("Full density up to this distance from the camera or point; beyond it the density falls as (near / distance)^2, so each screen area keeps about the same count.", 12.0),
-        "far": length("No elements beyond this distance from the camera or point."),
+        "far": length("No elements beyond this distance from the camera or point; the density fades out from three quarters of it."),
+        "edge_fade": number("Thin the cover to nothing towards the target's open edges over a band this share of the distance beyond near from the camera, so it never ends at a hard edge where it already thins with distance; 0, or no camera, keeps full density up to the edges.", 0.0, FRACTION, 1.0),
+        "far_cover": boolean("Give the target's ground materials, and the materials that continue them such as distant land, the cover's far look wherever the instances draw less than the full cover, so the ground looks covered at every distance.", True),
         "view_only": boolean("Only place elements inside the camera's view.", False),
         "view_margin": number("view_only: margin around the frame, as a share of its size.", 0.0, MAX_VIEW_MARGIN, 0.1),
         "budget": integer("Most instances in all; when the populations would place more, the near distance shrinks (or, without a camera or point, every density) until they fit.", 1, MAX_BUDGET, 1_000_000),
@@ -218,7 +246,7 @@ def ground_cover(ctx, args):
             raise bad_args("every population was skipped: shore populations need water from liquid_body or liquid_fill")
     structure = Structure(args, target, surface, populations, depsgraph, ctx.scene) if wanted(args, populations) else None
     context = {"liquid": liquid, "depsgraph": depsgraph, "obstacles": {}, "attributes": attributes_needed(target, depsgraph, populations), "cameras": cameras, "view_only": args["view_only"], "view_margin": args["view_margin"], "scene": ctx.scene,
-               "fields": structure.sampler if structure else None, "drifts": structure.drifts if structure else None}
+               "edges": edge_fade(surface, view, args, cameras, ctx.scene), "fields": structure.sampler if structure else None, "drifts": structure.drifts if structure else None}
     holder = element_holder(ctx, args["name"])
     cache, elements = {}, {}
     for population in populations:
@@ -241,10 +269,11 @@ def ground_cover(ctx, args):
     evaluated_count = len(target.evaluated_get(depsgraph).data.vertices)
     values = write_contact(target, surface, placed, args["contact_attribute"], evaluated_count)
     darkened, unchanged = contact_shading(target, args["contact_attribute"], args["darken"]) if values is not None and args["darken"] > 0.0 else ([], [])
-    structure_report = structure.finish(target, depsgraph) if structure else None
-    ctx.view_layer.update()
     if any(item.cards.any() for item in placed):
         ctx.scene.cycles.transparent_max_bounces = max(ctx.scene.cycles.transparent_max_bounces, CARD_BOUNCES)
+    far = far_layer(target, surface, populations, placed, view, factor, context, args, elements) if values is not None else None
+    structure_report = structure.finish(target, depsgraph) if structure else None
+    ctx.view_layer.update()
     total = sum(len(item) for item in placed)
     result = {
         "name": parent.name,
@@ -261,6 +290,8 @@ def ground_cover(ctx, args):
         result["falloff"] = {"centres": [vec(origin) for origin in view.origins], "near": round(factor * view.near, 6), "asked_near": view.near, "far": view.far}
     if skipped:
         result["skipped"] = skipped
+    if far is not None:
+        result["far"] = far
     if structure_report is not None:
         result["structure"] = structure_report
     if values is None:

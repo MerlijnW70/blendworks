@@ -85,7 +85,8 @@ def test_dense_cover_writes_a_contact_attribute_that_darkens_the_ground_material
     nodes = material.node_tree.nodes
     mix = nodes["gc_contact_mix"]
     principled = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
-    assert principled.inputs["Base Color"].links[0].from_node == mix
+    far = principled.inputs["Base Color"].links[0].from_node
+    assert far.name == "gc_far_mix" and any(link.from_node == mix for socket in far.inputs for link in socket.links)
     assert nodes["gc_contact_attribute"].attribute_name == "cover_density"
     assert abs(nodes["gc_contact_strength"].inputs[1].default_value - 0.2) < 1e-6
     count = len(nodes)
