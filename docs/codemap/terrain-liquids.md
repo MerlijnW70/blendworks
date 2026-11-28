@@ -1,10 +1,10 @@
 # Code map: Terrain, rock and liquids
 
-heightfields, fluvial terrain, erosion, noise, land and distant land, liquid_*, stones and rock (shape, lithology, weathering, relief), fracture, chip, abrade. Part of [the code map index](../CODEMAP.md).
+heightfields, fluvial terrain, erosion, noise, land and distant land, liquid_*, stones and rock (shape, lithology, weathering, relief), fracture, chip, abrade, sediment. Part of [the code map index](../CODEMAP.md).
 
 One line per module: its docstring, its first public names (`fn`, `+` means more), the commands it registers (`cmd`) and its tests (`test`). Bridge tests are `bridge/tests/test_<name>.py`; vitest ones are `test/<name>.test.ts`. A module with no `test` is covered only by the core tests (smoke, describe, crate, scene).
 
-### bridge/blendworks_bridge/ (64)
+### bridge/blendworks_bridge/ (66)
 
 - `abrasion`: Abrasion maths: refines a mesh and splits its faces into a worn, rounded pattern. | fn: mesh_triangles edge_table + | test: rock_shape rocks-example
 - `bank_form`: River banks shaped by their bends: cut banks and point bars, slumps, stage steps and undercut lips. | fn: curvature bend_intensity + | test: bank_form
@@ -53,6 +53,8 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `rock_relief`: Surface relief of rock: true displacement near the camera, bump beyond, within a triangle budget. | fn: near_share finish + | test: rock_relief rock_integration
 - `rock_shape`: Shape statistics of stones and the three transport histories; sources in docs/research/rock-realism.md. | fn: history_of target_roundness + | test: rock_shape
 - `rock_weathering`: Weathering of a rock surface: a rind, lichen, moss, worn edges and the marks of water; docs/research/rock-realism.md. | fn: attribute facing_up + | test: rock_integration rock_material +2
+- `sediment`: Sediment on banks and beds, sorted by the flow. | fn: mobile_grain grain_field + | test: riparian_ground
+- `stone_contact`: Stones in the ground, not on it: the ground heaps a collar against a sunk stone, water scours ahead of it and leaves | fn: smoothstep collar_offset + | test: riparian_ground
 - `stone_plan`: Stone placement plan: size bands, spacing and matrices. | fn: clark_evans normal_cdf + | test: shore_stones
 - `stone_shape`: Shapes of stones by how far water has moved them (rock_shape holds the measures, classes and sources). | fn: mesh_arrays volume + | test: rock_shape shore_stones
 - `terrain`: Terrain tile mesh: grid points, heights, rim and unfold. | fn: grid_points surface_heights + | test: terrain_kernels terrain_loader +6

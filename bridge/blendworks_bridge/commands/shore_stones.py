@@ -3,7 +3,7 @@
 import bpy
 import numpy
 
-from .. import liquid_grid, liquid_masks, liquid_world, stone_plan, stone_shape
+from .. import liquid_grid, liquid_masks, liquid_world, sediment, stone_contact, stone_plan, stone_shape
 from ..copies import realized_copy
 from ..errors import bad_args
 from ..kit_limits import MAX_INSTANCES
@@ -59,7 +59,9 @@ def stone_material(ctx, name, given):
         "size_distribution": string("lognormal (grain sizes of gravel, Krumbein 1936: the range spans four standard deviations of the log) or power (many small, few large).", list(DISTRIBUTIONS_HERE), "lognormal"),
         "size_exponent": number("power: the exponent of the size distribution.", -POWER_EXPONENT, 0.0, -2.0),
         "sorting": number("How alike the stones of a group are in size: the share of the variance of log size that is between groups (0 mixes sizes freely, 1 makes a group uniform).", 0.0, FRACTION, 0.5),
-        "burial": pair("Share of a stone's height sunk in the ground, drawn between these.", 0.0, FRACTION, [0.15, 0.5]),
+        "burial": pair("Share of a stone's height sunk in the ground, drawn evenly between these. Default 0.2 to 0.85: stones of "
+                       "streams and shores are 0-25 to over 75 % embedded (the embeddedness classes of Platts, Megahan and Minshall "
+                       "1983), so some show only their top.", 0.0, FRACTION, [0.2, 0.85]),
         "tilt": number("Largest lean of a stone from the lie of the ground, in degrees.", 0.0, QUARTER_TURN, 12.0),
         "settle": number("How far a stone follows the slope: 0 stands upright, 1 lies on the ground's normal.", 0.0, FRACTION, 0.7),
         "worked_distance": length("Height above the water line over which waves still rework stones; the share of worked stones falls as exp(-height / this).", 0.8),
@@ -125,11 +127,28 @@ def shore_stones(ctx, args):
             if mesh.users == 0:
                 bpy.data.meshes.remove(mesh)
     ctx.view_layer.update()
+    embedded = embed(ctx, target, layout, objects, material, depsgraph)
     result = report(layout, picks, variants, rounds, objects, args)
+    result["embedded"] = embedded
     result["shapes"] = [{key: (round(value, 4) if isinstance(value, float) else value) for key, value in shape.items() if key != "axes"} for shape in histories]
     if args["shore_wet"] > 0.0:
         result["wet"] = liquid_world.wet_shores(ctx, args["shore_wet"], [item.name for item in objects])
     return result
+
+
+def embed(ctx, target, layout, objects, material, depsgraph):
+    """Sink the stones into the ground: collars, scour hollows and sand tails in the target round them, their contact
+    height on the stones and the soil and moss stain in their material (stone_contact)."""
+    flow = sediment.Flow(ctx.scene)
+    wet = layout["dry"] < 0.0
+    directions = numpy.where(wet[:, None], flow.direction(layout["points"]), 0.0)
+    radii = 0.5 * stone_plan.FOOTPRINT * layout["sizes"]
+    moved = stone_contact.deform_ground(target, layout["points"], radii, directions, depsgraph)
+    ctx.view_layer.update()
+    ground = liquid_grid.Ground([target], ctx.depsgraph())
+    stone_contact.mark_contact(objects, ground)
+    stained = stone_contact.stain_material(bpy.data.materials[material])
+    return {"ground_vertices_moved": moved, "stained": stained, "in_water": int(wet.sum())}
 
 
 def numpy_matrix(rows):

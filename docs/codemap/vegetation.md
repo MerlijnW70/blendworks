@@ -1,10 +1,10 @@
 # Code map: Vegetation and ground cover
 
-tree_*, trees, woodland*, meadow_*, lsystem*, cover_*, ground_cover, forest_*, distant_forest, impostors, leaf_optics. Part of [the code map index](../CODEMAP.md).
+tree_*, trees, woodland*, meadow_*, lsystem*, cover_*, ground_cover, forest_*, distant_forest, impostors, leaf_optics, riparian. Part of [the code map index](../CODEMAP.md).
 
 One line per module: its docstring, its first public names (`fn`, `+` means more), the commands it registers (`cmd`) and its tests (`test`). Bridge tests are `bridge/tests/test_<name>.py`; vitest ones are `test/<name>.test.ts`. A module with no `test` is covered only by the core tests (smoke, describe, crate, scene).
 
-### bridge/blendworks_bridge/ (82)
+### bridge/blendworks_bridge/ (83)
 
 - `cover_blades`: Grass blade geometry for ground cover: triangles, widths, shapes and clumps. | fn: blade_triangles blade_plan + | test: grass_light
 - `cover_contact`: Ground contact shading for ground cover: triangle coverage and contact values. | fn: triangle_coverage vertex_values + | test: cover_contact
@@ -24,7 +24,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `cover_nodes`: Geometry node group that builds ground cover instances. | fn: named switch + | test: woodland woodland_field
 - `cover_plan`: Ground cover planning: drawing candidates, budgets and populations of placed instances. | fn: Draw candidate_limit + | test: cover_budget cover_contact +4
 - `cover_populations`: Ground cover populations: merging presets with the caller's kind groups. | fn: pair kind_group + | test: cover_seam
-- `cover_presets`: Data table of ground cover presets. | fn: respond | test: grass_light meadow_cover
+- `cover_presets`: Data table of ground cover presets. | fn: respond waterside | test: grass_light meadow_cover +1
 - `cover_sampling`: Ground cover sampling: view, candidate points, usable areas and barycentric draws. | fn: View Candidates + | test: cover_budget cover_contact +4
 - `cover_shading`: Ground cover shading: preset materials, instance tint and ground darkening. | fn: preset_material instance_tint + | test: cover_budget cover_contact +4
 - `cover_structure`: Ground cover side of the meadow fields. | fn: wanted settings_of + | test: cover_budget cover_contact +4
@@ -33,7 +33,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `forest_grove`: Calibration of impostor brightness in a grove: a small stand of trees on a ground, seen from the camera's direction | fn: Grove compare | test: distant_forest
 - `forest_inplace`: Calibration of impostor brightness in the scene itself. The trees nearest beyond the switch are rendered from the | fn: render InScene + | test: distant_forest
 - `forest_place`: Where distant forest grows, and how each tree is drawn. The land's vertices get a forest share from rules (slope, | fn: vertex_areas patch_noise + | test: distant_forest woodland_field
-- `ground_form`: Worn hillslopes on a heightfield grid: slope failures, rills along the flow, and tussock hummocks. | fn: edge_fade slope_of + | test: bank_form ground_relief
+- `ground_form`: Worn hillslopes on a heightfield grid: slope failures, rills along the flow, and tussock hummocks. | fn: edge_fade slope_of + | test: bank_form ground_relief +1
 - `ground_level`: The low ground around the camera, where ground fog lies. | fn: low_ground | test: ground_cover ground_export +1
 - `ground_relief`: Near-camera micro-relief of formed ground: centimetre relief displaced by Cycles adaptive subdivision, bump beyond. | fn: terrain_objects patch_floor + | test: ground_relief bank_form
 - `impostors`: Octahedral impostors of trees. A tree is drawn into an atlas of frames x frames views over the upper hemisphere, laid out | fn: decode encode + | test: distant_forest
@@ -49,7 +49,8 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `meadow_grid`: Height grid and terrain measures for meadow fields. | fn: Grid filled + | test: meadow_cover meadow_fields +1
 - `meadow_inputs`: Sun, water and shade on the field grid. | fn: sun_direction water_measures + | test: meadow_cover meadow_fields +1
 - `meadow_paths`: Worn paths as least-time routes. | fn: walking_time PathGrid + | test: meadow_cover meadow_fields
-- `meadow_rules`: Cover responses to the meadow fields. | fn: pair check_responses + | test: grass_light meadow_cover
+- `meadow_rules`: Cover responses to the meadow fields. | fn: pair check_responses + | test: grass_light meadow_cover +1
+- `riparian`: Riparian ground: the plant communities, sediment and drift of a waterside, as ground-cover populations. | fn: height reach + | test: riparian_ground
 - `tree_axes`: Tree axes and twigs built from a skeleton. | fn: Axis Twig + | test: tree_batch tree_colonization +14
 - `tree_bark`: Bark mesh: tubes skinned or voxel remeshed with density control. | fn: Built build_tubes + | test: tree_batch tree_colonization +14
 - `tree_canopy`: Tree canopy: writes meshes with materials and reports leaf variation and area. | fn: write_mesh with_materials + | test: tree_batch tree_colonization +14

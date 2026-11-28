@@ -13,19 +13,33 @@ The meadow's structure fields: smooth, seeded fields over the ground that the co
   turned from the sun, and any meadow_canopy attribute already on the ground.
 - grazing (0 ungrazed to 1 short): a patch mosaic of grazed lawns and rejected tall patches 4 to 12 m across (Adler et al.
   2001), heavier near water and along paths (Andrew 1988), lighter on steep slopes.
+- water_height: the ground's height above the nearest water surface, under water the depth negative, from -1 m (0) to
+  +2 m (1): riparian plants zone by it, as inundation sets their limits (riparian).
+- water_reach: the distance to the nearest water surface, 0 at and under the water to 1 at 20 m.
+- grain: the sediment the flow leaves on beds and banks (sediment), as (8 - phi) / 16 on the Wentworth phi scale.
+- current: the local speed of flowing water over the ground (sediment.Flow.local_speed), 0 to 1 m/s; 0 on dry ground
+  and in lakes.
+- stream_depth: the depth of flowing water over the ground, 0 to 1 m; 0 on dry ground and in still water, so a lake's
+  reed belt follows its depth alone.
 """
 import json
 import math
 
 import numpy
 
-from . import liquid_world
+from . import liquid_world, sediment
 from .meadow_grid import curvature, height_grid, relative_height, slope_tangent, wetness_index
 from .meadow_inputs import canopy_shadow, caster_points, footprint, incidence, sun_direction, terrain_shadow, water_measures
 from .meadow_paths import path_distance, path_network
 from .noise_stack import stack_value
 
-FIELDS = ("moisture", "soil", "disturbance", "shade", "grazing")
+FIELDS = ("moisture", "soil", "disturbance", "shade", "grazing", "water_height", "water_reach", "grain", "current", "stream_depth")
+CURRENT_SPAN = 1.0
+STREAM_DEPTH_SPAN = 1.0
+WATER_HEIGHT_SPAN = (-1.0, 2.0)
+WATER_REACH_SPAN = 20.0
+FORMED_RELIEF = "ground_relief_formed"
+SEDIMENT_BAND = (0.3, 0.7)
 PREFIX = "meadow_"
 PRESENCE = "meadow_fields"
 CANOPY_INPUT = "meadow_canopy"
@@ -88,6 +102,7 @@ class Terrain:
         self.curvature = numpy.clip(curvature(grid, CURVATURE_SMOOTHING) / CURVATURE_SPAN, -1.0, 1.0)
         self.steep = numpy.clip(slope_tangent(grid) / STEEP_TANGENT, 0.0, 1.0)
         self.wet, self.water_distance, self.water_above = water_measures(grid, scene)
+        self.current = sediment.Flow(scene)
         casters = caster_points(settings.shade, depsgraph, 0.5 * grid.cell)
         rocks = caster_points(settings.obstacles, depsgraph, 0.5 * grid.cell)
         self.canopy = canopy_shadow(grid, casters, self.sun)
@@ -156,13 +171,62 @@ class Terrain:
         disturbance = numpy.maximum(worn, sample(self.trampled))
         patches = noise(points, 12.0, 3, seed * 31 + 3, 0.5)
         grazing = 0.45 + 0.65 * patches + 0.25 * numpy.exp(-tread / PIOSPHERE_PATH) + 0.2 * numpy.exp(-distance / PIOSPHERE_WATER) - 0.3 * sample(self.steep)
+        elevation = points[:, 2] - sample(self.grid.heights - self.water_above) if points.shape[1] > 2 else sample(self.water_above)
+        low, high = WATER_HEIGHT_SPAN
         return {
+            "water_height": numpy.clip((elevation - low) / (high - low), 0.0, 1.0),
+            "water_reach": numpy.clip(numpy.where(wet, 0.0, distance) / WATER_REACH_SPAN, 0.0, 1.0),
+            "grain": grain_near(self.current, points, elevation, distance),
+            **stream_fields(self.current, points, elevation),
             "moisture": moisture,
             "soil": numpy.clip(soil, 0.0, 1.0),
             "disturbance": numpy.clip(disturbance, 0.0, 1.0),
             "shade": numpy.clip(shade, 0.0, 1.0),
             "grazing": numpy.clip(grazing, 0.0, 1.0),
         }
+
+
+def stream_fields(current, points, elevation):
+    """The local speed of the flow under water and the depth where the water flows."""
+    speed = numpy.zeros(len(points))
+    wet = numpy.nonzero(elevation < 0.0)[0]
+    if len(wet):
+        speed[wet] = current.local_speed(points[wet], elevation[wet])
+    flowing = speed > 0.0
+    return {
+        "current": numpy.clip(speed / CURRENT_SPAN, 0.0, 1.0),
+        "stream_depth": numpy.where(flowing, numpy.clip(-elevation / STREAM_DEPTH_SPAN, 0.0, 1.0), 0.0),
+    }
+
+
+def grain_near(current, points, elevation, distance):
+    """The grain field where the water reaches (within WATER_REACH_SPAN), the finest grain elsewhere."""
+    millimetres = numpy.full(len(points), sediment.FINEST)
+    near = numpy.nonzero(distance < WATER_REACH_SPAN)[0]
+    if len(near):
+        millimetres[near] = current.grain(points[near], elevation[near])
+    return sediment.grain_field(millimetres)
+
+
+def sediment_relief(mesh, values):
+    """Formed ground (ground_form) carries its micro-relief as ground_relief; near the water the surface is sediment, so its
+    relief there follows the sediment's class (ground_form.ROUGHNESS: mud, gravel, and sand as soil), blended over the
+    same band in which the ground layer turns to sediment. The formed relief is kept apart, so recomputing never compounds."""
+    from . import ground_form, riparian
+
+    relief = read_attribute(mesh, ground_form.RELIEF_ATTRIBUTE, len(mesh.vertices))
+    if relief is None or len(values["grain"]) != len(mesh.vertices):
+        return
+    formed = read_attribute(mesh, FORMED_RELIEF, len(mesh.vertices))
+    if formed is None:
+        formed = relief
+        liquid_world.write_point_attribute(mesh, FORMED_RELIEF, formed)
+    grain = sediment.grain_of_field(values["grain"])
+    rough = numpy.where(grain < sediment.CLASSES["sand"][0], ground_form.ROUGHNESS["mud"],
+                        numpy.where(grain < sediment.CLASSES["gravel"][0], ground_form.ROUGHNESS["soil"], ground_form.ROUGHNESS["gravel"]))
+    low, high = (riparian.height(value) for value in SEDIMENT_BAND)
+    shore = 1.0 - smoothstep(low, high, values["water_height"])
+    liquid_world.write_point_attribute(mesh, ground_form.RELIEF_ATTRIBUTE, formed * (1.0 - shore) + rough * shore)
 
 
 def geometry_signature(points):
@@ -174,6 +238,7 @@ def write_fields(obj, values, points, lines):
     for name in FIELDS:
         liquid_world.write_point_attribute(mesh, PREFIX + name, values[name])
     liquid_world.write_point_attribute(mesh, PRESENCE, numpy.ones(len(points)))
+    sediment_relief(mesh, values)
     mesh[PATHS_PROPERTY] = json.dumps(lines)
     mesh[SIGNATURE_PROPERTY] = geometry_signature(points)
     mesh.update()

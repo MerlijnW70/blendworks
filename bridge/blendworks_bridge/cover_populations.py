@@ -1,5 +1,6 @@
 """Ground cover populations: merging presets with the caller's kind groups."""
 
+from . import stone_contact
 from .commands.scatter import NOISE
 from .cover_kinds import BLADE_KINDS, ELEMENT, KINDS, LITTER_KINDS, element_params
 from .cover_presets import PRESET_POPULATIONS
@@ -15,6 +16,7 @@ from .schema import EXISTS, array, boolean, described, integer, names, number, o
 
 FORM_CHOICES = ("auto", "geometry", "cards")
 MAX_POPULATIONS = POPULATION_LIMIT
+STONE_EDGE = 0.01
 
 
 def pair(description, low, high):
@@ -117,6 +119,15 @@ def merged(preset, given):
     return [base[name] for name in order]
 
 
+def split_stones(names):
+    """Obstacles to keep clear of, and stones (stone_contact.FLAG) the cover grows right up to: only their footprint stays
+    bare, with no clearance ring round them."""
+    import bpy
+
+    stones = [name for name in names if bpy.data.objects.get(name) is not None and stone_contact.is_stone(bpy.data.objects[name])]
+    return [name for name in names if name not in stones], stones
+
+
 def resolved_populations(args):
     given = args.get("populations", [])
     names_given = [entry["name"] for entry in given]
@@ -133,8 +144,11 @@ def resolved_populations(args):
         population = complete(entry)
         population["density"] *= scale
         masks = list(population.get("distance", []))
-        if population.get("avoid") and args.get("obstacles"):
-            masks.append({"objects": args["obstacles"], "min": population["avoid"], "edge": population["avoid_falloff"]})
+        cleared, stones = split_stones(args.get("obstacles") or [])
+        if population.get("avoid") and cleared:
+            masks.append({"objects": cleared, "min": population["avoid"], "edge": population["avoid_falloff"]})
+        if population.get("avoid") and stones:
+            masks.append({"objects": stones, "min": 0.0, "edge": STONE_EDGE})
         if "hug" in population:
             if not args.get("obstacles"):
                 skipped.append(population["name"])

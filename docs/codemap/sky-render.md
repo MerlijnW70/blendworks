@@ -6,7 +6,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 
 ### bridge/blendworks_bridge/ (34)
 
-- `atmosphere_haze`: Haze maths: extinction, layered density, optical depth and transmittance. | fn: extinction layers_of + | test: air_and_light atmosphere +2
+- `atmosphere_haze`: Haze maths: extinction, layered density, optical depth and transmittance. | fn: extinction layers_of + | test: air_and_light atmosphere +3
 - `camera_exposure`: Exposure and colour the way a camera makes them. | fn: ev100 exposure_from_ev + | test: camera_photography camera_setup
 - `camera_reach`: Far clips that cover the scene. A camera's far clip is raised to reach the farthest corner of every visible object's | fn: scene_reach covering_clip + | test: camera_photography camera_setup
 - `cloud_aerial`: Aerial perspective inside the cloud volumes: haze between the observer and a cloud dims the cloud's own light by the | fn: horizon_airlight transmittance + | test: cloud_bases cloud_horizon +2
@@ -23,7 +23,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `floating_shaders`: World-space shader coordinates during a camera-relative render. | fn: shader_trees world_outputs + | test: floating_origin
 - `mist_depth`: Valley mist in the depth method of atmosphere: when the haze is applied per pixel from the depth pass, the mist volumes | fn: mist_objects top_grid + | test: valley_mist
 - `preview`: Preview helpers: framing, aiming, pixel size and the flat colour materials. | fn: half_angle aim + | test: preview
-- `render_outputs`: Render output settings and passes, restored after a render. | fn: SettingsScope keep_image_settings + | test: atmosphere render_final +1
+- `render_outputs`: Render output settings and passes, restored after a render. | fn: SettingsScope keep_image_settings + | test: atmosphere render_final +2
 - `render_view`: A rendered view: the objects shown and the run of all views. | fn: rendered_objects run_all + | test: render_views render_views_copies +3
 - `rig`: Preview rig of camera and lights, and the render settings it sets. | fn: PreviewRig sphere_of + | test: objects
 - `sky_measure`: Measures the sky: sun irradiance, hemisphere and luminance with a probe scene. | fn: copy_sky ProbeScene + | test: air_and_light

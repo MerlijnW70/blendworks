@@ -278,8 +278,9 @@ MAX_DISTANCE_MASKS = limit("distance_masks", 8, "masks", TIME,
 LEAST_WIDENING = limit("least_widening", 1.0, "", PHYSICAL,
                        "A widening factor of 1 leaves an element as it is; below 1 it would narrow it.")
 MAX_WIDENING = limit("widening", 4.0, "", PHYSICAL, "Widened past fourfold, a far blade reads as a smear.")
-MAX_POPULATIONS = limit("populations", 16, "populations", TIME,
-                        "Each population builds its elements and plans its instances over the whole surface.")
+MAX_POPULATIONS = limit("populations", 32, "populations", TIME,
+                        "Each population builds its elements and plans its instances over the surface its density "
+                        "bound leaves; the meadow with its waterside bands holds 23, most of them confined to a narrow band.")
 MAX_DENSITY_SCALE = limit("density_scale", 100.0, "", PHYSICAL,
                           "Multiplies every population's density; the instance budget caps the count as well.")
 MAX_VIEW_CAMERAS = limit("view_cameras", 8, "cameras", TIME,

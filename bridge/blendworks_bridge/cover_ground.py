@@ -11,12 +11,16 @@ carry the meadow's colour structure at every distance. Three scales, none repeat
 - micro, centimetres: noise of 5 cm and the material's own texture, a quarter of the result.
 
 The colours are green grass from deep (moist) to fresh, straw where it is dry, moss in damp shade, bare and wet soil on
-paths and trodden ground, and the petal colour of the flower drifts by the share of the ground their flowers cover. Green
+paths and trodden ground, and the petal colour of the flower drifts by the share of the ground their flowers cover.
+Near the water, up to 0.3-0.7 m above it, the ground is sediment by its grain (sediment): mud and silt (albedo about 0.08),
+sand (0.25-0.3) and gravel (about 0.2) (Oke 1987, surface albedos), half as bright and glossy (roughness 0.15) where it is
+wet, at and below the water line and up the capillary fringe of 0.15 m (Lekner and Dorf 1988: a wet surface reflects about
+half). Green
 grass and straw are the canopy reflectance of cited green and dry leaves (leaf_optics.meadow_colour), so the ground far
 away matches the blades near the camera."""
-from . import cover_presets, leaf_optics, meadow_rules
+from . import cover_presets, leaf_optics, meadow_rules, riparian, sediment
 from .errors import BAD_ARGS, BridgeError, bad_args
-from .meadow_fields import FIELDS, PREFIX, PRESENCE
+from .meadow_fields import FIELDS, PREFIX, PRESENCE, SEDIMENT_BAND
 from .nodes import Graph, find_socket
 
 BLOOM_ATTRIBUTE = "meadow_bloom"
@@ -27,14 +31,20 @@ STRAW = tuple(leaf_optics.meadow_colour("straw"))
 MOSS = (0.035, 0.07, 0.015)
 SOIL = (0.09, 0.065, 0.04)
 TRODDEN = (0.09, 0.09, 0.045)
-FALLBACK = {"moisture": 0.4, "soil": 0.5, "disturbance": 0.0, "shade": 0.0, "grazing": 0.5}
+FALLBACK = {"moisture": 0.4, "soil": 0.5, "disturbance": 0.0, "shade": 0.0, "grazing": 0.5, "water_height": 1.0, "water_reach": 1.0, "grain": 0.25, "current": 0.0, "stream_depth": 0.0}
+ROUGHNESS_NAME = "meadow_ground_roughness"
 MACRO = 150.0
 MESO = (6.0, 2.0)
 MICRO = 0.05
 OWN_TEXTURE = 0.25
 NOISE_SPREAD = 0.1
 DARKER_WHEN_MOIST = 0.4
-
+SEDIMENT = {"mud": (0.075, 0.062, 0.045), "sand": (0.3, 0.25, 0.17), "gravel": (0.2, 0.19, 0.16)}
+SEDIMENT_TOP = SEDIMENT_BAND
+GRAIN_BLEND = 0.03
+WET_DARKENING = 0.5
+CAPILLARY_FRINGE = 0.15
+WET_ROUGHNESS = 0.15
 
 def principled(material):
     tree = material.node_tree
@@ -69,7 +79,7 @@ def scaled(graph, colour, factor):
 
 
 def meadow_colour(graph, position, values):
-    moisture, soil, disturbance, shade, _ = (values[name] for name in FIELDS)
+    moisture, soil, disturbance, shade = (values[name] for name in ("moisture", "soil", "disturbance", "shade"))
     meso_broad = graph.noise(position, 1.0 / MESO[0], detail=2.0).outputs["Fac"]
     meso_fine = graph.noise(position, 1.0 / MESO[1], detail=2.0).outputs["Fac"]
     dry = graph.math("ADD", response(graph, moisture, cover_presets.DRY_BY_MOISTURE), response(graph, soil, cover_presets.DRY_BY_SOIL))
@@ -82,7 +92,26 @@ def meadow_colour(graph, position, values):
     ground = graph.mix(moss, grass, list(MOSS))
     ground = graph.mix(smooth(graph, disturbance, 0.25, 0.6), ground, list(TRODDEN))
     soil_colour = scaled(graph, list(SOIL), graph.math("MULTIPLY_ADD", moisture, -0.4, 1.0))
-    return graph.mix(smooth(graph, disturbance, 0.7, 0.95), ground, soil_colour)
+    ground = graph.mix(smooth(graph, disturbance, 0.7, 0.95), ground, soil_colour)
+    return sediment_layer(graph, ground, values)
+
+
+def sediment_layer(graph, ground, values):
+    """Near the water the ground is sediment, by its grain (sediment_colours), darkened where it is wet."""
+    shore = graph.math("SUBTRACT", 1.0, smooth(graph, values["water_height"], riparian.height(SEDIMENT_TOP[0]), riparian.height(SEDIMENT_TOP[1])))
+    grain = values["grain"]
+    colour = list(SEDIMENT["mud"])
+    for name, boundary in (("sand", sediment.CLASSES["sand"][0]), ("gravel", sediment.CLASSES["gravel"][0])):
+        edge = float(sediment.grain_field(boundary))
+        colour = graph.mix(smooth(graph, grain, edge - GRAIN_BLEND, edge + GRAIN_BLEND), colour, list(SEDIMENT[name]))
+    wet = wet_share(graph, values)
+    colour = scaled(graph, colour, graph.math("MULTIPLY_ADD", wet, WET_DARKENING - 1.0, 1.0))
+    return graph.mix(shore, ground, colour)
+
+
+def wet_share(graph, values):
+    """1 at and below the water line, 0 above the capillary fringe."""
+    return graph.math("SUBTRACT", 1.0, smooth(graph, values["water_height"], riparian.height(0.0), riparian.height(CAPILLARY_FRINGE)))
 
 
 def meadow_ground(material):
@@ -112,6 +141,10 @@ def meadow_ground(material):
     graph.set(find_socket(mix.inputs, "A_Color"), colour)
     graph.set(find_socket(mix.inputs, "B_Color"), own)
     graph.links.new(find_socket(mix.outputs, "Result_Color"), socket)
+    gloss = shader.inputs["Roughness"]
+    wet_roughness = graph.mix(wet_share(graph, values), graph.source_of(gloss), WET_ROUGHNESS, data_type="FLOAT")
+    wet_roughness.node.name = ROUGHNESS_NAME
+    graph.links.new(wet_roughness, gloss)
     return True
 
 

@@ -336,7 +336,7 @@ These keep a 10 km figure in code this job may not change; they are left to the 
 | `plan_problems` | 500 | problems | protocol | Problems one validate answer lists, about 1 MB at most, well inside the MCP line link; the rest are counted. | validate the plan in parts | (internal) |
 | `planet_radius` | 1e+08 | m | physical | Far beyond any rocky planet (Earth 6371 km); a larger radius is a flat world. | - | `distant_land.earth_radius` |
 | `planet_radius_min` | 100000 | m | physical | A world smaller than 100 km across bends its horizon within a few kilometres; smaller worlds are not landscapes. | - | `distant_land.earth_radius` |
-| `populations` | 16 | populations | time | Each population builds its elements and plans its instances over the whole surface. | - | `ground_cover.populations` |
+| `populations` | 32 | populations | time | Each population builds its elements and plans its instances over the surface its density bound leaves; the meadow with its waterside bands holds 23, most of them confined to a narrow band. | - | `ground_cover.populations` |
 | `power_exponent` | 8 | - | physical | Power-law size spectra in nature have exponents from about -1 to -4; at -8 almost every instance takes the smallest size. | - | `scatter.scale_exponent`, `shore_stones.size_exponent` |
 | `pressure_angle` | 35 | deg | physical | Gears are cut at 14.5 to 25 degrees; above 35 the teeth come to a point below the tip circle. | - | `gear.pressure_angle` |
 | `preview_bevel_resolution` | 8 | segments | memory | The preview curve bevels every skeleton node; at 8 a tree of 50 000 nodes evaluates to near the mesh_vertices limit. | - | `grow_tree.preview_resolution`, `grow_trees.trees[].grow.preview_resolution`, `lsystem.preview_resolution` |

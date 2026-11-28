@@ -1,6 +1,11 @@
 """Data table of ground cover presets.
 
-The values and their sources are listed in docs/research/meadow-structure.md."""
+The values and their sources are listed in docs/research/meadow-structure.md. The meadow carries the waterside
+communities of riparian.RIPARIAN, and its own grasses and flowers give way to them below riparian.MEADOW_FROM metres
+above the water."""
+from .riparian import MEADOW_ABOVE, RIPARIAN
+
+YIELDS_TO_WATERSIDE = ("short_grass", "tall_grass", "daisies", "buttercups", "knapweed", "thatch")
 PATCHES = {"scale": 9.0, "octaves": 3, "hurst": 0.6, "threshold": 0.42, "softness": 0.35, "seed": 11}
 GAPS = {"scale": 6.0, "octaves": 3, "hurst": 0.6, "threshold": 0.3, "softness": 0.4, "seed": 5}
 STONY = {"scale": 4.0, "octaves": 2, "hurst": 0.6, "threshold": 0.55, "softness": 0.3, "seed": 23}
@@ -21,7 +26,7 @@ DRY_BY_SOIL = respond("soil", "dryness", (0.0, 0.4), (0.25, 0.0))
 UNDER_CANOPY = respond("shade", "density", (0.05, 0.6), (0.2, 1.0))
 MOSS_PARAMS = {"blades": 40, "height": [0.015, 0.04], "width": 0.0012, "lean": 50.0, "curvature": 0.6, "spread": 0.03, "dry_tips": 0.3, "dry_length": [0.3, 0.6], "color": [0.03, 0.09, 0.012], "dry_color": [0.15, 0.27, 0.04]}
 
-MEADOW = [
+MEADOW_LAND = [
     {"name": "short_grass", "element": "grass", "density": 110.0, "params": {"blades": 16, "height": [0.08, 0.22], "spread": 0.04, "curvature": 0.55, "lean": 24.0, "dry_tips": 0.2, "seed_heads": 0.08}, "slope": [0.0, 42.0], "avoid": 0.06,
      "responses": [TRODDEN, SHADED_OUT, respond("moisture", "density", (0.85, 1.0), (1.0, 0.6)), respond("grazing", "density", (0.0, 0.8), (0.45, 1.0)), respond("moisture", "density", (0.05, 0.35), (0.5, 1.0)), GRAZED_SHORT, respond("soil", "height", (0.0, 1.0), (0.75, 1.2)),
                    respond("moisture", "height", (0.05, 0.5), (0.75, 1.1)), respond("disturbance", "height", (0.1, 0.6), (1.0, 0.5)), DRY_BY_MOISTURE, DRY_BY_SOIL,
@@ -52,6 +57,16 @@ MEADOW = [
     {"name": "molehills", "element": "mound", "density": 0.012, "clumping": {"radius": 3.0, "per_clump": 6.0}, "embed": 0.1, "slope": [0.0, 25.0], "avoid": 0.3,
      "responses": [respond("soil", "density", (0.25, 0.7), (0.0, 1.0)), respond("moisture", "density", (0.75, 0.92), (1.0, 0.0)), respond("shade", "density", (0.4, 0.9), (1.0, 0.2)), respond("disturbance", "density", (0.4, 0.8), (1.0, 0.0))]},
 ]
+
+
+def waterside(populations):
+    """The meadow with its waterside: its grasses and flowers give way below MEADOW_FROM, the riparian bands follow."""
+    shifted = [dict(population, responses=population.get("responses", []) + [MEADOW_ABOVE]) if population["name"] in YIELDS_TO_WATERSIDE else population
+               for population in populations]
+    return shifted + RIPARIAN
+
+
+MEADOW = waterside(MEADOW_LAND)
 
 FOREST_FLOOR = [
     {"name": "leaf_litter", "element": "leaf", "density": 160.0, "form": "auto", "card_distance": 6.0, "params": {"color": [0.17, 0.08, 0.03], "curl": 0.7}, "avoid": 0.02, "responses": [respond("shade", "density", (0.0, 0.5), (0.5, 1.0)), respond("disturbance", "density", (0.4, 0.9), (1.0, 0.3))]},

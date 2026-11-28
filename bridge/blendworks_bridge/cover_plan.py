@@ -5,8 +5,9 @@ import math
 import numpy
 from mathutils import Vector
 
+from .cover_kinds import BLADE_KINDS
 from .cover_lod import density_for_cover, drawn_share
-from .cover_masks import expensive_masks, population_masks, view_mask
+from .cover_masks import expensive_masks, obstacle_set, population_masks, view_mask
 from .cover_sampling import clumped_candidates, expected_count, uniform_candidates
 from .meadow_rules import has_effect, instance_shares, ladder_pick, uses_fields
 from .scatter_frames import instance_rotations
@@ -17,6 +18,7 @@ SEARCH_STEPS = 48
 SMALLEST_COSINE = 0.2
 BEND_CHECK = 0.0005
 RIM_CHUNK = 20_000
+STONE_LEAN = 35.0
 
 
 class Draw:
@@ -184,6 +186,36 @@ def field_shares(population, candidates, context, rng):
     return height, dryness, maturity if has_effect(population, "maturity") else None
 
 
+def lean_on_stones(rotations, points, population, context):
+    """Blades that grow against a stone lean on it: within one blade height of the stone the blade tilts towards the stone
+    by up to STONE_LEAN degrees, the more the closer it grows, so the grass hides the stone's foot. The tilt turns the
+    clump about its root once it is set into the ground, so the root stays where it grows."""
+    stones = obstacle_set({"objects": context["stones"]}, context["depsgraph"], context["obstacles"])
+    reach = float(population["params"]["height"][1])
+    up = numpy.array([0.0, 0.0, 1.0])
+    gaps, _ = stones.box_gaps(points)
+    for row in numpy.nonzero(gaps <= reach)[0].tolist():
+        location, _, _, gap = stones.tree.find_nearest(Vector(points[row]), reach)
+        if location is None:
+            continue
+        toward = numpy.array([location.x - points[row][0], location.y - points[row][1], 0.0])
+        length = float(numpy.linalg.norm(toward))
+        if length < 1e-6:
+            continue
+        axis = numpy.cross(up, toward / length)
+        angle = math.radians(STONE_LEAN) * (1.0 - min(gap / reach, 1.0))
+        rotations[row] = rotation_about(axis, angle) @ rotations[row]
+    return rotations
+
+
+def rotation_about(axis, angle):
+    x, y, z = axis
+    c, s, t = math.cos(angle), math.sin(angle), 1.0 - math.cos(angle)
+    return numpy.array([[t * x * x + c, t * x * y - s * z, t * x * z + s * y],
+                        [t * x * y + s * z, t * y * y + c, t * y * z - s * x],
+                        [t * x * z - s * y, t * y * z + s * x, t * z * z + c]])
+
+
 def place_population(surface, tree, draw, population, index, view, factor, seed, elements, context):
     rng = numpy.random.default_rng([seed, index, 0x91ACE])
     accepted = numpy.nonzero(draw.accepted(view, factor))[0]
@@ -218,6 +250,8 @@ def place_population(surface, tree, draw, population, index, view, factor, seed,
         sink[curved] = embed[curved] + lift
     positions = candidates.points - axes * sink[:, None]
     matrices = numpy.zeros((count, 4, 4), dtype=numpy.float32)
+    if context.get("stones") and population["element"] in BLADE_KINDS:
+        rotations = lean_on_stones(rotations.copy(), candidates.points, population, context)
     matrices[:, :3, :3] = rotations * numpy.stack([scales * widen, scales * widen, scales * height], axis=1)[:, None, :]
     matrices[:, :3, 3] = positions
     matrices[:, 3, 3] = 1.0

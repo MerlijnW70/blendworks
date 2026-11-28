@@ -1,9 +1,10 @@
 """The scatter command: copies of meshes over a surface with Poisson-disc spacing."""
 
+import bpy
 import numpy
 from mathutils import Matrix
 
-from .. import liquid_masks, liquid_world
+from .. import liquid_grid, liquid_masks, liquid_world, stone_contact
 from ..copies import linked_copies, realized_copy
 from ..errors import bad_args
 from ..kit_limits import MAX_INSTANCES
@@ -75,7 +76,13 @@ def matrix_list(rows):
 
 def place_sources(ctx, args, sources, plan):
     if len(sources) == 1:
-        return place_copies(ctx, args, sources[0][0].data, matrix_list(plan.matrices))
+        source = sources[0][0]
+        result = place_copies(ctx, args, source.data, matrix_list(plan.matrices))
+        if result["realized"]:
+            result["placed"] = [result["name"]]
+        else:
+            result["placed"] = [obj.name for obj in bpy.data.objects if obj.data is source.data and obj is not source]
+        return result
     pieces = [(source.name, source.data, matrix_list(plan.matrices[plan.source_ids == index])) for index, (source, _) in enumerate(sources)]
     pieces = [piece for piece in pieces if piece[2]]
     if args["realize"]:
@@ -84,7 +91,8 @@ def place_sources(ctx, args, sources, plan):
             require_free_name(name)
         merged = [realized_copy(ctx, name, mesh, matrices) for name, (_, mesh, matrices) in zip(names, pieces)]
         ctx.view_layer.update()
-        return {"name": merged[0].name, "objects": [item.name for item in merged], "realized": True, "mesh": [mesh_counts(item.data) for item in merged]}
+        return {"name": merged[0].name, "objects": [item.name for item in merged], "realized": True, "mesh": [mesh_counts(item.data) for item in merged],
+                "placed": [item.name for item in merged]}
     require_free_name(args["name"] if args["group"] else None)
     parent = link_object(ctx, args["name"], None) if args["group"] else None
     names = []
@@ -95,7 +103,7 @@ def place_sources(ctx, args, sources, plan):
                 item.parent = parent
         names.extend(item.name for item in copies)
     ctx.view_layer.update()
-    return {"name": parent.name if parent is not None else names[0], "objects": names[:3] if len(names) > 3 else names, "realized": False}
+    return {"name": parent.name if parent is not None else names[0], "objects": names[:3] if len(names) > 3 else names, "realized": False, "placed": names}
 
 
 def plan_scatter_names(args, state):
@@ -139,7 +147,7 @@ def plan_scatter_names(args, state):
         "align_factor": number("blend: 0 is upright, 1 follows the surface normal.", 0.0, FRACTION, 0.5),
         "random_yaw": boolean("Turn every instance by a random angle about its own Z axis.", True),
         "tilt": number("Lean every instance away from its axis by a random angle up to this many degrees.", 0.0, QUARTER_TURN, 0.0),
-        "embed": number("Sink every instance along its axis by this fraction of its scaled height (the source's size in Z), so it does not float on a slope.", 0.0, FRACTION, 0.0),
+        "embed": number("Sink every instance along its axis by this fraction of its scaled height (the source's size in Z), so it does not float on a slope. Above 0 the copies sit in the ground as stones do (stone_contact): a soil collar in the target round each, ground cover growing right up to them, and on realized copies a soil and moss stain at the contact.", 0.0, FRACTION, 0.0),
         "seed": integer("Random seed; the same seed, surface and settings give the same instances whatever the order of the faces.", 0, MAX_SEED, 0),
         "max_count": integer("Most instances to place.", 1, MAX_INSTANCES, MAX_INSTANCES),
         "name": ref(string("Name of the group (linked copies) or of the realised mesh; copies are named name_000, name_001 and so on.", default="Scatter"), "object", CREATES),
@@ -169,10 +177,43 @@ def scatter(ctx, args):
     if plan.report["count"] == 0:
         raise bad_args("no instance fits: the masks removed every candidate or the surface is smaller than min_distance")
     result = place_sources(ctx, args, sources, plan)
+    placed = result.pop("placed")
     result.update(plan.report)
+    if args["embed"] > 0.0:
+        result["embedded"] = set_in_ground(ctx, target, sources, plan, placed, result["realized"])
     if "shore" in masks and args.get("shore_wet", SHORE_WET) > 0.0:
         result["wet"] = wet_copies(ctx, result, args.get("shore_wet", SHORE_WET))
     return result
+
+
+def footprint(mesh):
+    """Half the larger horizontal side of a source mesh: its footprint radius at scale 1."""
+    coordinates = numpy.empty(len(mesh.vertices) * 3)
+    mesh.vertices.foreach_get("co", coordinates)
+    points = coordinates.reshape(-1, 3)
+    return 0.5 * float(max(numpy.ptp(points[:, 0]), numpy.ptp(points[:, 1])))
+
+
+def set_in_ground(ctx, target, sources, plan, placed, realized):
+    """Copies sunk by embed sit in the ground like stones (stone_contact): a soil collar round each in the target, cover
+    growing right up to them, and, on realized copies, the soil and moss stain where they meet the ground."""
+    radii = numpy.array([footprint(sources[index][0].data) for index in plan.source_ids]) * plan.sizes
+    directions = numpy.zeros((len(plan.points), 3))
+    moved = stone_contact.deform_ground(target, plan.points, radii, directions, ctx.depsgraph())
+    ctx.view_layer.update()
+    objects = [bpy.data.objects[name] for name in placed if name in bpy.data.objects]
+    stained = []
+    if realized:
+        ground = liquid_grid.Ground([target], ctx.depsgraph())
+        stone_contact.mark_contact(objects, ground)
+        for obj in objects:
+            for slot in obj.material_slots:
+                if slot.material is not None and stone_contact.stain_material(slot.material):
+                    stained.append(slot.material.name)
+    else:
+        for obj in objects:
+            obj[stone_contact.FLAG] = True
+    return {"ground_vertices_moved": moved, "flagged": len(objects), "stained": stained}
 
 
 def wet_copies(ctx, result, width):

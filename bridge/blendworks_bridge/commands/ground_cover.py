@@ -13,7 +13,7 @@ from ..cover_kinds import ELEMENT, FORMS, KINDS, MAX_ELEMENT_TRIANGLES, element_
 from ..cover_masks import camera_object, view_mask
 from ..cover_nodes import points_object, realized_vertices
 from ..cover_plan import plan_cover
-from ..cover_populations import KIND_POPULATION, MAX_POPULATIONS, POPULATION, kind_group, merged, resolved_populations
+from ..cover_populations import KIND_POPULATION, MAX_POPULATIONS, POPULATION, kind_group, merged, resolved_populations, split_stones
 from ..cover_presets import PRESET_POPULATIONS
 from ..cover_sampling import View, surface_tree
 from ..cover_shading import CONTACT_DEFAULT
@@ -246,7 +246,8 @@ def ground_cover(ctx, args):
             raise bad_args("every population was skipped: shore populations need water from liquid_body or liquid_fill")
     structure = Structure(args, target, surface, populations, depsgraph, ctx.scene) if wanted(args, populations) else None
     context = {"liquid": liquid, "depsgraph": depsgraph, "obstacles": {}, "attributes": attributes_needed(target, depsgraph, populations), "cameras": cameras, "view_only": args["view_only"], "view_margin": args["view_margin"], "scene": ctx.scene,
-               "edges": edge_fade(surface, view, args, cameras, ctx.scene), "fields": structure.sampler if structure else None, "drifts": structure.drifts if structure else None}
+               "edges": edge_fade(surface, view, args, cameras, ctx.scene), "fields": structure.sampler if structure else None, "drifts": structure.drifts if structure else None,
+               "stones": split_stones(args.get("obstacles") or [])[1]}
     holder = element_holder(ctx, args["name"])
     cache, elements = {}, {}
     for population in populations:

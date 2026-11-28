@@ -118,7 +118,7 @@ def test_moss_and_denser_darker_cover_grow_in_damp_shade(bridge):
     vertices = grid_mesh(bridge, "Bowl", 100.0, 101, lambda x, y: 0.0012 * (x * x + y * y) - 2.0)
     bridge.ok("liquid_body", kind="lake", name="Lake", ground=["Bowl"], point=[0.0, 0.0, 0.0], level=-1.0, seed=1)
     shade_half("Bowl", vertices)
-    names = ("short_grass", "moss")
+    names = ("short_grass", "moss", "wet_grasses", "edge_sedges")
     bridge.ok("ground_cover", target="Bowl", seed=2, density_scale=0.1, paths="none", populations=[preset_population(name, form="cards", variants=2) for name in names])
     fields = fields_of("Bowl")
     damp_shade = (fields["moisture"] > 0.6) & (fields["moisture"] < 0.99) & (fields["shade"] > 0.9)

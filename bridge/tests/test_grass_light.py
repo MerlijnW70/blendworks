@@ -122,7 +122,7 @@ def blade_angles(params, clumps=40):
 def test_blades_are_erectophile_with_a_grassland_leaf_area_index(bridge):
     lai = 0.0
     bins = np.linspace(0.0, 90.0, 10)
-    for population in cover_presets.MEADOW:
+    for population in cover_presets.MEADOW_LAND:
         if population["element"] != "grass" or population["name"] == "thatch":
             continue
         angles, areas, per_clump = blade_angles(population.get("params", {}))
