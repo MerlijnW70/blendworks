@@ -1,7 +1,7 @@
 """A close view of a small river reach: water first, a cobble and boulder shore, its waterside plants, sediment and drift
 line, a low camera near the water. Every render setting is the default.
 
-Run: blender -b --factory-startup --python docs/examples/river_closeup.py -- <out dir>"""
+Run: blender -b --factory-startup --python docs/examples/river_closeup.py -- <out dir> [--profile smoke|final]"""
 
 import os
 import sys
@@ -11,16 +11,15 @@ import numpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "bridge"))
+sys.path.insert(0, HERE)
 
 from blendworks_bridge import Handler
 
-OUT = os.path.abspath(sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else os.path.join(os.getcwd(), "river-closeup"))
+import scene_profile
+
+PROFILE = scene_profile.load("river-closeup")
+OUT = PROFILE.out
 TIME = os.environ.get("BLENDWORKS_TIME", "morning")
-SAMPLES = int(os.environ.get("BLENDWORKS_SHOT_SAMPLES", "256"))
-WIDTH = int(os.environ.get("BLENDWORKS_SHOT_WIDTH", "1600"))
-HEIGHT = int(os.environ.get("BLENDWORKS_SHOT_HEIGHT", "900"))
-SECONDS = float(os.environ.get("BLENDWORKS_SHOT_SECONDS", "300"))
-DEVICE = os.environ.get("BLENDWORKS_DEVICE", "auto")
 EYE = 1.1
 HANDLER = None
 
@@ -67,9 +66,9 @@ def main():
     far = w[(w[:, 0] > 32.0) & (w[:, 0] < 34.0)]
     look = [33.0, float(numpy.median(far[:, 1])) + 1.0, float(numpy.median(far[:, 2])) + 0.05]
     cmd("add_camera", name="eye", location=cam, target=look, lens=24.0)
-    cmd("ground_cover", target="land", preset="meadow", camera="eye", near=8.0, view_only=True, budget=3_000_000, obstacles=stones.get("objects") or [stones["name"]], seed=5)
+    cmd("ground_cover", target="land", preset="meadow", camera="eye", near=8.0, view_only=True, budget=PROFILE.budget(3_000_000), obstacles=stones.get("objects") or [stones["name"]], seed=5)
     cmd("save_blend", path=f"river-{TIME}.blend")
-    cmd("render_final", path=f"river-{TIME}.png", camera="eye", width=WIDTH, height=HEIGHT, samples=SAMPLES, time_limit=SECONDS, device=DEVICE, preview=False)
+    cmd("render_final", **PROFILE.shot(f"river-{TIME}.png", "eye"))
 
 
 main()

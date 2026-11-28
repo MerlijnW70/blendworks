@@ -373,3 +373,17 @@ blender --background --factory-startup --python docs/examples/world_scale.py -- 
 - The camera stands on a ridge 15 km from the origin, 30 m above the ground, with clip distances up to 300 km. `atmosphere` fills the scene with haze of 70 km visibility, so the far ranges fade into the sky, and `render_final` renders the view.
 - `summary.json` holds the camera's place and distance from the origin, the number of tiles and how far the land reaches, the haze settings and box, and each command with its time.
 - `BLENDWORKS_WORLD_DETAIL` scales every tile's resolution (default 1.0). `BLENDWORKS_SHOT_WIDTH`, `BLENDWORKS_SHOT_HEIGHT`, `BLENDWORKS_SHOT_SAMPLES`, `BLENDWORKS_SHOT_SECONDS` and `BLENDWORKS_DEVICE` set the render. `test/world-scale-example.test.ts` runs it with tiny tiles and a 64 px render.
+
+## Showcase scenes
+
+`dawn_pond.py`, `river_closeup.py`, `golden_hour_oak.py` and `liquid_lake.py` are the showcase scenes: the dawn pond, the river close-up, the golden-hour oak and the lake. Each is built with commands only and takes a quality profile after the output folder, and `npm run smoke:scenes` builds and renders all four at the `smoke` profile (see section 5 of `docs/DESIGN.md`).
+
+```
+blender --background --factory-startup --python docs/examples/dawn_pond.py -- out --profile smoke
+blender --background --factory-startup --python docs/examples/golden_hour_oak.py -- out
+```
+
+- `--profile smoke` renders 320 x 180 at 16 samples on the CPU, with a twentieth of the ground cover, low-detail leaves, fewer tree points and coarser land (the lake uses a sheet cloud form); `--profile final` (the default) renders 1600 x 900 at 256 samples on the best device. `scene_profile.py` holds both; `BLENDWORKS_SHOT_WIDTH`, `BLENDWORKS_SHOT_HEIGHT`, `BLENDWORKS_SHOT_SAMPLES`, `BLENDWORKS_SHOT_SECONDS` and `BLENDWORKS_DEVICE` still override single values. The smoke profile also writes the scene-linear `.exr` beside each `.png`, which the smoke run reads to find NaN and Inf pixels.
+- `dawn_pond.py`: a still pond (`liquid_body` kind `pond`) in a grassy hollow at dawn, a lichened granite boulder and a smaller stone half in the water before the lens, five birches on the far bank, `valley_mist` on the water, a low sun behind the trees, and the meadow preset over the view. It writes `dawn-pond.png` and `dawn-pond.blend`.
+- `golden_hour_oak.py`: a lone gnarled oak (`grow_tree` preset `gnarled_oak`) on a grassy hill crest at golden hour, three boulders half sunk below the grass, and two cameras, `eye` and `wide`. It writes `oak-eye.png`, `oak-wide.png` and `golden-hour-oak.blend`.
+- `scene_kit.py` holds what the pond and the oak share: the command runner, ground height under a spot, and the weathered stone.

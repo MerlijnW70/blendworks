@@ -6,6 +6,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "bridge"))
+sys.path.insert(0, HERE)
 
 import bpy
 import numpy
@@ -13,22 +14,19 @@ import numpy
 from blendworks_bridge import Handler
 from blendworks_bridge.limits import MAX_COVER_INSTANCES
 
-sys.path.insert(0, HERE)
+import scene_profile
+
+PROFILE = scene_profile.load("liquid-lake")
+
 import lake_woodland
 import to_the_horizon
 
-ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-OUT = os.path.abspath(ARGS[0] if ARGS else os.path.join(os.getcwd(), "liquid-lake"))
-DEVICE = os.environ.get("BLENDWORKS_DEVICE", "auto")
-WIDTH = int(os.environ.get("BLENDWORKS_SHOT_WIDTH", "1600"))
-HEIGHT = int(os.environ.get("BLENDWORKS_SHOT_HEIGHT", "900"))
-SAMPLES = int(os.environ.get("BLENDWORKS_SHOT_SAMPLES", "256"))
-SECONDS = float(os.environ.get("BLENDWORKS_SHOT_SECONDS", "300"))
-BUDGET = int(os.environ.get("BLENDWORKS_COVER_BUDGET", str(min(5_000_000, MAX_COVER_INSTANCES))))
+OUT = PROFILE.out
+BUDGET = int(os.environ.get("BLENDWORKS_COVER_BUDGET", str(PROFILE.budget(min(5_000_000, MAX_COVER_INSTANCES)))))
 COVER_NEAR = 120.0
-FORM = os.environ.get("BLENDWORKS_CLOUD_FORM", "auto")
+FORM = os.environ.get("BLENDWORKS_CLOUD_FORM", PROFILE.choose("sheet", "auto"))
 SEED = int(os.environ.get("BLENDWORKS_TERRAIN_SEED", "3"))
-LAND_RESOLUTION = int(os.environ.get("BLENDWORKS_LAND_RESOLUTION", "301"))
+LAND_RESOLUTION = int(os.environ.get("BLENDWORKS_LAND_RESOLUTION", PROFILE.choose(151, 301)))
 SHOTS = os.environ.get("BLENDWORKS_SHOTS", "lake,rocks,meadow,edge").split(",")
 SHADINGS = os.environ.get("BLENDWORKS_SHADINGS", "shaded").split(",")
 TIME_OF_DAY = os.environ.get("BLENDWORKS_TIME", "afternoon")
@@ -287,7 +285,7 @@ def main():
         if key in SHOTS:
             for shading in SHADINGS:
                 named = path if shading == "shaded" else path.replace(".png", f"-{shading}.png")
-                renders[shot] = cmd("render_final", path=named, camera=shot, width=WIDTH, height=HEIGHT, samples=SAMPLES, time_limit=SECONDS, device=DEVICE, preview=False, shading=shading)
+                renders[shot] = cmd("render_final", **PROFILE.shot(named, shot, shading=shading))
     final = renders.get("eye") or next(iter(renders.values()))
     summary = {
         "lake": {key: lake_report[key] for key in ("level", "area", "volume", "max_depth", "wind", "waves", "shore")},

@@ -29,6 +29,7 @@
     "check:affected": "tsx scripts/check-affected.mjs",
     "check:fast": "tsx scripts/check-affected.mjs",
     "check:watch": "tsx scripts/check-watch.mjs",
+    "smoke:scenes": "tsx scripts/smoke-scenes.mjs",
     "study:mutation": "tsx scripts/mutation-study.mjs",
     "check:stress": "tsx scripts/check-stress.mjs",
     "durations": "tsx scripts/durations.mjs",
