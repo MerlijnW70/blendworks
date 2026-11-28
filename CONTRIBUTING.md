@@ -11,7 +11,7 @@ The rest of this guide covers how the project is built and tested.
 
 ## How the project is built
 
-Blendworks is built as paid jobs. A job spec in `jobs/<job>/SPEC.md` says what to build; `docs/DESIGN.md` is the contract; `jobs/TEMPLATE.md` is the shape of a new spec. The judge pays when `npm run check` passes on a fresh clone with the patch applied and every acceptance item holds.
+`docs/DESIGN.md` is the contract for how Blendworks behaves. A change is accepted when `npm run check` passes on a fresh clone with the change applied.
 
 ## Rules
 
@@ -25,7 +25,7 @@ Blendworks is built as paid jobs. A job spec in `jobs/<job>/SPEC.md` says what t
 
 ## Working fast and safely
 
-Blender is heavy, and the owner's PC froze once under parallel load. At most `BLENDWORKS_JOBS` (default 2) Blender processes run at once, across vitest workers, `npm run test:bridge`, builds and fixture generation. A lock in the cache folder enforces it, and hands the slots out first come, first served. Do not raise it, and do not run several full checks at once.
+Blender is heavy, and a developer machine froze once under parallel load. At most `BLENDWORKS_JOBS` (default 2) Blender processes run at once, across vitest workers, `npm run test:bridge`, builds and fixture generation. A lock in the cache folder enforces it, and hands the slots out first come, first served. Do not raise it, and do not run several full checks at once.
 
 | Command | Use |
 |---|---|
@@ -67,6 +67,6 @@ A change inside one module selects little: a body change in `bridge/blendworks_b
 
 `npm run check:stress -- [--runs n] [--cpu threads] [--blenders n] [--device auto|cpu] [--samples n] [--resolution px]` runs the full check `n` times (3) while `threads` busy threads (a quarter of the cores) and `n` Blender processes (2) that render a Cycles scene in a loop run beside it, outside the check's slots, as other agents on the machine would. It passes only when every check passes.
 
-## Delivering
+## Submitting
 
-Rebase onto the latest `main`, run `npm ci` and `npm run check` once, and make one commit with a short title and no body, as a patch from `git format-patch -1 --stdout`. Announce its sha256 to the judge.
+Rebase onto the latest `main`, run `npm ci` and `npm run check` once, and open a pull request with one focused commit.

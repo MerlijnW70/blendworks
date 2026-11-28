@@ -507,7 +507,7 @@ The judge already has rules a natural asset needs: manifold, shells, floating pa
 
 ## 4. Plan
 
-Ordered by value per effort. Each item is meant to become one job spec in the shape of `jobs/TEMPLATE.md`. Effort is the size of one paid job:
+Ordered by value per effort. Each item is meant to become one change of its own. Effort is the size of one change:
 - **S:** one module and its tests, about a day of agent work.
 - **M:** two or three modules.
 - **L:** worth splitting into two jobs.
