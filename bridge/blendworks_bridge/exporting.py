@@ -8,10 +8,11 @@ import numpy
 from .errors import bad_args
 from .limits import MAX_DRACO_LEVEL, MAX_JPEG_QUALITY
 from .schema import boolean, integer, string
+from .tree_instances import crown_modifier, crowns_realized
 
 IMAGE_FORMATS = ("auto", "png", "jpeg")
 ANIMATION_MODES = ("clips", "actions", "none")
-GLB_ONLY = ("tangents", "image_format", "jpeg_quality", "draco", "draco_level", "animation", "bake_constraints")
+GLB_ONLY = ("tangents", "image_format", "jpeg_quality", "draco", "draco_level", "animation", "bake_constraints", "instances")
 MAX_JOINT_INFLUENCES = 4
 DEFAULT_JPEG_QUALITY = 85
 DEFAULT_DRACO_LEVEL = 6
@@ -29,6 +30,7 @@ def option_fields():
         "draco_level": integer(f"glb only, with draco true: level from 0 (fast) to {MAX_DRACO_LEVEL} (small). Default {DEFAULT_DRACO_LEVEL}.", 0, MAX_DRACO_LEVEL),
         "animation": string("glb only: clips writes every clip (NLA track) as its own named animation, actions every action, none no animation. Default clips.", ANIMATION_MODES),
         "bake_constraints": boolean("glb only, with clips: bake IK and other bone constraints into the keys of every clip, so engines play the constrained pose. Default true."),
+        "instances": boolean("glb only: write instanced tree crowns as glTF instances (EXT_mesh_gpu_instancing); false realizes them into one mesh, as fbx and obj always do. Default true."),
     }
 
 
@@ -157,6 +159,21 @@ def shown(objects, view_layer, active):
             obj.hide_viewport = disabled
 
 
+def crowns(objects):
+    return [obj for obj in objects if crown_modifier(obj) is not None]
+
+
+def keeps_instances(file_format, args, objects):
+    return file_format == "glb" and args.get("instances", True) and args["apply_modifiers"] and bool(crowns(objects))
+
+
+@contextlib.contextmanager
+def realized_crowns(file_format, args, objects):
+    """Instanced crowns stay instances where the glb keeps them, and are realized for the export everywhere else."""
+    with crowns_realized([] if keeps_instances(file_format, args, objects) else objects) as names:
+        yield names
+
+
 def has_tracks(objects):
     for obj in objects:
         for owner in (obj, obj.data.shape_keys if obj.type == "MESH" else None):
@@ -210,6 +227,8 @@ def glb_arguments(path, args, tangents, objects=()):
         arguments["export_image_quality"] = quality
     if args.get("draco", False):
         arguments["export_draco_mesh_compression_level"] = args.get("draco_level", DEFAULT_DRACO_LEVEL)
+    if keeps_instances("glb", args, objects):
+        arguments.update({"export_gn_mesh": True, "export_gpu_instances": True})
     arguments.update(animation_arguments(args, objects))
     return arguments
 

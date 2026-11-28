@@ -4,19 +4,19 @@ import bpy
 import numpy
 
 from ..errors import bad_args
-from ..kit_limits import MAX_INSTANCES
 from ..limits import (ASPECT_RATIO, FEWEST_LEAVES_PER_METRE, BRANCH_ORDERS, CLUSTER_LEAVES, CLUSTER_VARIANTS, FRACTION, HALF_TURN, HUE_SHIFT,
-                      LEAF_SHAPES, LEAST_CARD_WIDTH, LENGTH_RATIO, LINEAR_DENSITY, MAX_LENGTH, MAX_SCALE_FACTOR,
+                      LEAF_SHAPES, LEAST_CARD_WIDTH, LENGTH_RATIO, LINEAR_DENSITY, MAX_LEAF_CLUSTERS, MAX_LENGTH, MAX_MESH_VERTICES, MAX_SCALE_FACTOR,
                       MAX_SEED, QUARTER_TURN, SHORTEST_LEAF_SHAPE, SHORTEST_SIDE_TWIG, SMALLEST_SIZE_STEP, SPRAY_FORKS, TIP_LEAVES, TIP_SPRAYS, TURN,
                       VARIATION as SHARE_EITHER_WAY)
 from ..registry import command
 from ..schema import CREATES, array, boolean, described, integer, length, number, obj, ref, string, vector3
-from ..tree_canopy import leaf_area_report, linked, realized, variation_report
+from ..tree_canopy import leaf_area_report, realized, variation_report
 from ..tree_crown import crown_report
 from ..tree_foliage import place_sprays
+from ..tree_instances import instanced
 from ..tree_leaves import leaf_card, place_leaves
 from ..tree_skeleton import from_property
-from ..tree_species import FOLIAGE_DEFAULTS as DEFAULTS, LEAF_MATERIALS, SPECIES_NAMES, foliage_settings, species_material, species_of
+from ..tree_species import FOLIAGE_DEFAULTS as DEFAULTS, LEAF_MATERIALS, SPECIES_NAMES, foliage_settings, form_of, species_material, species_of
 from ..tree_sprays import ARRANGEMENTS, SprayStyle
 from ..util import get_mesh_object, get_object
 from .placement import place_copies
@@ -122,12 +122,12 @@ FIELDS = {
     "shape_length": array({"type": "number", "minimum": SHORTEST_LEAF_SHAPE, "maximum": MAX_SCALE_FACTOR}, f"clusters: length factor of the first, middle and last third of the leaf shapes, so the shapes differ in length as well as outline. Default {DEFAULTS['shape_length']}.", 3, 3),
     "shapes": integer(f"clusters: leaf shapes per species, drawn per leaf (attribute leaf_shape). Default {DEFAULTS['shapes']}.", 1, LEAF_SHAPES),
     "detail": string("clusters: full builds curled, folded leaves and round twigs; low builds flat two-triangle leaves and crossed twig cards for distant LODs.", ["full", "low"]),
-    "variants": integer(f"clusters with realize false: distinct cluster meshes shared by the linked copies. Default {DEFAULTS['variants']}.", 1, CLUSTER_VARIANTS),
+    "variants": integer(f"clusters with realize false: cluster prototypes the instances share; each instance turns, scales and tints its prototype. Default {DEFAULTS['variants']}.", 1, CLUSTER_VARIANTS),
     "seed": integer("Seed of the placement and every variation; the same seed gives the same leaves.", 0, MAX_SEED, 0),
     "material": ref(string("Material for the leaves. Default the species leaf preset, or a leaf preset named leaf, created when missing."), "material"),
     "twig_material": ref(string("clusters: material for the cluster twigs. Default the first material of name (the bark), or bark."), "material"),
-    "realize": boolean("Merge the leaves into one mesh (for export) instead of linked copies.", True),
-    "group": boolean("Parent linked copies to an empty named leaves_name.", True),
+    "realize": boolean(f"Merge the leaves into one mesh, at most {MAX_MESH_VERTICES} vertices. Otherwise clusters become geometry-node instances of a few prototypes on one object, as many as the leaf_clusters limit (from the scene memory) allows, and single leaves linked copies. Default false for clusters, true for single."),
+    "group": boolean("single with realize false: parent the linked copies to an empty named leaves_name.", True),
     "measure": boolean("Render the crown from the judge's four side views and report crown.fill, the share of the crown silhouette that leaves, twigs and bark cover.", False),
 }
 
@@ -191,20 +191,21 @@ def cluster_leaves(ctx, args, skeleton, source_object, name, material, twigs, sp
     sprays = place_sprays(skeleton, args)
     if not sprays:
         raise bad_args("no leafy branch or tip to put clusters on")
-    if len(sprays) > MAX_INSTANCES:
-        raise bad_args(f"{len(sprays)} leaf clusters; the cap is {MAX_INSTANCES} instances, so raise clusters.spacing or lower per_tip or orders")
     style = SprayStyle(args)
     if args["realize"]:
         made, built, attributes, matrices = realized(ctx, name, style, args, sprays, material, twigs)
-        made.matrix_world = source_object.matrix_world.copy()
-        shape = LEAF_MATERIALS.get(species, {}).get("shape")
-        report = {"name": made.name, "realized": True, "triangles": len(made.data.polygons), "variation": variation_report(built, attributes, matrices), "foliage": leaf_area_report(built, matrices, args["card"]["width"], shape)}
-        leaves = built.count
+        report = {"name": made.name, "realized": True, "triangles": len(made.data.polygons)}
     else:
-        parent, leaves, variants = linked(ctx, name, style, args, sprays, material, twigs, source_object.matrix_world)
-        report = {"name": parent.name if parent is not None else name, "realized": False, "variants": [mesh.name for mesh in variants], "triangles_per_cluster": round(float(numpy.mean([len(mesh.polygons) for mesh in variants])), 1)}
+        if len(sprays) > MAX_LEAF_CLUSTERS:
+            raise bad_args(f"{len(sprays)} leaf clusters; the cap is {MAX_LEAF_CLUSTERS} instances (leaf_clusters, from the scene memory), so raise clusters.spacing or lower per_tip or orders")
+        made, prototypes, choice, built, attributes, matrices = instanced(ctx, name, style, args, sprays, material, twigs)
+        report = {"name": made.name, "realized": False, "prototypes": int(len(prototypes.counts)), "prototype_triangles": int(prototypes.triangles.sum()),
+                  "triangles": int(prototypes.triangles[choice].sum())}
+    made.matrix_world = source_object.matrix_world.copy()
+    shape = LEAF_MATERIALS.get(species, {}).get("shape")
+    report.update({"variation": variation_report(built, attributes, matrices), "foliage": leaf_area_report(built, matrices, args["card"]["width"], shape)})
     ctx.view_layer.update()
-    report.update({"count": len(sprays), "clusters": len(sprays), "leaves": leaves, "tip_clusters": sum(1 for spray in sprays if spray.tip), "twig_material": twigs.name})
+    report.update({"count": len(sprays), "clusters": len(sprays), "leaves": int(built.count), "tip_clusters": sum(1 for spray in sprays if spray.tip), "twig_material": twigs.name})
     return report
 
 
@@ -213,7 +214,7 @@ def plan_tree_leaves(args, state):
     materials follow the tree's species, which only the scene knows."""
     leaves = args.get("leaves_name") or f"{args['name']}_leaves"
     state.add("object", leaves)
-    if not args["realize"]:
+    if args.get("layout") == "single" and not args.get("realize", True):
         if not args["group"]:
             state.remove("object", leaves)
         state.unknown(("object",))
@@ -242,8 +243,9 @@ def tree_leaves(ctx, args):
     skeleton = from_property(source_object)
     species = args.get("species") or species_of(source_object)
     given = {key: value for key, value in args.items() if key not in SETTINGS_EXCLUDED}
-    args = {**args, **foliage_settings(species, given)}
+    args = {**args, **foliage_settings(species, given, form_of(source_object))}
     name = args.get("leaves_name") or f"{source_object.name}_leaves"
+    args["realize"] = args.get("realize", args["layout"] == "single")
     if numpy.linalg.norm(args["align"]["sun"]) == 0:
         raise bad_args("align.sun must not be zero")
     for key in ("leaves", "forks"):

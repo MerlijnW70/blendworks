@@ -4,6 +4,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import run
+from crown_helpers import crown_instances
 from natural_stats import baked_pixels
 
 import bpy
@@ -58,11 +59,13 @@ def test_species_differ_in_leaf_layout_and_willow_clusters_hang(bridge):
     bridge.ok("grow_tree", name="Tree", preset="maple", seed=2, limit=0, points=500)
     hanging = {}
     for species in ("willow", "maple", "pine"):
-        reply = bridge.ok("tree_leaves", name="Tree", leaves_name=species, species=species, realize=False, variants=2)
-        copies = [obj for obj in bpy.data.objects if obj.parent is not None and obj.parent.name == species]
-        hanging[species] = float(numpy.mean([obj.matrix_world.to_3x3().normalized().col[0][2] for obj in copies]))
-        variant = bpy.data.meshes[reply["variants"][0]]
-        leafy = sum(1 for polygon in variant.polygons if polygon.material_index == 0)
+        reply = bridge.ok("tree_leaves", name="Tree", leaves_name=species, species=species, variants=2)
+        crown = bpy.data.objects[species]
+        hanging[species] = float(numpy.mean([matrix.to_3x3().normalized().col[0][2] for _, matrix in crown_instances(crown)]))
+        assert reply["prototypes"] == 2
+        prototype = numpy.zeros(len(crown.data.polygons), dtype=numpy.int32)
+        crown.data.attributes["cluster_prototype"].data.foreach_get("value", prototype)
+        leafy = sum(1 for polygon, owner in zip(crown.data.polygons, prototype) if polygon.material_index == 0 and owner == 0)
         per_leaf = {"willow": 2, "maple": 8, "pine": 2}[species]
         assert leafy % per_leaf == 0, (species, leafy)
     assert hanging["willow"] < -0.6 < hanging["maple"], hanging

@@ -14,7 +14,7 @@ from ..topology import mesh_report
 from ..tree_bark import build_bark, triangle_count
 from ..tree_rings import BARK, ROOTS, WOOD
 from ..tree_skeleton import FORMAT, PROPERTY, VERSION, from_property, plain
-from ..tree_species import MESH as SPECIES_MESH, SPECIES_PROPERTY, species_material, species_of
+from ..tree_species import FORM_PROPERTY, MESH as SPECIES_MESH, SPECIES_PROPERTY, form_of, species_material, species_of
 from ..tree_surface import bark_noise, drop_helpers, face_materials, mark_sharp, self_overlaps, separate_touching, shell_count
 from ..tree_twigs import twig_cards
 from ..util import get_object, link_object, mesh_counts, require_free_name
@@ -210,6 +210,8 @@ def tree_mesh(ctx, args):
     bark[PROPERTY] = plain(source[PROPERTY])
     if species:
         bark[SPECIES_PROPERTY] = species
+    if form_of(source):
+        bark[FORM_PROPERTY] = form_of(source)
     twigs = None
     if args["twigs"] == "cards" and built.twigs:
         twigs = twig_object(ctx, f"{name}_twigs", skeleton, built.twigs, material_for(names[BARK], PLACEHOLDERS[BARK]), source.matrix_world.copy())

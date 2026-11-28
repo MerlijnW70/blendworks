@@ -75,7 +75,7 @@ def tree_specs(name, layer, variants, settings, seed):
         variant_seed = (seed * 7919 + index * 104729 + klass * 31) % 2_000_000_000
         grow = {"name": grow_name, "seed": variant_seed, "location": [0.0, 0.0, 0.0], "limit": 0,
                 **grown_settings(species, BUILT_SHARE[klass_name], settings["points_share"])}
-        specs.append({"grow": grow, "mesh": {}, "leaves": {"seed": variant_seed, **({"detail": "low"} if detail == "low" else {})}})
+        specs.append({"grow": grow, "mesh": {}, "leaves": {"seed": variant_seed, "realize": True, **({"detail": "low"} if detail == "low" else {})}})
     return specs
 
 

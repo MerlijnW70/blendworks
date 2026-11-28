@@ -35,7 +35,7 @@ function rule(asset: string, name: string) {
 }
 
 describe("the six species presets through the full judge", workBudget(60_000), () => {
-  it("keep the tree repetition default and Leonardo's rule on a shipped preset with its eight linked cluster variants", () => {
+  it("keep the tree repetition default and Leonardo's rule on a shipped preset with its 32 instanced cluster prototypes", () => {
     expect(rule("linked", "natural.leonardo").pass).toBe(true);
     expect(rule("linked", "natural.repetition").pass).toBe(true);
   });

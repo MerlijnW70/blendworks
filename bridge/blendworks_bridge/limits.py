@@ -151,6 +151,11 @@ COVER_INSTANCE_BYTES = 640
 MAX_COVER_INSTANCES = limit("cover_instances", MAX_SCENE_MEMORY.plain() // COVER_INSTANCE_BYTES, "instances", MEMORY,
                             "scene_memory divided by 640 bytes per ground-cover instance: 92 bytes of stored "
                             "attributes, about 250 bytes of planning arrays and about 300 bytes of render instance.")
+CLUSTER_INSTANCE_BYTES = 1_024
+MAX_LEAF_CLUSTERS = limit("leaf_clusters", MAX_SCENE_MEMORY.plain() // CLUSTER_INSTANCE_BYTES, "instances", MEMORY,
+                          "scene_memory divided by 1 024 bytes per instanced leaf cluster of tree_leaves: one point "
+                          "with its transform and tints in the crown mesh, the placement arrays while it is built and "
+                          "the render instance.")
 
 FRACTION = limit("fraction", 1.0, "", PHYSICAL, "A share, weight, mix or colour channel runs from 0 to 1.")
 TURN = limit("turn", 360.0, "deg", PHYSICAL, "One full turn; more repeats the same orientation.")

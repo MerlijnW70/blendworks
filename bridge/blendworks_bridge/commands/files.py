@@ -13,7 +13,7 @@ from ..gltf_extras import add_skeleton_extras
 from ..bones import deforming_armatures
 from ..clips import unmuted_tracks
 from ..constraint_bake import baked_constraints
-from ..exporting import check_options, dropped_shape_keys, forced_png, option_fields, resolved_tangents, run_exporter, shown, triangulated
+from ..exporting import check_options, dropped_shape_keys, forced_png, option_fields, realized_crowns, resolved_tangents, run_exporter, shown, triangulated
 from ..operators import only_selected, operator_context
 from ..limits import PATH_LENGTH
 from ..policy import REPLACES_FILE
@@ -65,7 +65,7 @@ def export(ctx, args):
     clips = file_format == "glb" and args.get("animation", "clips") == "clips"
     bake = clips and args.get("bake_constraints", True)
     with shown(objects, ctx.view_layer, args["include_hidden"]), forced_png(objects, args.get("image_format") == "png"), triangulated(objects, bool(tangents)):
-        with baked_constraints(objects, bake) as baked, unmuted_tracks(objects, clips), only_selected(ctx.view_layer, active, objects):
+        with baked_constraints(objects, bake) as baked, unmuted_tracks(objects, clips), only_selected(ctx.view_layer, active, objects), realized_crowns(file_format, args, objects) as realized:
             with bpy.context.temp_override(**operator_context(active, objects)):
                 run_exporter(file_format, path, args, tangents, objects)
     if not os.path.isfile(path):
@@ -77,6 +77,8 @@ def export(ctx, args):
         "objects": sorted(obj.name for obj in objects),
         "options": {name: args[name] for name in ("apply_modifiers", "include_hidden", "yup")},
     }
+    if realized:
+        result["realized_crowns"] = realized
     if file_format == "glb":
         skeletons = add_skeleton_extras(path, objects)
         if skeletons:

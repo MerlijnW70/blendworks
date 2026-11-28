@@ -39,8 +39,7 @@ def main():
     cmd("material_procedural", name="bark", bark={"grain": "y", "coordinates": "uv", "fissure_spacing": 0.035, "bump": 12.0})
     cmd("material_procedural", name="leaf", leaf={"cutout": True})
     cmd("tree_mesh", name="oak", bark_material="bark", wood_material="bark", root_material="bark", flare={"amount": 0.8, "lobes": 0.9})
-    cmd("tree_leaves", name="oak_bark", leaves_name="oak_leaves", material="leaf", species="oak", seed=7, clusters={"spacing": PROFILE.choose(0.5, 0.32)},
-        detail=PROFILE.choose("low", "full"))
+    cmd("tree_leaves", name="oak_bark", leaves_name="oak_leaves", material="leaf", species="oak", seed=7, detail=PROFILE.choose("low", "full"))
 
     cmd("material_procedural", name="granite", stone={"lithology": "granite", "lichen": 0.4, "moss": 0.15})
     boulders = []

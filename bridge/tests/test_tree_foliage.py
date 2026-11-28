@@ -9,11 +9,11 @@ from harness import run
 import bpy
 import numpy
 
-from blendworks_bridge.gltf_extras import read_glb
 from blendworks_bridge.kit_limits import MAX_INSTANCES
 from blendworks_bridge.tree_foliage import ATTRIBUTES
 from blendworks_bridge.tree_skeleton import from_property
 from blendworks_bridge.tree_species import FOLIAGE_DEFAULTS
+from crown_helpers import crown_instances
 from tree_mesh_helpers import SMALL
 
 VARIED = ("leaf_hue", "leaf_saturation", "leaf_value", "leaf_age", "leaf_damage", "leaf_shape", "leaf_seed")
@@ -66,8 +66,8 @@ def curl_angles(corners):
 
 def test_every_leaf_varies_in_size_curl_colour_age_damage_and_shape(bridge):
     grow(bridge)
-    varied = bridge.ok("tree_leaves", name="Grown", leaves_name="Varied", species="oak", seed=3)
-    still = bridge.ok("tree_leaves", name="Grown", leaves_name="Still", species="oak", seed=3, variation=STILL, jitter={"size": 0.0, "roll": 0.0}, clusters={"shade_growth": 0.0}, shapes=1)
+    varied = bridge.ok("tree_leaves", name="Grown", leaves_name="Varied", species="oak", seed=3, realize=True)
+    still = bridge.ok("tree_leaves", name="Grown", leaves_name="Still", species="oak", seed=3, realize=True, variation=STILL, jitter={"size": 0.0, "roll": 0.0}, clusters={"shade_growth": 0.0}, shapes=1)
     for reply, name in ((varied, "Varied"), (still, "Still")):
         mesh = bpy.data.objects[name].data
         leafy = leaf_faces(mesh)
@@ -99,11 +99,11 @@ def test_clusters_fan_out_of_every_tip_as_a_twig_level_beyond_the_skeleton(bridg
     tips = [node for node in range(1, skeleton.count) if children[node] == 0 and skeleton.kinds[node] == 0]
     for per_tip in (3, 0):
         name = f"Tips{per_tip}"
-        reply = bridge.ok("tree_leaves", name="Grown", leaves_name=name, clusters={"per_tip": per_tip, "tip_spread": 30.0}, realize=False)
-        copies = [obj for obj in bpy.data.objects if obj.parent is not None and obj.parent.name == name]
-        assert len(copies) == reply["clusters"]
-        origins = numpy.array([list(obj.matrix_world.translation) for obj in copies])
-        axes = numpy.array([list(obj.matrix_world.to_3x3().normalized().col[0]) for obj in copies])
+        reply = bridge.ok("tree_leaves", name="Grown", leaves_name=name, clusters={"per_tip": per_tip, "tip_spread": 30.0})
+        placed = [matrix for _, matrix in crown_instances(bpy.data.objects[name])]
+        assert len(placed) == reply["clusters"]
+        origins = numpy.array([list(matrix.translation) for matrix in placed])
+        axes = numpy.array([list(matrix.to_3x3().normalized().col[0]) for matrix in placed])
         fanned = 0
         for tip in tips:
             at_tip = numpy.flatnonzero(numpy.linalg.norm(origins - skeleton.positions[tip], axis=1) < 1e-5)
@@ -120,10 +120,10 @@ def test_outer_clusters_turn_their_leaves_to_the_sun_more_than_inner_ones(bridge
     sun = numpy.array([1.0, 0.0, 1.0]) / math.sqrt(2.0)
     correlation = {}
     for name, align in (("Biased", {"sun": list(sun), "factor": 1.0, "inner": 0.0}), ("Even", {"sun": list(sun), "factor": 0.5, "inner": 0.5})):
-        bridge.ok("tree_leaves", name="Grown", leaves_name=name, align=align, jitter={"roll": 0.0}, clusters={"per_tip": 1}, realize=False)
-        copies = [obj for obj in bpy.data.objects if obj.parent is not None and obj.parent.name == name]
-        origins = numpy.array([list(obj.matrix_world.translation) for obj in copies])
-        faces = numpy.array([list(obj.matrix_world.to_3x3().normalized().col[2]) for obj in copies])
+        bridge.ok("tree_leaves", name="Grown", leaves_name=name, align=align, jitter={"roll": 0.0}, clusters={"per_tip": 1})
+        placed = [matrix for _, matrix in crown_instances(bpy.data.objects[name])]
+        origins = numpy.array([list(matrix.translation) for matrix in placed])
+        faces = numpy.array([list(matrix.to_3x3().normalized().col[2]) for matrix in placed])
         centre = origins.mean(axis=0)
         reach = numpy.linalg.norm((origins - centre) / numpy.abs(origins - centre).max(axis=0), axis=1)
         facing = faces @ sun
@@ -149,20 +149,13 @@ def test_the_same_seed_gives_the_same_clusters_and_another_seed_others(bridge):
     assert points["First"].shape != points["Other"].shape or not numpy.allclose(points["First"], points["Other"])
 
 
-def test_clusters_stay_within_the_instance_budget_and_share_meshes_when_linked(bridge):
+def test_instanced_clusters_share_their_prototypes(bridge):
     grow(bridge)
-    message = bridge.refuse("tree_leaves", "bad_args", name="Grown", orders=6, clusters={"spacing": 0.002})
-    assert f"the cap is {MAX_INSTANCES} instances" in message
-    reply = bridge.ok("tree_leaves", name="Grown", leaves_name="Linked", realize=False, variants=6)
-    copies = [obj for obj in bpy.data.objects if obj.parent is not None and obj.parent.name == "Linked"]
-    assert len(copies) == reply["clusters"] <= MAX_INSTANCES
-    assert len({copy.data.name for copy in copies}) == len(reply["variants"]) == 6
-    assert all("leaf_hue" in copy and "leaf_value" in copy for copy in copies)
-    bridge.ok("export", path="linked.glb")
-    document, _ = read_glb(os.path.join(bridge.workspace, "linked.glb"))
-    shared = [index for index, mesh in enumerate(document["meshes"]) if mesh["name"].startswith("Linked_cluster_")]
-    assert len(shared) == 6
-    assert len([node for node in document["nodes"] if node.get("mesh") in shared]) == len(copies)
+    reply = bridge.ok("tree_leaves", name="Grown", leaves_name="Shared", variants=6)
+    placed = crown_instances(bpy.data.objects["Shared"])
+    assert len(placed) == reply["clusters"] and reply["prototypes"] == 6
+    assert len({mesh for mesh, _ in placed}) == 6
+    assert reply["triangles"] > 10 * reply["prototype_triangles"]
 
 
 def test_foliage_over_the_vertex_cap_is_refused_from_the_counts_before_anything_is_built(bridge):
@@ -175,7 +168,7 @@ def test_foliage_over_the_vertex_cap_is_refused_from_the_counts_before_anything_
     grow(bridge)
     huge = {"leaves": [80, 80], "forks": [8, 8], "spacing": 0.05}
     tracemalloc.start()
-    message = bridge.refuse("tree_leaves", "bad_args", name="Grown", clusters=huge)
+    message = bridge.refuse("tree_leaves", "bad_args", name="Grown", clusters=huge, realize=True)
     peak = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()
     assert "vertices" in message and str(MAX_MESH_VERTICES) in message, message
@@ -204,20 +197,20 @@ def test_reach_keeps_clusters_to_the_last_metres_of_each_shoot(bridge):
     grow(bridge)
     skeleton = from_property(bpy.data.objects["Grown"])
     ends = skeleton.positions[[chain[-1] for _, chain, _, _ in shoot_chains(skeleton)]]
-    whole = bridge.ok("tree_leaves", name="Grown", leaves_name="Whole", realize=False, clusters={"spacing": 0.1})
-    reached = bridge.ok("tree_leaves", name="Grown", leaves_name="Reached", realize=False, clusters={"spacing": 0.1, "reach": 0.3})
+    whole = bridge.ok("tree_leaves", name="Grown", leaves_name="Whole", clusters={"spacing": 0.1})
+    reached = bridge.ok("tree_leaves", name="Grown", leaves_name="Reached", clusters={"spacing": 0.1, "reach": 0.3})
     assert reached["tip_clusters"] == whole["tip_clusters"] and reached["clusters"] < 0.8 * whole["clusters"], (whole["clusters"], reached["clusters"])
-    copies = [obj for obj in bpy.data.objects if obj.parent is not None and obj.parent.name == "Reached"]
-    assert len(copies) == reached["clusters"]
-    for copy in copies:
-        nearest = float(numpy.linalg.norm(ends - numpy.array(copy.matrix_world.translation), axis=1).min())
+    placed = [matrix for _, matrix in crown_instances(bpy.data.objects["Reached"])]
+    assert len(placed) == reached["clusters"]
+    for matrix in placed:
+        nearest = float(numpy.linalg.norm(ends - numpy.array(matrix.translation), axis=1).min())
         assert nearest <= 0.3 + 0.05, nearest
 
 
 def test_low_detail_builds_flat_leaves_and_ribbon_twigs_for_distant_lods(bridge):
     grow(bridge)
-    full = bridge.ok("tree_leaves", name="Grown", leaves_name="Full", seed=2)
-    low = bridge.ok("tree_leaves", name="Grown", leaves_name="Low", seed=2, detail="low")
+    full = bridge.ok("tree_leaves", name="Grown", leaves_name="Full", seed=2, realize=True)
+    low = bridge.ok("tree_leaves", name="Grown", leaves_name="Low", seed=2, detail="low", realize=True)
     assert full["clusters"] == low["clusters"] and full["leaves"] == low["leaves"]
     leafy = leaf_faces(bpy.data.objects["Low"].data)
     assert leafy.sum() == 2 * low["leaves"]

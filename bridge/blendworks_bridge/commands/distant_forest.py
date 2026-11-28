@@ -177,7 +177,7 @@ def grown_variants(ctx, args, collection):
                 growth["points"] = points
             call(ctx, "grow_tree", growth)
             bark = call(ctx, "tree_mesh", {"name": skeleton})["name"]
-            leaves = call(ctx, "tree_leaves", {"name": bark, "leaves_name": f"{skeleton}_leaves", "seed": seed, "detail": "low"})["name"]
+            leaves = call(ctx, "tree_leaves", {"name": bark, "leaves_name": f"{skeleton}_leaves", "seed": seed, "detail": "low", "realize": True})["name"]
             call(ctx, "join", {"names": [bark, leaves], "target": bark})
             obj = bpy.data.objects[bark]
             call(ctx, "delete", {"names": [skeleton]})

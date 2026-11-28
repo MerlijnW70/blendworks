@@ -37,7 +37,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `journal`: Journal files of the autosave: line encoding, hashes and change detection. | fn: journal_name encode_line + | test: journal
 - `kit_limits`: Data table of the limits of the modelling kit tools. | test: tree_foliage tree_leaves +1
 - `limit_base`: The named limit type: a number that knows its name, unit, kind of reason and reason. | fn: FloatLimit IntLimit + | test: world_scale
-- `limits`: Every limit a tool schema uses, each with the reason for its value. | fn: parse_cgroup_limit physical_memory + | test: autosave cover_review +5
+- `limits`: Every limit a tool schema uses, each with the reason for its value. | fn: parse_cgroup_limit physical_memory + | test: autosave cover_review +6
 - `limits_fluvial`: Limits of the fluvial terrain tool. | test: fluvial_terrain
 - `limits_land`: Limits of the distant land, forest, impostor and valley mist tools. | test: distant_land horizon_seam
 - `limits_meadow`: Limits of the meadow fields. | test: meadow_cover
@@ -55,7 +55,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `transaction`: Transactions: undo steps around a command so a failure rolls back. | fn: NoSnapshot Transaction + | test: mesh_edit
 - `transport`: Wire protocol helpers: reads a request and builds the too-long and quit replies. | fn: read_request too_long_reply + | test: addon smoke
 - `util`: Shared helpers: rounding, vectors, degrees, object lookup and free-name checks. | fn: rounded vec + | test: early_counts phyllotaxis +1
-- `workers`: Child Blender sessions that run bridge commands in parallel. | fn: read_text cgroup_cpus + | test: tree_batch
+- `workers`: Child Blender sessions that run bridge commands in parallel. | fn: read_text cgroup_cpus + | test: tree_batch tree_crowns
 - `workspace`: The workspace folder: resolves and checks every file path. | fn: Workspace | test: files
 
 ### bridge/blendworks_bridge/commands/ (7)

@@ -4,9 +4,7 @@ import math
 
 import bpy
 import numpy
-from mathutils import Matrix
 
-from .copies import linked_copies
 from .edge_order import canonical_edges
 from .errors import bad_args
 from .limits import MAX_MESH_VERTICES
@@ -18,6 +16,12 @@ from .util import link_object, require_free_name
 def write_mesh(name, batch, attributes):
     if len(batch.points) > MAX_MESH_VERTICES:
         raise bad_args(f"the foliage would have {len(batch.points)} vertices, more than the cap of {MAX_MESH_VERTICES}; raise clusters.spacing or lower clusters.leaves, forks or per_tip")
+    return built_mesh(name, batch, attributes)
+
+
+def built_mesh(name, batch, attributes):
+    """A mesh of the batch's triangles with UVs, materials and the per-leaf face attributes; points no triangle uses
+    stay as loose vertices."""
     mesh = bpy.data.meshes.new(name)
     mesh.vertices.add(len(batch.points))
     mesh.vertices.foreach_set("co", batch.points.astype(numpy.float32).reshape(-1))
@@ -55,37 +59,6 @@ def realized(ctx, name, style, args, sprays, leaf_material, twig_material):
     mesh = write_mesh(name, batch, attributes)
     with_materials(mesh, leaf_material, twig_material)
     return link_object(ctx, name, mesh), leaves, attributes, matrices
-
-
-def linked(ctx, name, style, args, sprays, leaf_material, twig_material, world):
-    require_free_name(name)
-    rng = numpy.random.default_rng([args["seed"], 12])
-    variants = []
-    counts = []
-    for index in range(args["variants"]):
-        batch, leaves = build_sprays(style, rng, numpy.identity(4)[None])
-        own = leaf_attributes(numpy.random.default_rng([args["seed"], 13, index]), numpy.full(1, 0.5), leaves, args["variation"], args["shapes"])
-        mesh = write_mesh(f"{name}_cluster_{index}", batch, own)
-        with_materials(mesh, leaf_material, twig_material)
-        variants.append(mesh)
-        counts.append(leaves.count)
-    choice = rng.integers(0, len(variants), len(sprays))
-    parent = link_object(ctx, name, None) if args["group"] else None
-    tone = numpy.random.default_rng([args["seed"], 14]).uniform(-1.0, 1.0, (len(sprays), 3))
-    variation = args["variation"]
-    for variant, mesh in enumerate(variants):
-        chosen = numpy.flatnonzero(choice == variant)
-        if not len(chosen):
-            continue
-        matrices = [world @ Matrix(spray_matrix(sprays[index]).tolist()) for index in chosen]
-        _, made = linked_copies(ctx, f"{name}_{variant}", mesh, matrices, False)
-        for index, copy in zip(chosen, made):
-            if parent is not None:
-                copy.parent = parent
-            copy["leaf_hue"] = float(variation["hue"] * tone[index, 0])
-            copy["leaf_saturation"] = float(variation["saturation"] * tone[index, 1])
-            copy["leaf_value"] = float(variation["value"] * (tone[index, 2] + 0.6 * (sprays[index].outer - 0.5)))
-    return parent, int(sum(counts[variant] for variant in choice)), variants
 
 
 def facing_spread(leaves, matrices):

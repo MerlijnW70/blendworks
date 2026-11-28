@@ -36,20 +36,28 @@ def on_grid(names):
             obj[PROPERTY] = skeleton
 
 
-def snap_copies(parent):
-    """Put every linked copy on a 1/64 m grid and a right-angle turn about Z, whose matrices every platform writes alike."""
-    for copy in bpy.data.objects[parent].children:
-        matrix = copy.matrix_world
-        quarter = round(math.atan2(matrix[1][0], matrix[0][0]) / (0.5 * math.pi))
-        snapped = Matrix.Rotation(quarter * 0.5 * math.pi, 4, "Z")
-        snapped.translation = [round(value * 64.0) / 64.0 for value in matrix.translation]
-        copy.matrix_world = snapped
-    for mesh in bpy.data.meshes:
-        if "_cluster_" in mesh.name:
-            points = numpy.zeros(3 * len(mesh.vertices))
-            mesh.vertices.foreach_get("co", points)
-            mesh.vertices.foreach_set("co", numpy.round(points, GRID))
-            mesh.update()
+def snap_crown(name):
+    """Put every cluster of an instanced crown on a 1/64 m grid and a right-angle turn about Z, and its prototypes on
+    the grid, so every platform writes the same instances."""
+    mesh = bpy.data.objects[name].data
+    count = len(mesh.vertices)
+    flags = numpy.zeros(count, dtype=bool)
+    mesh.attributes["cluster_point"].data.foreach_get("value", flags)
+    matrices = numpy.zeros(16 * count, dtype=numpy.float32)
+    mesh.attributes["crown_transform"].data.foreach_get("value", matrices)
+    matrices = matrices.reshape(-1, 4, 4).transpose(0, 2, 1)
+    points = numpy.zeros(3 * count)
+    mesh.vertices.foreach_get("co", points)
+    points = numpy.round(points.reshape(-1, 3), GRID)
+    for index in numpy.flatnonzero(flags):
+        quarter = round(math.atan2(matrices[index, 1, 0], matrices[index, 0, 0]) / (0.5 * math.pi))
+        snapped = numpy.array(Matrix.Rotation(quarter * 0.5 * math.pi, 4, "Z"))
+        snapped[:3, 3] = numpy.round(matrices[index, :3, 3] * 64.0) / 64.0
+        matrices[index] = snapped
+        points[index] = snapped[:3, 3]
+    mesh.attributes["crown_transform"].data.foreach_set("value", matrices.transpose(0, 2, 1).ravel())
+    mesh.vertices.foreach_set("co", points.ravel())
+    mesh.update()
 
 
 def main():
@@ -76,7 +84,7 @@ def main():
     bark = cmd("tree_mesh", name="maple", ring_segments={"min": 5, "max": 10, "per_metre": 12.0}, rings_per_segment=1)["name"]
     linked = cmd("tree_leaves", name=bark, seed=4, realize=False)["name"]
     on_grid([bark])
-    snap_copies(linked)
+    snap_crown(linked)
     cmd("export", path="linked.glb")
     shutil.rmtree(os.path.join(folder, ".blendworks"), ignore_errors=True)
 

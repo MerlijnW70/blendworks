@@ -14,7 +14,7 @@ from blendworks_bridge.registry import COMMANDS
 from blendworks_bridge.schema import bounds
 
 DOC = os.path.join(REPO, "docs", "LIMITS.md")
-MACHINE_DEPENDENT = ("scene_memory", "cover_instances")
+MACHINE_DEPENDENT = ("scene_memory", "cover_instances", "leaf_clusters")
 SHOWN_USES = 6
 
 INTRO = """# Limits

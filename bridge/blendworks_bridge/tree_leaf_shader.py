@@ -13,6 +13,7 @@ BRUSH_COUNTS = (0.8, 1.0, 1.25)
 BRUSH_TIP = 0.85
 VARIANTS = 3
 ATTRIBUTE_NAMES = ("leaf_hue", "leaf_saturation", "leaf_value", "leaf_age", "leaf_damage", "leaf_shape", "leaf_seed")
+INSTANCE_ATTRIBUTES = {"leaf_hue": "crown_hue", "leaf_saturation": "crown_saturation", "leaf_value": "crown_value", "leaf_age": "crown_age"}
 STALK_HALF_WIDTH = 0.025
 EDGE_SOFTNESS = 0.012
 TEETH = {"ovate": (0.012, 22.0), "deltoid": (0.022, 16.0), "lanceolate": (0.008, 30.0), "lobed": (0.0, 1.0), "palmate": (0.02, 14.0)}
@@ -34,7 +35,11 @@ SEED_STRETCH = (31.7, 17.3, 11.9)
 def attribute(graph, name):
     geometry = graph.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=name).outputs["Fac"]
     instance = graph.node("ShaderNodeAttribute", attribute_type="OBJECT", attribute_name=name).outputs["Fac"]
-    return graph.math("ADD", geometry, instance)
+    value = graph.math("ADD", geometry, instance)
+    if name in INSTANCE_ATTRIBUTES:
+        cluster = graph.node("ShaderNodeAttribute", attribute_type="INSTANCER", attribute_name=INSTANCE_ATTRIBUTES[name]).outputs["Fac"]
+        value = graph.math("ADD", value, cluster)
+    return value
 
 
 def leaf_values(graph):

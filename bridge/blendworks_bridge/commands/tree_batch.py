@@ -51,7 +51,7 @@ def made_names(steps):
             found.append(bark)
             if cleaned["twigs"] == "cards":
                 found.append(f"{bark}_twigs")
-        elif cleaned["realize"] or cleaned["group"]:
+        elif cleaned.get("layout") != "single" or cleaned.get("realize", True) or cleaned["group"]:
             found.append(cleaned.get("leaves_name") or f"{cleaned['name']}_leaves")
     return found
 

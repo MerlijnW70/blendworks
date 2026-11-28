@@ -5,6 +5,7 @@ TREE_NAMES = ("oak", "birch", "pine", "willow", "maple", "olive")
 SHRUB_NAMES = ("hazel", "hawthorn", "elder", "sallow")
 SPECIES_NAMES = TREE_NAMES + SHRUB_NAMES
 PRESET_SPECIES = {"weeping_willow": "willow", "gnarled_oak": "oak"}
+FORM_PROPERTY = "blendworks_form"
 
 FOLIAGE_DEFAULTS = {
     "layout": "clusters",
@@ -18,7 +19,7 @@ FOLIAGE_DEFAULTS = {
     "shapes": 3,
     "shape_length": [0.85, 1.0, 1.25],
     "detail": "full",
-    "variants": 8,
+    "variants": 32,
     "card": {"width": 0.55, "fold": 15.0},
     "align": {"sun": [0.0, 0.0, 1.0], "factor": 0.7, "inner": 0.2},
     "jitter": {"size": 0.2, "roll": 20.0},
@@ -159,6 +160,20 @@ FILL_FLOOR = {"oak": 0.54, "birch": 0.34, "pine": 0.54, "willow": 0.5, "maple": 
 NESTED = ("card", "align", "jitter", "clusters", "variation")
 
 
+FORM_FOLIAGE = {
+    "gnarled_oak": {
+        "orders": 3,
+        "clusters": {"per_tip": 4, "tip_spread": 55.0, "inner_keep": 0.35, "bearing_radius": 0.04, "spacing": 0.1, "twig_length": 0.3, "forks": [2, 3]},
+    },
+}
+OPEN_GROWN_OAK = {"gap_fraction": (0.1, 0.25), "leaf_area_index": (4.0, 6.0)}
+
+
+def form_of(obj):
+    found = obj.get(FORM_PROPERTY) if obj is not None else None
+    return found if found in PRESET_SPECIES else None
+
+
 def species_of(obj):
     found = obj.get(SPECIES_PROPERTY) if obj is not None else None
     return found if found in SPECIES_NAMES else None
@@ -172,8 +187,11 @@ def merged(*layers):
     return result
 
 
-def foliage_settings(species, given):
-    return merged(FOLIAGE_DEFAULTS, FOLIAGE.get(species, {}), given)
+def foliage_settings(species, given, form=None):
+    """Defaults, then the species, then the form the tree was grown as when it is a form of that species, then the
+    fields given."""
+    shaped = FORM_FOLIAGE.get(form, {}) if form is not None and PRESET_SPECIES.get(form) == species else {}
+    return merged(FOLIAGE_DEFAULTS, FOLIAGE.get(species, {}), shaped, given)
 
 
 def species_material(ctx, kind, species, name):

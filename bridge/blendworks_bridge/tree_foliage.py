@@ -12,6 +12,7 @@ OUTER_START = 0.45
 ATTRIBUTES = ("leaf_hue", "leaf_saturation", "leaf_value", "leaf_age", "leaf_damage", "leaf_shape", "leaf_seed")
 DAMAGED_SHARE = 0.18
 SHARED_SHARE = 0.5
+OUTER_VALUE = 0.6
 
 
 class Spray:
@@ -149,18 +150,18 @@ def spray_matrix(spray):
     return matrix
 
 
-def leaf_attributes(rng, outer, leaves, variation, shapes):
+def leaf_attributes(rng, outer, leaves, variation, shapes, shared=SHARED_SHARE):
     count = leaves.count
-    shared = rng.uniform(-1.0, 1.0, (len(outer), 3))[leaves.spray]
+    common = rng.uniform(-1.0, 1.0, (len(outer), 3))[leaves.spray]
     own = rng.uniform(-1.0, 1.0, (count, 3))
-    mixed = SHARED_SHARE * shared + (1.0 - SHARED_SHARE) * own
+    mixed = shared * common + (1.0 - SHARED_SHARE) * own
     age = numpy.clip(variation["age"] * (1.0 - 2.0 * leaves.share + 0.6 * rng.uniform(-1.0, 1.0, count)), -1.0, 1.0)
     damaged = rng.uniform(0.0, 1.0, count) < DAMAGED_SHARE * (0.5 + 0.5 * numpy.clip(age + 1.0, 0.0, 2.0))
     damage = numpy.where(damaged, variation["damage"] * rng.uniform(0.2, 1.0, count), 0.0)
     return {
         "leaf_hue": variation["hue"] * mixed[:, 0],
         "leaf_saturation": variation["saturation"] * mixed[:, 1],
-        "leaf_value": variation["value"] * (mixed[:, 2] + 0.6 * (outer[leaves.spray] - 0.5)),
+        "leaf_value": variation["value"] * (mixed[:, 2] + OUTER_VALUE * (outer[leaves.spray] - 0.5)),
         "leaf_age": age,
         "leaf_damage": damage,
         "leaf_shape": (leaves.shape + 0.5) / max(shapes, 1),

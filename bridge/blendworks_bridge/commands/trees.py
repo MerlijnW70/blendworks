@@ -14,7 +14,7 @@ from ..tree_plan import BASE_DEFAULTS, COLONIZATION_DEFAULTS, LEVELS_DEFAULTS, g
 from ..tree_presets import preset_names
 from ..tree_shapes import SHAPES
 from ..tree_skeleton import FORMAT, PROPERTY, VERSION, from_property, preview_curve
-from ..tree_species import PRESET_SPECIES, SPECIES_NAMES, SPECIES_PROPERTY
+from ..tree_species import FORM_PROPERTY, PRESET_SPECIES, SPECIES_NAMES, SPECIES_PROPERTY
 from ..tree_habit import habit_statistics
 from ..tree_strands import HEM_DEFAULTS, strand_statistics
 from ..util import get_object, link_object, require_free_name
@@ -202,6 +202,8 @@ def grow_tree(ctx, args):
     species = preset if preset in SPECIES_NAMES else PRESET_SPECIES.get(preset)
     if species:
         preview[SPECIES_PROPERTY] = species
+    if preset in PRESET_SPECIES:
+        preview[FORM_PROPERTY] = preset
     ctx.view_layer.update()
     return {"name": preview.name, "method": skeleton.method, "preset": preset, "species": species, "property": PROPERTY, "format": FORMAT, "version": VERSION, **skeleton.summary(), "growth": {**growth_report(grown), "strands": strand_statistics(skeleton), "habit": habit_statistics(skeleton)}, "page": skeleton.page(args["offset"], args["limit"])}
 
