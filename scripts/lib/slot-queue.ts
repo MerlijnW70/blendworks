@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { trackHeartbeat, untrackHeartbeat } from "./heartbeat.js";
-import { fresh, processAlive } from "./locks.js";
+import { fresh, processAlive, removeLockFile } from "./locks.js";
 import { MACHINE_POOL, type Pool } from "./slot-holders.js";
 
 export const TICKET = /^(\d{15})-(\d{6})-(\d+)-[0-9a-f]{8}\.ticket$/;
@@ -19,11 +19,7 @@ export function queueDirectory(directory: string, pool: Pool = MACHINE_POOL): st
 }
 
 export function removeQuietly(path: string): void {
-  try {
-    unlinkSync(path);
-  } catch {
-    return;
-  }
+  removeLockFile(path);
 }
 
 function ticketText(info: TicketInfo, held: boolean): string {

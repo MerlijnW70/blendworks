@@ -6,6 +6,40 @@ import { STALE_AFTER_MS, trackHeartbeat, untrackHeartbeat } from "./heartbeat.js
 const UNREADABLE_GRACE_MS = 5_000;
 const RECLAIM_GRACE_MS = 10_000;
 const BUSY_CODES = new Set(["EEXIST", "EPERM", "EACCES", "EBUSY"]);
+const SHARING_CODES = new Set(["EPERM", "EACCES", "EBUSY"]);
+const REMOVE_BUDGET_MS = 5_000;
+const REMOVE_FIRST_DELAY_MS = 5;
+const REMOVE_CEILING_MS = 250;
+const PAUSE_CELL = new Int32Array(new SharedArrayBuffer(4));
+
+export type RemoveOptions = { budgetMs?: number; warn?: (message: string) => void };
+
+function warnOnStderr(message: string): void {
+  process.stderr.write(`${message}
+`);
+}
+
+export function removeLockFile(path: string, options: RemoveOptions = {}): boolean {
+  const budgetMs = options.budgetMs ?? REMOVE_BUDGET_MS;
+  const started = performance.now();
+  let delay = REMOVE_FIRST_DELAY_MS;
+  for (;;) {
+    try {
+      unlinkSync(path);
+      return true;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code ?? "";
+      if (code === "ENOENT") return true;
+      const waited = performance.now() - started;
+      if (!SHARING_CODES.has(code) || waited >= budgetMs) {
+        (options.warn ?? warnOnStderr)(`could not remove the lock file ${path} after ${Math.round(waited)} ms: ${code || (error as Error).message}; it is left for the stale-lock check to reclaim`);
+        return false;
+      }
+      Atomics.wait(PAUSE_CELL, 0, 0, Math.min(delay, Math.max(1, budgetMs - waited)));
+      delay = Math.min(REMOVE_CEILING_MS, delay * 2);
+    }
+  }
+}
 
 export type Owner = { pid: number; token: string; since: number; file?: string; needMb?: number; stage?: string; checkout?: string; cache?: string; label?: string };
 
@@ -85,13 +119,7 @@ function createExclusive(path: string, owner: Owner): boolean {
 
 function removeIfOwned(path: string, token: string): void {
   const owner = readOwner(path);
-  if (owner !== undefined && owner !== "unreadable" && owner.token === token) {
-    try {
-      unlinkSync(path);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    }
-  }
+  if (owner !== undefined && owner !== "unreadable" && owner.token === token) removeLockFile(path);
 }
 
 export function fresh(path: string): boolean {
@@ -113,23 +141,11 @@ function reclaimStale(path: string): void {
   const guard = `${path}.reclaim`;
   const mine: Owner = { pid: process.pid, token: randomUUID(), since: Date.now() };
   if (!createExclusive(guard, mine)) {
-    if (ageMs(guard) > RECLAIM_GRACE_MS) {
-      try {
-        unlinkSync(guard);
-      } catch {
-        return;
-      }
-    }
+    if (ageMs(guard) > RECLAIM_GRACE_MS) removeLockFile(guard);
     return;
   }
   try {
-    if (isStale(path)) {
-      try {
-        unlinkSync(path);
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      }
-    }
+    if (isStale(path)) removeLockFile(path);
   } finally {
     removeIfOwned(guard, mine.token);
   }

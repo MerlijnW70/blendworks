@@ -1,6 +1,7 @@
 """File locks shared with the Node side: exclusive owner files, liveness, stale reclaim and a heartbeat process."""
 
 import atexit
+import errno
 import json
 import os
 import subprocess
@@ -8,6 +9,8 @@ import sys
 import threading
 import time
 import uuid
+
+from . import host_touch
 
 HEARTBEAT_SECONDS = 2.0
 STALE_AFTER_SECONDS = 30.0
@@ -17,27 +20,10 @@ STILL_ACTIVE = 259
 ACCESS_DENIED = 5
 QUERY_LIMITED_INFORMATION = 0x1000
 
-BEATER = """
-import os, sys, time
-paths = set()
-import threading
-def read():
-    for line in sys.stdin:
-        line = line.rstrip("\\n")
-        if line.startswith("+"):
-            paths.add(line[1:])
-        elif line.startswith("-"):
-            paths.discard(line[1:])
-    os._exit(0)
-threading.Thread(target=read, daemon=True).start()
-while True:
-    time.sleep(float(sys.argv[1]))
-    for path in list(paths):
-        try:
-            os.utime(path, None)
-        except OSError:
-            paths.discard(path)
-"""
+REMOVE_BUDGET_SECONDS = 5.0
+REMOVE_FIRST_DELAY_SECONDS = 0.005
+REMOVE_CEILING_SECONDS = 0.25
+SHARING_ERRORS = (errno.EPERM, errno.EACCES, errno.EBUSY)
 
 
 def windows_alive(pid):
@@ -84,8 +70,7 @@ def fresh(path):
 
 def read_owner(path):
     try:
-        with open(path, encoding="utf-8") as handle:
-            text = handle.read()
+        text = host_touch.read_shared(path)
     except FileNotFoundError:
         return None
     except OSError:
@@ -118,11 +103,34 @@ def create_exclusive(path, owner):
     return True
 
 
+def warn_on_stderr(message):
+    print(message, file=sys.stderr, flush=True)
+
+
+def busy_error(error):
+    return isinstance(error, PermissionError) or error.errno in SHARING_ERRORS
+
+
+def remove_lock(path, budget=REMOVE_BUDGET_SECONDS, warn=warn_on_stderr):
+    started = time.monotonic()
+    delay = REMOVE_FIRST_DELAY_SECONDS
+    while True:
+        try:
+            os.unlink(path)
+            return True
+        except FileNotFoundError:
+            return True
+        except OSError as error:
+            waited = time.monotonic() - started
+            if not busy_error(error) or waited >= budget:
+                warn(f"could not remove the lock file {path} after {waited * 1000:.0f} ms: {error}; it is left for the stale-lock check to reclaim")
+                return False
+            time.sleep(min(delay, max(0.001, budget - waited)))
+            delay = min(REMOVE_CEILING_SECONDS, delay * 2)
+
+
 def remove_quietly(path):
-    try:
-        os.unlink(path)
-    except OSError:
-        pass
+    remove_lock(path)
 
 
 def remove_if_owned(path, token):
@@ -163,7 +171,7 @@ class Heartbeat:
             return True
         try:
             self.process = subprocess.Popen(
-                [sys.executable, "-I", "-c", BEATER, str(HEARTBEAT_SECONDS)],
+                [sys.executable, "-I", host_touch.__file__, str(HEARTBEAT_SECONDS)],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -191,7 +199,7 @@ class Heartbeat:
                 paths = list(self.paths)
             for path in paths:
                 try:
-                    os.utime(path, None)
+                    host_touch.touch(path)
                 except OSError:
                     pass
 

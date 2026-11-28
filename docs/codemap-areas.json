@@ -26,7 +26,7 @@
       "match": [
         "^bridge/(session|build_addon)\\.py$",
         "^bridge/addon/",
-        "^py:(__init__|handler|registry|schema|policy|errors|limit_base|limits.*|kit_limits|util|transport|transaction|workspace|plan|validate|autosave|journal|workers|host_locks|host_processes|host_queue|host_slots|blendfile|exr_read|image_header|images|meshdata|portable_math|scene|inspect_scene|checkpoints|files|run_python|selection|operators|device|exporting|gltf_extras)$"
+        "^py:(__init__|handler|registry|schema|policy|errors|limit_base|limits.*|kit_limits|util|transport|transaction|workspace|plan|validate|autosave|journal|workers|host_locks|host_processes|host_queue|host_slots|host_touch|blendfile|exr_read|image_header|images|meshdata|portable_math|scene|inspect_scene|checkpoints|files|run_python|selection|operators|device|exporting|gltf_extras)$"
       ]
     },
     {
