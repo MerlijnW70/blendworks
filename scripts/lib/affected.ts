@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { posix } from "node:path";
 import { buildGraph, dependencies, dependents, fixtureScriptsOf, type Graph, pythonResolver, repoSource, type Source } from "./dep-graph.js";
 import { repoRoot } from "./paths.js";
 import { importTimeKeys, pythonShape, type PyShape } from "./python-shape.js";
@@ -216,8 +215,4 @@ export function workingRepo(base: string, root: string = repoRoot): Repo {
       }
     },
   };
-}
-
-export function relativePosix(file: string): string {
-  return posix.normalize(file.split("\\").join("/"));
 }

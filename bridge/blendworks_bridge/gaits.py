@@ -277,9 +277,6 @@ class QuadrupedGait:
             if role in roles:
                 poser.turn(roles[role], rotation(UP, amount * math.sin(2.0 * math.pi * phase - lag)))
 
-    def leg_root(self, leg):
-        return self.poser.carried(leg["carrier"], self.poser.rest_head(leg["names"]["UpperLeg"]))
-
     def legs(self, phase):
         poser = self.poser
         shift = self.shift()

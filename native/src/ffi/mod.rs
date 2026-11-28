@@ -19,7 +19,7 @@ use crate::error::{KernelError, KernelResult, PANIC};
 use crate::grid::Grid;
 use crate::team::{check_threads, panic_text};
 
-pub const ABI_VERSION: u32 = 2;
+pub const ABI_VERSION: u32 = 3;
 pub const KIND_F64: u32 = 1;
 pub const KIND_I32: u32 = 3;
 

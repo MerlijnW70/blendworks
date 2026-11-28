@@ -189,10 +189,6 @@ class Image:
     def stack(self, prefix, suffixes):
         return np.stack([self.channel(f"{prefix}.{suffix}" if prefix else suffix) for suffix in suffixes], axis=-1)
 
-    def layer_names(self):
-        return sorted({name.rsplit(".", 1)[0] for name in self.channels if "." in name})
-
-
 def read_metadata(path):
     """The string attributes of every part; only the header is touched."""
     with mapped(path) as data:

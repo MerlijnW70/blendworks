@@ -17,9 +17,6 @@ SIGMA_ABOVE = 0.09
 SPREAD_MAX = 10.0
 WHITECAP_FACTOR = 3.84e-6
 WHITECAP_POWER = 3.41
-SLOPE_UPWIND = 3.16e-3
-SLOPE_CROSS_BASE = 3.0e-3
-SLOPE_CROSS = 1.92e-3
 BREAKER_INDEX = 0.78
 CALM = 0.05
 
@@ -45,11 +42,6 @@ def peak_wavelength(omega):
 
 def whitecap_fraction(wind):
     return min(WHITECAP_FACTOR * max(wind, 0.0) ** WHITECAP_POWER, 1.0)
-
-
-def slope_variance(wind):
-    """Cox and Munk's clean-surface mean square slopes, upwind and crosswind."""
-    return SLOPE_UPWIND * wind, SLOPE_CROSS_BASE + SLOPE_CROSS * wind
 
 
 def jonswap_shape(omega, peak, gamma):

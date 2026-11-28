@@ -1,29 +1,13 @@
-import heapq
-
 import numpy
 
-NEIGHBOURS = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))
+from blendworks_bridge.grid_steps import ROW_MAJOR as NEIGHBOURS
+from blendworks_bridge.liquid_grid import priority_filled
+
+FILL_RISE = 1e-6
 
 
 def filled(heights):
-    rows, columns = heights.shape
-    level = heights.copy()
-    seen = numpy.zeros(heights.shape, dtype=bool)
-    queue = []
-    for row in range(rows):
-        for column in range(columns):
-            if row in (0, rows - 1) or column in (0, columns - 1):
-                heapq.heappush(queue, (level[row, column], row, column))
-                seen[row, column] = True
-    while queue:
-        height, row, column = heapq.heappop(queue)
-        for step_row, step_column in NEIGHBOURS:
-            other_row, other_column = row + step_row, column + step_column
-            if 0 <= other_row < rows and 0 <= other_column < columns and not seen[other_row, other_column]:
-                seen[other_row, other_column] = True
-                level[other_row, other_column] = max(level[other_row, other_column], height + 1e-6)
-                heapq.heappush(queue, (level[other_row, other_column], other_row, other_column))
-    return level
+    return priority_filled(heights, FILL_RISE)
 
 
 def accumulation(heights):

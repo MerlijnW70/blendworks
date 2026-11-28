@@ -2,7 +2,6 @@
 border, its water, its vertex spacing and its material, all measured from the evaluated objects in world space."""
 import math
 
-import bpy
 import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -214,13 +213,3 @@ def uv_affine(obj):
     solution, *_ = numpy.linalg.lstsq(design, uv.reshape(-1, 2)[chosen].astype(numpy.float64), rcond=None)
     residual = numpy.abs(design @ solution - uv.reshape(-1, 2)[chosen]).max() if len(xy) else 0.0
     return solution if residual < 1e-3 else None
-
-
-def remove_object(name):
-    obj = bpy.data.objects.get(name)
-    if obj is None:
-        return
-    mesh = obj.data
-    bpy.data.objects.remove(obj, do_unlink=True)
-    if mesh is not None and mesh.users == 0:
-        bpy.data.meshes.remove(mesh)

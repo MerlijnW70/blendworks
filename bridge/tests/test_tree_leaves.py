@@ -51,19 +51,6 @@ def leaf_frames(name):
     return origins, axes
 
 
-def nearest_chain(tree, chains, point):
-    best = None
-    for index, nodes in enumerate(chains):
-        if len(nodes) < 2:
-            continue
-        line = tree.positions[nodes]
-        gaps = segment_distances(point[None, :], line[:-1], line[1:])[0]
-        segment = int(numpy.argmin(gaps))
-        if best is None or gaps[segment] < best[1]:
-            best = (index, float(gaps[segment]), segment)
-    return best
-
-
 def test_leaves_sit_at_twig_tips_and_along_the_last_orders_only(bridge):
     for levels, orders in ((False, 1), (False, 2), (True, 2)):
         grow(bridge, levels=levels)

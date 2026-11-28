@@ -1,7 +1,6 @@
 import math
 
 import bmesh
-import bpy
 import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -196,11 +195,6 @@ def uv_scales(obj, materials, base_reach=0.0):
 def weighted_share(values, weights, low, high):
     inside = (values >= low) & (values <= high)
     return float(weights[inside].sum() / weights.sum())
-
-
-def scene_reset():
-    for obj in list(bpy.data.objects):
-        bpy.data.objects.remove(obj)
 
 
 def crossing_pairs(points, triangles):

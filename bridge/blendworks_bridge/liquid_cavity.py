@@ -101,7 +101,10 @@ class Voxels:
         return found
 
     def spill_levels(self):
-        """Minimax over paths to the edge of the grid of the highest voxel on the path (a priority flood through empty voxels)."""
+        """Minimax over paths to the edge of the grid of the highest voxel on the path (a priority flood through empty voxels).
+
+        Kept apart from the terrain core's Priority-Flood: it runs over a 3-D voxel grid with six face neighbours and
+        floods only through empty voxels, where the core fills a 2-D height grid."""
         nx, ny, nz = self.shape
         spill = numpy.full(self.shape, math.inf)
         heap = []

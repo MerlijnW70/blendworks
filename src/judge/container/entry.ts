@@ -15,7 +15,7 @@ export const ENTRY_USAGE = `usage: blendworks-judge asset [--spec <file>] [--art
        blendworks-judge probe [--try <path>]...
 
 Runs inside the judge image as the container command. asset judges the delivered asset against
-the asset spec (the first \`\`\`json block of the job spec) with blendworks judge; patch applies the
+the asset spec (the first \`\`\`json block of the spec document) with blendworks judge; patch applies the
 delivered patch to the image's commit and runs npm run check. Both read only the input folder
 (/judge: SPEC_PATH and ARTIFACT_PATH from the sandbox), write only the work folder, refuse to run outside
 a sealed container, print one ${RESULT_PREFIX.trim()} JSON line and exit 0 on pass, 1 on fail and

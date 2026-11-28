@@ -43,10 +43,6 @@ def lean_profile(tree, nodes):
     return [math.degrees(angle_between(segment(tree, node), numpy.array([0.0, 0.0, 1.0]))) for node in nodes]
 
 
-def bend_turns(tree, stem):
-    return [angle_between(segment(tree, first), segment(tree, second)) for first, second in zip(stem, stem[1:])]
-
-
 def expected_pull(tree, node, previous, target, rate):
     sine = float(numpy.linalg.norm(numpy.cross(previous, target)))
     length = float(numpy.linalg.norm(tree.positions[node] - tree.positions[tree.parents[node]]))

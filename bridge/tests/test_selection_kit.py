@@ -15,10 +15,6 @@ def subdivided_cube(bridge, name="Box"):
     bridge.ok("subdivide", name=name, cuts=1)
 
 
-def indices_of(result):
-    return sorted(face["index"] for face in result["faces"])
-
-
 def test_mesh_query_pages_through_faces_with_world_data(bridge):
     subdivided_cube(bridge)
     first = bridge.ok("mesh_query", name="Box", facing="up", limit=3)

@@ -9,7 +9,7 @@ function walk(dir) {
   if (!existsSync(dir)) return [];
   const out = [];
   for (const name of readdirSync(dir)) {
-    if (name === "node_modules" || name === "dist" || name === "__pycache__") continue;
+    if (name === "node_modules" || name === "dist" || name === "__pycache__" || name === "target") continue;
     const path = join(dir, name);
     if (statSync(path).isDirectory()) out.push(...walk(path));
     else out.push(path);
@@ -19,13 +19,29 @@ function walk(dir) {
 
 const STRINGS = /("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)/g;
 const REGEX_LITERAL = /\/(?![/*])(?:\\.|[^/\n])+\/[a-z]*/g;
+const MAX_LINES = 400;
+const SIZED = [
+  { dir: "src", files: /\.(ts|py|mjs)$/ },
+  { dir: "bridge", files: /\.(ts|py|mjs)$/ },
+  { dir: "test", files: /\.(ts|py|mjs)$/ },
+  { dir: "native", files: /\.rs$/ },
+  { dir: "scripts", files: /\.(ts|py|mjs|js|cjs|sh)$/ },
+  { dir: "docs/examples", files: /\.(ts|py|mjs|js)$/ },
+  { dir: "bench", files: /\.(ts|py|mjs|js|cjs|rs|sh)$/ },
+];
+for (const { dir, files } of SIZED) {
+  for (const file of walk(join(root, dir))) {
+    const rel = relative(root, file).split(sep).join("/");
+    if (!files.test(rel)) continue;
+    const lines = readFileSync(file, "utf8").split("\n").length;
+    if (lines > MAX_LINES) problems.push(`${rel}: ${lines} lines, at most ${MAX_LINES}`);
+  }
+}
 
 for (const file of [...walk(join(root, "src")), ...walk(join(root, "bridge")), ...walk(join(root, "test"))]) {
   const rel = relative(root, file).split(sep).join("/");
   if (!/\.(ts|py|mjs)$/.test(rel)) continue;
   const text = readFileSync(file, "utf8");
-  const lines = text.split("\n").length;
-  if (lines > 400) problems.push(`${rel}: ${lines} lines, at most 400`);
   const code = text.replace(STRINGS, '""');
   const python = rel.endsWith(".py");
   const commented = python ? /(^|\s)#/m.test(code) : /\/\/|\/\*/.test(code.replace(REGEX_LITERAL, "/r/"));

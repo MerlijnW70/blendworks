@@ -41,9 +41,6 @@ class Spiral:
     def height(self, t):
         return -self.drop_rate * (self.growth ** t - 1.0)
 
-    def centre_distance(self, t):
-        return self.scale(t) * (self.inner + self.profile.width / 2.0)
-
     def coordinates(self, t):
         scale = self.scale(t)
         ease = self.ease(t)

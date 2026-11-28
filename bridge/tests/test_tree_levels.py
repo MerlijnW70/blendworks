@@ -28,11 +28,6 @@ def turns(tree, stem, axis):
     return [signed_turn(first, second, axis) for first, second in zip(directions, directions[1:])]
 
 
-def offset_along(tree, stem, node):
-    path = stem[: stem.index(node) + 1]
-    return tree.arc_length(path)
-
-
 def test_a_whorl_grows_its_children_at_one_height_evenly_around_the_stem(bridge):
     bridge.ok("grow_tree", name="Tree", **{**LEVELS, "branches": [12, 6], "whorl": [4, 1], "rotate": [30.0, 137.5]})
     tree = tree_of("Tree")

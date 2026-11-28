@@ -151,9 +151,6 @@ class Graph:
         self.feed(node.inputs[3], b)
         return node.outputs[0]
 
-    def scale_colour(self, colour, factor):
-        return self.mix(1.0, colour, self.gray(factor), "MULTIPLY")
-
     def gray(self, value):
         node = self.node("ShaderNodeCombineColor")
         for index in range(3):

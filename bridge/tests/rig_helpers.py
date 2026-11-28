@@ -84,11 +84,5 @@ def accessor_floats(document, binary, index):
     return [values[index * components:(index + 1) * components] for index in range(accessor["count"])]
 
 
-def import_glb(bridge, path):
-    bridge.ok("new_scene")
-    bridge.ok("import", path=path)
-    return [obj for obj in bpy.context.scene.objects]
-
-
 def distance(first, second):
     return (Vector(first) - Vector(second)).length

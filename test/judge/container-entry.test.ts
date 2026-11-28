@@ -59,7 +59,7 @@ describe("the entry points' input folder", () => {
     expect(refused(() => mainAsset(join(root, "work", "notes.txt"), join(root, "work")))).toMatchObject({ verdict: "fail" });
   });
 
-  it("reads the asset spec from the job spec's first json block, or from plain JSON", () => {
+  it("reads the asset spec from the spec document's first json block, or from plain JSON", () => {
     expect(assetSpecFrom('# Job\n\ntext\n\n```json\n{ "format": "glb" }\n```\n\n```json\n{ "format": "fbx" }\n```\n')).toEqual({ format: "glb" });
     expect(assetSpecFrom('{ "format": "obj" }')).toEqual({ format: "obj" });
     expect(refused(() => assetSpecFrom("# Job\n\n```sh\nnpm test\n```\n"))).toMatchObject({ verdict: "error" });

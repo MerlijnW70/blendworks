@@ -29,7 +29,10 @@ def upwind(a, b, s, dx, dy):
 
 def threshold(grid, heights, tangent):
     """out = min(h, u) with |grad u| = tangent, solved by fast marching in (out, cell) order; outlets and no-data
-    cells keep their heights. Returns the surface and the number of cells lowered."""
+    cells keep their heights. Returns the surface and the number of cells lowered.
+
+    A fast-marching solve that lowers ground to a slope envelope; it shares only the ordered heap keys with
+    Priority-Flood, which raises ground to fill depressions."""
     flat = flat_heights(heights)
     status = grid.status(flat).tolist()
     tangent = numpy.asarray(tangent, dtype=numpy.float64).ravel().tolist()

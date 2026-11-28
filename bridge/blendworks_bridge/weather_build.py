@@ -94,17 +94,6 @@ def clouds(ctx, args, state):
     return entry.run(ctx, cleaned)
 
 
-def rain_source(cloud_result):
-    if cloud_result is None:
-        return None
-    settings = cloud_result["layers"]
-    for genus in ("cumulonimbus", "nimbostratus", "stratus"):
-        for layer in settings:
-            if layer["genus"] == genus:
-                return layer
-    return None
-
-
 def rain(ctx, args, state, cloud_result):
     rate = state["rain"]
     report = {"rate": rate, "veil": False, "shaft": None, "foreground": None}

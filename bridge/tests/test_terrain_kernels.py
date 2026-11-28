@@ -167,4 +167,28 @@ def test_slides_equal_the_reference(bridge):
             same_bits(*both(kernels.slide, heights, tangent, 0.6, iterations, spacing, edges), f"{name} slide iterations={iterations}")
 
 
+def test_weighted_settling_slides_equal_the_reference(bridge):
+    if not core_ready():
+        return
+    for name, (heights, spacing, edges) in grid_cases().items():
+        tangent = 0.3 + 0.2 * (numpy.arange(heights.size) % 5)
+        weight = (numpy.arange(heights.size) % 7) / 6.0
+        for sweep in (None, 1.3 * max(spacing)):
+            for iterations, margin in ((0, 0.0), (1, 0.0), (9, 0.0), (400, 0.05)):
+                core, python = both(kernels.settle, heights, tangent, weight, margin, 0.6, iterations, spacing, edges, sweep)
+                same_bits(core[0], python[0], f"{name} settle iterations={iterations} margin={margin} sweep={sweep}")
+                assert core[1:] == python[1:], (name, iterations, margin, sweep, core[1:], python[1:])
+
+
+def test_unit_weights_without_a_margin_are_the_plain_slides(bridge):
+    if not core_ready():
+        return
+    for name, (heights, spacing, edges) in grid_cases().items():
+        for iterations in (1, 4):
+            plain = kernels.slide(heights, 0.4, 0.5, iterations, spacing, edges, THREADS, "core")
+            settled, done, stopped = kernels.settle(heights, 0.4, 1.0, 0.0, 0.5, iterations, spacing, edges, threads=THREADS, engine="core")
+            same_bits(plain, settled, f"{name} unit weights iterations={iterations}")
+            assert done == iterations or stopped, (name, done, stopped)
+
+
 run(globals())

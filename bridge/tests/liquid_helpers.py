@@ -7,7 +7,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import numpy as np
 
-from sky_helpers import luminance, render
 
 SQRT2 = math.sqrt(2.0)
 
@@ -101,10 +100,6 @@ def edge_position(row, width=7):
     index = int(crossings[np.argmax(steps)]) if len(crossings) > 1 else int(crossings[0])
     a, b = row[index], row[index + 1]
     return width + index + (a - middle) / (a - b)
-
-
-def render_luminance(bridge, name, size, samples, camera, height=None):
-    return luminance(render(bridge, name, size, samples, camera, height))
 
 
 def dimple(name, size, cells, radius, curvature):

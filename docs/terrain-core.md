@@ -16,6 +16,7 @@ The compiled kernels that landscape evolution stands on: flow receivers, the bre
 | Implicit stream-power incision | `bw_incise` | `terrain_incision.incise` | Braun & Willett 2013; closed form for n = 1, bracketed Newton for any other n |
 | Linear and non-linear diffusion | `bw_diffuse` | `terrain_diffusion.diffuse` | alternating-direction implicit in locally one-dimensional form; Roering, Kirchner & Dietrich 1999 by Picard iteration |
 | Thermal slides | `bw_slide` | `terrain_thermal.slide` | slope-limited mass transfer with a critical tangent per cell |
+| Weighted thermal slides that settle | `bw_settle` | `terrain_thermal.settle` | the same slides with a weight per cell (each pair moves by the smaller weight) and a stop once the largest excess is at most a margin; optionally in the sweep order, which `erode` runs (`erosion_thermal.py`) so its results stay reproducible to the bit |
 
 The public entry points are in `bridge/blendworks_bridge/terrain_kernels.py`. Each takes `engine="auto"` (the core when it is loaded, else the reference), `"core"` or `"python"`, and `threads` (default: the CPU count, at most 4).
 

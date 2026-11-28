@@ -14,6 +14,7 @@ from mathutils import Matrix, Vector
 
 from . import exr_read
 from .errors import failed
+from .grid_steps import FOUR
 
 LAYER = "ViewLayer"
 BAKE_SAMPLES = 16
@@ -77,7 +78,7 @@ def dilate(colour, alpha, steps):
     for _ in range(steps):
         total = numpy.zeros_like(colour)
         count = numpy.zeros(filled.shape)
-        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        for dy, dx in FOUR:
             shifted = numpy.roll(filled, (dy, dx), axis=(0, 1))
             total += numpy.roll(colour, (dy, dx), axis=(0, 1)) * shifted[..., None]
             count += shifted

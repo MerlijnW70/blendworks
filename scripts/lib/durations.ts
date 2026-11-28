@@ -38,10 +38,6 @@ export function missingDurations(files: string[], durations: Durations): string[
   return files.filter((file) => durations[file] === undefined);
 }
 
-export function baselineDurations(): Durations {
-  return readDurations(BASELINE_DURATIONS);
-}
-
 export function measuredDurationsPath(root: string = cacheRoot()): string {
   return join(root, "timings", "durations.json");
 }

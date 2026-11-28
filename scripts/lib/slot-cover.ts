@@ -18,7 +18,3 @@ export function uncoverChildren(lock: string): void {
   else if (inherited === undefined) delete process.env[HELD_VARIABLE];
   else process.env[HELD_VARIABLE] = inherited;
 }
-
-export function coveredLocks(): string[] {
-  return [...covering];
-}

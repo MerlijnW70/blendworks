@@ -6,11 +6,13 @@ import math
 
 import numpy
 
+from .grid_steps import ROW_MAJOR, centre_coordinates
+
 GRID_CELLS = 512
 SMALLEST_CELL = 0.5
 FILL_PASSES = 256
 FLOW_EXPONENT = 1.1
-NEIGHBOURS = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))
+NEIGHBOURS = ROW_MAJOR
 
 
 class Grid:
@@ -29,8 +31,8 @@ class Grid:
         return self.rows, self.columns
 
     def centres(self):
-        xs = self.low[0] + (numpy.arange(self.columns) + 0.5) * self.cell
-        ys = self.low[1] + (numpy.arange(self.rows) + 0.5) * self.cell
+        xs = centre_coordinates(self.low[0], self.cell, self.columns)
+        ys = centre_coordinates(self.low[1], self.cell, self.rows)
         return numpy.meshgrid(xs, ys)
 
     def index_of(self, xy):

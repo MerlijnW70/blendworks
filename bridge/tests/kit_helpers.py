@@ -60,10 +60,6 @@ def outward_normals(name):
         bm.free()
 
 
-def polygon_vertex_set(name):
-    return {tuple(round(c, 6) for c in vertex.co) for vertex in bpy.data.objects[name].data.vertices}
-
-
 def regular_polygon_area(radius, sides):
     return sides / 2.0 * radius * radius * math.sin(math.tau / sides)
 

@@ -1,7 +1,5 @@
 """Ground cover sampling: view, candidate points, usable areas and barycentric draws."""
 
-import math
-
 import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -162,8 +160,3 @@ def clumped_candidates(surface, tree, rng, density, clumping, view, factor):
     points, triangles = found[keep], faces[keep]
     weights = barycentric_of(points, surface.corners[triangles])
     return Candidates(surface.positions(triangles, weights), triangles, weights, reach[triangle[owner[keep]]])
-
-
-def clump_share(clumping):
-    sigma = 0.5 * clumping["radius"]
-    return 1.0 / (2.0 * math.pi * sigma * sigma)

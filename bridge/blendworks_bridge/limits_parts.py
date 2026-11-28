@@ -153,8 +153,7 @@ MAX_DROPLET_GRAVITY = limit("droplet_gravity", 1_000.0, "", PHYSICAL,
 MAX_EROSION_BRUSH = limit("erosion_brush", 1_000.0, "m", MEMORY,
                           "The brush lists every grid cell within its radius for each droplet of a batch, (radius / "
                           "grid spacing) squared cells. 1000 m was the cap before and stays: the schema cannot see the "
-                          "grid spacing, so a spacing-aware check belongs in erode itself (known gap, owned by the "
-                          "landforms job).")
+                          "grid spacing, so a spacing-aware check belongs in erode itself (a known gap).")
 MAX_DROPLET_LIFETIME = limit("droplet_lifetime", 10_000, "steps", TIME, "Steps one droplet may run.")
 MAX_UV_COORDINATE = limit("uv_coordinate", 1_000.0, "", PHYSICAL,
                           "UVs a thousand tiles out still place a texel of an 8192 px texture within half a texel in "

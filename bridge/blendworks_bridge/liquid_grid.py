@@ -8,11 +8,10 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from .errors import bad_args
+from .grid_steps import EIGHT, FOUR, inside, neighbours, node_coordinates, on_border
 
 MAX_NODES = 1_000_000
 DOWN = Vector((0.0, 0.0, -1.0))
-NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
-EIGHT = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1))
 
 
 def world_triangles(objects, depsgraph):
@@ -60,8 +59,8 @@ class Grid:
         self.cell = cell
         self.columns = columns
         self.rows = rows
-        self.xs = origin[0] + numpy.arange(columns) * cell
-        self.ys = origin[1] + numpy.arange(rows) * cell
+        self.xs = node_coordinates(origin[0], cell, columns)
+        self.ys = node_coordinates(origin[1], cell, rows)
 
     @classmethod
     def covering(cls, low, high, cell):
@@ -72,7 +71,7 @@ class Grid:
     def index_of(self, x, y):
         i = int(round((x - self.origin[0]) / self.cell))
         j = int(round((y - self.origin[1]) / self.cell))
-        if not (0 <= i < self.columns and 0 <= j < self.rows):
+        if not inside((self.rows, self.columns), j, i):
             raise bad_args("the point lies outside the surface")
         return j, i
 
@@ -97,12 +96,10 @@ def flood(below, seeds):
     if not wet.any():
         return wet
     queue = list(zip(*numpy.nonzero(wet)))
-    rows, columns = below.shape
     while queue:
         j, i = queue.pop()
-        for dj, di in NEIGHBOURS:
-            nj, ni = j + dj, i + di
-            if 0 <= nj < rows and 0 <= ni < columns and below[nj, ni] and not wet[nj, ni]:
+        for nj, ni in neighbours(below.shape, j, i, FOUR):
+            if below[nj, ni] and not wet[nj, ni]:
                 wet[nj, ni] = True
                 queue.append((nj, ni))
     return wet
@@ -113,8 +110,10 @@ def touches_edge(mask):
 
 
 def spill_level(heights, seed):
-    """Lowest level at which water filled from seed reaches the edge of the grid: a minimax path by priority flood."""
-    rows, columns = heights.shape
+    """Lowest level at which water filled from seed reaches the edge of the grid: a minimax path by priority flood.
+
+    A single-source path search, not a fill: it stops at the first edge node it reaches, and gaps in the ground (NaN)
+    are passable at no height, where the terrain core's fill treats them as no-data that drains its neighbours."""
     filled = numpy.where(numpy.isnan(heights), -math.inf, heights)
     best = numpy.full(heights.shape, math.inf)
     j0, i0 = seed
@@ -124,9 +123,9 @@ def spill_level(heights, seed):
         level, j, i = heapq.heappop(heap)
         if level > best[j, i]:
             continue
-        if j in (0, rows - 1) or i in (0, columns - 1):
+        if on_border(heights.shape, j, i):
             return level
-        for dj, di in NEIGHBOURS:
+        for dj, di in FOUR:
             nj, ni = j + dj, i + di
             candidate = max(level, filled[nj, ni])
             if candidate < best[nj, ni]:
@@ -137,21 +136,25 @@ def spill_level(heights, seed):
 
 def priority_filled(heights, epsilon, outlets=None):
     """Depressions filled so every node drains to the edge, or to an outlet node (standing water), with a small rise per
-    step (Barnes, Lehman and Mulla 2014: the priority queue starts from every node that drains)."""
+    step (Barnes, Lehman and Mulla 2014: the priority queue starts from every node that drains).
+
+    Kept apart from the terrain core's Priority-Flood: its rise per step is epsilon in metres, not one float step, so the
+    steepest descent across a filled flat has a drop well above the noise of heights sampled from meshes; gaps in the
+    ground (NaN) stand as walls at the highest ground, not as no-data; and standing water inside the grid (outlets) drains
+    like the edge, which the core's edge mask cannot express."""
     rows, columns = heights.shape
     filled = numpy.where(numpy.isnan(heights), numpy.nanmax(heights), heights).copy()
     done = numpy.zeros(heights.shape, dtype=bool)
     heap = []
     for j in range(rows):
         for i in range(columns):
-            if j in (0, rows - 1) or i in (0, columns - 1) or (outlets is not None and outlets[j, i]):
+            if on_border(heights.shape, j, i) or (outlets is not None and outlets[j, i]):
                 heapq.heappush(heap, (filled[j, i], j, i))
                 done[j, i] = True
     while heap:
         level, j, i = heapq.heappop(heap)
-        for dj, di in EIGHT:
-            nj, ni = j + dj, i + di
-            if 0 <= nj < rows and 0 <= ni < columns and not done[nj, ni]:
+        for nj, ni in neighbours(heights.shape, j, i, EIGHT):
+            if not done[nj, ni]:
                 done[nj, ni] = True
                 filled[nj, ni] = max(filled[nj, ni], level + epsilon)
                 heapq.heappush(heap, (filled[nj, ni], nj, ni))
@@ -160,13 +163,12 @@ def priority_filled(heights, epsilon, outlets=None):
 
 def descend(filled, start, stop=None, limit=100_000):
     """Steepest descent over a filled grid (D8) from start until the edge or a node where stop is true."""
-    rows, columns = filled.shape
     path = [start]
     j, i = start
     for _ in range(limit):
         if stop is not None and stop[j, i] and len(path) > 1:
             break
-        if j in (0, rows - 1) or i in (0, columns - 1):
+        if on_border(filled.shape, j, i):
             break
         best, step = 0.0, None
         for dj, di in EIGHT:

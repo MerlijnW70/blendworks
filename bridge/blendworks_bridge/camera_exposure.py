@@ -26,7 +26,6 @@ from .liquid_light import METER_CONSTANT, MID_GREY, scene_unit
 
 REFERENCE_EV = 15.0
 DEFAULT_VIEW_TRANSFORM = "AgX"
-DEFAULT_LOOK = "none"
 CAMERA_VIEW_TRANSFORM = "AgX"
 CAMERA_LOOK = "high_contrast"
 FACTORY_VIEW = ("AgX", "None", 1.0)
@@ -68,10 +67,6 @@ def ev100(aperture, shutter, iso):
 
 def exposure_from_ev(ev, reference=REFERENCE_EV):
     return reference - ev
-
-
-def luminance_factor(stops):
-    return 2.0 ** stops
 
 
 def ev_of_luminance(candela):

@@ -7,7 +7,7 @@ import numpy
 
 from . import woodland_edges as edges
 from .woodland_pattern import Inhibition, inhibit, poisson_rectangle, thomas
-from .woodland_species import BUILT_SHARE, CLASSES, HEIGHT_SHARE, class_shares, crown_radius, pick_species
+from .woodland_species import CLASSES, HEIGHT_SHARE, class_shares, crown_radius, pick_species
 from .tree_presets import PRESETS
 
 LAYERS = ("tree", "shrub", "herb", "fern")
@@ -171,10 +171,6 @@ def plan_woodland(footprints, site, settings):
         counts["ferns"] = place_ground_layer(rng, footprint, kind, site, settings, plants, index, "fern") if settings["understorey"] else 0
         stand_reports.append({"kind": kind, "area": round(float(footprint.area()), 1), "species": list(species), "shrubs": list(shrubs), "counts": counts})
     return plants.arrays(), stand_reports
-
-
-def built_scale(klass_name, share):
-    return share / BUILT_SHARE[klass_name]
 
 
 def expected_class_shares(q):

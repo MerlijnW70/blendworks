@@ -61,16 +61,6 @@ class PreviewRig:
         data.clip_end = self.distance + self.radius * 4.0 + 1.0
         return self.camera
 
-    def point_camera(self, view):
-        direction = VIEW_DIRECTIONS[view].normalized()
-        location = self.centre + direction * self.distance
-        if abs(direction.z) > 0.999:
-            rotation = Matrix.Identity(4)
-        else:
-            rotation = (-direction).to_track_quat("-Z", "Y").to_matrix().to_4x4()
-        self.camera.matrix_world = Matrix.Translation(location) @ rotation
-        return self.camera
-
     def add_studio_lights(self):
         for name, direction, strength in STUDIO_LIGHTS:
             light = bpy.data.lights.new(TEMPORARY_PREFIX + name, "SUN")

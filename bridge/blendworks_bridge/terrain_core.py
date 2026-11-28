@@ -14,7 +14,7 @@ from . import terrain_bundle
 LIBRARY_VARIABLE = "BLENDWORKS_NATIVE_LIB"
 REQUIRE_VARIABLE = "BLENDWORKS_NATIVE"
 REQUIRED_MARKER = Path("/etc/blendworks/native-required")
-ABI_VERSION = 2
+ABI_VERSION = 3
 KIND_FLOAT64 = 1
 KIND_INT32 = 3
 KINDS = {numpy.dtype(numpy.float64): KIND_FLOAT64, numpy.dtype(numpy.int32): KIND_INT32}
@@ -55,6 +55,7 @@ SIGNATURES = {
     "bw_priority_flood": [GRID, BUFFER, I64, BUFFER, OUT],
     "bw_diffuse": [GRID, I64, BUFFER, BUFFER, F64, F64, F64, I64, BUFFER],
     "bw_slide": [GRID, I64, BUFFER, BUFFER, F64, I64, BUFFER],
+    "bw_settle": [GRID, I64, BUFFER, BUFFER, BUFFER, F64, I64, F64, F64, BUFFER, OUT, OUT],
     "bw_threshold": [GRID, BUFFER, BUFFER, BUFFER, OUT],
     "bw_dinf": [GRID, I64, BUFFER, BUFFER, BUFFER],
     "bw_incise_many": [GRID, I64, BUFFER, BUFFER, BUFFER, I64, BUFFER, BUFFER, BUFFER, BUFFER, F64, F64, BUFFER],

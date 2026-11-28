@@ -93,6 +93,12 @@ def test_grid_descriptions_and_scalar_settings_are_checked(bridge):
     for rate in (0.0, 1.5, float("nan")):
         native_code(kernels.slide, heights, 0.5, rate, 1, engine="core")
     native_code(kernels.slide, heights, -0.5, 0.5, 1, engine="core")
+    for weight, margin in ((-0.1, 0.0), (1.5, 0.0), (float("nan"), 0.0), (1.0, -1.0), (1.0, float("inf"))):
+        native_code(kernels.settle, heights, 0.5, weight, margin, 0.5, 1, engine="core")
+        assert isinstance(raises(kernels.settle, heights, 0.5, weight, margin, 0.5, 1, engine="python"), ValueError)
+    for diagonal in (-1.0, float("nan"), float("inf")):
+        native_code(kernels.settle, heights, 0.5, 1.0, 0.0, 0.5, 1, sweep=diagonal, engine="core")
+        assert isinstance(raises(kernels.settle, heights, 0.5, 1.0, 0.0, 0.5, 1, sweep=diagonal, engine="python"), ValueError)
     found = terrain_core.core()
     lakes = [numpy.empty(heights.size, dtype=numpy.int32) for _ in range(3)] + [numpy.empty(heights.shape)] + [numpy.empty(heights.size + 1, dtype=numpy.int32) for _ in range(2)]
     describe = terrain_core.describe

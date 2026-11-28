@@ -293,7 +293,3 @@ def plan_cover(surface, tree, populations, view, budget, seed, context, elements
     placed = [place_population(surface, tree, draw, population, index, view, factor, seed, elements[population["name"]], context) for index, (draw, population) in enumerate(zip(draws, populations))]
     reports = [population_report(population, draw, item, view, factor, surface.area) for population, draw, item in zip(populations, draws, placed)]
     return placed, reports, factor, start
-
-
-def scale_note(factor):
-    return None if math.isclose(factor, 1.0) else round(factor, 6)

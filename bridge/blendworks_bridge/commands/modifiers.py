@@ -228,7 +228,8 @@ def boolean_command(ctx, args):
     if args["manifold"] and not report["manifold"]:
         raise failed(f"the boolean result is not manifold: {describe_problems(report)}")
     dispose_cutters(ctx, cutters, args["cutter_action"])
-    result.update({"cutter": args["cutter_action"], "cutters": len(cutters), "manifold": report["manifold"], "volume": round(report["volume"], 9) if report["volume"] is not None else None, "solver": {"used": solver, "reason": reason}})
+    volume = None if report["volume"] is None else round(report["volume"], 9)
+    result.update({"cutter": args["cutter_action"], "cutters": len(cutters), "manifold": report["manifold"], "volume": volume, "solver": {"used": solver, "reason": reason}})
     if args["apply"]:
         result["mesh"] = mesh_counts(obj.data)
     if cleaned is not None:

@@ -7,6 +7,7 @@ import math
 
 import numpy
 
+from .grid_steps import centre_of
 from .meadow_grid import NEIGHBOURS
 
 PATH_CELLS = 160
@@ -41,7 +42,7 @@ class PathGrid:
 
     def point(self, row, column):
         base = self.cell / self.stride
-        return [float(self.low[0] + (column * self.stride + 0.5) * base), float(self.low[1] + (row * self.stride + 0.5) * base), float(self.heights[row, column])]
+        return [float(centre_of(self.low[0], base, column * self.stride)), float(centre_of(self.low[1], base, row * self.stride)), float(self.heights[row, column])]
 
     def cell_of(self, xy):
         base = self.cell / self.stride
@@ -62,7 +63,10 @@ class PathGrid:
 
 
 def dijkstra(grid, start, trodden):
-    """Least walking time from start to every cell, and each cell's predecessor."""
+    """Least walking time from start to every cell, and each cell's predecessor.
+
+    A shortest-path search (Dijkstra) summing walking times, not a depression fill: it shares only the heap with the
+    terrain core's Priority-Flood."""
     times = numpy.full((grid.rows, grid.columns), math.inf)
     previous = numpy.full((grid.rows, grid.columns, 2), -1, dtype=numpy.int64)
     times[start] = 0.0

@@ -1,6 +1,6 @@
 # Code map: Bridge core
 
-handler, registry, schema, policy, limits, util, workspace, plan, validate, autosave, scene, files, checkpoints, images, exports, session and add-on. Part of [the code map index](../CODEMAP.md).
+handler, registry, schema, policy, limits, util, grid steps, workspace, plan, validate, autosave, scene, files, checkpoints, images, exports, session and add-on. Part of [the code map index](../CODEMAP.md).
 
 One line per module: its docstring, its first public names (`fn`, `+` means more), the commands it registers (`cmd`) and its tests (`test`). Bridge tests are `bridge/tests/test_<name>.py`; vitest ones are `test/<name>.test.ts`. A module with no `test` is covered only by the core tests (smoke, describe, crate, scene).
 
@@ -14,7 +14,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `__init__`: Blender add-on entry point: preferences, and start and stop of the bridge server inside a desktop Blender. | fn: launch_options preferences + | test: addon
 - `server`: Threaded socket server of the desktop add-on: queues each client's requests and runs them on Blender's main thread. | fn: stopped_reply Job + | test: addon
 
-### bridge/blendworks_bridge/ (40)
+### bridge/blendworks_bridge/ (41)
 
 - `__init__`: Blendworks bridge package: the command registry and handlers that run inside Blender.
 - `autosave`: Autosave of the headless session: interval from the environment and the journal of replayable commands. | fn: interval_from_environment now_text + | test: autosave autosave_bench +1
@@ -24,6 +24,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `exporting`: Export option checks and preparation for glb, fbx and obj exports. | fn: option_fields check_options + | test: autosave checkpoints +2
 - `exr_read`: Minimal OpenEXR header and part reader. | fn: ExrError Part + | test: air_and_light camera_photography +12
 - `gltf_extras`: Reads and writes glTF files to add skeleton extras. | fn: skeleton_extras read_glb + | test: autosave checkpoints +2
+- `grid_steps`: Neighbour offsets, border tests and cell-to-world mapping shared by the modules that walk regular grids. | fn: inside on_border + | test: grid_steps
 - `handler`: Request handler: validates a request, runs a command in a context and encodes the reply. | fn: Context Handler + | test: crate describe +2
 - `host_locks`: File locks shared with the Node side: exclusive owner files, liveness, stale reclaim and a heartbeat process. | fn: windows_alive process_alive + | test: host_lock_sharing host_slots
 - `host_processes`: Parent processes of this Blender, so a slot its launcher already holds is not taken twice. | fn: windows_parents linux_parent + | test: host_slots

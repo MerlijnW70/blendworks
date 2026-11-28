@@ -177,14 +177,14 @@ def edge_pairs(graph, links):
 
 def similarity(source, target):
     source_mean, target_mean = source.mean(axis=0), target.mean(axis=0)
-    z = (source - source_mean) @ COMPLEX
-    w = (target - target_mean) @ COMPLEX
-    energy = float((numpy.abs(z) ** 2).sum())
+    centred_source = (source - source_mean) @ COMPLEX
+    centred_target = (target - target_mean) @ COMPLEX
+    energy = float((numpy.abs(centred_source) ** 2).sum())
     if energy < TINY:
         return None
-    factor = complex((numpy.conj(z) * w).sum() / energy)
-    error = float(numpy.abs(factor * z - w).max())
-    return factor, error, float(numpy.abs(w).max()), source_mean, target_mean
+    factor = complex((numpy.conj(centred_source) * centred_target).sum() / energy)
+    error = float(numpy.abs(factor * centred_source - centred_target).max())
+    return factor, error, float(numpy.abs(centred_target).max()), source_mean, target_mean
 
 
 def moved(points, factor, source_mean, target_mean):
@@ -330,6 +330,7 @@ def attach(graph, islands, small, big, links):
 
 
 def merge_small_islands(graph, minimum_share):
+    """Merges each island below minimum_share of the area into a neighbour, smallest first: a heap over islands, not a fill."""
     total = float(graph.area.sum())
     if minimum_share <= 0 or total <= 0:
         return 0

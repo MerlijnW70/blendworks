@@ -6,7 +6,7 @@ import { SYSTEM_PROMPT, trustedBlock } from "../../src/judge/visual/prompt.js";
 import { freshDir } from "../judge/helpers.js";
 
 const REPO = resolve(import.meta.dirname, "../..");
-const TRACE = new RegExp(["hir" + "er", "paid" + " work", "paid" + " job", "job [A-Z]\b", "P[0-9]+ job", "plan" + " item"].join("|"), "i");
+const TRACE = new RegExp(["hir" + "er", "paid" + " work", "paid" + " job", "job [A-Z]\b", "P[0-9]+ job", "plan" + " item", "job" + " spec", "job's" + " spec", "owned by the [a-z]+" + " job"].join("|"), "i");
 
 function tracked(): string[] {
   return execFileSync("git", ["ls-files", "-z"], { cwd: REPO, encoding: "utf8" }).split("\0").filter((name) => name !== "" && existsSync(join(REPO, name)) && /\.(ts|py|mjs|md|json)$/.test(name));

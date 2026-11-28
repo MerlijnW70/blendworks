@@ -218,3 +218,20 @@ def slide(heights, tangent, rate=0.5, iterations=1, spacing=(1.0, 1.0), edges=ED
     out = numpy.empty(grid.shape)
     found.call("bw_slide", terrain_core.grid_spec(grid), threads_of(threads), terrain_core.describe(heights), terrain_core.describe(tangent), float(rate), int(iterations), terrain_core.describe(out))
     return out
+
+
+def settle(heights, tangent, weight, margin, rate=0.5, iterations=1, spacing=(1.0, 1.0), edges=EDGE_ALL, sweep=None, threads=None, engine="auto"):
+    """Thermal slides with a weight per cell and a stop once the largest excess is at most margin, in the sweep order with
+    that diagonal step when sweep is given: (heights, iterations run, stopped by the margin)."""
+    heights = heights_of(heights)
+    grid = TerrainGrid.of(heights, spacing, edges)
+    tangent = field(tangent, grid)
+    weight = field(weight, grid)
+    found = chosen_core(engine)
+    if found is None:
+        return terrain_thermal.settle(grid, heights, tangent, float(rate), int(iterations), weight, float(margin), None if sweep is None else float(sweep))
+    out = numpy.empty(grid.shape)
+    done = terrain_core.I64(0)
+    settled = terrain_core.I64(0)
+    found.call("bw_settle", terrain_core.grid_spec(grid), threads_of(threads), terrain_core.describe(heights), terrain_core.describe(tangent), terrain_core.describe(weight), float(rate), int(iterations), float(margin), 0.0 if sweep is None else float(sweep), terrain_core.describe(out), done, settled)
+    return out, done.value, bool(settled.value)

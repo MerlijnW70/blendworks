@@ -41,10 +41,6 @@ def rock(bridge):
     bridge.ok("add_primitive", type="ico_sphere", name="Rock", radius=0.05, subdivisions=1)
 
 
-def depth_reach(name):
-    return float(bpy.data.objects[name].data[liquid_world.REACH_PROPERTY])
-
-
 def test_deformed_ground_updates_liquid_depth_whatever_changed_it(bridge):
     """A ground raised in place keeps its vertex count; a ground moved keeps its mesh. Both made liquid_depth stale; now a
     mask measures the ground as it is."""

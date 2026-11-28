@@ -10,6 +10,7 @@ import numpy
 from mathutils.kdtree import KDTree
 
 from .forest_place import PATCH_EDGE, patch_noise
+from .grid_steps import FOUR
 from .land_field import smoothstep
 from .noise_stack import octave_value
 
@@ -154,7 +155,7 @@ def distance_grid(inside, cells):
     """Signed distance of every cell centre to the boundary between inside and outside cells."""
     padded = numpy.pad(inside, 1, mode="edge")
     border = numpy.zeros_like(inside)
-    for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+    for di, dj in FOUR:
         border |= padded[1 + di:padded.shape[0] - 1 + di, 1 + dj:padded.shape[1] - 1 + dj] != inside
     flat = cells.reshape(-1, 2)
     if not border.any():

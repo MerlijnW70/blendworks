@@ -181,10 +181,6 @@ def scene_bounds(ctx, objects=None, cache=None):
     return merge_bounds(found)
 
 
-def local_bounds(mesh):
-    return bounds_of([vertex.co.copy() for vertex in mesh.vertices])
-
-
 def check_vertex_cap(count):
     if count > MAX_MESH_VERTICES:
         raise failed(f"the result would have {count} vertices; the cap is {MAX_MESH_VERTICES}")

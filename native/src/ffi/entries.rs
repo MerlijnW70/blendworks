@@ -12,7 +12,7 @@ use crate::lakes::{route, LakeOutputs, Mode};
 use crate::levels::Levels;
 use crate::order::order;
 use crate::receivers::{d8, mfd};
-use crate::thermal::slide;
+use crate::thermal::{settle, slide, Settle};
 use crate::threshold::threshold;
 
 type Buffer = *const BwBuffer;
@@ -175,6 +175,27 @@ pub extern "C" fn bw_slide(grid: *const BwGrid, threads: i64, heights: Buffer, t
         let out = buffers.f64s_mut("out", out)?;
         let iterations = usize::try_from(iterations).map_err(|_| KernelError::invalid(format!("iterations must be at least 0, got {}", iterations)))?;
         slide(&grid, heights, tangent, rate, iterations, threads, out)
+    })
+}
+
+/// Weighted slides with a settling margin; `diagonal` 0 adds up in the core order, above 0 in the
+/// sweep order with that diagonal step (see `thermal`).
+#[no_mangle]
+pub extern "C" fn bw_settle(grid: *const BwGrid, threads: i64, heights: Buffer, tangent: Buffer, weight: Buffer, rate: f64, iterations: i64, margin: f64, diagonal: f64, out: Buffer, done: *mut i64, settled: *mut i64) -> i32 {
+    guarded(|| unsafe {
+        let (grid, threads) = grid_of(grid, threads)?;
+        let mut buffers = Buffers::new();
+        let heights = buffers.f64s("heights", heights)?;
+        let tangent = buffers.f64s("critical tangent", tangent)?;
+        let weight = buffers.f64s("weight", weight)?;
+        let out = buffers.f64s_mut("out", out)?;
+        let done = buffers.scalar("done", done)?;
+        let settled = buffers.scalar("settled", settled)?;
+        let iterations = usize::try_from(iterations).map_err(|_| KernelError::invalid(format!("iterations must be at least 0, got {}", iterations)))?;
+        let (ran, stopped) = settle(&grid, heights, tangent, rate, iterations, Settle { weight: Some(weight), margin: Some(margin), sweep: if diagonal == 0.0 { None } else { Some(diagonal) } }, threads, out)?;
+        *done = ran as i64;
+        *settled = i64::from(stopped);
+        Ok(())
     })
 }
 

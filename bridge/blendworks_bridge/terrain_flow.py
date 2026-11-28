@@ -4,6 +4,7 @@ from collections import deque
 
 import numpy
 
+from .grid_steps import CLOCKWISE, neighbours
 from .terrain_grid import INTERIOR, OUTLET, flat_heights
 from .terrain_pow import pow as portable_pow
 
@@ -34,10 +35,8 @@ def steepest(grid, flat, status):
 
 def neighbours_of(grid, cell):
     row, column = divmod(cell, grid.columns)
-    for row_step, column_step in ((0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1)):
-        other_row, other_column = row + row_step, column + column_step
-        if 0 <= other_row < grid.rows and 0 <= other_column < grid.columns:
-            yield other_row * grid.columns + other_column
+    for other_row, other_column in neighbours(grid.shape, row, column, CLOCKWISE):
+        yield other_row * grid.columns + other_column
 
 
 def flat_cells(grid, flat, status, receivers):

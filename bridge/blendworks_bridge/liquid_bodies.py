@@ -6,6 +6,7 @@ import numpy
 
 from . import liquid_grid, liquid_ripples, liquid_spectrum
 from .errors import bad_args
+from .grid_steps import EIGHT, neighbours
 
 LAKE_NODES = 400
 PUDDLE_CELL = 0.01
@@ -92,12 +93,10 @@ def local_bottom(heights, node):
 def local_node(heights, node):
     filled = numpy.where(numpy.isnan(heights), numpy.inf, heights)
     j, i = node
-    rows, columns = heights.shape
     while True:
         best = (filled[j, i], j, i)
-        for dj, di in liquid_grid.EIGHT:
-            nj, ni = j + dj, i + di
-            if 0 <= nj < rows and 0 <= ni < columns and filled[nj, ni] < best[0]:
+        for nj, ni in neighbours(heights.shape, j, i, EIGHT):
+            if filled[nj, ni] < best[0]:
                 best = (filled[nj, ni], nj, ni)
         if best[1:] == (j, i):
             return j, i

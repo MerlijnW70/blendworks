@@ -3,9 +3,11 @@ import math
 import bpy
 import numpy
 
+from blendworks_bridge.grid_steps import FORWARD
+
 NOISE = {"seed": 5, "scale": 32.0, "octaves": 4, "hurst": 0.8, "mode": "ridged", "ridge_offset": 1.0}
 TILE = {"size": [64.0, 64.0], "resolution": 33, "height": 30.0, "base_height": 40.0, "form": "none", **NOISE}
-NEIGHBOUR_STEPS = ((0, 1), (1, 0), (1, 1), (1, -1))
+NEIGHBOUR_STEPS = FORWARD
 
 
 def make_tile(bridge, name, tile=(0, 0), **overrides):

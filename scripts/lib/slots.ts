@@ -284,15 +284,6 @@ export async function withSlot<T>(task: (slot: Slot) => Promise<T>, options: Slo
   }
 }
 
-export function withSlotSync<T>(task: (slot: Slot) => T, options: SlotOptions = {}): T {
-  const slot = acquireSlotSync(options);
-  try {
-    return task(slot);
-  } finally {
-    slot.release();
-  }
-}
-
 function machineDirectoryIfAny(): string | undefined {
   try {
     return ensureMachineSlotsDirectory();

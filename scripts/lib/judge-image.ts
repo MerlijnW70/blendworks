@@ -183,15 +183,6 @@ export async function buildJudgeImage(options: BuildOptions): Promise<ImageRecor
   return record;
 }
 
-export function imageRecord(commit: string, run: Run = runCommand): ImageRecord | null {
-  const { sha } = resolveCommit(commit, run);
-  try {
-    return JSON.parse(readFileSync(join(cacheRoot(), "judge-image", `${sha.slice(0, 12)}.json`), "utf8")) as ImageRecord;
-  } catch {
-    return null;
-  }
-}
-
 export async function judgeImageMain(argv: string[]): Promise<number> {
   let values;
   try {

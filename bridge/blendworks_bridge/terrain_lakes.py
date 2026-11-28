@@ -4,11 +4,12 @@ from collections import deque
 
 import numpy
 
+from . import grid_steps
 from .terrain_grid import INTERIOR, OUTLET, flat_heights
 
 SEA = 0
 NO_BASIN = -1
-FORWARD = ((0, 1), (1, 1), (1, 0), (1, -1))
+FORWARD = grid_steps.FORWARD
 SIGN = numpy.uint64(1 << 63)
 
 

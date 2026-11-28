@@ -4,7 +4,9 @@ import math
 
 import numpy
 
-NEIGHBOURS = ((0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1))
+from .grid_steps import CLOCKWISE
+
+NEIGHBOURS = CLOCKWISE
 OPPOSITE = (4, 5, 6, 7, 0, 1, 2, 3)
 EDGE_NORTH = 1
 EDGE_EAST = 2
