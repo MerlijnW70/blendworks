@@ -17,10 +17,11 @@ afterEach(async () => {
   server = undefined;
 });
 
-function env(port: number): Record<string, string> {
+function env(port: number, tokenDir?: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) if (value !== undefined) out[key] = value;
   out["BLENDWORKS_PORT"] = String(port);
+  if (tokenDir !== undefined) out["BLENDWORKS_TOKEN_DIR"] = tokenDir;
   return out;
 }
 
@@ -33,7 +34,7 @@ describe("node src/mcp/index.ts over stdio", () => {
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: ["--import", "tsx", join("src", "mcp", "index.ts"), "--workspace", workspace, "--toolsets", "all"],
-      env: env(listening.port),
+      env: env(listening.port, listening.tokenDir),
       stderr: "pipe",
     });
     client = new Client({ name: "stdio-test", version: "0.0.0" });

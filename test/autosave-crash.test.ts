@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -109,7 +109,9 @@ describe("crash recovery from the snapshot and the journal", workBudget(600_000)
     const folder = workspace();
     const session = await open(folder, 0);
     await session.call("add_primitive", { type: "cube", name: "A" });
-    const record = (): Record<string, unknown> => JSON.parse(readFileSync(join(folder, ".blendworks", "autosave.json"), "utf8")) as Record<string, unknown>;
+    const sessions = readdirSync(join(folder, ".blendworks", "sessions"));
+    expect(sessions).toHaveLength(1);
+    const record = (): Record<string, unknown> => JSON.parse(readFileSync(join(folder, ".blendworks", "sessions", sessions[0]!, "autosave.json"), "utf8")) as Record<string, unknown>;
     expect(record()["reason"]).toBe("before add_primitive, the first change of this session");
     await waitFor(() => record()["reason"] === "when idle", { timeoutMs: 120_000, description: "an idle snapshot" });
     expect(record()["objects"]).toBe(1);

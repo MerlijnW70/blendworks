@@ -219,13 +219,13 @@ describe("choosing desktop or headless", () => {
     const nothing = beginBlendworks({ workspace: scratchDir(), port: await unusedPort(), allowPython: false, log: (line) => logs.push(line), startHeadless: async () => new FakeBridge().link() });
     closers.push(() => nothing.stop());
     await nothing.ready;
-    expect(logs.join("\n")).toMatch(/no desktop Blender: nothing answered on 127\.0\.0\.1:\d+ \(.*\); started a headless session/);
+    expect(logs.join("\n")).toMatch(/no desktop Blender: no authenticated desktop add-on on 127\.0\.0\.1:\d+ \(no token file .*\); started a headless session/);
 
     const desktop = new FakeBridge();
-    const { port, server } = await desktop.listen();
+    const { port, server, tokenDir } = await desktop.listen();
     closers.push(() => new Promise((resolve) => server.close(() => resolve())));
     const logsDesktop: string[] = [];
-    const chosen = beginBlendworks({ workspace: scratchDir(), port, allowPython: false, log: (line) => logsDesktop.push(line), startHeadless: async () => new FakeBridge().link() });
+    const chosen = beginBlendworks({ workspace: scratchDir(), port, tokenDir, allowPython: false, log: (line) => logsDesktop.push(line), startHeadless: async () => new FakeBridge().link() });
     closers.push(() => chosen.stop());
     expect((await chosen.ready).mode).toBe("desktop");
     expect(logsDesktop.join("\n")).toMatch(/using desktop Blender on 127\.0\.0\.1:\d+ with \d+ commands \(it answered describe within 1000 ms\)/);
@@ -233,13 +233,14 @@ describe("choosing desktop or headless", () => {
 
   it("waits again when the port is open but slow, and keeps the desktop Blender", async () => {
     const slow = new FakeBridge({ delayMs: 400 });
-    const { port, server } = await slow.listen();
+    const { port, server, tokenDir } = await slow.listen();
     closers.push(() => new Promise((resolve) => server.close(() => resolve())));
     const logs: string[] = [];
     let headless = 0;
     const chosen = beginBlendworks({
       workspace: scratchDir(),
       port,
+      tokenDir,
       allowPython: false,
       desktopAnswerMs: 150,
       desktopSlowAnswerMs: 3000,
@@ -257,10 +258,10 @@ describe("choosing desktop or headless", () => {
 
   it("falls back to headless and says that a busy desktop Blender is probably listening", async () => {
     const hung = new FakeBridge({ hang: new Set(["describe"]) });
-    const { port, server } = await hung.listen();
+    const { port, server, tokenDir } = await hung.listen();
     closers.push(() => new Promise((resolve) => server.close(() => resolve())));
     const logs: string[] = [];
-    const chosen = beginBlendworks({ workspace: scratchDir(), port, allowPython: false, desktopAnswerMs: 100, desktopSlowAnswerMs: 300, log: (line) => logs.push(line), startHeadless: async () => new FakeBridge().link() });
+    const chosen = beginBlendworks({ workspace: scratchDir(), port, tokenDir, allowPython: false, desktopAnswerMs: 100, desktopSlowAnswerMs: 300, log: (line) => logs.push(line), startHeadless: async () => new FakeBridge().link() });
     closers.push(() => chosen.stop());
     expect((await chosen.ready).mode).toBe("headless");
     expect(logs.join("\n")).toMatch(/is open but gave no describe answer within 300 ms \(tried twice, 100 ms then 200 ms more\); a busy desktop Blender is probably listening there/);

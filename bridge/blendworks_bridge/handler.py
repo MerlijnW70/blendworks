@@ -10,6 +10,7 @@ from . import commands
 from . import floating_origin
 from . import host_slots
 from .autosave import FOLDER, Autosave, interval_from_environment, journaled
+from .autosave_session import WorkspaceSession, session_identity
 from .errors import BridgeError, bad_args, failed, forbidden
 from .journal import ReadRecorder, RecordingWorkspace
 from .operators import operator_context
@@ -42,7 +43,7 @@ class Context:
 
 
 class Handler:
-    def __init__(self, workspace, allow_python=False, desktop=False, autosave_seconds=FROM_ENVIRONMENT, queue=host_slots.PROCESS):
+    def __init__(self, workspace, allow_python=False, desktop=False, autosave_seconds=FROM_ENVIRONMENT, queue=host_slots.PROCESS, session=None):
         commands.load()
         if queue not in host_slots.SCOPES:
             raise ValueError(f"queue must be one of {', '.join(host_slots.SCOPES)}, not {queue}")
@@ -56,8 +57,18 @@ class Handler:
             autosave_seconds = None
         elif autosave_seconds == FROM_ENVIRONMENT:
             autosave_seconds = interval_from_environment()
-        self.autosave = Autosave(self.workspace, autosave_seconds, self.replay)
+        self.session = None
+        if self.desktop or autosave_seconds is not None:
+            session_id, owner = session_identity(self.desktop)
+            kind = "desktop" if self.desktop else "headless"
+            self.session = WorkspaceSession(os.path.join(self.workspace.root, FOLDER), session or session_id, owner, kind).open()
+        self.autosave = Autosave(self.workspace, autosave_seconds, self.replay, folder=self.session.folder if self.session else None)
         self.snapshots = 0
+
+    def close(self):
+        if self.session is not None:
+            self.session.close(remove_folder=self.desktop)
+            self.session = None
 
     def handle_line(self, line):
         if isinstance(line, bytes):

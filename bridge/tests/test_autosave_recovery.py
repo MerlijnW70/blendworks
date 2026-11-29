@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
 
-from autosave_helpers import commands, entries, files, folder, meta, saving, touch_later, write_png
+from autosave_helpers import commands, entries, files, folder, meta, relative, saving, state_folder, touch_later, write_png
 from fingerprint import differences, fingerprint
 from harness import Bridge, run
 
@@ -54,7 +54,7 @@ def test_recovery_replays_the_journal_to_the_same_scene(bridge):
     before = scene_print(session)
     assert [mesh.name for mesh in bpy.data.meshes if mesh.name.startswith("Spare")] == ["Spare", "Spare.001"]
     result = restarted(session).ok("recover")
-    assert result["restored"] is True and result["path"] == ".blendworks/autosave-2.blend"
+    assert result["restored"] is True and result["path"] == relative(session, "autosave-2.blend")
     assert result["replayed"]["requests"] == 2 and result["snapshot"]["reason"] == "test"
     assert result["reason"] == "snapshot test, then 2 journaled requests replayed, the last transform"
     assert "not_replayed" not in result
@@ -222,10 +222,10 @@ def test_recover_without_an_autosave_says_so(bridge):
 
 def test_recover_opens_an_autosave_of_the_earlier_layout(bridge):
     session = saving(bridge)
-    os.makedirs(folder(session))
+    os.makedirs(state_folder(session), exist_ok=True)
     bpy.ops.mesh.primitive_cube_add()
     bpy.context.active_object.name = "Old"
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(folder(session), "autosave.blend"), copy=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(state_folder(session), "autosave.blend"), copy=True)
     bpy.data.objects.remove(bpy.data.objects["Old"])
     result = restarted(session).ok("recover")
     assert result["restored"] is True and result["path"] == ".blendworks/autosave.blend" and result["objects"] == 1

@@ -69,12 +69,12 @@ def plural(count, word):
 
 
 class Autosave:
-    def __init__(self, workspace, interval, replay_request=None, idle_seconds=AUTOSAVE_IDLE_SECONDS):
+    def __init__(self, workspace, interval, replay_request=None, idle_seconds=AUTOSAVE_IDLE_SECONDS, folder=None):
         self.workspace = workspace
         self.replay_request = replay_request
         self.interval = interval
         self.idle_seconds = idle_seconds
-        self.folder = os.path.join(workspace.root, FOLDER)
+        self.folder = folder or os.path.join(workspace.root, FOLDER)
         self.meta = os.path.join(self.folder, META)
         self.hashes = FileHashes()
         self.record = None
@@ -379,7 +379,7 @@ class Autosave:
         return result
 
     def recover_legacy(self):
-        path = os.path.join(self.folder, LEGACY)
+        path = os.path.join(self.workspace.root, FOLDER, LEGACY)
         if not os.path.isfile(path):
             return {"restored": False, "reason": "there was no autosave yet"}
         try:

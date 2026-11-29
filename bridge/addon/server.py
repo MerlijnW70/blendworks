@@ -6,6 +6,7 @@ import threading
 import time
 
 from .blendworks_bridge.errors import BridgeError
+from .channel import HELLO_MAX_BYTES, HELLO_SECONDS
 from .blendworks_bridge.handler import encode, error_reply
 from .blendworks_bridge.transport import TOO_LONG, quit_reply, read_request, too_long_reply
 
@@ -26,6 +27,7 @@ class Job:
 class BridgeServer:
     def __init__(self, handler, port, host="127.0.0.1"):
         self.handler = handler
+        self.gate = None
         self.host = host
         self.port = port
         self.jobs = queue.Queue()
@@ -106,6 +108,8 @@ class BridgeServer:
     def serve_client(self, client):
         try:
             with client.makefile("rb") as reader:
+                if not self.greet(client, reader):
+                    return
                 while self.running:
                     line = read_request(reader)
                     if line is None:
@@ -124,6 +128,24 @@ class BridgeServer:
             with self.lock:
                 self.clients.discard(client)
             close_quietly(client)
+
+    def admit(self, gate):
+        self.gate = gate
+
+    def greet(self, client, reader):
+        gate = self.gate
+        if gate is None:
+            return False
+        client.settimeout(HELLO_SECONDS)
+        try:
+            answer = gate.answer(reader.readline(HELLO_MAX_BYTES))
+        except (OSError, ValueError):
+            return False
+        if answer is None:
+            return False
+        client.settimeout(None)
+        client.sendall(answer)
+        return True
 
     def run_on_main_thread(self, line):
         job = Job(line)

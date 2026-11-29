@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import type { Boot } from "./boot.js";
 import { BridgeConnection, type ConnectionOptions } from "./connection.js";
 import { DESKTOP_ANSWER_MS, DESKTOP_SLOW_ANSWER_MS, openDesktopLink, probeDesktop } from "./desktop.js";
+import { tokenFolder } from "./desktop-auth.js";
 import type { BridgeLink } from "./protocol.js";
 import type { Toolsets } from "./routing/disclosure.js";
 import { type BridgeCommand, commandsFromDescribe } from "./schema.js";
@@ -10,6 +12,7 @@ import { Workspace } from "./workspace.js";
 
 export interface HeadlessOptions {
   workspace: string;
+  session?: string;
   allowPython: boolean;
   autosaveSeconds?: number | "off";
 }
@@ -21,6 +24,7 @@ export type ConnectionTuning = Pick<ConnectionOptions, "restartDelaysMs" | "dead
 export interface StartOptions {
   workspace: string;
   port: number;
+  tokenDir?: string;
   allowPython: boolean;
   startHeadless: StartHeadless;
   cwd?: string;
@@ -67,6 +71,8 @@ function tuning(options: StartOptions): Partial<ConnectionOptions> {
 export function beginBlendworks(options: StartOptions): Beginning {
   const log = options.log ?? (() => undefined);
   const workspace = Workspace.open(options.workspace, options.cwd);
+  const tokens = options.tokenDir ?? tokenFolder();
+  const session = randomUUID();
   let connection: BridgeConnection | undefined;
   let mode: "desktop" | "headless" | undefined;
   let stopped = false;
@@ -74,7 +80,7 @@ export function beginBlendworks(options: StartOptions): Beginning {
   const useDesktop = (link: BridgeLink, describe: Record<string, unknown>, note: string): Ready => {
     const opened = new BridgeConnection(
       {
-        open: () => openDesktopLink(options.port, DESKTOP_RECONNECT_MS, (message) => log(`blendworks: ${message}`)),
+        open: () => openDesktopLink(options.port, DESKTOP_RECONNECT_MS, (message) => log(`blendworks: ${message}`), tokens),
         owned: false,
         label: `desktop Blender on 127.0.0.1:${options.port}`,
         ...tuning(options),
@@ -92,6 +98,7 @@ export function beginBlendworks(options: StartOptions): Beginning {
   const startHeadless = async (why: string): Promise<Ready> => {
     const headless: HeadlessOptions = {
       workspace: workspace.root,
+      session,
       allowPython: options.allowPython,
       ...(options.autosaveSeconds === undefined ? {} : { autosaveSeconds: options.autosaveSeconds }),
     };
@@ -115,7 +122,7 @@ export function beginBlendworks(options: StartOptions): Beginning {
 
   const start = async (): Promise<Ready> => {
     if (connection !== undefined && mode === "headless") return startHeadless("retrying the headless start");
-    const probe = await probeDesktop(options.port, options.desktopAnswerMs ?? DESKTOP_ANSWER_MS, options.desktopSlowAnswerMs ?? DESKTOP_SLOW_ANSWER_MS, (message) => log(`blendworks: ${message}`));
+    const probe = await probeDesktop(options.port, options.desktopAnswerMs ?? DESKTOP_ANSWER_MS, options.desktopSlowAnswerMs ?? DESKTOP_SLOW_ANSWER_MS, (message) => log(`blendworks: ${message}`), tokens);
     if (stopped && probe.found) await probe.link.close();
     if (stopped) throw new Error("the server was stopped while it started");
     if (probe.found) return useDesktop(probe.link, probe.describe, probe.note);

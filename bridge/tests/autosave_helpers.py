@@ -12,13 +12,24 @@ def saving(bridge, seconds=0.0, allow_python=False):
     return Bridge(bridge.workspace, allow_python=allow_python, autosave_seconds=seconds)
 
 
+OWNER = "owner.json"
+
+
 def folder(session):
+    return session.handler.autosave.folder
+
+
+def state_folder(session):
     return os.path.join(session.workspace, FOLDER)
+
+
+def relative(session, name):
+    return session.handler.workspace.relative(os.path.join(folder(session), name))
 
 
 def files(session):
     path = folder(session)
-    return sorted(os.listdir(path)) if os.path.isdir(path) else []
+    return sorted(name for name in os.listdir(path) if name != OWNER) if os.path.isdir(path) else []
 
 
 def meta(session):

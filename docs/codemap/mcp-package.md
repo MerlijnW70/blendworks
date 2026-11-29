@@ -23,10 +23,11 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `blender.ts`: Finds the Blender binary and the job count; the only place that does.
 - `session.ts`: The headless Blender session: spawns Blender and speaks the bridge protocol.
 
-### src/mcp/ (22)
+### src/mcp/ (23)
 
 - `boot.ts`: Boots the Blender session with backoff.
 - `connection.ts`: The connection to Blender: progress, restarts and closing.
+- `desktop-auth.ts`: Authenticates the desktop link: reads the add-on's token file and proves the token both ways in the hello.
 - `desktop.ts`: Connects to a desktop Blender add-on on a port.
 - `errors.ts`: Turns argument and bridge errors into messages for the model.
 - `failure-log.ts`: Counts failures and marks the session dead after too many.

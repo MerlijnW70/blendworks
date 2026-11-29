@@ -2,6 +2,8 @@
 
 import json
 import os
+import struct
+from urllib.parse import unquote
 
 import bpy
 
@@ -21,8 +23,13 @@ from ..registry import command
 from ..schema import EXISTS, boolean, names, ref, string
 from ..util import GEOMETRY_TYPES, get_objects
 from ..workspace import IMPORT_EXTENSIONS
+from .blend_paths import confine_external_files, existing_blocks
 from .checkpoints import DISCARD, ensure_may_replace, opened, plan_replaced_scene
 from .hierarchy import get_collection
+
+GLB_MAGIC = b"glTF"
+GLB_HEADER_BYTES = 12
+GLB_CHUNK_HEADER_BYTES = 8
 
 EXPORT_FORMATS = {"glb": ".glb", "fbx": ".fbx", "obj": ".obj"}
 EXPORTABLE_TYPES = GEOMETRY_TYPES + ("EMPTY", "ARMATURE")
@@ -176,7 +183,7 @@ def load_blend(ctx, args):
     path = ctx.workspace.existing(args["path"], (".blend",))
     ensure_may_replace(ctx, args["discard_unsaved"])
     open_blend(path)
-    return opened(ctx, path)
+    return with_external(opened(ctx, path), confine_external_files(ctx.workspace))
 
 
 def plan_imported(args, state):
@@ -203,6 +210,7 @@ def import_command(ctx, args):
     extension = os.path.splitext(path)[1].lower()
     check_references(ctx.workspace, path, extension)
     before = {obj.as_pointer() for obj in bpy.data.objects}
+    known = existing_blocks()
     override = {key: value for key, value in operator_context(None, []).items() if key not in ("object", "active_object")}
     with bpy.context.temp_override(**override):
         if extension in (".glb", ".gltf"):
@@ -211,6 +219,7 @@ def import_command(ctx, args):
             bpy.ops.import_scene.fbx(filepath=path, use_image_search=False)
         else:
             bpy.ops.wm.obj_import(filepath=path)
+    external = confine_external_files(ctx.workspace, known)
     imported = [obj for obj in ctx.scene.objects if obj.as_pointer() not in before]
     if not imported:
         raise failed(f"{args['path']} holds no objects to import")
@@ -219,14 +228,20 @@ def import_command(ctx, args):
     if not args["select"]:
         for obj in imported:
             obj.select_set(False, view_layer=ctx.view_layer)
-    return {"path": ctx.workspace.relative(path), "objects": sorted(obj.name for obj in imported)}
+    return with_external({"path": ctx.workspace.relative(path), "objects": sorted(obj.name for obj in imported)}, external)
+
+
+def with_external(result, external):
+    if external:
+        result["external_files"] = external
+    return result
 
 
 def check_references(workspace, path, extension):
     folder = os.path.dirname(path)
-    if extension == ".gltf":
-        for reference in gltf_references(path):
-            check_reference(workspace, folder, reference)
+    if extension in (".gltf", ".glb"):
+        for uri in gltf_uris(path):
+            check_resolved(workspace, uri, gltf_uri_path(folder, uri))
     elif extension == ".obj":
         for library in obj_libraries(path):
             library_path = check_reference(workspace, folder, library)
@@ -239,27 +254,51 @@ def check_reference(workspace, folder, reference):
     if "://" in reference and not reference.startswith("file://"):
         raise forbidden(f"the file refers to {reference}, which is not a file in the workspace")
     reference = reference[len("file://"):] if reference.startswith("file://") else reference
-    resolved = os.path.realpath(os.path.join(folder, reference))
+    return check_resolved(workspace, reference, os.path.join(folder, reference))
+
+
+def check_resolved(workspace, reference, path):
+    resolved = os.path.realpath(path)
     if not workspace.contains(resolved):
         raise forbidden(f"the file refers to {reference}, which is outside the workspace")
     return resolved
 
 
-def gltf_references(path):
+def gltf_uri_path(folder, uri):
+    """The file a glTF URI names, decoded the way Blender's glTF importer decodes it (io_scene_gltf2 uri_to_path)."""
+    return os.path.join(folder, os.path.normpath(unquote(uri.replace("\\", "/"))))
+
+
+def gltf_document(path):
     try:
-        with open(path, "r", encoding="utf-8") as handle:
-            document = json.load(handle)
-    except (OSError, ValueError) as error:
-        raise failed(f"the .gltf file is not valid JSON: {error}") from error
+        with open(path, "rb") as handle:
+            content = handle.read()
+        if content[:4] == GLB_MAGIC:
+            length, kind = struct.unpack_from("<I4s", content, GLB_HEADER_BYTES)
+            if kind != b"JSON":
+                raise failed("the .glb file does not start with a JSON chunk")
+            start = GLB_HEADER_BYTES + GLB_CHUNK_HEADER_BYTES
+            content = content[start:start + length]
+        document = json.loads(content)
+    except (OSError, ValueError, struct.error) as error:
+        raise failed(f"the glTF file could not be read: {error}") from error
     if not isinstance(document, dict):
-        raise failed("the .gltf file is not a glTF document")
-    references = []
+        raise failed("the file is not a glTF document")
+    return document
+
+
+def gltf_uris(path):
+    document = gltf_document(path)
+    uris = []
     for key in ("buffers", "images"):
         for entry in document.get(key) or []:
             uri = entry.get("uri") if isinstance(entry, dict) else None
-            if isinstance(uri, str) and not uri.startswith("data:"):
-                references.append(uri.replace("%20", " "))
-    return references
+            if not isinstance(uri, str):
+                continue
+            inline = uri.startswith("data:") and (key == "images" or ";base64," in uri)
+            if not inline:
+                uris.append(uri)
+    return uris
 
 
 def obj_libraries(path):

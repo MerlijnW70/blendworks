@@ -1,6 +1,6 @@
 # Code map: Bridge core
 
-handler, registry, schema, policy, limits, util, grid steps, workspace, plan, validate, autosave, scene, files, checkpoints, images, exports, session and add-on. Part of [the code map index](../CODEMAP.md).
+handler, registry, schema, policy, limits, util, grid steps, workspace, plan, validate, autosave, sessions, scene, files, external paths, checkpoints, images, exports, session and add-on. Part of [the code map index](../CODEMAP.md).
 
 One line per module: its docstring, its first public names (`fn`, `+` means more), the commands it registers (`cmd`) and its tests (`test`). Bridge tests are `bridge/tests/test_<name>.py`; vitest ones are `test/<name>.test.ts`. A module with no `test` is covered only by the core tests (smoke, describe, crate, scene).
 
@@ -9,18 +9,20 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `build_addon`: Builds the installable add-on zip from the add-on folder and the bridge package. | fn: addon_files build +
 - `session`: The headless Blender session: reads requests from the protocol stream and serves them. | fn: take_protocol_stream parse_arguments + | test: addon
 
-### bridge/addon/ (2)
+### bridge/addon/ (3)
 
 - `__init__`: Blender add-on entry point: preferences, and start and stop of the bridge server inside a desktop Blender. | fn: launch_options preferences + | test: addon
+- `channel`: Authenticated desktop channel: the per-start token file and the hello both sides prove it with. | fn: token_folder token_path +
 - `server`: Threaded socket server of the desktop add-on: queues each client's requests and runs them on Blender's main thread. | fn: stopped_reply Job + | test: addon
 
-### bridge/blendworks_bridge/ (41)
+### bridge/blendworks_bridge/ (42)
 
 - `__init__`: Blendworks bridge package: the command registry and handlers that run inside Blender.
-- `autosave`: Autosave of the headless session: interval from the environment and the journal of replayable commands. | fn: interval_from_environment now_text + | test: autosave autosave_bench +1
+- `autosave`: Autosave of the headless session: interval from the environment and the journal of replayable commands. | fn: interval_from_environment now_text + | test: autosave autosave_bench +2
+- `autosave_session`: Workspace sessions: each session's own autosave folder, held by an owner lock with a liveness check. | fn: whole_number session_identity + | test: autosave_session
 - `blendfile`: Atomic saving of .blend files and the data blocks that are unused or unsaved. | fn: looks_like_blend partial_path + | test: autosave checkpoints +2
 - `device`: Render device choice: GPU backend probing, mode selection and a scope that applies it. | fn: requested_mode cycles_preferences + | test: render
-- `errors`: The bridge's error class and the constructors for bad arguments, not found, failed and forbidden. | fn: BridgeError bad_args + | test: bake_failures engrave +1
+- `errors`: The bridge's error class and the constructors for bad arguments, not found, failed and forbidden. | fn: BridgeError bad_args + | test: autosave_session bake_failures +2
 - `exporting`: Export option checks and preparation for glb, fbx and obj exports. | fn: option_fields check_options + | test: autosave checkpoints +2
 - `exr_read`: Minimal OpenEXR header and part reader. | fn: ExrError Part + | test: air_and_light camera_photography +12
 - `gltf_extras`: Reads and writes glTF files to add skeleton extras. | fn: skeleton_extras read_glb + | test: autosave checkpoints +2
@@ -58,9 +60,10 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `workers`: Child Blender sessions that run bridge commands in parallel. | fn: read_text cgroup_cpus + | test: tree_batch tree_crowns
 - `workspace`: The workspace folder: resolves and checks every file path. | fn: Workspace | test: files
 
-### bridge/blendworks_bridge/commands/ (7)
+### bridge/blendworks_bridge/commands/ (8)
 
 - `__init__`: Imports every command module so each registers its commands in the registry. | fn: load
+- `blend_paths`: External files of loaded data: every image, library or other file path outside the workspace is cut loose and reported. | fn: resolved outside_paths + | test: blend_paths
 - `checkpoints`: The checkpoint, restore_checkpoint and recover commands: named scene snapshots and autosave recovery. | fn: checkpoint_folder checkpoint_path + | cmd: checkpoint restore_checkpoint recover | test: checkpoints
 - `files`: The export, save_blend, load_blend and import commands: scene files in the workspace. | fn: with_rigs chosen_objects + | cmd: export save_blend load_blend import | test: files
 - `images`: Image commands: load, create, save and inspect images in the workspace. | fn: plan_image_load write_image + | cmd: image_load image_new image_save image_info | test: images

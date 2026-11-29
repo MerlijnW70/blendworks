@@ -7,11 +7,12 @@ import bpy
 from bpy.props import BoolProperty, IntProperty, StringProperty
 
 from .blendworks_bridge import Handler
+from .channel import Gate, remove_token, write_token
 from .server import BridgeServer
 
 DEFAULT_PORT = 9876
 TICK_SECONDS = 0.02
-STATE = {"server": None, "error": ""}
+STATE = {"server": None, "error": "", "token": None}
 
 
 def launch_options(argv=None):
@@ -50,13 +51,24 @@ def start_server():
     if running():
         return STATE["server"]
     port, workspace, allow_python = settings()
-    server = BridgeServer(Handler(workspace, allow_python=allow_python, desktop=True), port)
+    handler = Handler(workspace, allow_python=allow_python, desktop=True)
+    server = BridgeServer(handler, port)
     try:
         server.start()
     except OSError as error:
+        handler.close()
         STATE["error"] = f"port {port}: {error.strerror or error}"
         raise
+    try:
+        path, token = write_token(server.port, os.getpid())
+    except OSError as error:
+        server.stop()
+        handler.close()
+        STATE["error"] = f"token file: {error.strerror or error}"
+        raise
+    server.admit(Gate(token))
     STATE["server"] = server
+    STATE["token"] = (path, token)
     STATE["error"] = ""
     if not bpy.app.timers.is_registered(tick):
         bpy.app.timers.register(tick, first_interval=0.0, persistent=True)
@@ -68,6 +80,10 @@ def stop_server():
     STATE["server"] = None
     if server is not None:
         server.stop()
+        server.handler.close()
+    if STATE["token"] is not None:
+        remove_token(*STATE["token"])
+        STATE["token"] = None
     if bpy.app.timers.is_registered(tick):
         bpy.app.timers.unregister(tick)
 

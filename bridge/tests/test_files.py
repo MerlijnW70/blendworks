@@ -1,12 +1,17 @@
 import json
 import os
+import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
+from io_scene_gltf2.io.com.path import uri_to_path
 
+from autosave_helpers import write_gltf
 from harness import close, run
+
+from blendworks_bridge.commands.files import gltf_uri_path
 
 OUTSIDE_PATHS = ["../escape.glb", "sub/../../escape.glb", "/tmp/escape.glb"]
 if os.name == "nt":
@@ -94,6 +99,43 @@ def test_import_refuses_references_outside_the_workspace(bridge):
     with open(os.path.join(bridge.workspace, "sly.obj"), "w") as handle:
         handle.write("mtllib inner.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n")
     bridge.refuse("import", "forbidden", path="sly.obj")
+
+
+def glb_with(document):
+    text = json.dumps(document).encode("utf-8")
+    text += b" " * (-len(text) % 4)
+    return struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(text)) + struct.pack("<I4s", len(text), b"JSON") + text
+
+
+def test_import_decodes_gltf_uris_as_the_importer_does(bridge):
+    for uri in ("%2E%2E%2F%2E%2E%2Fsecret.bin", "..%2F..%2Fsecret.bin", "%2e%2e/secret.bin", "..%5C..%5Csecret.bin", "sub%2F..%2F..%2Fsecret.bin"):
+        document = {"asset": {"version": "2.0"}, "buffers": [{"uri": uri, "byteLength": 4}]}
+        with open(os.path.join(bridge.workspace, "encoded.gltf"), "w") as handle:
+            json.dump(document, handle)
+        message = bridge.refuse("import", "forbidden", path="encoded.gltf")
+        assert "outside the workspace" in message, (uri, message)
+        with open(os.path.join(bridge.workspace, "encoded.glb"), "wb") as handle:
+            handle.write(glb_with(document))
+        bridge.refuse("import", "forbidden", path="encoded.glb")
+    plain = {"asset": {"version": "2.0"}, "images": [{"uri": "data:x/..%2F..%2Fsecret.png"}], "buffers": [{"uri": "data:,%2F..%2F..%2Fsecret.bin", "byteLength": 1}]}
+    with open(os.path.join(bridge.workspace, "data.gltf"), "w") as handle:
+        json.dump(plain, handle)
+    bridge.refuse("import", "forbidden", path="data.gltf")
+    folder = os.path.join(bridge.workspace, "models")
+    for uri in ("my%20tri.bin", "..%2Fmodels%2Fmy%20tri.bin", "a%5Cb%2E%2E%2Fc.png", "C:%2Fx.bin", "%2Fetc%2Fpasswd"):
+        expected = os.path.join(folder, uri_to_path(uri))
+        assert gltf_uri_path(folder, uri) == expected, (uri, gltf_uri_path(folder, uri), expected)
+
+
+def test_import_keeps_percent_encoded_paths_inside_the_workspace(bridge):
+    write_gltf(bridge.workspace, name="my tri")
+    path = os.path.join(bridge.workspace, "my tri.gltf")
+    with open(path, encoding="utf-8") as handle:
+        document = json.load(handle)
+    document["buffers"][0]["uri"] = "my%20tri.bin"
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(document, handle)
+    assert bridge.ok("import", path="my tri.gltf")["objects"] == ["my tri"]
 
 
 run(globals())

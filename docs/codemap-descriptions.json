@@ -170,6 +170,7 @@
   "src/mcp/boot.ts": "Boots the Blender session with backoff.",
   "src/mcp/connection.ts": "The connection to Blender: progress, restarts and closing.",
   "src/mcp/desktop.ts": "Connects to a desktop Blender add-on on a port.",
+  "src/mcp/desktop-auth.ts": "Authenticates the desktop link: reads the add-on's token file and proves the token both ways in the hello.",
   "src/mcp/errors.ts": "Turns argument and bridge errors into messages for the model.",
   "src/mcp/failure-log.ts": "Counts failures and marks the session dead after too many.",
   "src/mcp/headless.ts": "Starts the headless Blender session.",

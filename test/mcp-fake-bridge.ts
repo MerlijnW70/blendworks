@@ -1,9 +1,8 @@
-import { createServer, type Server } from "node:net";
-import type { AddressInfo } from "node:net";
 import { createInterface } from "node:readline";
 import { PassThrough, type Readable, type Writable } from "node:stream";
 import { LineLink } from "../src/mcp/line-link.js";
 import type { BridgeLink, BridgeRequest } from "../src/mcp/protocol.js";
+import { type FakeDesktop, type Greeting, listenDesktop } from "./mcp-fake-desktop.js";
 
 export const PNG_1X1 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==";
 
@@ -174,9 +173,7 @@ export class FakeBridge {
     return new LineLink(fromBridge, toBridge, close);
   }
 
-  async listen(): Promise<{ port: number; server: Server }> {
-    const server = createServer((socket) => this.serve(socket, socket, () => socket.destroy()));
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-    return { port: (server.address() as AddressInfo).port, server };
+  async listen(greeting: Greeting = "honest"): Promise<FakeDesktop> {
+    return listenDesktop(this, greeting);
   }
 }

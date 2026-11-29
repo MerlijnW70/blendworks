@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
 
-from autosave_helpers import commands, entries, files, folder, meta, saving, snapshots, touch_later, write_gltf, write_png
+from autosave_helpers import commands, entries, files, folder, meta, relative, saving, snapshots, touch_later, write_gltf, write_png
 from harness import Bridge, run
 
 from blendworks_bridge import autosave as autosave_module
@@ -215,7 +215,7 @@ def test_the_status_names_the_limits(bridge):
     status = session.ok("scene_info")["autosave"]
     assert status["interval_seconds"] == 12.0 and status["idle_seconds"] == limits.AUTOSAVE_IDLE_SECONDS
     assert status["journal"]["requests"] == 1 and status["journal"]["replay_budget_seconds"] == limits.REPLAY_BUDGET_FLOOR_SECONDS
-    assert status["path"] == ".blendworks/autosave-1.blend" and status["spent"]["snapshots"] == 1
+    assert status["path"] == relative(session, "autosave-1.blend") and status["path"].startswith(".blendworks/sessions/") and status["spent"]["snapshots"] == 1
 
 
 def test_the_interval_comes_from_the_environment(bridge):

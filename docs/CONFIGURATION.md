@@ -10,6 +10,8 @@ Environment variables read by Blendworks.
 | `BLENDWORKS_GPU_JOBS` | Most Cycles GPU renders and bakes at once on this machine | one per GPU |
 | `BLENDWORKS_SLOTS_DIR` | The machine-wide folder of Blender and GPU slots | `%LOCALAPPDATA%/blendworks/slots`, `~/Library/Caches/blendworks/slots`, or `$XDG_CACHE_HOME` (else `~/.cache`) `/blendworks/slots` |
 | `BLENDWORKS_PORT` | Port where the MCP server looks for the desktop add-on | `9876` |
+| `BLENDWORKS_TOKEN_DIR` | Folder of the desktop add-on's token files, read by the MCP server and written by the add-on (`SECURITY.md`) | `~/.blendworks` |
+| `BLENDWORKS_SESSION`, `BLENDWORKS_SESSION_OWNER` | Workspace session id and owner process of a headless Blender; the MCP server sets both | `p<parent pid>`, the parent process |
 | `BLENDWORKS_LIVE` | `1` runs the Poly Haven tests against the real API | off |
 | `BLENDWORKS_GLTFPACK` | A gltfpack 1.3 binary built with BasisU, for KTX2 textures in `package`; `npm run tools:gltfpack` installs the official, hash-checked one in the cache folder instead | the installed binary, then the npm build (no KTX2) |
 | `BLENDWORKS_LIBRARY_MAX_MB` | Largest library download, in MB | `300` |

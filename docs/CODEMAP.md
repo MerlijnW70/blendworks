@@ -48,7 +48,7 @@ One map per area, each with the same per-module lines (docstring, first public n
 - [Judge](codemap/judge.md): src/judge and bridge/judge: spec, rules, measurement stages, visual judge, container entry.
 - [MCP server and package build](codemap/mcp-package.md): src/mcp (server, routing, library), src/package and bridge/package (LODs, gltfpack), src/session.ts, src/blender.ts.
 - [Scripts, bench and tests](codemap/tooling.md): scripts/, bench/ and the layout of test/ and bridge/tests/.
-- [Bridge core](codemap/core.md): handler, registry, schema, policy, limits, util, grid steps, workspace, plan, validate, autosave, scene, files, checkpoints, images, exports, session and add-on.
+- [Bridge core](codemap/core.md): handler, registry, schema, policy, limits, util, grid steps, workspace, plan, validate, autosave, sessions, scene, files, external paths, checkpoints, images, exports, session and add-on.
 - [Animation and rigging](codemap/animation.md): animation, clips, gaits, posing, rigs, bones, constraints, skinning, weights, shape keys.
 - [Sky, weather, atmosphere and render](codemap/sky-render.md): sky, clouds, weather, atmosphere, mist, camera, lights, previews, final renders, floating origin.
 - [Vegetation and ground cover](codemap/vegetation.md): tree_*, trees, woodland*, meadow_*, lsystem*, cover_*, ground_cover, forest_*, distant_forest, impostors, leaf_optics, riparian.

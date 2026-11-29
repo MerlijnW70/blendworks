@@ -1,4 +1,5 @@
 import { connect } from "node:net";
+import { readToken, shakeHands, tokenFolder } from "./desktop-auth.js";
 import { LineLink } from "./line-link.js";
 import type { BridgeLink } from "./protocol.js";
 
@@ -16,8 +17,15 @@ export function desktopPort(env: NodeJS.ProcessEnv = process.env): number {
   return port;
 }
 
-export function openDesktopLink(port: number, timeoutMs: number, onDropped?: (message: string) => void): Promise<BridgeLink> {
+export function openDesktopLink(port: number, timeoutMs: number, onDropped?: (message: string) => void, folder: string = tokenFolder()): Promise<BridgeLink> {
   return new Promise((resolve, reject) => {
+    let token: string;
+    try {
+      token = readToken(port, folder);
+    } catch (error) {
+      reject(error instanceof Error ? error : new Error(String(error)));
+      return;
+    }
     const socket = connect({ host: "127.0.0.1", port });
     const timer = setTimeout(() => {
       socket.destroy();
@@ -28,9 +36,17 @@ export function openDesktopLink(port: number, timeoutMs: number, onDropped?: (me
       reject(error);
     });
     socket.once("connect", () => {
-      clearTimeout(timer);
       socket.setNoDelay(true);
-      resolve(new LineLink(socket, socket, () => socket.destroy(), onDropped));
+      shakeHands(socket, token).then(
+        () => {
+          clearTimeout(timer);
+          resolve(new LineLink(socket, socket, () => socket.destroy(), onDropped));
+        },
+        (error: unknown) => {
+          clearTimeout(timer);
+          reject(error instanceof Error ? error : new Error(String(error)));
+        },
+      );
     });
   });
 }
@@ -47,13 +63,19 @@ function waitFor<T>(work: Promise<T>, ms: number): Promise<T | undefined> {
   return Promise.race([work, late]).finally(() => clearTimeout(timer));
 }
 
-export async function probeDesktop(port: number, timeoutMs = DESKTOP_ANSWER_MS, slowTimeoutMs = DESKTOP_SLOW_ANSWER_MS, onDropped?: (message: string) => void): Promise<DesktopProbe> {
+export async function probeDesktop(
+  port: number,
+  timeoutMs = DESKTOP_ANSWER_MS,
+  slowTimeoutMs = DESKTOP_SLOW_ANSWER_MS,
+  onDropped?: (message: string) => void,
+  folder: string = tokenFolder(),
+): Promise<DesktopProbe> {
   const started = Date.now();
   let link: BridgeLink;
   try {
-    link = await openDesktopLink(port, timeoutMs, onDropped);
+    link = await openDesktopLink(port, timeoutMs, onDropped, folder);
   } catch (error) {
-    return { found: false, reason: `nothing answered on 127.0.0.1:${port} (${error instanceof Error ? error.message : String(error)})` };
+    return { found: false, reason: `no authenticated desktop add-on on 127.0.0.1:${port} (${error instanceof Error ? error.message : String(error)})` };
   }
   const describing = link.call("describe", {});
   describing.catch(() => undefined);

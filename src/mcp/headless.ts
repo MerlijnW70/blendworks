@@ -5,6 +5,8 @@ import type { HeadlessOptions } from "./start.js";
 const NO_SESSION_TIMEOUT_MS = 2_147_483_647;
 const STOP_GRACE_MS = 3000;
 export const READY_TIMEOUT_MS = 120_000;
+export const SESSION_VARIABLE = "BLENDWORKS_SESSION";
+export const SESSION_OWNER_VARIABLE = "BLENDWORKS_SESSION_OWNER";
 
 function describeExit(exit: SessionExit): string {
   return exit.signal !== null ? `Blender was stopped by ${exit.signal}` : `Blender exited with code ${exit.code}`;
@@ -67,6 +69,7 @@ export async function startHeadlessSession(options: HeadlessOptions, log: (line:
     workspace: options.workspace,
     allowPython: options.allowPython,
     timeoutMs: NO_SESSION_TIMEOUT_MS,
+    ...(options.session === undefined ? {} : { env: { ...process.env, [SESSION_VARIABLE]: options.session, [SESSION_OWNER_VARIABLE]: String(process.pid) } }),
     ...(options.autosaveSeconds === undefined ? {} : { autosaveSeconds: options.autosaveSeconds }),
   });
   return new SessionLink(session, log);
