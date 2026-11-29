@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { blenderJobs, thisMachine } from "../../src/blender.js";
 import { execFileSync } from "node:child_process";
 import { describeChange, rememberDurations, saveBaseline } from "./durations.js";
+import { ciPhases, parseCheckArgs } from "./ci-check.js";
 import { affectedPhases, chooseAffected, parseAffectedArgs, selectionLines } from "./affected-check.js";
 import { cgroupCpuSeconds, cgroupPeakMb, gateBudgetMb, memoryLimit, rememberPeaks, saveBaselinePeaks, type Peaks } from "./memory.js";
 import { startMemoryMeter } from "./memory-meter.js";
@@ -73,8 +74,19 @@ async function timedPhases(name: string, phases: (vitestReport: string) => Step[
   return passed;
 }
 
-export async function checkMain(): Promise<number> {
-  return (await timedPhases("check", (report) => fullPhases(report), onCleanMain())) ? 0 : 1;
+export async function checkMain(argv: string[] = process.argv.slice(2)): Promise<number> {
+  const args = parseCheckArgs(argv);
+  if (typeof args === "string") {
+    console.error(args);
+    return 2;
+  }
+  if (args.shard === undefined && !args.unit) return (await timedPhases("check", (report) => fullPhases(report), onCleanMain())) ? 0 : 1;
+  const name = args.shard === undefined ? "check-unit" : `check-shard-${args.shard.index}-${args.shard.count}`;
+  return (await timedPhases(name, (report) => {
+    const chosen = ciPhases(args, vitestReporters(report));
+    for (const line of chosen?.lines ?? []) console.log(line);
+    return chosen?.phases ?? [];
+  })) ? 0 : 1;
 }
 
 export async function affectedMain(argv: string[] = process.argv.slice(2)): Promise<number> {

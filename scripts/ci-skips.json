@@ -1,0 +1,4 @@
+{
+  "test/judge/container.test.ts": "needs Docker and a prebuilt judge image, which the CI runner does not build",
+  "test/judge/equivalence.test.ts": "compares measured values with stored reports to six digits; floating point differs between hosts (0.087875 against 0.087868 on a runner CPU)"
+}

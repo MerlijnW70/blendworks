@@ -31,6 +31,7 @@ Blender is heavy, and a developer machine froze once under parallel load. At mos
 |---|---|
 | `npm run check:affected` | While iterating and before merging. Runs the rules, the typecheck, the builds, every unit test that needs no Blender, a core set, and the Blender and bridge tests your changes can affect (`check:fast` is the same). |
 | `npm run check` | Once, at the end. The full gate: rules, typecheck, build, all tests, all bridge tests and the add-on build, run side by side; the first failure stops the others. No test reads the build output. It ends with the slowest files, the time each spent waiting for a Blender slot, and how busy the slots were; the full log is in `.cache/timings`. |
+| `npm run check -- --shard i/N` | One shard of the full check, as the CI runs it (`-- --unit` is the unit job). See `docs/CI.md`. |
 | `npm run check:stress` | The full check three times in a row while a CPU and Blender load runs beside it (below). |
 | `npm run durations` | Saves the file times of your last check to `scripts/durations.json`, which orders the heaviest test files first on a fresh clone. A file without an entry is scheduled first and fails nothing. `npm run check` refreshes the file by itself when it passes on a clean `main`, and prints which files had no entry; the refresh also drops entries of deleted files. Do not edit it in a job. |
 | `npm run test:bridge -- render smoke` | Bridge test files whose name contains an argument. It prints the time of each file and the slowest ones. |
@@ -69,4 +70,4 @@ A change inside one module selects little: a body change in `bridge/blendworks_b
 
 ## Submitting
 
-Rebase onto the latest `main`, run `npm ci` and `npm run check` once, and open a pull request with one focused commit.
+Rebase onto the latest `main`, run `npm ci` and `npm run check` once, and open a pull request with one focused commit. The full check also runs sharded on GitHub Actions for every pull request (`docs/CI.md`).

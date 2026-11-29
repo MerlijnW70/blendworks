@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 
 from autosave_helpers import write_png
-from harness import run
+from harness import run, skip_on_ci
 
 from blendworks_bridge.commands.blend_paths import external_map
 
@@ -34,6 +34,7 @@ def forget_images():
         bpy.data.materials.remove(material)
 
 
+@skip_on_ci("the Linux FBX exporter does not write the absolute texture path this test imports back")
 def test_an_fbx_with_an_absolute_texture_path_outside_does_not_load_it(bridge):
     outside = outside_folder()
     try:

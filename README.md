@@ -1,5 +1,7 @@
 # Blendworks
 
+[![check](https://github.com/MerlijnW70/blendworks/actions/workflows/check.yml/badge.svg)](https://github.com/MerlijnW70/blendworks/actions/workflows/check.yml)
+
 Blender tools for AI agents. An agent describes a place or an object, and Blendworks builds it in Blender and renders it: terrain carved by rivers, grown trees, meadows, rocks, water, sky and light, and props such as engraved brass instruments. Scenes are generated from code and measured physical data.
 
 It comes as an MCP server (`src/mcp`), a Blender add-on (`bridge/`) and an asset checker (`src/judge`) that runs locally and verifies a model against a simple JSON spec: format, triangle budget, scale, UVs and textures, with a report and preview renders.

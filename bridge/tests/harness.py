@@ -14,6 +14,22 @@ from blendworks_bridge import Handler
 from blendworks_bridge.commands.scene import reset_scene
 
 
+CI_VARIABLE = "BLENDWORKS_CI"
+
+
+def skip_on_ci(reason):
+    def mark(test):
+        test.ci_skip = reason
+        return test
+
+    return mark
+
+
+def ci_skip_reason(test, env=None):
+    env = os.environ if env is None else env
+    return getattr(test, "ci_skip", None) if env.get(CI_VARIABLE) == "1" else None
+
+
 class Bridge:
     def __init__(self, workspace, allow_python=False, desktop=False, autosave_seconds=None):
         self.handler = Handler(workspace, allow_python=allow_python, desktop=desktop, autosave_seconds=autosave_seconds)
@@ -86,7 +102,13 @@ def snapshot():
 def run(namespace, **bridge_options):
     tests = [(name, value) for name, value in namespace.items() if name.startswith("test_") and callable(value)]
     failures = []
+    skipped = 0
     for name, test in tests:
+        reason = ci_skip_reason(test)
+        if reason is not None:
+            skipped += 1
+            print(f"skip {name}: {reason}")
+            continue
         workspace = tempfile.mkdtemp(prefix="blendworks-test-")
         try:
             reset_scene(bpy.context.scene)
@@ -98,7 +120,7 @@ def run(namespace, **bridge_options):
             traceback.print_exc(file=sys.stdout)
         finally:
             shutil.rmtree(workspace, ignore_errors=True)
-    print(f"{len(tests) - len(failures)} of {len(tests)} passed")
+    print(f"{len(tests) - skipped - len(failures)} of {len(tests) - skipped} passed" + (f", {skipped} skipped on CI" if skipped else ""))
     sys.stdout.flush()
     if failures:
         raise AssertionError(f"failed: {', '.join(failures)}")

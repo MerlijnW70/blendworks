@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from harness import run
+from harness import run, skip_on_ci
 
 from terrain_helpers import core_ready
 from terrain_speed import SLOWDOWN_FACTOR, measured_ratios, recorded_ratios, slowed
@@ -18,6 +18,7 @@ def test_the_guard_flags_only_ratios_beyond_the_stated_factor(bridge):
     assert list(found) == ["fast"] and abs(found["fast"] - SLOWDOWN_FACTOR * 1.5) < 1e-12
 
 
+@skip_on_ci("compares wall-clock times with a calibration made on one machine")
 def test_no_kernel_is_slower_than_its_calibrated_time_by_the_stated_factor(bridge):
     if not core_ready():
         return
@@ -28,6 +29,7 @@ def test_no_kernel_is_slower_than_its_calibrated_time_by_the_stated_factor(bridg
     assert slowed(ratios, recorded) == {}, f"kernels slower than {SLOWDOWN_FACTOR} x their calibrated time: {slowed(ratios, recorded)}"
 
 
+@skip_on_ci("compares wall-clock times with a calibration made on one machine")
 def test_the_guard_catches_a_kernel_slowed_to_the_python_reference(bridge):
     if not core_ready():
         return

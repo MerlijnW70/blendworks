@@ -1,0 +1,203 @@
+name: check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  BLENDER_VERSION: "5.2.3"
+  RUST_VERSION: "1.98.1"
+  NODE_VERSION: "22"
+  BLENDWORKS_DEVICE: cpu
+  BLENDWORKS_CI: "1"
+  CARGO_TERM_COLOR: never
+
+jobs:
+  start:
+    name: start time
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      time: ${{ steps.clock.outputs.time }}
+    steps:
+      - id: clock
+        run: echo "time=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+  unit:
+    name: rules, types, build, unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Restore the pinned Rust toolchain and native build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.rustup/toolchains
+            ~/.rustup/update-hashes
+            native/target
+          key: rust-${{ env.RUST_VERSION }}-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml', 'native/src/**') }}
+      - name: Pin the Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - name: Run the global steps and the unit tests that need no Blender
+        run: npm run check -- --unit
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: logs-unit
+          path: .cache/timings
+          if-no-files-found: ignore
+
+  shard:
+    name: shard ${{ matrix.shard }} of 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Install the libraries Blender needs
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libx11-6 libxrender1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libxext6 libxxf86vm1 libgl1 libegl1
+      - name: Restore Blender
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: blender-install
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+      - name: Install Blender, sha256 checked
+        run: npm run ci:blender -- blender-install
+      - name: Restore the pinned Rust toolchain and native build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.rustup/toolchains
+            ~/.rustup/update-hashes
+            native/target
+          key: rust-${{ env.RUST_VERSION }}-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml', 'native/src/**') }}
+      - name: Pin the Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - name: Run this shard
+        env:
+          BLENDWORKS_FILE_LIMIT_S: "1500"
+        run: |
+          export BLENDWORKS_JOBS="$(nproc)"
+          npm run check -- --shard ${{ matrix.shard }}/10
+      - name: Upload logs and durations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: logs-shard-${{ matrix.shard }}
+          path: .cache/timings
+          if-no-files-found: ignore
+      - name: Upload test artifacts of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: failure-shard-${{ matrix.shard }}
+          path: |
+            .cache/logs
+            .cache/failures
+            workspace
+          if-no-files-found: ignore
+
+  smoke:
+    name: smoke scenes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Install the libraries Blender needs
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libx11-6 libxrender1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libxext6 libxxf86vm1 libgl1 libegl1
+      - name: Restore Blender
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: blender-install
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+      - name: Install Blender, sha256 checked
+        run: npm run ci:blender -- blender-install
+      - name: Restore the pinned Rust toolchain and native build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.rustup/toolchains
+            ~/.rustup/update-hashes
+            native/target
+          key: rust-${{ env.RUST_VERSION }}-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml', 'native/src/**') }}
+      - name: Pin the Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - run: npm run build
+      - name: Render the smoke scenes against the committed references
+        run: |
+          export BLENDWORKS_JOBS="$(nproc)"
+          npm run smoke:scenes
+      - name: Upload the comparison images of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: smoke-images
+          path: .cache/smoke
+          if-no-files-found: ignore
+
+  result:
+    name: result
+    needs: [start, unit, shard, smoke]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: logs-*
+          path: shard-logs
+        continue-on-error: true
+      - name: Merge the measured durations
+        run: npm run ci:result -- durations shard-logs ci-durations.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: durations
+          path: ci-durations.json
+          if-no-files-found: ignore
+      - name: Collect the results and print the wall time
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+          RUN_STARTED: ${{ needs.start.outputs.time }}
+        run: npm run ci:result -- verdict "$RESULTS" "$RUN_STARTED"

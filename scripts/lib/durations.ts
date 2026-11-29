@@ -42,7 +42,7 @@ export function measuredDurationsPath(root: string = cacheRoot()): string {
   return join(root, "timings", "durations.json");
 }
 
-function readDurations(path: string): Durations {
+export function readDurations(path: string): Durations {
   try {
     const parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
     if (parsed === null || typeof parsed !== "object") return {};
@@ -89,11 +89,38 @@ export function describeChange(change: BaselineChange): string[] {
   return lines;
 }
 
-export function durationsMain(): number {
-  if (Object.keys(readDurations(measuredDurationsPath())).length === 0) {
+export function collectDurations(folder: string): Durations {
+  const merged: Durations = {};
+  if (!existsSync(folder)) return merged;
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) Object.assign(merged, collectDurations(path));
+    else if (entry.name === "durations.json") Object.assign(merged, readDurations(path));
+  }
+  return merged;
+}
+
+export function durationsMain(argv: string[] = process.argv.slice(2), root: string = cacheRoot()): number {
+  const from = argv[0] === "--from" ? argv[1] : undefined;
+  if (argv.length > 0 && from === undefined) {
+    console.error("usage: npm run durations [-- --from <folder with the durations.json files of CI shards>]");
+    return 2;
+  }
+  if (from !== undefined) {
+    const collected = collectDurations(from);
+    if (Object.keys(collected).length === 0) {
+      console.error(`no durations.json found under ${from}`);
+      return 1;
+    }
+    mkdirSync(dirname(measuredDurationsPath(root)), { recursive: true });
+    const merged = { ...readDurations(measuredDurationsPath(root)), ...collected };
+    writeFileSync(measuredDurationsPath(root), `${JSON.stringify(merged, Object.keys(merged).sort(), 2)}
+`);
+  }
+  if (Object.keys(readDurations(measuredDurationsPath(root))).length === 0) {
     console.error("no measured durations yet: run npm run check first");
     return 1;
   }
-  for (const line of describeChange(saveBaseline())) console.log(line);
+  for (const line of describeChange(saveBaseline(root))) console.log(line);
   return 0;
 }
