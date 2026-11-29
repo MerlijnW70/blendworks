@@ -20,14 +20,14 @@ from ..cover_shading import CONTACT_DEFAULT
 from ..cover_structure import PROPERTIES as STRUCTURE_PROPERTIES, Structure, wanted
 from ..meadow_rules import has_effect, ladder_params
 from ..errors import bad_args
-from ..limits import (BASE_NAME_LENGTH, FRACTION, MAX_CONTACT_DARKENING, MAX_COVER_INSTANCES, MAX_DENSITY_SCALE, MAX_MESH_VERTICES,
+from ..limits import (BASE_NAME_LENGTH, FRACTION, MAX_CONTACT_DARKENING, MAX_COVER_BUDGET, MAX_COVER_INSTANCES, MAX_DENSITY_SCALE, MAX_MESH_VERTICES,
                       MAX_SEED, MAX_VIEW_CAMERAS, MAX_VIEW_MARGIN)
 from ..registry import command
 from ..scatter_surface import read_surface
 from ..schema import CREATES, EXISTS, array, boolean, described, integer, length, names, number, point3, ref, string
 from ..util import get_mesh_object, link_object, require_free_name, vec
 
-MAX_BUDGET = MAX_COVER_INSTANCES
+MAX_BUDGET = MAX_COVER_BUDGET
 CARD_BOUNCES = 512
 FORM_LIST = {"geometry": ["geometry"], "cards": ["cards"], "auto": ["geometry", "cards"]}
 
@@ -229,6 +229,8 @@ def plan_ground_cover(args, state):
     nearest=(("scatter", "for a few large objects such as rocks with Poisson spacing"), ("ground_element", "for one element")),
 )
 def ground_cover(ctx, args):
+    if args["budget"] > MAX_COVER_INSTANCES:
+        raise bad_args(f"budget {args['budget']} is more than this machine can hold: at most {MAX_COVER_INSTANCES} instances (cover_instances, from the scene memory); lower budget")
     target = get_mesh_object(args["target"])
     require_free_name(args["name"])
     populations, skipped = resolved_populations(args)

@@ -1,5 +1,5 @@
 """Limits of the meadow fields."""
-from .limit_base import PHYSICAL, TIME, limit
+from .limit_base import MEMORY, PHYSICAL, TIME, limit
 
 MOST_RESPONSES = limit("field_responses", 16, "responses", TIME,
                        "Each response is evaluated at every candidate of its population; sixteen cover every field and effect.")
@@ -10,3 +10,7 @@ ELLENBERG_HIGHEST = limit("ellenberg_moisture", 12.0, "", PHYSICAL, "Ellenberg's
 LEAST_PATH_POINTS = limit("meadow_path_points_min", 2, "points", PHYSICAL, "A path joins at least two points.")
 MOST_PATH_POINTS = limit("meadow_path_points", 64, "points", TIME,
                          "Each point costs one least-time search over the path grid; 64 make a dense network.")
+
+MAX_COVER_BUDGET = limit("cover_budget", 100_000_000, "instances", MEMORY,
+                         "The instance budget the ground_cover schema accepts on every machine, so the published schema is the same everywhere; "
+                         "cover_instances is what this machine can hold, checked when the call runs.")

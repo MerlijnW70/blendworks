@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { startBenchServer } from "../../bench/tool-selection/server.js";
+import { type StartHeadless } from "../../src/mcp/start.js";
 import { repoRoot } from "./paths.js";
 
 export const SNAPSHOT_PATH = "test/fixtures/tool-listing.json";
@@ -16,8 +17,8 @@ export function serialise(tools: ListedTool[]): string {
   return `${JSON.stringify(tools, null, 1)}\n`;
 }
 
-export async function liveListing(): Promise<ListedTool[]> {
-  const server = await startBenchServer();
+export async function liveListing(startHeadless: StartHeadless): Promise<ListedTool[]> {
+  const server = await startBenchServer(startHeadless);
   try {
     const client = await server.connect("tool-listing", { toolsets: { kind: "all" } });
     try {

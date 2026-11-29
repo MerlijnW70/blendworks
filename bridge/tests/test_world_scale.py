@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 
 from harness import run
+from limits_doc import MACHINE_DEPENDENT
 
 from blendworks_bridge import limit_base, limits, limits_parts, limits_parts_more, plan
 from blendworks_bridge.commands import validate as validate_command
@@ -31,7 +32,7 @@ def test_landscape_values_that_were_refused_are_accepted(bridge):
     bridge.ok("erode", name="wide", mode="thermal", iterations=1, timeout_seconds=600)
     bridge.ok("noise_displace", name="wide", amplitude=1_500.0, scale=20_000.0, seed=1)
     budget = COMMANDS["ground_cover"].schema["properties"]["budget"]
-    assert budget["maximum"] == limits.MAX_COVER_INSTANCES and budget["x-limits"]["maximum"] == "cover_instances"
+    assert budget["maximum"] == limits.MAX_COVER_BUDGET and budget["x-limits"]["maximum"] == "cover_budget"
 
 
 def test_old_world_edge_is_now_inside_and_the_new_one_still_refuses(bridge):
@@ -62,6 +63,8 @@ def test_every_schema_bound_comes_from_a_named_limit_with_a_reason(bridge):
         for where, keyword, value, tag in bounds(COMMANDS[name].schema):
             if tag is None:
                 problems.append(f"{name} {where} {keyword}={value} has no named limit")
+            elif tag in MACHINE_DEPENDENT:
+                problems.append(f"{name} {where} {keyword}={value} is bound by {tag}, which depends on the machine; publish a fixed limit and check {tag} when the call runs")
             elif abs(value) != abs(limits.LIMITS[tag].plain()):
                 problems.append(f"{name} {where} {keyword}={value} differs from limit {tag}")
     for key, entry in limits.LIMITS.items():

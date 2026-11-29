@@ -7698,7 +7698,7 @@
      "type": "integer",
      "description": "Most instances in all; when the populations would place more, the near distance shrinks (or, without a camera or point, every density) until they fit.",
      "minimum": 1,
-     "maximum": 51747539,
+     "maximum": 100000000,
      "default": 1000000
     },
     "seed": {
