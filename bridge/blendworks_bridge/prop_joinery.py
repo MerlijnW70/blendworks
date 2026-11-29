@@ -128,13 +128,6 @@ def leg_line(bottom, top, z):
     return a.lerp(b, t)
 
 
-def polyline_at(points, z):
-    for a, b in zip(points, points[1:]):
-        if min(a[2], b[2]) - 1e-9 <= z <= max(a[2], b[2]) + 1e-9 and abs(b[2] - a[2]) > 1e-12:
-            return leg_line(a, b, z)
-    raise ValueError(f"height {z} is off the polyline")
-
-
 def raked_post(foot, seat, top, width, edge, taper_top):
     """A rear leg and back post in one piece: straight to the seat, then raked back to the top along a sawn curve, eased at both ends."""
     profile = square_section(width, width, edge)
