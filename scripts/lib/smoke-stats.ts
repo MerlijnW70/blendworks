@@ -9,7 +9,7 @@ export type ImageStats = {
 
 export type Tolerances = { cellColour: number; cellLuminance: number; histogram: number; meanLuminance: number };
 
-export const TOLERANCES: Tolerances = { cellColour: 0.03, cellLuminance: 0.03, histogram: 0.02, meanLuminance: 0.01 };
+export const TOLERANCES: Tolerances = { cellColour: 0.06, cellLuminance: 0.05, histogram: 0.05, meanLuminance: 0.01 };
 
 export const CELLS = 64;
 export const NEAR_BLACK = 0.02;

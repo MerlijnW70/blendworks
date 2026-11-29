@@ -14,6 +14,11 @@ useBlenderSlot();
 type Problem = { call: number; argument: string; value?: unknown; message: string };
 type Checked = { valid: boolean; problems: Problem[]; ran: number };
 
+const OPEN_OBJECTS: Record<string, string> = {
+  "blender_validate.calls[].args": "a call of any tool, checked against that tool's own schema when validate runs",
+  "blender_compose_camera.cover.populations[]": "a ground_cover population, checked at call time against the one population schema ground_cover lists, which a typed copy would repeat in the listing (about 21 000 characters)",
+};
+
 function openObjects(schema: unknown, path: string, found: string[]): string[] {
   if (typeof schema !== "object" || schema === null) return found;
   const record = schema as Record<string, unknown>;
@@ -68,10 +73,10 @@ describe("validate and limits through the MCP server", () => {
     return (await client.callTool({ name, arguments: args }, undefined, { timeout: 240_000 })) as CallToolResult;
   }
 
-  it("lists only validate's call arguments as open objects", workBudget(120_000), async () => {
+  it("lists only the named, reasoned open objects", workBudget(120_000), async () => {
     const { tools } = await client.listTools();
     const open = tools.flatMap((tool: Tool) => openObjects(tool.inputSchema, tool.name, []));
-    expect(open).toEqual(["blender_validate.calls[].args"]);
+    expect(open.sort()).toEqual(Object.keys(OPEN_OBJECTS).sort());
   });
 
   it("still refuses an unknown field on a normal tool", workBudget(120_000), async () => {
