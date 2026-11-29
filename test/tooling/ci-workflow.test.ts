@@ -111,9 +111,10 @@ describe("the check workflow", () => {
   it("runs the smoke scenes as their own job and uploads the comparison images when they fail", () => {
     const steps = stepsOf(workflow.jobs["smoke"] as Record<string, Yaml>);
     expect(steps.some((step) => step.run?.includes("npm run smoke:scenes") === true)).toBe(true);
-    const upload = steps.find((step) => step.uses?.startsWith("actions/upload-artifact@") === true);
-    expect(upload?.if).toBe("failure()");
-    expect(upload?.with?.["path"]).toBe(".cache/smoke");
+    const uploads = steps.filter((step) => step.uses?.startsWith("actions/upload-artifact@") === true);
+    expect(uploads.map((step) => step.if)).toEqual(["always()", "failure()"]);
+    expect(uploads[0]?.with?.["path"]).toBe(".cache/timings");
+    expect(uploads[1]?.with?.["path"]).toBe(".cache/smoke");
   });
 
   it("uploads the logs of every shard, and the files of a failing one", () => {
