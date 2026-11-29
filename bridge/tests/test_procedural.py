@@ -11,6 +11,7 @@ from texture_helpers import graph_signature, linked_from, principled, world_stat
 from blendworks_bridge.commands import procedural as procedural_command
 from blendworks_bridge.nodes import find_socket
 from blendworks_bridge.presets import PRESETS
+from blendworks_bridge.product_catalog import PRODUCT_NAMES
 from blendworks_bridge import leaf_optics
 from blendworks_bridge.procedural import surface_principled
 
@@ -37,8 +38,10 @@ def output_of(material):
 
 
 def test_every_preset_builds_a_bakeable_material(bridge):
-    assert sorted(PRESETS) == ["bark", "brass", "concrete", "dirt", "fabric", "grass_blade", "grass_ground", "leaf", "litter", "marble", "moss", "rust", "sand", "soil", "stone", "wood", "worn_metal"]
-    for name in PRESETS:
+    textured = sorted(name for name in PRESETS if name not in PRODUCT_NAMES)
+    assert textured == ["bark", "brass", "concrete", "dirt", "fabric", "grass_blade", "grass_ground", "leaf", "litter", "marble", "moss", "rust", "sand", "soil", "stone", "wood", "worn_metal"]
+    assert set(PRODUCT_NAMES) <= set(PRESETS)
+    for name in textured:
         result = bridge.ok("material_procedural", name=f"M_{name}", **{name: {"seed": 7, "scale": 2.0}})
         assert result["created"] is True and result["preset"] == name and result["nodes"] > 8, result
         assert result["params"]["seed"] == 7 and result["params"]["coordinates"] == ("uv" if name in ("leaf", "grass_blade", "litter") else "object")

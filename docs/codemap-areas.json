@@ -56,8 +56,8 @@
     {
       "id": "materials",
       "title": "Materials and texturing",
-      "blurb": "materials, procedural presets, PBR, node graphs, masks, wear, baking, UVs, texel density.",
-      "match": ["^py:(material.*|procedural|presets|pbr|nodes|graph_.*|masks|marble|brass|natural|occlusion|wear|scratches|bake.*|baking|uv.*|texel|wire_edges)$"]
+      "blurb": "materials, procedural and product presets, measured optics, PBR, node graphs, masks, wear, baking, UVs, texel density.",
+      "match": ["^py:(material.*|procedural|presets|product_.*|optics_carry|gltf_optics|pbr|nodes|graph_.*|masks|marble|brass|natural|occlusion|wear|scratches|bake.*|baking|uv.*|texel|wire_edges)$"]
     },
     {
       "id": "shapes",

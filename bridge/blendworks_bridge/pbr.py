@@ -14,6 +14,7 @@ CHANNEL_SOCKETS = ("Red", "Green", "Blue")
 ORM_ORDERS = ("orm", "omr", "rom", "rmo", "mor", "mro")
 GLTF_GROUP = "glTF Material Output"
 OCCLUSION = "Occlusion"
+GLTF_SOCKETS = {OCCLUSION: (1.0, 0.0, 1.0), "Thickness": (0.0, 0.0, 1000.0), "Dispersion": (0.0, 0.0, 1000.0)}
 DEFAULT_OPTIONS = {
     "orm_order": "orm",
     "normal_strength": 1.0,
@@ -144,25 +145,37 @@ def coordinates(graph, options):
 
 
 def occlusion_input(graph):
-    for node in graph.nodes:
-        if node.type == "GROUP" and node.node_tree is not None and node.node_tree.name.startswith(GLTF_GROUP):
-            return find_socket(node.inputs, OCCLUSION)
-    node = graph.node("ShaderNodeGroup")
-    node.node_tree = gltf_group()
-    return find_socket(node.inputs, OCCLUSION)
+    return gltf_input(graph, OCCLUSION)
+
+
+def gltf_input(graph, name):
+    """The input called name of the material's glTF Material Output group node, which the glTF exporter reads for
+    occlusion, volume thickness and dispersion; the group and the socket are made when missing."""
+    node = next((node for node in graph.nodes if node.type == "GROUP" and node.node_tree is not None and node.node_tree.name.startswith(GLTF_GROUP)), None)
+    if node is None:
+        node = graph.node("ShaderNodeGroup")
+        node.node_tree = gltf_group()
+    ensure_socket(node.node_tree, name)
+    return find_socket(node.inputs, name)
+
+
+def ensure_socket(group, name):
+    sockets = [item for item in group.interface.items_tree if item.item_type == "SOCKET" and item.in_out == "INPUT"]
+    if any(item.name == name for item in sockets):
+        return
+    default, low, high = GLTF_SOCKETS[name]
+    socket = group.interface.new_socket(name, in_out="INPUT", socket_type="NodeSocketFloat")
+    socket.default_value = default
+    socket.min_value = low
+    socket.max_value = high
 
 
 def gltf_group():
     for group in bpy.data.node_groups:
         if group.name.startswith(GLTF_GROUP) and group.bl_idname == "ShaderNodeTree":
-            sockets = [item for item in group.interface.items_tree if item.item_type == "SOCKET" and item.in_out == "INPUT"]
-            if any(item.name == OCCLUSION for item in sockets):
-                return group
+            return group
     group = bpy.data.node_groups.new(GLTF_GROUP, "ShaderNodeTree")
-    socket = group.interface.new_socket(OCCLUSION, in_out="INPUT", socket_type="NodeSocketFloat")
-    socket.default_value = 1.0
-    socket.min_value = 0.0
-    socket.max_value = 1.0
+    ensure_socket(group, OCCLUSION)
     group.nodes.new("NodeGroupInput")
     group.nodes.new("NodeGroupOutput")
     return group

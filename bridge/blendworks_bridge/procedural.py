@@ -3,13 +3,15 @@
 import random
 
 from .errors import bad_args
+from .pbr import gltf_input
 from .limits import BUMP_DEPTH, MAX_SCALE_FACTOR, MAX_SEED, SMALLEST_FEATURE_MULTIPLIER
 from .schema import integer, number, obj, string
 
 SEED_RANGE = 100.0
 AXES = {"x": "X", "y": "Y", "z": "Z"}
 EXTRA_CHANNELS = (("Alpha", "alpha"), ("Transmission Weight", "translucency"), ("Diffuse Roughness", "diffuse_roughness"), ("Normal", "normal"))
-PRESET_FLAGS = ("blendworks_rock",)
+OPTICS_PROPERTY = "blendworks_absorption"
+PRESET_FLAGS = ("blendworks_rock", OPTICS_PROPERTY)
 LEAF_MIX = "Leaf Two-Sided"
 AXIS_VECTORS = {"x": (1.0, 0.0, 0.0), "y": (0.0, 1.0, 0.0), "z": (0.0, 0.0, 1.0)}
 
@@ -108,5 +110,21 @@ def wire_channels(graph, material, output, shader, channels, bump):
             del material[flag]
     if channels.get("flag") is not None:
         material[channels["flag"][0]] = channels["flag"][1]
+    wire_optics(graph, material, output, shader, channels)
     for name, socket in channels.get("aov", {}).items():
         graph.node("ShaderNodeOutputAOV", {"Value": socket}, aov_name=name)
+
+
+def wire_optics(graph, material, output, shader, channels):
+    """Principled inputs beyond the baked channels (transmission, IOR, coat, sheen, subsurface), the interior volume,
+    the glTF output values (thickness, dispersion) and the measured absorption the glTF export writes exactly."""
+    for socket_name, value in channels.get("constants", {}).items():
+        graph.set(shader.inputs[socket_name], value)
+    for socket_name, value in channels.get("inputs", {}).items():
+        graph.set(shader.inputs[socket_name], value)
+    if channels.get("volume") is not None:
+        graph.set(output.inputs["Volume"], channels["volume"])
+    for socket_name, value in channels.get("gltf", {}).items():
+        graph.set(gltf_input(graph, socket_name), value)
+    if channels.get("absorption") is not None:
+        material[OPTICS_PROPERTY] = list(channels["absorption"])

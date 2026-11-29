@@ -28,8 +28,8 @@ describe("the smoke run", workBudget(900_000), () => {
     expect(first?.wrote).toBe(true);
   });
 
-  it("lists the four showcase scenes, each an example script that exists", () => {
-    expect(SCENES.map((entry) => entry.name)).toEqual(["dawn-pond", "river-closeup", "golden-hour-oak", "liquid-lake"]);
+  it("lists the five showcase scenes, each an example script that exists", () => {
+    expect(SCENES.map((entry) => entry.name)).toEqual(["dawn-pond", "river-closeup", "golden-hour-oak", "liquid-lake", "product-still-life"]);
     for (const entry of SCENES) expect(statSync(join(defaultOptions().root, entry.script)).size).toBeGreaterThan(1000);
   });
 

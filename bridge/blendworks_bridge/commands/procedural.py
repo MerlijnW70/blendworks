@@ -31,16 +31,14 @@ def preset_properties():
     return {name: preset.schema() for name, preset in PRESETS.items()}
 
 
-PRESET_NAMES = ", ".join(PRESETS)
-
-
 @command(
     "material_procedural",
-    f"Create or rebuild a bakeable procedural material from one preset: {PRESET_NAMES}.",
+    "Create or rebuild a bakeable procedural material from one preset: wood, stone, marble, bark, brass, rust and more natural looks, or glass, ceramic, plastic, paint, metal, leather, rubber, paper.",
     dict({"name": ref(string("Material name; created, or rebuilt when it exists."), "material", REPLACES)}, **preset_properties()),
     ["name"],
     family="materials",
-    intents=("realistic wood, worn metal, brass, rust, stone, marble, concrete, fabric or dirt", "aged or scratched preset material"),
+    intents=("realistic wood, worn metal, brass, rust, stone, marble, concrete, fabric or dirt", "aged or scratched preset material",
+             "glass, glazed ceramic, glossy plastic, car paint, chrome or brushed aluminium from measured optics"),
     nearest=(("add_material", "for a plain colour"), ("material_layer", "to add wear on an existing material")),
 )
 def material_procedural(ctx, args):

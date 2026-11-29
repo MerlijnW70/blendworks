@@ -6,6 +6,7 @@ from .marble import MARBLE_VEIN_COLOR, finish_schema, marble, vein_mask, veins_s
 from .limits import (FEWEST_GROWTH_RINGS, FEWEST_STONE_CELLS, FEWEST_THREADS, FRACTION, LEAST_SCRATCH_DENSITY,
                      MAX_SCRATCH_DENSITY, TEXTURE_FREQUENCY, WAVE_DISTORTION)
 from .natural import natural_presets
+from .product_catalog import product_presets
 from .rock_material import rock, rock_schema
 from .procedural import AXES, Preset, preset_vector, stretched
 from .scratches import DIRECTIONS, SCRATCH_DIRECTION_HELP, scratch_axis_schema, scratch_lines
@@ -232,5 +233,6 @@ PRESETS = {
         }, dirt),
         *natural_presets(),
         *cover_presets(),
+        *product_presets(),
     )
 }

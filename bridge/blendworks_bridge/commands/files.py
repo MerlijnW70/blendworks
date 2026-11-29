@@ -12,6 +12,7 @@ from ..blendfile import open_blend, save_atomically
 from ..edge_order import canonical_edges
 from ..errors import bad_args, failed, forbidden
 from ..gltf_extras import add_skeleton_extras
+from ..gltf_optics import add_absorption
 from ..bones import deforming_armatures
 from ..clips import unmuted_tracks
 from ..constraint_bake import baked_constraints
@@ -90,6 +91,9 @@ def export(ctx, args):
         skeletons = add_skeleton_extras(path, objects)
         if skeletons:
             result["skeletons"] = skeletons
+        absorbing = add_absorption(path, objects)
+        if absorbing:
+            result["absorbing_materials"] = absorbing
         result["options"].update({"tangents": tangents, "image_format": args.get("image_format", "auto"), "draco": args.get("draco", False)})
         rigs = sorted(obj.name for obj in objects if obj.type == "ARMATURE")
         if rigs:

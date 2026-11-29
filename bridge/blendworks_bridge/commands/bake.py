@@ -8,6 +8,7 @@ from .. import baking, device, limits
 from ..bake_sizes import check_rules, gpu_bytes, per_material, size_for, size_rules_schema
 from ..errors import bad_args, failed
 from ..images import require_free_image_name
+from ..optics_carry import carry, single_source
 from ..pbr import DEFAULT_OPTIONS, build_pbr
 from ..registry import command
 from ..schema import ENSURES, EXISTS, array, boolean, integer, names, number, obj, ref, string
@@ -284,7 +285,9 @@ def rewire(plan, images, args, strength):
         options["emission_strength"] = strength
     if not plan["per_material"]:
         material = fresh_material(args.get("material", f"{plan['prefix']}_baked"))
+        source = single_source(baked_materials(plan["sources"] or plan["targets"]))
         build_pbr(material, maps_of(images, None), options)
+        carry(source, material)
         for obj in plan["targets"]:
             obj.data.materials.clear()
             obj.data.materials.append(material)
@@ -295,6 +298,7 @@ def rewire(plan, images, args, strength):
     for original in plan["materials"]:
         material = fresh_material(f"{original.name}_baked")
         build_pbr(material, maps_of(images, original.name), options)
+        carry(original, material)
         replaced[original.name] = material
     for obj in plan["targets"]:
         for slot in obj.material_slots:

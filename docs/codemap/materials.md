@@ -1,14 +1,15 @@
 # Code map: Materials and texturing
 
-materials, procedural presets, PBR, node graphs, masks, wear, baking, UVs, texel density. Part of [the code map index](../CODEMAP.md).
+materials, procedural and product presets, measured optics, PBR, node graphs, masks, wear, baking, UVs, texel density. Part of [the code map index](../CODEMAP.md).
 
 One line per module: its docstring, its first public names (`fn`, `+` means more), the commands it registers (`cmd`) and its tests (`test`). Bridge tests are `bridge/tests/test_<name>.py`; vitest ones are `test/<name>.test.ts`. A module with no `test` is covered only by the core tests (smoke, describe, crate, scene).
 
-### bridge/blendworks_bridge/ (23)
+### bridge/blendworks_bridge/ (32)
 
 - `bake_sizes`: Per-material and per-channel bake image size rules and the GPU memory they imply. | fn: gpu_bytes size_rules_schema + | test: bake_sizes
 - `baking`: Bake machinery: scene settings, emission swaps and the Blender bake operator run. | fn: SceneSettings shading_materials + | test: bake bake_failures +1
 - `brass`: Brass material schema and the ageing of brass surfaces. | fn: brass_schema aged + | test: brass brass_ageing
+- `gltf_optics`: Writes the measured absorption of glass materials into a .glb as exact KHR_materials_volume attenuation. | fn: absorbing_materials attenuation +
 - `graph_build`: Builds a node graph from a description: sockets, settings and input values. | fn: socket_names find_socket + | test: material_nodes
 - `graph_catalog`: Catalog of the allowed shader node kinds. | fn: NodeKind | test: material_nodes
 - `graph_read`: Reads a node graph back into the description format, listing only changed settings and inputs. | fn: plain socket_value + | test: material_nodes
@@ -18,9 +19,17 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `natural`: Shared helpers of the natural material presets: scaling, tones and vectors. | fn: amount scaled + | test: natural_materials grass_light
 - `nodes`: Shader node graph helper with socket lookup. | fn: find_socket Graph | test: materials pbr
 - `occlusion`: Ambient occlusion mask for procedural materials. | fn: occlusion_mask | test: brass procedural +1
+- `optics_carry`: Carries the optics a bake cannot store in images (transmission, IOR, coat, sheen, interior volume) to a baked material. | fn: principled_of carries +
 - `pbr`: PBR material builder: colour spaces, maps, warnings and glTF group. | fn: required_colorspace assign_colorspaces + | test: pbr textured_prop
 - `presets`: Procedural material presets (wood, worn metal, rust, stone). | fn: scaled spread + | test: brass marble_finish +2
 - `procedural`: Procedural material builder: preset definitions, seeds and the surface Principled node. | fn: Preset common_properties + | test: procedural
+- `product_base`: Shared pieces of the product material presets: channel sets, the absorbing glass volume and the wear finish. | fn: channels absorbing_volume + | test: product_export product_optics +2
+- `product_catalog`: The product material presets as procedural presets: glass, ceramic, plastic, paint, metal, leather, rubber and paper. | fn: product_presets | test: procedural product_optics
+- `product_metals`: Product metal presets from measured complex indices: chrome, stainless steel, aluminium, copper and iron, with finishes. | fn: metal_schema object_to_world + | test: product_export product_optics +2
+- `product_optics`: Measured optics of product materials: metal (n, k), glass absorption and dispersion, polymer indices, and class ranges. | fn: srgb_to_linear conductor_fresnel + | test: product_optics product_export +1
+- `product_presets`: Product material presets of dielectrics: glass, glazed ceramic, plastic and clear-coated paint, from measured optics. | fn: glass_schema glass_coefficients + | test: product_export product_optics +2
+- `product_soft`: Product material presets of soft dielectrics: leather with its grain, rubber and paper with its fibres. | fn: leather_schema leather + | test: product_export product_optics +2
+- `product_wear`: Wear and age of product materials: smudges and fingerprints, worn edges, directional scratches and cavity dust. | fn: wear_schema occlusion_mask + | test: product_wear
 - `scratches`: Scratch direction schemas and mapping of scratch axes onto a surface. | fn: scratch_axis_schema is_around + | test: brass procedural +1
 - `texel`: Texel density: UV and world areas and scaling UVs to a density. | fn: uv_area world_area + | test: uv_texel
 - `uv_coverage`: UV coverage packing: merging islands and searching a layout for a coverage target. | fn: merge_islands Layout + | test: uv_coverage
