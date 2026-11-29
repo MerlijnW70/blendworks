@@ -10,7 +10,8 @@ import bpy
 from harness import close, run
 from kit_helpers import is_closed_manifold, volume
 
-from blendworks_bridge.cleaning import repair_slivers, sliver_faces
+from blendworks_bridge.cleaning import flip_into, repair_slivers, sliver_faces
+from blendworks_bridge.slivers import Limits, flip_better
 from blendworks_bridge.topology import manifold_report
 
 DEGENERATE_AREA = 1e-12
@@ -113,6 +114,23 @@ def test_a_sliver_triangle_is_flipped_into_its_neighbour_and_keeps_its_uvs(bridg
         for face in graph.faces:
             for loop in face.loops:
                 close(list(loop[layer].uv), [loop.vert.co.x, loop.vert.co.y], 1e-6)
+    finally:
+        graph.free()
+
+
+def test_a_triangle_doubled_on_its_own_vertices_is_not_flipped(bridge):
+    mesh = bpy.data.meshes.new("Doubled")
+    mesh.from_pydata([(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.001, 0.0)], [], [(0, 1, 2), (0, 2, 1)])
+    graph = bmesh.new()
+    graph.from_mesh(mesh)
+    graph.faces.ensure_lookup_table()
+    try:
+        face = graph.faces[0]
+        edge = face.loops[0].edge
+        other = next(item for item in edge.link_faces if item is not face)
+        assert len(edge.link_faces) == 2 and set(other.verts) == set(face.verts)
+        assert flip_better(graph, face, edge, Limits(reach=1.0, floor=0.0, aspect=1.0)) is False
+        assert flip_into(graph, face, face.loops[0], other, 1e-6) is False
     finally:
         graph.free()
 

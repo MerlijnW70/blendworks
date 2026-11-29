@@ -4,7 +4,7 @@ sweep, lathe, loft, solids, shells, mesh edits, modifiers, objects, transforms, 
 
 One line per module: its docstring, its first public names (`fn`, `+` means more), the commands it registers (`cmd`) and its tests (`test`). Bridge tests are `bridge/tests/test_<name>.py`; vitest ones are `test/<name>.test.ts`. A module with no `test` is covered only by the core tests (smoke, describe, crate, scene).
 
-### bridge/blendworks_bridge/ (43)
+### bridge/blendworks_bridge/ (59)
 
 - `analytic_paths`: Exact circle, arc and helix paths for sweeps, with segment counts from a chord tolerance. | fn: path_fields unit_axis + | test: lathe loft +3
 - `builder`: Shared finishing step for shape builders. | fn: finish_shape | test: lathe loft +3
@@ -32,6 +32,22 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `phyllotaxis_surface`: Phyllotaxis on cylinders, cones, spheres and surfaces of revolution. | fn: uniform_scale rigid_world + | test: phyllotaxis phyllotaxis-example
 - `poisson`: Poisson disc spacing: disk grid, overlap tests and thinning. | fn: DiskGrid overlaps + | test: instances scatter +1
 - `profiles`: Profile schemas and presets (circle, rectangle) for sweeps. | fn: profile_fields rounded_rectangle + | test: shell_surface
+- `prop_build`: Turns a prop plan into objects: parts under one root at the base centre, joints cut, wear weights and one UV atlas of near | fn: Part Joint + | test: prop_checks prop_materials
+- `prop_checks`: Measurements of a built prop: rounded edges, joints that touch without interpenetrating, connected parts and even texel density. | fn: world_mesh Solid + | test: prop_checks
+- `prop_containers`: Bottle and jar plans: hollow glass turned from wall profiles sized to their capacity, threaded neck finishes and screw closures. | fn: frustum_volume shoulder_curve + | test: prop_containers
+- `prop_containers_more`: Crate and bucket plans: slats nailed to solid ends, and a galvanised pail with riveted ears, a wire bail and a grip. | fn: nail crate + | test: prop_checks prop_containers +5
+- `prop_families`: The planner of every prop family and type. | test: prop_checks prop_containers +5
+- `prop_furniture`: Chair and table plans: legs, rails tenoned into the legs, seats and tops dowelled to the rails. | fn: leg rail_dowels + | test: prop_furniture
+- `prop_furniture_more`: Stool and shelf plans: legs through-tenoned and wedged into a round seat, and a carcass of boards on dowels or housings. | fn: stool_leg_profile stool + | test: prop_checks prop_containers +5
+- `prop_joinery`: Joinery parts shared by the furniture families: legs, rails with tenons, dowels and wear zones. | fn: smoothstep near_floor + | test: prop_checks prop_containers +5
+- `prop_materials`: Default materials of prop parts from the presets: wood species by colour, product materials, and per-part wear layers. | fn: lab_to_linear wood_params + | test: prop_materials
+- `prop_shapes`: Mesh builders of prop parts with rounded edges: filleted outlines and profiles, boards, turned parts, bars and lofts. | fn: arc_steps fillet_corner + | test: prop_checks
+- `prop_spec`: The judge spec a built prop must pass: its size from the family ranges, origin at the base, closed parts, a triangle budget and UVs. | fn: size_range asset_spec | test: prop_checks prop_containers +5
+- `prop_standards`: Cited default dimensions, stated ranges and style choices of the prop families, in metres, degrees and litres. | fn: family_of ranges_of | test: prop_tools prop_variants
+- `prop_threads`: Screw threads of neck finishes and closures: right-hand helical ridges sunk in the wall with rounded ends. | fn: finish_sizes thread_profile + | test: prop_variants
+- `prop_tools`: Hammer plans: a forged steel head sized to its mass, hung on an oval wooden handle through its eye and wedged. | fn: poll ball + | test: prop_tools
+- `prop_tools_more`: Screwdriver and wrench plans: a blade with an ISO tip driven into a turned handle, and a spanner forged in one piece. | fn: flute handle_profile + | test: prop_tools
+- `prop_variants`: Seeded variants of a prop family: styles and dimensions drawn inside the cited ranges, with overrides. | fn: Variant chosen_styles + | test: prop_variants
 - `revolve`: Lathe maths: profile cleaning, axis splitting, rings and caps. | fn: clean_profile split_axis + | test: lathe loft +3
 - `scatter_frames`: Scatter instance frames: axes, tilt and instance matrices. | fn: axis_directions reference_frame + | test: scatter scatter_clearance +2
 - `scatter_masks`: Scatter masks: slope, height and ramp masks over a surface. | fn: chosen_masks inside + | test: scatter scatter_clearance +2
@@ -50,7 +66,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `textlayout`: Text layout: splitting runs and placing glyph loops. | fn: split_runs run_loops + | test: engrave engrave_cutters
 - `topology`: Mesh topology reports: manifold check, Euler characteristic and problems. | fn: manifold_report euler_characteristic + | test: clean_mesh tree_mesh
 
-### bridge/blendworks_bridge/commands/ (18)
+### bridge/blendworks_bridge/commands/ (19)
 
 - `clean`: The clean_mesh command: repairs a mesh after booleans (welds, degenerate faces, slivers, normals). | fn: clean_object | cmd: clean_mesh | test: clean_mesh
 - `engrave`: The engrave command: cuts or embosses text and symbols along a plane, cylinder, ring or curve. | fn: surface_properties ring_schema + | cmd: engrave | test: engrave engrave_cutters +3
@@ -62,6 +78,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `modifiers`: Modifier commands: add_modifier, apply_modifier, boolean, mirror, array, solidify and decimate. | fn: finish_modifier evaluated_counts + | cmd: apply_modifier boolean mirror array solidify decimate add_modifier | test: modifiers
 - `objects`: Object commands: add_primitive, duplicate, join, rename and parent. | fn: unique_name plan_add_primitive + | cmd: add_primitive duplicate join rename parent | test: objects
 - `placement`: Placement commands: instances (linked copies along points, paths and circles) and rivet_line. | fn: age_curve placements_from + | cmd: instances rivet_line | test: phyllotaxis
+- `prop_family`: The prop_family command: a complete, correctly sized and joined object from a family, a type and a seed. | fn: dimension_fields style_fields + | cmd: prop_family | test: prop_checks prop_containers +5
 - `remesh`: The remesh command: rebuilds a mesh as one clean surface of even voxels. | fn: surface_area shell_count + | cmd: remesh | test: remesh_blob rocks-example
 - `roller_chain`: The roller_chain command: a roller chain with alternating inner and outer links. | cmd: roller_chain | test: roller_chain early_counts
 - `scales`: The engrave_scale command: the tick marks of a dial cut or embossed in one boolean. | fn: class_schema scale_surface + | cmd: engrave_scale | test: scales early_counts

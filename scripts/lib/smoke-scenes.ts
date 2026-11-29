@@ -13,6 +13,7 @@ export const SCENES: Scene[] = [
   { name: "golden-hour-oak", script: "docs/examples/golden_hour_oak.py" },
   { name: "liquid-lake", script: "docs/examples/liquid_lake.py" },
   { name: "product-still-life", script: "docs/examples/product_still_life.py" },
+  { name: "prop-families", script: "docs/examples/prop_families.py" },
 ];
 
 export type SmokeOptions = {

@@ -108,7 +108,7 @@ def flip_into(bm, sliver, loop, other, tolerance):
     if neighbour is None or len(other.verts) != 3:
         return False
     opposite = neighbour.link_loop_prev.vert
-    if bm.edges.get((apex, opposite)) is not None:
+    if apex is opposite or bm.edges.get((apex, opposite)) is not None:
         return False
     old_quality = min(altitude_of(x.co, y.co, apex.co), altitude_of(y.co, x.co, opposite.co))
     new_quality = min(altitude_of(x.co, opposite.co, apex.co), altitude_of(opposite.co, y.co, apex.co))

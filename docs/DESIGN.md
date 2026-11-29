@@ -80,6 +80,7 @@ The error for a missing Blender lists the places it looked and the download link
 | Mesh editing | `extrude`, `inset`, `bevel` (by angle, by selected faces or by listed edges, optionally with harden normals), `subdivide`, `decimate`, `boolean` (union, difference, intersect, with one cutter or a list of cutters, a solver or `auto`, reported with its reason, optional manifold check, cleaned by default), `clean_mesh`, `mirror`, `array`, `solidify`, `shade_smooth` / `shade_flat`, `recalc_normals`, `merge_by_distance`, `apply_modifier` |
 | Modifiers | `add_modifier` (typed fields for displace with built-in noise textures, weld, screw, curve, simple deform, wireframe, lattice, shrinkwrap, triangulate, weighted normal, bevel and solidify; unknown fields are refused), `apply_modifier` |
 | Shapes from profiles | `lathe`, `sweep`, `loft`, `extrude_outline` (with holes), `gear`, `sprocket`, `roller_chain`, `shell` (a logarithmic helico-spiral after Raup: `W`, `D`, `T`, a generating curve, ribs, spiral ridges, a lip and a hollow wall) |
+| Prop families | `prop_family` (a chair, table, stool, shelf, bottle, jar, crate, bucket, hammer, screwdriver or wrench from a family, a type and a seed: cited default sizes, every dimension and style overridable, parts joined as made, eased edges, UVs and worn materials) |
 | Engraving | `engrave` (text and a built-in zodiac and planet symbol set, cut or embossed along a plane, a face region, a cylinder band, a flat ring face or a curve; font file; repeats for numbered scales), `engrave_scale` (the tick marks of a dial in one cut: an angular range by step or count, mark classes, quadrant mirroring) |
 | Repetition and placement | `instances` (linked copies at points, along waypoints, a curve or an edge loop, on a circle, or in a golden-angle phyllotaxis; optionally realised into one mesh), `rivet_line`, `scatter` (Poisson disk copies over a surface: density masks, size distributions, alignment, embed) |
 | Selection and queries | `mesh_query` (paged face centres, normals, areas, materials, islands), `transform_selection` (move, rotate, scale selected faces or vertices); face selectors on `extrude`, `inset`, `bevel`, `subdivide`, `shade_smooth`, `shade_flat`, `mesh_query`, `transform_selection` `displace_noise` and `noise_displace` |
@@ -642,6 +643,18 @@ The `bank-form` work makes the near ground uneven, cut and worn by process; valu
 - **Micro-relief.** Formed ground carries `ground_relief`, the standard deviation of its centimetre relief by class (turf 15 mm, soil 8 mm, gravel 20 mm, mud 4 mm). For a shaded render `render_final` adds a displacement of that size to the ground's materials and an adaptive simple subdivision (`ground_relief.RenderDetail`): displaced within 15 m, fading out by 45 m, bump beyond; within six million triangles, the patch floor counted; materials and modifiers are restored afterwards; the reply's `ground_detail` reports it. The pixel estimate of both rock and ground detail now caps each triangle at the frame, the visible ones at three frames and the hidden ones at six, so a camera on the ground does not coarsen the dicing to nothing.
 - **Measured.** `bridge/tests/test_bank_form.py` and `test_ground_relief.py`: outer banks at least three times as steep as inner banks at the apexes of a meander, with point bars on the inner side; slumps at their rate; an undercut lip with open air under it; rills where the drainage area is ten times the median; failed slopes at the friction angle with bare scars; tussocks of the cited heights and cover; near-ground relief within each class's range and none far away; the dicing budget.
 
+### Prop families
+
+`prop_family` builds a complete everyday object from a family and a type (`furniture/chair`, `furniture/table`, `furniture/stool`, `furniture/shelf`, `container/bottle`, `container/jar`, `container/crate`, `container/bucket`, `tool/hammer`, `tool/screwdriver`, `tool/wrench`) and a seed. The sources are in `docs/research/prop-families.md`.
+
+- **Sizes.** Every dimension has a default and a stated range from a cited standard or anthropometric source (`prop_standards.py`): seats 42 to 48 cm high, tables 72 to 76 cm (EN 527), grips 28 to 40 mm across, bottle volumes of 330, 500, 750 and 1000 ml on GPI 400-series neck finishes, spanners of ISO 3318 sizes. A seed draws a variant inside the ranges (styles, proportions and part shapes); without a seed the defaults are built. Every dimension and style can be overridden; a dimension below a quarter of its range's low end or above four times its high end is refused.
+- **Construction.** Parts are separate objects under one root empty at the base centre, named `<name>_<part>`, and they are joined as they are made: rails tenoned into legs and notched round each other, seats and tops dowelled, turned legs under square pommels, stool legs wedged through the seat, shelves on dowels or in housings, crate slats nailed, pail ears riveted with a wire bail and a grip, glass vessels sized to their brimful capacity with a threaded finish and a screw closure, a hammer head of its stated steel mass hung on its handle through the eye and wedged, a blade driven into a screwdriver handle, a spanner forged in one piece. A joint's member is cut out of its host with an exact boolean, so a tenon fills its mortise and a handle its eye.
+- **Measured.** The result reports for every joint the gap and the interpenetration of its two parts, the parts that touch nothing, every convex edge sharper than 35 degrees or rounded by less than the family's minimum radius (1.5 mm for furniture after Joyce, 0.3 mm for containers, 0.2 mm for tools) that no other part covers, closed parts, and the texel density spread of the shared UV atlas. It also returns the asset spec the prop must pass in the judge: its size from the family ranges, origin at the base, closed parts, no floating part, a triangle budget per family and UVs.
+- **Materials.** Each part gets a preset by its role: wood species by measured colour, product glass, plastic, paint and metal, worn metal for zinc. A `wear` attribute marks where the part is used (feet and seat fronts, crest rails, grips and handles), and wood takes dust on its top faces.
+- **Measured by tests.** `bridge/tests/test_prop_variants.py` (defaults in their cited ranges, seeded variants that differ and stay in range, overrides), `test_prop_furniture.py`, `test_prop_containers.py` and `test_prop_tools.py` (every family sound: joints touching, no floating part, no sharp edge; capacities, steel mass, ISO tips, spanner jaws and rings), `test_prop_checks.py` (the measurements catch a moved part, a pushed part and a square edge), `test_prop_materials.py` (wear where hands and floors touch), `test_prop_export.py` (bake, export and read back) and `test/prop-families.test.ts` (every family passes the judge against its generated spec).
+
+`docs/examples/prop_families.py` furnishes a room corner with one variant of each family and renders a contact sheet of twelve seeded variants per family.
+
 ## 2. The MCP server
 
 - **Tools:** each bridge command becomes an MCP tool named `blender_<command>`, with its schema and a short, accurate description that ends with its nearest alternatives ("Instead: blender_transform_selection to move faces or vertices inside a mesh."). Results that include images are returned as MCP image content.
@@ -681,11 +694,11 @@ The `bank-form` work makes the near ground uneven, cut and worn by process; valu
 <!-- numbers: printed by npm run bench:tools, checked by test/mcp-routing-bench.test.ts -->
 | Figure | Value |
 |---|---|
-| Tools (bridge commands and library tools) | 137 |
+| Tools (bridge commands and library tools) | 138 |
 | Tools in the default core listing | 12 |
-| Full listing, tokens | about 217 000 |
+| Full listing, tokens | about 222 000 |
 | Default listing, tokens | about 16 000 |
-| Benchmark intents | 328 |
+| Benchmark intents | 330 |
 | Held-out intents | 113 |
 | Instructions with a 200-character workspace path, characters | 4 091 |
 | Tier 0 of the instructions, characters | 1 432 |

@@ -63,7 +63,7 @@
       "id": "shapes",
       "title": "Shapes and modelling",
       "blurb": "sweep, lathe, loft, solids, shells, mesh edits, modifiers, objects, transforms, placement, scatter, engraving, text, cleaning, LODs.",
-      "match": ["^py:(shapes|builder|revolve|sweeping|lofting|skin|paths|analytic_paths|profiles|surfaces|gears|chain|roller_chain|solids|extrusion|outlines|shell.*|geometry|objects|transforms|hierarchy|copies|instancing|placement|scatter.*|poisson|phyllotaxis.*|engraving|engrave|glyph.*|text.*|cutters|cutmarks|cleaning|clean|slivers|flatfill|topology|normals|shading|mesh_.*|modifier.*|modifiers|edge_order|remesh|lods|scales)$"]
+      "match": ["^py:(shapes|builder|revolve|sweeping|lofting|skin|paths|analytic_paths|profiles|surfaces|gears|chain|roller_chain|solids|extrusion|outlines|shell.*|geometry|objects|transforms|hierarchy|copies|instancing|placement|scatter.*|poisson|phyllotaxis.*|engraving|engrave|glyph.*|text.*|cutters|cutmarks|cleaning|clean|slivers|flatfill|topology|normals|shading|mesh_.*|modifier.*|modifiers|edge_order|remesh|lods|scales|prop_.*)$"]
     }
   ]
 }

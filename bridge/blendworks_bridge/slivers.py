@@ -246,7 +246,7 @@ def flip_better(bm, face, edge, limits):
     loop = next(item for item in face.loops if item.edge is edge)
     start, end, apex = loop.vert, loop.link_loop_next.vert, loop.link_loop_prev.vert
     opposite = next(vert for vert in others[0].verts if vert not in (start, end))
-    if bm.edges.get((apex, opposite)) is not None:
+    if apex is opposite or bm.edges.get((apex, opposite)) is not None:
         return False
     plane = area_vector([start.co, end.co, apex.co])
     if plane.length <= limits.floor or abs((opposite.co - start.co).dot(plane.normalized())) > limits.reach:

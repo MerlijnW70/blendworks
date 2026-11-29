@@ -20,6 +20,7 @@ MODULES = (
     "meadow_fields",
     "ground_export",
     "roller_chain",
+    "prop_family",
     "mesh_query",
     "wear",
     "noise_displace",

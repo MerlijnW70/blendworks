@@ -374,6 +374,15 @@ blender --background --factory-startup --python docs/examples/world_scale.py -- 
 - `summary.json` holds the camera's place and distance from the origin, the number of tiles and how far the land reaches, the haze settings and box, and each command with its time.
 - `BLENDWORKS_WORLD_DETAIL` scales every tile's resolution (default 1.0). `BLENDWORKS_SHOT_WIDTH`, `BLENDWORKS_SHOT_HEIGHT`, `BLENDWORKS_SHOT_SAMPLES`, `BLENDWORKS_SHOT_SECONDS` and `BLENDWORKS_DEVICE` set the render. `test/world-scale-example.test.ts` runs it with tiny tiles and a 64 px render.
 
+## Prop families
+
+`prop_families.py` furnishes a room corner with one variant of every prop family (`prop_family`): a planked table with a chair pulled up to it, a stool, a bookcase with a jar on top, a crate and a bucket on the floor, and two bottles, a hammer, a screwdriver and a spanner on the table. It renders `room-corner.png`; with `--sheets`, and always at the final profile, it also renders `sheet-<family>-<type>.png`, twelve seeded variants of each of the eleven families labelled with their seeds. `npm run smoke:scenes` builds the room corner at the `smoke` profile.
+
+```
+blender --background --factory-startup --python docs/examples/prop_families.py -- out --profile smoke
+blender --background --factory-startup --python docs/examples/prop_families.py -- out --sheets
+```
+
 ## Showcase scenes
 
 `dawn_pond.py`, `river_closeup.py`, `golden_hour_oak.py` and `liquid_lake.py` are the showcase scenes: the dawn pond, the river close-up, the golden-hour oak and the lake. Each is built with commands only and takes a quality profile after the output folder, and `npm run smoke:scenes` builds and renders all four at the `smoke` profile (see section 5 of `docs/DESIGN.md`).
