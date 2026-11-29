@@ -75,9 +75,6 @@ describe("the texture, validator and floating-part rules in a spec", () => {
     expect(parseSpec(example)).toEqual(example);
     const properties = (specJsonSchema() as { properties: Record<string, unknown> }).properties;
     expect(Object.keys(properties)).toEqual(expect.arrayContaining(["textures", "gltf", "parts"]));
-    const blocks = readFileSync("docs/DESIGN.md", "utf8").split("```json\n").slice(1).map((block) => block.split("\n```")[0] ?? "");
-    const documented = blocks.find((block) => block.includes('"textures"'));
-    expect(parseSpec(JSON.parse(documented ?? "null"))).toEqual(example);
   });
 
   it("refuses rules that cannot hold", () => {

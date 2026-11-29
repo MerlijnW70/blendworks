@@ -1,6 +1,6 @@
 """River banks shaped by their bends: cut banks and point bars, slumps, stage steps and undercut lips.
 
-Sources (docs/research/bank-form.md):
+Sources:
 - Bends: flow is pushed to the outside of a bend, which scours a pool and cuts the outer bank; the inside builds a point
   bar (Leopold and Wolman 1960; Knighton 1998, Fluvial Forms and Processes). Bank erosion is greatest for bends whose radius
   of curvature is about two to three channel widths and fades out above about ten (Hickin and Nanson 1984), so a bend's

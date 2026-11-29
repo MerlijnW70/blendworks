@@ -1,0 +1,236 @@
+{
+ "tables": [
+  {
+   "header": [
+    "Id",
+    "Source"
+   ],
+   "rows": [
+    [
+     "S1",
+     "P. Prusinkiewicz, A. Lindenmayer, *The Algorithmic Beauty of Plants*, Springer 1990, free PDF: http://algorithmicbotany.org/papers/abop/abop.pdf"
+    ],
+    [
+     "S2",
+     "A. Runions, B. Lane, P. Prusinkiewicz, \"Modeling Trees with a Space Colonization Algorithm\", Eurographics Workshop on Natural Phenomena 2007: http://algorithmicbotany.org/papers/colonization.egwnp2007.html (PDF: http://algorithmicbotany.org/papers/colonization.egwnp2007.large.pdf)"
+    ],
+    [
+     "S3",
+     "J. Weber, J. Penn, \"Creation and Rendering of Realistic Trees\", SIGGRAPH 1995, pp. 119–128: https://courses.cs.duke.edu/fall02/cps124/resources/p119-weber.pdf"
+    ],
+    [
+     "S4",
+     "Blender 4.1 Manual, Sapling Tree Gen: https://docs.blender.org/manual/en/4.1/addons/add_curve/sapling.html"
+    ],
+    [
+     "S5",
+     "Blender Extensions, Sapling Tree Gen: https://extensions.blender.org/add-ons/sapling-tree-gen/"
+    ],
+    [
+     "S6",
+     "W. Palubicki et al., \"Self-organizing tree models for image synthesis\", SIGGRAPH 2009: http://algorithmicbotany.org/papers/selforg.sig2009.html"
+    ],
+    [
+     "S7",
+     "Unity, SpeedTree product page: https://unity.com/products/speedtree"
+    ],
+    [
+     "S8",
+     "The Grove: https://www.thegrove3d.com/"
+    ],
+    [
+     "S9",
+     "friggog/tree-gen README: https://github.com/friggog/tree-gen"
+    ],
+    [
+     "S10",
+     "F. K. Musgrave, C. E. Kolb, R. S. Mace, \"The synthesis and rendering of eroded fractal terrains\", SIGGRAPH 1989, abstract: https://history.siggraph.org/?p=119354 (DOI 10.1145/74333.74337)"
+    ],
+    [
+     "S11",
+     "B. Beneš, R. Forsbach, \"Visual Simulation of Hydraulic Erosion\", 2002: https://www.cs.purdue.edu/cgvlab/www/resources/papers/Benes-2002-Visual_simulation_of_hydraulic_erosion.pdf"
+    ],
+    [
+     "S12",
+     "X. Mei, P. Decaudin, B.-G. Hu, \"Fast Hydraulic Erosion Simulation and Visualization on GPU\", Pacific Graphics 2007: https://inria.hal.science/inria-00402079"
+    ],
+    [
+     "S13",
+     "S. Lague, Hydraulic-Erosion (MIT): https://github.com/SebLague/Hydraulic-Erosion, parameters in https://github.com/SebLague/Hydraulic-Erosion/blob/master/Assets/Scripts/Erosion.cs"
+    ],
+    [
+     "S14",
+     "Blender 4.1 Manual, ANT Landscape: https://docs.blender.org/manual/en/4.1/addons/add_mesh/ant_landscape.html"
+    ],
+    [
+     "S15",
+     "Blender add-ons source, Cell Fracture `fracture_cell_calc.py`: https://github.com/blender/blender-addons/blob/main/object_fracture_cell/fracture_cell_calc.py"
+    ],
+    [
+     "S16",
+     "Blender Extensions, Cell Fracture: https://extensions.blender.org/add-ons/cell-fracture/"
+    ],
+    [
+     "S17",
+     "G. Domokos, D. J. Jerolmack, F. Kun, J. Török, \"Plato's cube and the natural geometry of fragmentation\", PNAS 117 (2020), arXiv: https://arxiv.org/abs/1912.04628"
+    ],
+    [
+     "S18",
+     "G. Domokos, D. J. Jerolmack, A. Á. Sipos, Á. Török, \"How river rocks round: resolving the shape-size paradox\", PLOS ONE 2014, arXiv: https://arxiv.org/abs/1311.6574"
+    ],
+    [
+     "S19",
+     "Blender Manual, Metaball introduction: https://docs.blender.org/manual/en/latest/modeling/metas/introduction.html"
+    ],
+    [
+     "S20",
+     "Blender Manual, Metaball properties: https://docs.blender.org/manual/en/latest/modeling/metas/properties.html"
+    ],
+    [
+     "S21",
+     "I. Quilez, \"Smooth minimum\": https://iquilezles.org/articles/smin/"
+    ],
+    [
+     "S22",
+     "Blender Manual, Remesh modifier: https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/remesh.html"
+    ],
+    [
+     "S23",
+     "Blender Manual, Volume to Mesh node: https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/volume/operations/volume_to_mesh.html"
+    ],
+    [
+     "S24",
+     "Blender Manual, Skin modifier: https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/skin.html"
+    ],
+    [
+     "S25",
+     "K. Perlin, \"An Image Synthesizer\", SIGGRAPH 1985: https://history.siggraph.org/?p=107418 (text read from https://rmarcus.info/blog/assets/perlin/perlin_paper.pdf)"
+    ],
+    [
+     "S26",
+     "I. Quilez, \"fBM\": https://iquilezles.org/articles/fbm/"
+    ],
+    [
+     "S27",
+     "I. Quilez, \"Domain warping\": https://iquilezles.org/articles/warp/"
+    ],
+    [
+     "S28",
+     "S. Worley, \"A Cellular Texture Basis Function\", SIGGRAPH 1996: https://history.siggraph.org/?p=117007 (text read from https://cedric.cnam.fr/~cubaud/PROCEDURAL/worley.pdf)"
+    ],
+    [
+     "S29",
+     "Blender Manual, Noise Texture node: https://docs.blender.org/manual/en/latest/render/shader_nodes/textures/noise.html"
+    ],
+    [
+     "S30",
+     "J.-S. Gagnon, S. Lovejoy, D. Schertzer, \"Multifractal earth topography\", Nonlinear Processes in Geophysics 13 (2006): https://npg.copernicus.org/articles/13/541/2006/"
+    ],
+    [
+     "S31",
+     "S. Douady, Y. Couder, \"Phyllotaxis as a Dynamical Self Organizing Process, Part I\", J. theor. Biol. 178 (1996): https://pdodds.w3.uvm.edu/files/papers/others/1996/douady1996a.pdf"
+    ],
+    [
+     "S32",
+     "D. R. Fowler, H. Meinhardt, P. Prusinkiewicz, \"Modeling seashells\", SIGGRAPH 1992: http://algorithmicbotany.org/papers/shells.sig92.pdf"
+    ],
+    [
+     "S33",
+     "J. M. C. Hutchinson, \"Control of Gastropod Shell Shape; The Role of the Preceding Whorl\", J. theor. Biol. 140 (1989), summarising D. M. Raup (1966), J. Paleont. 40, 1178: https://malagr.de/hutch/hutchpub/jtbi1.pdf"
+    ],
+    [
+     "S34",
+     "Nervous System, \"Floraform – an exploration of differential growth\", 2015: https://n-e-r-v-o-u-s.com/blog/?p=6721"
+    ],
+    [
+     "S35",
+     "J. E. Pearson, \"Complex Patterns in a Simple System\", Science 261 (1993), arXiv: https://arxiv.org/abs/patt-sol/9304003"
+    ],
+    [
+     "S36",
+     "G. Turk, \"Generating Textures on Arbitrary Surfaces Using Reaction-Diffusion\", SIGGRAPH 1991: https://faculty.cc.gatech.edu/~turk/reaction_diffusion/reaction_diffusion.html"
+    ],
+    [
+     "S37",
+     "R. Bridson, \"Fast Poisson Disk Sampling in Arbitrary Dimensions\", SIGGRAPH 2007 sketch: https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf"
+    ],
+    [
+     "S38",
+     "Blender Manual, Distribute Points on Faces node: https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/point/distribute_points_on_faces.html"
+    ],
+    [
+     "S39",
+     "O. Deussen et al., \"Realistic modeling and rendering of plant ecosystems\", SIGGRAPH 1998: https://algorithmicbotany.org/papers/ecosys.sig98.html"
+    ],
+    [
+     "S40",
+     "Blender Manual, Realize Instances node: https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/instances/realize_instances.html"
+    ],
+    [
+     "S41",
+     "Blender Manual, Geometry Nodes introduction: https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/introduction.html"
+    ],
+    [
+     "S42",
+     "Blender Manual, Displace modifier: https://docs.blender.org/manual/en/latest/modeling/modifiers/deform/displace.html"
+    ],
+    [
+     "S43",
+     "Blender 4.1 Manual, Ivy Gen: https://docs.blender.org/manual/en/4.1/addons/add_curve/ivy_gen.html"
+    ],
+    [
+     "S44",
+     "Blender Foundation, License: https://www.blender.org/about/license/"
+    ],
+    [
+     "S45",
+     "Poly Haven, License: https://polyhaven.com/license"
+    ],
+    [
+     "S46",
+     "ambientCG, License: https://docs.ambientcg.com/license/"
+    ],
+    [
+     "S47",
+     "Epic Games, Fab documentation, \"Licenses and pricing in Fab\": https://dev.epicgames.com/documentation/en-us/fab/licenses-and-pricing-in-fab"
+    ],
+    [
+     "S48",
+     "CG Channel, \"Epic Games has made Megascans free to all, but only until the end of 2024\", 22 October 2024: https://www.cgchannel.com/2024/10/epic-games-has-made-megascans-free-to-all-but-only-until-the-end-of-2024/"
+    ],
+    [
+     "S49",
+     "B. Mandelbrot, \"How Long Is the Coast of Britain?\", Science 156 (1967): https://gis.humboldt.edu/olm/courses/gsp_510/Articles/Mandelbrot1967.pdf"
+    ],
+    [
+     "S50",
+     "R. P. Taylor, B. R. Newell, B. Spehar, C. W. G. Clifford, \"Fractals: a resonance between art and nature\" (Visual Mathematics proceedings page): https://www.mi.sanu.ac.rs/vismath/proceedings/taylor.htm"
+    ],
+    [
+     "S51",
+     "D. L. Turcotte, \"Fractals and fragmentation\", J. Geophys. Res. 91 (1986), abstract: https://ntrs.nasa.gov/citations/19860042052"
+    ],
+    [
+     "S52",
+     "B. J. Enquist, K. J. Niklas, \"Invariant scaling relations across tree-dominated communities\", Nature 410 (2001), abstract: https://ideas.repec.org/a/nat/nature/v410y2001i6829d10.1038_35070500.html"
+    ],
+    [
+     "S53",
+     "C. Eloy, \"Leonardo's rule, self-similarity and wind-induced stresses in trees\", Phys. Rev. Lett. 107 (2011), arXiv: https://arxiv.org/abs/1105.2591"
+    ],
+    [
+     "S54",
+     "scikit-image, `skimage.feature.shape_index` (citing Koenderink and van Doorn, Image and Vision Computing 10, 1992): https://scikit-image.org/docs/stable/api/skimage.feature.html"
+    ],
+    [
+     "S55",
+     "M. F. Cohen, J. Shade, S. Hiller, O. Deussen, \"Wang Tiles for Image and Texture Generation\", SIGGRAPH 2003, abstract: https://history.siggraph.org/?p=115866"
+    ],
+    [
+     "S56",
+     "A. Clauset, C. R. Shalizi, M. E. J. Newman, \"Power-law distributions in empirical data\", SIAM Review 51 (2009), arXiv: https://arxiv.org/abs/0706.1062"
+    ]
+   ]
+  }
+ ]
+}

@@ -17,7 +17,7 @@ describe("the scatter rocks example", workBudget(240_000), () => {
   it("scatters a power-law rock set over a heightfield tile with commands only and renders it", () => {
     const out = freshDir("scatter-rocks-example");
     const env = { ...process.env, BLENDWORKS_TERRAIN_RESOLUTION: "81", BLENDWORKS_SHOT_SIZE: "128", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "docs/examples/scatter_rocks.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "scenes/scatter_rocks.py", "--", out], { env, stdio: "pipe" });
     const log = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Entry[];
     expect(log.filter((entry) => entry.cmd === "heightfield")).toHaveLength(1);
     const scatter = log.filter((entry) => entry.cmd === "scatter");

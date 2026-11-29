@@ -15,7 +15,7 @@ describe("the grow trees example", workBudget(240_000), () => {
   it("grows an oak, a conifer and a windswept tree with roots by commands only and renders them", () => {
     const out = freshDir("grow-trees-example");
     const env = { ...process.env, BLENDWORKS_TREE_DETAIL: "0.3", BLENDWORKS_SHOT_SIZE: "128", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "docs/examples/grow_trees.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "scenes/grow_trees.py", "--", out], { env, stdio: "pipe" });
     const log = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Entry[];
     const trees = log.filter((entry) => entry.cmd === "grow_tree");
     expect(trees.map((entry) => [entry.name, entry.method])).toEqual([

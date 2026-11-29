@@ -30,7 +30,7 @@ const FILES: Record<string, string> = {
   "native/src/lib.rs": "pub fn flood() {}\n",
   [`${PACKAGE}/kernel_loader.py`]: 'def library():\n    return "kernel_core.dll"\n',
   "bridge/tests/test_kernels.py": "from blendworks_bridge import kernel_loader\n\nkernel_loader.library()\n",
-  "docs/notes.md": "Notes nobody reads.\n",
+  "NOTES.md": "Notes nobody reads.\n",
   "assets/blob.bin": "",
 };
 
@@ -84,7 +84,7 @@ describe("the tests check:affected selects", () => {
   });
 
   it("always runs the unit tests that need no Blender and nothing else for a document no test reads", () => {
-    const selection = selectAffected([modified("docs/notes.md", 1)], repo());
+    const selection = selectAffected([modified("NOTES.md", 1)], repo());
     expect(selection.everything).toBe(false);
     expect(selection.vitest).toEqual(["test/clock.test.ts", "test/report.test.ts"]);
   });

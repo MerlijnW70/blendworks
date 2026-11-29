@@ -4,7 +4,7 @@ import type { NaturalMeasurements } from "../../src/judge/natural-schema.js";
 import { calibratedLimits, NATURAL_CLASSES, NATURAL_RULES, type NaturalClass } from "../../src/judge/natural-spec.js";
 import { judge } from "../../src/judge/run.js";
 import { classPercentiles, defaultsFrom, defaultsSource, MEASURES, proceduralScores, STAND_INS, thresholds, type MeasuredAsset, type Values } from "./natural-calibration.js";
-import { calibrationMarkdown, replaceCalibration, THRESHOLD_RULE, type CalibratedAsset, type CalibrationDocument, type ProceduralRecord } from "./natural-calibration-doc.js";
+import { THRESHOLD_RULE, type CalibratedAsset, type CalibrationDocument, type ProceduralRecord } from "./natural-calibration-doc.js";
 
 export type Exclusive = <T>(task: () => Promise<T>) => Promise<T>;
 
@@ -95,11 +95,10 @@ export async function runCalibration(run: CalibrationRun): Promise<CalibrationDo
   };
 }
 
-export type Outputs = { json: string; doc: string; defaults: string };
+export type Outputs = { json: string; defaults: string };
 
 export function writeCalibration(document: CalibrationDocument, outputs: Outputs): void {
   writeFileSync(outputs.json, `${JSON.stringify(document, null, 2)}\n`);
-  writeFileSync(outputs.doc, replaceCalibration(readFileSync(outputs.doc, "utf8"), calibrationMarkdown(document)));
   writeFileSync(outputs.defaults, defaultsSource(document.defaults));
 }
 

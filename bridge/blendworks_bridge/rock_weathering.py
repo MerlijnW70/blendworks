@@ -1,4 +1,4 @@
-"""Weathering of a rock surface: a rind, lichen, moss, worn edges and the marks of water; docs/research/rock-realism.md.
+"""Weathering of a rock surface: a rind, lichen, moss, worn edges and the marks of water.
 
 - Rind: exposed rock weathers to a skin of its own colour (oxidised iron in granite and basalt, a paler crust on limestone);
   fresh fracture faces have none, and worn edges lose it first.

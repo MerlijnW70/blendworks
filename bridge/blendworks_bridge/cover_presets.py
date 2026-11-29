@@ -1,6 +1,6 @@
 """Data table of ground cover presets.
 
-The values and their sources are listed in docs/research/meadow-structure.md. The meadow carries the waterside
+The values and their sources are listed in data/sources/meadow-structure.json. The meadow carries the waterside
 communities of riparian.RIPARIAN, and its own grasses and flowers give way to them below riparian.MEADOW_FROM metres
 above the water."""
 from .riparian import MEADOW_ABOVE, RIPARIAN

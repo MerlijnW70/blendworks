@@ -1,0 +1,40 @@
+{
+  "species": {
+    "oak": {
+      "botanical": "Quercus robur",
+      "photo": "https://commons.wikimedia.org/wiki/File:Kirchheim,_Landesgartenschau,_quercus_robur,_3.jpeg",
+      "author": "Renardo la vulpo",
+      "note": "October, in leaf"
+    },
+    "birch": {
+      "botanical": "Betula pendula",
+      "photo": "https://commons.wikimedia.org/wiki/File:20120919Malus_%26_Betula_pendula.jpg",
+      "author": "AnRo0002",
+      "note": "September, in leaf; trunk close-up with horizontal black lenticels https://commons.wikimedia.org/wiki/File:Part_of_birch_trunk_in_Norrkila.jpg (W.carter, CC0)"
+    },
+    "pine": {
+      "botanical": "Pinus sylvestris",
+      "photo": "https://commons.wikimedia.org/wiki/File:Grimberg_natural_monument_Scots_pine_(Pinus_sylvestris)_panorama.jpg",
+      "author": "Pinecone23",
+      "note": "May 2025: straight bole, plated reddish bark, tiered crown of needle masses; bark close-up https://commons.wikimedia.org/wiki/File:Bark_of_Grimberg_natural_monument_Scots_pine_(Pinus_sylvestris).jpg"
+    },
+    "willow": {
+      "botanical": "Salix x sepulcralis (weeping willow)",
+      "photo": "https://commons.wikimedia.org/wiki/File:Zoo_salix_sepulcralis_chrysocoma.jpg",
+      "author": "Bert76",
+      "note": "July 2024, in full leaf: steep ascending limbs, a dome of long hanging strands to the ground (replaces a December photo of a leafless tree)"
+    },
+    "maple": {
+      "botanical": "Acer pseudoplatanus (sycamore maple; no CC0 photo of Acer platanoides in leaf was found)",
+      "photo": "https://commons.wikimedia.org/wiki/File:Bergahorn_von_Molln.jpg",
+      "author": "Daniel Mietchen",
+      "note": "27 July 2024, in full leaf (replaces a March photo of a leafless tree)"
+    },
+    "olive": {
+      "botanical": "Olea europaea",
+      "photo": "https://commons.wikimedia.org/wiki/File:Oxford_Radcliffe_Camera_Palestinian_olive_tree_encampment_01.jpg",
+      "author": "Kiri of Karitane",
+      "note": "a young olive in leaf"
+    }
+  }
+}

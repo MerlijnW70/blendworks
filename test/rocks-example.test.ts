@@ -16,7 +16,7 @@ describe("the rocks example", workBudget(400_000), () => {
   it("builds fresh and worn rocks with commands only, renders them and scores the worn ones with the natural rules", async () => {
     const out = freshDir("rocks-example");
     const env = { ...process.env, BLENDWORKS_SHOT_SIZE: "128", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_BAKE_SIZE: "128", BLENDWORKS_FRAGMENTS: "7", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "docs/examples/rocks.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "scenes/rocks.py", "--", out], { env, stdio: "pipe" });
     const log = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Entry[];
     for (const command of ["fracture", "chip", "abrade", "noise_displace"]) expect(log.some((entry) => entry.cmd === command), command).toBe(true);
     expect(log.filter((entry) => entry.cmd === "abrade")).toHaveLength(3);

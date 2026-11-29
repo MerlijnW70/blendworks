@@ -24,7 +24,7 @@ NOISE = 2e-4
 TARGETS = {"stream-power step": 0.5, "lake routing": 1.0, "ADI diffusion": 0.3}
 SPEEDUP = 2.5
 SERIAL = {"Priority-Flood+epsilon"}
-# Stated exceptions to the speedup rule, with the evidence in docs/terrain-core.md: on the judge
+# Stated exceptions to the speedup rule, on the judge
 # machine these kernels are bound by memory parallelism, not by threads.
 MEMORY_BOUND = {"accumulation", "ADI diffusion", "non-linear diffusion (3 Picard)"}
 # A sum of kernels that are judged on their own rows.

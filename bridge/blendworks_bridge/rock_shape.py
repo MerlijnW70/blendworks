@@ -1,4 +1,4 @@
-"""Shape statistics of stones and the three transport histories; sources in docs/research/rock-realism.md.
+"""Shape statistics of stones and the three transport histories; sources below.
 
 - Roundness: Wadell (1932), the mean radius of curvature of the corners of the outline in the plane of the long and
   intermediate axes over the radius of the largest inscribed circle; a corner is a part of the outline curved more tightly

@@ -10,7 +10,7 @@ const RUBRIC = ["no-primitive", "multi-scale", "no-repetition", "weathering", "m
 
 describe("the natural spec templates", () => {
   for (const kind of NATURAL_CLASSES) {
-    const path = join(repoRoot, "docs", "templates", `natural-${kind}.spec.json`);
+    const path = join(repoRoot, "templates", `natural-${kind}.spec.json`);
 
     it(`natural-${kind} is a valid spec with the ${kind} rules and the five natural rubric criteria`, () => {
       const spec = parseSpec(JSON.parse(readFileSync(path, "utf8")));
@@ -20,10 +20,5 @@ describe("the natural spec templates", () => {
       expect(naturalRules(spec.natural, undefined).length).toBeGreaterThan(0);
     });
 
-    it(`natural-${kind} is documented in DESIGN.md`, () => {
-      const design = readFileSync(join(repoRoot, "docs", "DESIGN.md"), "utf8");
-      expect(design).toContain(`natural-${kind}.spec.json`);
-      for (const criterion of RUBRIC) expect(design).toContain(`| \`${criterion}\` |`);
-    });
   }
 });

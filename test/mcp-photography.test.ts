@@ -23,12 +23,4 @@ describe("photography tools in the MCP server", () => {
     for (const word of ["fstop", "focus_object", "shutter", "visibility", "time_limit", "passes"]) expect(workflow!.note).toContain(word);
   });
 
-  it("document every photography command and its numbers in the design", () => {
-    const design = readFileSync("docs/DESIGN.md", "utf8");
-    const section = design.slice(design.indexOf("### Final renders"), design.indexOf("## 2. The MCP server"));
-    for (const word of ["`camera_setup`", "`atmosphere`", "`render_final`", "EV100 = log2(N^2 / t) - log2(ISO / 100)", "3.912 / visibility", "**Cost:**", "**Fallback:**", "**Determinism:**", "**Photographic look**"]) {
-      expect(section, word).toContain(word);
-    }
-    expect(design).toContain("| Photography | `camera_setup`");
-  });
 });

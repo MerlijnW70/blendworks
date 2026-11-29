@@ -2,7 +2,7 @@
 
 Stand footprints in plan. A copse or grove is a disc with a wavy rim, a hedgerow a band along a line, a forest a
 polygon or the patches of a distant forest's field. Each gives the signed distance to its rim, positive inside, so the
-edge zones of a stand (docs/DESIGN.md, Woodland stands) are functions of that one number. A seeded noise moves every rim
+edge zones of a stand are functions of that one number. A seeded noise moves every rim
 by up to rim_wander metres over rim_wavelength, so no edge runs straight."""
 import math
 

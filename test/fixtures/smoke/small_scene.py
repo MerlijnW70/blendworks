@@ -7,7 +7,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "bridge"))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "docs", "examples"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scenes"))
 
 from blendworks_bridge import Handler
 

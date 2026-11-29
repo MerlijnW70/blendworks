@@ -29,7 +29,7 @@ describe("the world scale example", workBudget(400_000), () => {
       BLENDWORKS_SHOT_SECONDS: "60",
       BLENDWORKS_DEVICE: "cpu",
     };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "docs/examples/world_scale.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "scenes/world_scale.py", "--", out], { env, stdio: "pipe" });
     const summary = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Summary;
     expect(summary.camera.distance_from_origin).toBeCloseTo(15_000, 0);
     expect(summary.land.reach).toBeGreaterThanOrEqual(100_000);

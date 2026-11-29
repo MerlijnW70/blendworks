@@ -38,21 +38,20 @@ describe("the repository names no marketplace", () => {
     expect(names.filter((name) => FORBIDDEN.test(name))).toEqual([]);
   });
 
-  it("names no forbidden marketplace term in any tracked file, DESIGN.md included", () => {
+  it("names no forbidden marketplace term in any tracked file", () => {
     const hits = tracked()
       .filter((name) => !/\.(png|jpg|glb|bin|ktx2|zip|gz|wasm|exr|hdr|lock)$/.test(name))
       .flatMap((name) => readFileSync(join(REPO, name), "utf8").split("\n").flatMap((line, index) => (FORBIDDEN.test(line) ? [`${name}:${index + 1}`] : [])));
     expect(hits).toEqual([]);
-    expect(readFileSync(join(REPO, "docs/DESIGN.md"), "utf8")).toMatch(/docker run --rm --network none/);
   });
 
   it("makes the rules script fail on each name, case-insensitively, naming the file and line", () => {
     for (const name of NAMES) {
-      const ran = runRules({ "notes.md": `fine\nvia ${name.toUpperCase()} here\n` });
+      const ran = runRules({ "notes.txt": `fine\nvia ${name.toUpperCase()} here\n` });
       expect(ran.code, name).toBe(1);
-      expect(ran.output, name).toContain("notes.md:2:");
+      expect(ran.output, name).toContain("notes.txt:2:");
     }
-    const clean = runRules({ "notes.md": "fine\n" });
+    const clean = runRules({ "notes.txt": "fine\n" });
     expect(clean.code, clean.output).toBe(0);
   });
 });

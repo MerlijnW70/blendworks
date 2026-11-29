@@ -2,7 +2,7 @@
 
 A limit is a number that also knows its name, its unit, the kind of reason behind it and the reason itself. Schema
 helpers record the name of each limit they are given, so every bound in a tool schema traces back to one row of the
-limits table (docs/LIMITS.md), and one quantity has one limit in every tool.
+limit definitions, and one quantity has one limit in every tool.
 
 Kinds of reason:
 - physical: the range the quantity has in the world being modelled;

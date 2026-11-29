@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { coreSources, derivedCoreScores } from "../bench/tool-selection/core-data.js";
-import { docsFigures, grouped, NUMBERS_END, NUMBERS_START, quotedFigures, staleFigures, withFigures } from "../bench/tool-selection/docs-numbers.js";
+import { benchFigures, grouped } from "../bench/tool-selection/figures.js";
 import { loadIntents } from "../bench/tool-selection/intents.js";
 import { buildInstructions, serverInstructions, TIER0_LIMIT, TIER0_TAIL, UPFRONT_TEXT_LIMIT, WORKSPACE_RESERVE } from "../src/mcp/instructions.js";
 import { CORE_FILL } from "../src/mcp/routing/core.generated.js";
@@ -184,25 +184,9 @@ describe("the pinned core and its data fill", () => {
   });
 });
 
-describe("the figures docs/DESIGN.md quotes", () => {
-  const figures = [
-    { label: "Tools (bridge commands and library tools)", value: "115" },
-    { label: "Benchmark intents", value: "283" },
-  ];
-
-  it("name a stale, a missing and an unknown figure", () => {
-    const current = withFigures(`intro\n${NUMBERS_START}\n${NUMBERS_END}\nrest`, figures);
-    expect(current).toContain("| Benchmark intents | 283 |");
-    expect(staleFigures(current, figures)).toEqual([]);
-    const stale = current.replace("| 115 |", "| 114 |");
-    expect(staleFigures(stale, figures)).toEqual(['docs/DESIGN.md says "Tools (bridge commands and library tools)" is 114, but npm run bench:tools prints 115']);
-    expect(staleFigures(current, [...figures, { label: "Held-out intents", value: "113" }])).toEqual(['docs/DESIGN.md does not quote "Held-out intents" (113)']);
-    expect(staleFigures(current, figures.slice(1))).toEqual(['docs/DESIGN.md quotes "Tools (bridge commands and library tools)", which npm run bench:tools no longer prints']);
-    expect(quotedFigures("no table")).toEqual(new Map());
-  });
-
+describe("the figures of the listing", () => {
   it("print the instruction figures from the same builder the server uses", () => {
-    const printed = new Map(docsFigures({ all: [], core: [], intents: loadIntents() }).map((figure) => [figure.label, figure.value]));
+    const printed = new Map(benchFigures({ all: [], core: [], intents: loadIntents() }).map((figure) => [figure.label, figure.value]));
     const plan = buildInstructions(PATH_200);
     expect(printed.get("Instructions with a 200-character workspace path, characters")).toBe(grouped(plan.text.length));
     expect(printed.get("Tier 0 of the instructions, characters")).toBe(grouped(plan.tier0));

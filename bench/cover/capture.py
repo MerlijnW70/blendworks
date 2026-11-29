@@ -18,7 +18,7 @@ class Captured(Exception):
 def main():
     checkout, script, out, profile = sys.argv[sys.argv.index("--") + 1:][:4]
     sys.path.insert(0, os.path.join(checkout, "bridge"))
-    sys.path.insert(0, os.path.join(checkout, "docs", "examples"))
+    sys.path.insert(0, os.path.join(checkout, "scenes"))
     import bpy
     from blendworks_bridge import Handler
 

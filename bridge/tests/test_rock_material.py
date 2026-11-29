@@ -50,7 +50,7 @@ def side_slab(bridge, params):
 
 
 def test_each_lithology_has_its_brightness_and_sandstone_its_beds(bridge):
-    """Mean albedo of each rock type within its cited range (docs/research/rock-realism.md), and sandstone seen from the side banded along its
+    """Mean albedo of each rock type within its cited range, and sandstone seen from the side banded along its
     beds: the rows (along the bedding) vary at least BEDDING_AT_LEAST times as much as the columns. Proven by giving basalt
     the granite colour and by turning the beds off (bed and lamina terms at zero)."""
     for lithology, (low, high) in LITHOLOGY_LUMINANCE.items():

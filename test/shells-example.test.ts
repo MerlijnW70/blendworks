@@ -15,7 +15,7 @@ describe("the shells example", workBudget(240_000), () => {
   it("builds three shells with commands only, with materials, and renders them", () => {
     const out = freshDir("shells-example");
     const env = { ...process.env, BLENDWORKS_SHOT_SIZE: "128", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "docs/examples/shells.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "scenes/shells.py", "--", out], { env, stdio: "pipe" });
     const log = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Entry[];
     const shells = log.filter((entry) => entry.cmd === "shell");
     expect(shells.map((entry) => entry.name)).toEqual(["conch", "ammonite", "ribbed_fan"]);

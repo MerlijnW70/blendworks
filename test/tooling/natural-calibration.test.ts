@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { NATURAL_DEFAULTS } from "../../src/judge/natural-defaults.js";
 import { NATURAL_CLASSES } from "../../src/judge/natural-spec.js";
 import { defaultsFrom, defaultsSource, deriveThreshold, MEASURES, MIN_PER_CLASS, percentile, proceduralScores, SCANS, thresholds, type Measure } from "../../scripts/lib/natural-calibration.js";
-import { calibrationMarkdown, DOC_END, DOC_START, replaceCalibration, type CalibrationDocument } from "../../scripts/lib/natural-calibration-doc.js";
+import type { CalibrationDocument } from "../../scripts/lib/natural-calibration-doc.js";
 import { plannedRecipes, PROCEDURAL } from "../../scripts/lib/natural-sources.js";
 import { repoRoot } from "../../scripts/lib/paths.js";
 
@@ -87,7 +87,7 @@ describe("the pinned calibration set", () => {
 });
 
 describe("the committed calibration", () => {
-  const document = JSON.parse(readFileSync(join(repoRoot, "docs", "research", "natural-shapes", "calibration.json"), "utf8")) as CalibrationDocument;
+  const document = JSON.parse(readFileSync(join(repoRoot, "data", "natural-shapes", "calibration.json"), "utf8")) as CalibrationDocument;
 
   it("records every scan with its class, source page, licence and values", () => {
     const scans = document.assets.filter((asset) => asset.kind === "scan");
@@ -110,12 +110,5 @@ describe("the committed calibration", () => {
   it("is the source of the judge's defaults", () => {
     expect(NATURAL_DEFAULTS).toEqual(document.defaults);
     expect(readFileSync(join(repoRoot, "src", "judge", "natural-defaults.ts"), "utf8").replace(/\r\n/g, "\n")).toBe(defaultsSource(document.defaults));
-  });
-
-  it("is the table in natural-shapes.md", () => {
-    const markdown = readFileSync(join(repoRoot, "docs", "research", "natural-shapes.md"), "utf8").replace(/\r\n/g, "\n");
-    const block = markdown.slice(markdown.indexOf(DOC_START), markdown.indexOf(DOC_END) + DOC_END.length);
-    expect(block).toBe(calibrationMarkdown(document));
-    expect(replaceCalibration(markdown, calibrationMarkdown(document))).toBe(markdown);
   });
 });

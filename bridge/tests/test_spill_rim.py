@@ -11,7 +11,7 @@ from harness import run
 from liquid_helpers import top_faces
 
 GRAVITY = 9.81
-NOTE_13 = "Cited values of the presets (docs/research/liquids.md): coffee 65 mN/m and 1000 kg/m3, fresh water 72.8 mN/m and 998 kg/m3."
+NOTE_13 = "Cited values of the presets (data/sources/liquids.json): coffee 65 mN/m and 1000 kg/m3, fresh water 72.8 mN/m and 998 kg/m3."
 LIQUIDS = {"coffee": (0.065, 1000.0), "water_fresh": (0.0728, 998.0)}
 OVERLAP = 1e-4
 THICKNESS_TOLERANCE = 0.03

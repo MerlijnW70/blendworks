@@ -18,7 +18,7 @@ describe("the characters example", workBudget(420_000), () => {
   it("builds, rigs, skins and animates a humanoid, a fox and a chest by commands only, and each passes the judge with its rig, skin and animation spec", async () => {
     const out = freshDir("characters-example");
     const env = { ...process.env, BLENDWORKS_SHOT_SIZE: "128", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "docs/examples/characters.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "scenes/characters.py", "--", out], { env, stdio: "pipe" });
     const log = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Entry[];
     expect(log.filter((entry) => entry.cmd === "rig_template").map((entry) => entry.template)).toEqual(["humanoid", "quadruped", "hinge"]);
     expect(log.filter((entry) => entry.cmd === "animation_preset").map((entry) => entry.preset)).toEqual(["walk", "idle", "trot", "idle", "open"]);

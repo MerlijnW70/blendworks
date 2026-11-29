@@ -1,4 +1,4 @@
-"""Joint sets of rock: blocks bounded by joints whose spacing and orientation scatter as measured; docs/research/rock-realism.md.
+"""Joint sets of rock: blocks bounded by joints whose spacing and orientation scatter as measured.
 
 - Granite breaks along three joint sets, two steep sets and a set of sheeting joints near parallel to the ground (Jahns
   1943; Twidale 1982), so a loose block is a hexahedron bounded by two joints of each set. The steep sets meet at about 60

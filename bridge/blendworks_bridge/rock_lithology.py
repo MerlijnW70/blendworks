@@ -1,6 +1,6 @@
 """What each rock type looks like at the scale of its grains, and where every number comes from.
 
-Colours are linear albedo, roughness the Principled roughness of dry rock, lengths metres. Sources (docs/research/rock-realism.md):
+Colours are linear albedo, roughness the Principled roughness of dry rock, lengths metres. Sources:
 - Le Maitre et al. (2002, the IUGS classification of igneous rocks): grain size fine under 1 mm, medium 1 to 5 mm, coarse
   above; granite is leucocratic, its colour index (the share of dark minerals) mostly 5 to 20 %; Streckeisen (1976): quartz
   is 20 to 60 % of the light minerals. Granite's crystals and groundmass are medium grained and 12 % of it is biotite.

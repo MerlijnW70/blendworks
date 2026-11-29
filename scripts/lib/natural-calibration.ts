@@ -200,7 +200,7 @@ export function defaultsSource(defaults: Defaults): string {
     const rules = Object.entries(defaults[kind]).map(([rule, limits]) => `${rule}: { ${Object.entries(limits ?? {}).map(([name, value]) => `${name}: ${value}`).join(", ")} }`);
     return `  ${kind}: {${rules.length === 0 ? "" : ` ${rules.join(", ")} `}},`;
   });
-  return ['export const NATURAL_CALIBRATION = "docs/research/natural-shapes/calibration.json";', "", "export const NATURAL_DEFAULTS = {", ...classes, "} as const;", ""].join("\n");
+  return ['export const NATURAL_CALIBRATION = "data/natural-shapes/calibration.json";', "", "export const NATURAL_DEFAULTS = {", ...classes, "} as const;", ""].join("\n");
 }
 
 export type ProceduralScore = { id: string; class: NaturalClass; limits: { limit: string; threshold: number; value: number | null; pass: boolean }[]; passes: boolean };

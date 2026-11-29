@@ -4,14 +4,14 @@ Thanks for helping. Bug reports, renders that show something looking wrong, and 
 
 - **Issues:** describe what you did, what you expected and what you got. Add the Blender version, your OS and a render or log if you can.
 - **Pull requests:** keep them small and focused on one thing. Include a test that fails without your change, and run `npm run check` before you open it.
-- **Realism:** values come from measurements or published sources, and are cited in the code or docs. No hand-tuning for one scene, and no downloaded models or scans in generated content.
+- **Realism:** values come from measurements or published sources, and are cited in the code or the data next to them. No hand-tuning for one scene, and no downloaded models or scans in generated content.
 - **License:** by contributing you agree that your work is released under the [GPL-3.0](LICENSE), the same license as the project.
 
 The rest of this guide covers how the project is built and tested.
 
 ## How the project is built
 
-`docs/DESIGN.md` is the contract for how Blendworks behaves. A change is accepted when `npm run check` passes on a fresh clone with the change applied.
+The code, the tests and the data are the truth about how Blendworks behaves; there are no other documents. A change is accepted when `npm run check` passes on a fresh clone with the change applied.
 
 ## Rules
 
@@ -31,7 +31,7 @@ Blender is heavy, and a developer machine froze once under parallel load. At mos
 |---|---|
 | `npm run check:affected` | While iterating and before merging. Runs the rules, the typecheck, the builds, every unit test that needs no Blender, a core set, and the Blender and bridge tests your changes can affect (`check:fast` is the same). |
 | `npm run check` | Once, at the end. The full gate: rules, typecheck, build, all tests, all bridge tests and the add-on build, run side by side; the first failure stops the others. No test reads the build output. It ends with the slowest files, the time each spent waiting for a Blender slot, and how busy the slots were; the full log is in `.cache/timings`. |
-| `npm run check -- --shard i/N` | One shard of the full check, as the CI runs it (`-- --unit` is the unit job). See `docs/CI.md`. |
+| `npm run check -- --shard i/N` | One shard of the full check, as the CI runs it (`-- --unit` is the unit job). |
 | `npm run check:stress` | The full check three times in a row while a CPU and Blender load runs beside it (below). |
 | `npm run durations` | Saves the file times of your last check to `scripts/durations.json`, which orders the heaviest test files first on a fresh clone. A file without an entry is scheduled first and fails nothing. `npm run check` refreshes the file by itself when it passes on a clean `main`, and prints which files had no entry; the refresh also drops entries of deleted files. Do not edit it in a job. |
 | `npm run test:bridge -- render smoke` | Bridge test files whose name contains an argument. It prints the time of each file and the slowest ones. |
@@ -43,7 +43,7 @@ Blender is heavy, and a developer machine froze once under parallel load. At mos
 
 | Changed | Runs |
 |---|---|
-| Any change | Rules, typecheck, builds, every test file that does not call `useBlenderSlot()`, and the core set: `test/mcp-e2e.test.ts`, `test/session.test.ts`, `test/tooling/codemap.test.ts` (it reads the whole tree), `bridge/tests/test_smoke.py`, `test_describe.py`, `test_crate.py` |
+| Any change | Rules, typecheck, builds, every test file that does not call `useBlenderSlot()`, and the core set: `test/mcp-e2e.test.ts`, `test/session.test.ts`, `bridge/tests/test_smoke.py`, `test_describe.py`, `test_crate.py` |
 | A TypeScript file | Every test that imports it, directly or through other modules |
 | A bridge module, only inside bodies of functions that do not run while modules load | The tests that call one of its commands, directly or through modules that import it, or import it themselves |
 | A bridge module at module level (or a function the module code reaches) | Every test that loads the bridge handler, since the handler loads every command module |
@@ -51,7 +51,7 @@ Blender is heavy, and a developer machine froze once under parallel load. At mos
 | An example script, a doc, a data file, a judge or package script | The tests that name it by path or file name, or run it |
 | Shared infrastructure: `package.json` and the lock file, `tsconfig*.json`, `vitest.config.ts`, `docker/`, `test/setup/`, the bridge harness, the runner in `scripts/`, `src/blender.ts`, the bridge handler, registry, schema, limits and command package, `schemas/`; a deleted or renamed file; a data file no test names | Everything |
 
-A change inside one module selects little: a body change in `bridge/blendworks_bridge/stone_shape.py` selects 4 Blender vitest files and 5 bridge test files (about 25 s of Blender work), one in `tree_bark.py` about 160 s, one in `src/mcp/results.ts` about 70 s, besides the unit tests that need no Blender (about 44 s). A change that touches shared infrastructure runs everything, as long as the full check. `npm run study:mutation` proves the selection safe (see section 5 of `docs/DESIGN.md`), and `npm run check:watch` keeps running the full check on each new `main` commit in the background.
+A change inside one module selects little: a body change in `bridge/blendworks_bridge/stone_shape.py` selects 4 Blender vitest files and 5 bridge test files (about 25 s of Blender work), one in `tree_bark.py` about 160 s, one in `src/mcp/results.ts` about 70 s, besides the unit tests that need no Blender (about 44 s). A change that touches shared infrastructure runs everything, as long as the full check. `npm run study:mutation` proves the selection safe, and `npm run check:watch` keeps running the full check on each new `main` commit in the background.
 
 ### Writing tests
 
@@ -70,4 +70,4 @@ A change inside one module selects little: a body change in `bridge/blendworks_b
 
 ## Submitting
 
-Rebase onto the latest `main`, run `npm ci` and `npm run check` once, and open a pull request with one focused commit. The full check also runs sharded on GitHub Actions for every pull request (`docs/CI.md`).
+Rebase onto the latest `main`, run `npm ci` and `npm run check` once, and open a pull request with one focused commit. The full check also runs sharded on GitHub Actions for every pull request.

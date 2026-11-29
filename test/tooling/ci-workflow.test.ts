@@ -192,12 +192,8 @@ describe("the Blender install for CI", () => {
   });
 });
 
-describe("the documentation of the CI", () => {
-  it("is linked from the readme badge, the contributing guide and the docs", () => {
+describe("the readme", () => {
+  it("carries the badge of the check workflow", () => {
     expect(readFileSync(join(REPO, "README.md"), "utf8")).toContain("actions/workflows/check.yml/badge.svg");
-    const contributing = readFileSync(join(REPO, "CONTRIBUTING.md"), "utf8");
-    expect(contributing).toContain("docs/CI.md");
-    const doc = readFileSync(join(REPO, "docs", "CI.md"), "utf8");
-    for (const text of ["--shard", "npm run durations -- --from", "scripts/ci-skips.json"]) expect(doc).toContain(text);
   });
 });

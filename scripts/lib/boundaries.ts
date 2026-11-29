@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { repoRoot } from "./paths.js";
 
-export const LAYERS_PATH = "docs/boundary-layers.json";
+export const LAYERS_PATH = "scripts/boundary-layers.json";
 export const BASELINE_PATH = "test/fixtures/boundary-baseline.json";
 export const BRIDGE_FOLDER = "bridge/blendworks_bridge";
 export const UPDATE_COMMAND = "npx tsx scripts/boundaries.mjs --update";

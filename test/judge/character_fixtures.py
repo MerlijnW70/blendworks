@@ -1,4 +1,4 @@
-FIXTURE_DEPS = ("bridge/blendworks_bridge", "docs/examples/character_models.py")
+FIXTURE_DEPS = ("bridge/blendworks_bridge", "scenes/character_models.py")
 import os
 import sys
 
@@ -6,7 +6,7 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "bridge"))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "docs", "examples"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "scenes"))
 
 import character_models
 from blendworks_bridge import Handler

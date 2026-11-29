@@ -1,6 +1,6 @@
 """Worn hillslopes on a heightfield grid: slope failures, rills along the flow, and tussock hummocks.
 
-Sources (docs/research/bank-form.md):
+Sources:
 - Slope failure: soil and regolith stand at most at their angle of internal friction, about 30 to 38 degrees (Selby 1993,
   Hillslope Materials and Processes); steeper ground fails down to that angle, leaving bare scars.
 - Rills: overland flow concentrates where the drainage area A and slope S give a stream power A^0.5 S above a threshold

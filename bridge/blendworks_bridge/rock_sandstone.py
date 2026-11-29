@@ -1,6 +1,6 @@
 """Sandstone beds: thickness, laminae, colour and relief that change from bed to bed and along each bed.
 
-Sources (docs/research/rock-realism.md):
+Sources:
 - Bed thicknesses of sandstone successions are log-normal (Talling 2001; Carlson and Grotzinger 2001); here a bed is a cell
   of a jittered one-dimensional lattice of a bed coordinate, BED_JITTER of a bed; the coordinate stretches and squeezes
   with height (a monotone warp of SWELL beds over 1 / SWELL_SCALE beds), so neighbouring beds differ widely in thickness,

@@ -3,8 +3,7 @@
 The graded profile of a woodland edge as functions of the signed distance d to the stand's rim (positive inside):
 open ground, a fringe of tall herbs (the Saum) out to fringe metres beyond the rim, a mantle of shrubs (the Mantel) from
 the rim to mantle metres in, a transition of saplings and young trees over the next transition metres, then the canopy of
-mature trees with ferns and sparse shrubs under it (Dierschke 1974; widths after the edge structures in
-docs/research/woodland.md). Each layer's density is its peak density times its profile, 0 to 1, so the edge thins out
+mature trees with ferns and sparse shrubs under it (Dierschke 1974). Each layer's density is its peak density times its profile, 0 to 1, so the edge thins out
 towards the open ground instead of stopping at a line of trunks."""
 import numpy
 

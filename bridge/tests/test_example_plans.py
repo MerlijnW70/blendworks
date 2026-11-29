@@ -8,7 +8,7 @@ from harness import run
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLANS = os.path.join(HERE, "fixtures", "example_plans.json")
-EXAMPLES = os.path.join(HERE, "..", "..", "docs", "examples")
+EXAMPLES = os.path.join(HERE, "..", "..", "scenes")
 
 
 def load():

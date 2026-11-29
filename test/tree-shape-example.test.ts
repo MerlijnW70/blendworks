@@ -32,7 +32,7 @@ describe("the tree shapes example", workBudget(300_000), () => {
   it("grows, meshes and leafs a weeping willow, a gnarled oak and a wind-bent coastal tree by commands only and renders them", () => {
     const out = freshDir("tree-shapes-example");
     const env = { ...process.env, BLENDWORKS_TREE_DETAIL: "0.3", BLENDWORKS_SHOT_SIZE: "128", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "docs/examples/tree_shapes.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "scenes/tree_shapes.py", "--", out], { env, stdio: "pipe" });
     const log = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Entry[];
     const grown = log.filter((entry) => entry.cmd === "grow_tree");
     expect(grown.map((entry) => [entry.name, entry.preset, entry.method])).toEqual([

@@ -1,6 +1,6 @@
 """Pits in rock: vesicles of basalt and solution pits of limestone, in clusters, of log-normal sizes, stretched along flow.
 
-Sources (docs/research/rock-realism.md):
+Sources:
 - Vesicle sizes in basalt are close to log-normal (Sarda and Graham 1990; Toramaru 1990), here a median radius and a log
   standard deviation; the logistic stands in for the normal quantile of a uniform draw (scale sqrt(3) / pi).
 - Vesicles gather in clusters and layers where gas collected (vesicle cylinders and sheets, Goff 1996); sites are a

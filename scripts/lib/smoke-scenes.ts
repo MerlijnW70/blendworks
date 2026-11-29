@@ -8,14 +8,14 @@ import { compareScene, describeChange, sanity, TOLERANCES, type Comparison, type
 export type Scene = { name: string; script: string; env?: Record<string, string> };
 
 export const SCENES: Scene[] = [
-  { name: "dawn-pond", script: "docs/examples/dawn_pond.py" },
-  { name: "river-closeup", script: "docs/examples/river_closeup.py" },
-  { name: "golden-hour-oak", script: "docs/examples/golden_hour_oak.py" },
-  { name: "liquid-lake", script: "docs/examples/liquid_lake.py" },
-  { name: "product-still-life", script: "docs/examples/product_still_life.py" },
-  { name: "prop-families", script: "docs/examples/prop_families.py" },
-  { name: "textile-room", script: "docs/examples/textile_room.py" },
-  { name: "interior-room", script: "docs/examples/interior_room.py" },
+  { name: "dawn-pond", script: "scenes/dawn_pond.py" },
+  { name: "river-closeup", script: "scenes/river_closeup.py" },
+  { name: "golden-hour-oak", script: "scenes/golden_hour_oak.py" },
+  { name: "liquid-lake", script: "scenes/liquid_lake.py" },
+  { name: "product-still-life", script: "scenes/product_still_life.py" },
+  { name: "prop-families", script: "scenes/prop_families.py" },
+  { name: "textile-room", script: "scenes/textile_room.py" },
+  { name: "interior-room", script: "scenes/interior_room.py" },
 ];
 
 export type SmokeOptions = {

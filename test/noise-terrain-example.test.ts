@@ -15,7 +15,7 @@ describe("the noise terrain example", workBudget(240_000), () => {
   it("builds four joined tiles and a rock with commands only and renders them", () => {
     const out = freshDir("noise-terrain-example");
     const env = { ...process.env, BLENDWORKS_TERRAIN_RESOLUTION: "21", BLENDWORKS_SHOT_SIZE: "128", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "docs/examples/noise_terrain.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "scenes/noise_terrain.py", "--", out], { env, stdio: "pipe" });
     const log = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Entry[];
     const tiles = log.filter((entry) => entry.cmd === "heightfield");
     expect(tiles).toHaveLength(4);

@@ -1,0 +1,73 @@
+{
+ "tables": [
+  {
+   "header": [
+    "Id",
+    "Source",
+    "Used for"
+   ],
+   "rows": [
+    [
+     "G1",
+     "M. Thomas, \"A generalization of Poisson's binomial limit for use in ecology\", Biometrika 36 (1949) 18-25",
+     "Clumped populations: parents as a Poisson process, a Poisson number of children at Gaussian offsets (the Thomas cluster process)"
+    ],
+    [
+     "G2",
+     "P. A. W. Lewis, G. S. Shedler, \"Simulation of nonhomogeneous Poisson processes by thinning\", Naval Research Logistics Quarterly 26 (1979) 403-413",
+     "Density times falloff times masks: draw at a bound, keep with the ratio"
+    ],
+    [
+     "G3",
+     "G. Turk, \"Generating random points in triangles\", Graphics Gems (1990) 24-28",
+     "Uniform points in a triangle (`sqrt` of the first draw), as in `scatter`"
+    ],
+    [
+     "G4",
+     "D. G. Horvitz, D. J. Thompson, \"A generalization of sampling without replacement from a finite universe\", J. Amer. Statist. Assoc. 47 (1952) 663-685",
+     "The contact attribute: each kept element counts its footprint divided by its chance of being kept"
+    ],
+    [
+     "G5",
+     "H. Vogel, \"A better way to construct the sunflower head\", Mathematical Biosciences 44 (1979) 179-189, and S1, S31 in `natural-shapes.md`",
+     "Petals at the golden angle"
+    ],
+    [
+     "G6",
+     "T. Sousa, \"Vegetation Procedural Animation and Shading in Crysis\", GPU Gems 3, chapter 16 (2007)",
+     "The wind colours: edge flutter, phase and main bend weights in the vertex colour channels"
+    ],
+    [
+     "G7",
+     "K. Pelzer, \"Rendering Countless Blades of Waving Grass\", GPU Gems, chapter 7 (2004)",
+     "Crossed alpha cards for grass, many blades per card, and their cost against blade geometry"
+    ],
+    [
+     "G8",
+     "O. Deussen, P. Hanrahan, B. Lintermann, R. Měch, M. Pharr, P. Prusinkiewicz, \"Realistic modeling and rendering of plant ecosystems\", SIGGRAPH 1998",
+     "Plant populations as layers of instanced elements, with a few prototypes standing for millions of plants"
+    ],
+    [
+     "G9",
+     "Khronos, `EXT_mesh_gpu_instancing`: https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Vendor/EXT_mesh_gpu_instancing",
+     "The instanced export: TRANSLATION, ROTATION and SCALE accessors on a node with a mesh"
+    ],
+    [
+     "G10",
+     "Blender Manual, Instance on Points and Collection Info nodes: https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/instances/instance_on_points.html",
+     "Instances that share the element meshes, picked per point"
+    ],
+    [
+     "G11",
+     "Poly Haven, \"Sunset Meadow Path\" HDRI, CC0: https://polyhaven.com/a/sunset_meadow_path",
+     "Colour reference for meadow grass, green and dry (measured below)"
+    ],
+    [
+     "G12",
+     "Poly Haven, \"Forrest Ground 01\" texture, CC0: https://polyhaven.com/a/forrest_ground_01",
+     "Reference for leaf litter, twigs and pebbles on a forest floor"
+    ]
+   ]
+  }
+ ]
+}

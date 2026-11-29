@@ -4,7 +4,7 @@ Which species grows where, and how big. Species follow moisture and light by the
 (Ellenberg et al. 1991): L from 1 (deep shade) to 9 (full light), F from 1 (dry) to 9 (wet); indifferent species (x)
 take every moisture. Sizes come in three age classes whose counts fall geometrically from saplings to mature trees by de
 Liocourt's quotient q (de Liocourt 1898, Meyer 1952), and a young tree is not a small copy of an old one: its crown is
-narrower and reaches lower (docs/research/woodland.md)."""
+narrower and reaches lower ."""
 import math
 
 import numpy

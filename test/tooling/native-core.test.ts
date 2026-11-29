@@ -81,16 +81,11 @@ describe("the native terrain core", () => {
     expect(dockerfile).toMatch(/snapshot\.debian\.org/);
   });
 
-  it("documents every exported kernel and the measured speed table", () => {
-    const doc = readFileSync(join(repoRoot, "docs", "terrain-core.md"), "utf8");
+  it("exports only kernels the terrain core binds", () => {
     const exported = [...readFileSync(join(NATIVE_DIR, "src", "ffi", "entries.rs"), "utf8").matchAll(/pub extern "C" fn (bw_\w+)/g)].map((match) => match[1]!);
     expect(exported.length).toBeGreaterThanOrEqual(9);
-    for (const name of exported) expect(doc, name).toContain(name);
-    for (const heading of ["## Build", "## Load", "## Add a kernel", "## Speed"]) expect(doc).toContain(heading);
-    const table = doc.split("<!-- speed table -->")[1]?.split("<!-- end speed table -->")[0] ?? "";
-    expect(table).toMatch(/\| stream-power step \|/);
-    expect(table).toMatch(/\| lake routing \|/);
-    expect(table).toMatch(/\| ADI diffusion \|/);
+    const loader = readFileSync(join(repoRoot, "bridge", "blendworks_bridge", "terrain_core.py"), "utf8");
+    for (const name of exported) expect(loader, name).toContain(name);
   });
 
   it("passes its Rust unit tests, panics at the boundary included", () => {

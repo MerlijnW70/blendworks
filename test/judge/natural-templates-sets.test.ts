@@ -6,7 +6,7 @@ import { naturalRules, RENDERED_RULES } from "../../src/judge/natural.js";
 import { parseSpec } from "../../src/judge/spec.js";
 
 function template(name: string) {
-  return parseSpec(JSON.parse(readFileSync(join(repoRoot, "docs", "templates", `${name}.spec.json`), "utf8")));
+  return parseSpec(JSON.parse(readFileSync(join(repoRoot, "templates", `${name}.spec.json`), "utf8")));
 }
 
 function ruleNames(name: string): string[] {
@@ -27,8 +27,4 @@ describe("the natural templates with the rules of part two", () => {
     expect(ruleNames("natural-forest")).toEqual(["natural.instanceRepetition", "natural.leonardo", "natural.sizeDistribution", "natural.repetition"]);
   });
 
-  it("are documented in DESIGN.md", () => {
-    const design = readFileSync(join(repoRoot, "docs", "DESIGN.md"), "utf8");
-    for (const name of ["natural-tree-skeleton", "natural-forest"]) expect(design).toContain(`${name}.spec.json`);
-  });
 });

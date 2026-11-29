@@ -9186,7 +9186,7 @@
     },
     "preset": {
      "type": "string",
-     "description": "A tree form documented in docs/DESIGN.md: the species oak, birch, pine, willow, maple and olive (tree_mesh and tree_leaves then pick the species' bark, leaves and twigs), or the forms default, weeping_willow, gnarled_oak, windswept_coastal; any field you give replaces the preset's, and objects merge by field.",
+     "description": "A tree form: the species oak, birch, pine, willow, maple and olive (tree_mesh and tree_leaves then pick the species' bark, leaves and twigs), or the forms default, weeping_willow, gnarled_oak, windswept_coastal; any field you give replaces the preset's, and objects merge by field.",
      "enum": [
       "default",
       "weeping_willow",
@@ -9877,7 +9877,7 @@
          },
          "preset": {
           "type": "string",
-          "description": "A tree form documented in docs/DESIGN.md: the species oak, birch, pine, willow, maple and olive (tree_mesh and tree_leaves then pick the species' bark, leaves and twigs), or the forms default, weeping_willow, gnarled_oak, windswept_coastal; any field you give replaces the preset's, and objects merge by field.",
+          "description": "A tree form: the species oak, birch, pine, willow, maple and olive (tree_mesh and tree_leaves then pick the species' bark, leaves and twigs), or the forms default, weeping_willow, gnarled_oak, windswept_coastal; any field you give replaces the preset's, and objects merge by field.",
           "enum": [
            "default",
            "weeping_willow",
@@ -13288,7 +13288,7 @@
     },
     "preset": {
      "type": "string",
-     "description": "A grammar from the book (documented in docs/DESIGN.md); anything else you give overrides it.",
+     "description": "A grammar from the book; anything else you give overrides it.",
      "enum": [
       "bracketed_1_24a",
       "bracketed_1_24b",

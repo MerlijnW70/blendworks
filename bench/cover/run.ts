@@ -24,7 +24,7 @@ for (const profile of profiles) {
     const folder = join(out, `${scene}-${profile}`);
     mkdirSync(folder, { recursive: true });
     const env = { ...process.env, BLENDWORKS_SHOT_SAMPLES: "1", ...(args.includes("--timing-only") ? { BLENDWORKS_TIMING_ONLY: "1" } : {}) };
-    const run = await runBlender(blender.path, ["--background", "--factory-startup", "--python-exit-code", "1", "--python", script, "--", checkout, join(checkout, "docs", "examples", `${scene}.py`), folder, profile], { root, label: `bench-cover ${scene} ${profile}`, env, timeoutMs: 60 * 60 * 1000 });
+    const run = await runBlender(blender.path, ["--background", "--factory-startup", "--python-exit-code", "1", "--python", script, "--", checkout, join(checkout, "scenes", `${scene}.py`), folder, profile], { root, label: `bench-cover ${scene} ${profile}`, env, timeoutMs: 60 * 60 * 1000 });
     if (run.code !== 0) {
       console.error(run.stdout.slice(-4000), run.stderr.slice(-4000));
       process.exit(1);

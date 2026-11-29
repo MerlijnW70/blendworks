@@ -24,7 +24,7 @@ MAX_RIM_WANDER = limit("rim_wander", 50.0, "m", PHYSICAL,
                        "Edges of woods and copses wander by metres to tens of metres around their mapped line.")
 MAX_EDGE_ZONE = limit("edge_zone", 100.0, "m", PHYSICAL,
                       "Herb fringes, shrub mantles and transition zones of forest edges are metres to a few tens of "
-                      "metres wide (docs/research/woodland.md); 100 m is already forest interior.")
+                      "metres wide; 100 m is already forest interior.")
 WOODLAND_TRIANGLE_BYTES = limit("woodland_triangle_bytes", 720, "bytes", MEMORY,
                                 "Per triangle of a plant variant, measured: 9.9 million variant triangles took 3.9 GB "
                                 "resident after growing (the undo copy included) and 7.1 GB at the peak of a Cycles CPU "

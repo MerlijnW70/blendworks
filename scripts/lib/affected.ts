@@ -19,7 +19,7 @@ export const SHARED: [RegExp, string][] = [
   [/^schemas\//, "schema"],
 ];
 
-export const CORE_VITEST = ["test/mcp-e2e.test.ts", "test/session.test.ts", "test/tooling/codemap.test.ts"];
+export const CORE_VITEST = ["test/mcp-e2e.test.ts", "test/session.test.ts"];
 export const CORE_BRIDGE = ["bridge/tests/test_smoke.py", "bridge/tests/test_describe.py", "bridge/tests/test_crate.py"];
 
 export type Change = { file: string; status: "A" | "M" | "D" | "R"; baseLines: number[]; headLines: number[] };
@@ -45,7 +45,7 @@ export function sharedReason(file: string): string | undefined {
   return SHARED.find(([pattern]) => pattern.test(file))?.[1];
 }
 
-const DOCUMENT = /^(docs\/.*|jobs\/.*|[^/]+)\.md$/;
+const DOCUMENT = /^[^/]+\.md$/;
 const CODE = /\.(ts|mts|mjs|js|cjs|py|sh|awk)$/;
 
 export type Mode = { withHub: boolean; why: string };

@@ -7,7 +7,7 @@ import bpy
 import numpy
 from mathutils import Vector
 
-EXAMPLES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "docs", "examples")
+EXAMPLES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "scenes")
 if EXAMPLES not in sys.path:
     sys.path.insert(0, EXAMPLES)
 

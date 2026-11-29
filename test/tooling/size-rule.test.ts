@@ -35,20 +35,20 @@ describe("the 400-line limit covers every tree of code", () => {
     const failed = runRules({
       "scripts/lib/long.ts": lines(401, "export const a = 1;"),
       "scripts/long.mjs": lines(401, "const a = 1;"),
-      "docs/examples/long.py": lines(401, "a = 1"),
+      "scenes/long.py": lines(401, "a = 1"),
       "bench/long/long.py": lines(401, "a = 1"),
       "src/long.ts": lines(401, "export const a = 1;"),
       "bridge/long.py": lines(401, "a = 1"),
       "test/long.test.ts": lines(401, "export const a = 1;"),
     });
     expect(failed.code).toBe(1);
-    for (const name of ["scripts/lib/long.ts", "scripts/long.mjs", "docs/examples/long.py", "bench/long/long.py", "src/long.ts", "bridge/long.py", "test/long.test.ts"]) {
+    for (const name of ["scripts/lib/long.ts", "scripts/long.mjs", "scenes/long.py", "bench/long/long.py", "src/long.ts", "bridge/long.py", "test/long.test.ts"]) {
       expect(failed.output).toContain(`${name}: 401 lines, at most 400`);
     }
   });
 
   it("leaves data files and the native build folder alone", () => {
-    const passed = runRules({ "bench/data/cases.json": lines(401, "1,"), "docs/examples/README.md": lines(401, "text"), "native/target/release/build/out.rs": lines(401, "pub fn f() {}") });
+    const passed = runRules({ "bench/data/cases.json": lines(401, "1,"), "templates/long.json": lines(401, "1,"), "native/target/release/build/out.rs": lines(401, "pub fn f() {}") });
     expect(passed.output).toContain("rules ok");
     expect(passed.code).toBe(0);
   });

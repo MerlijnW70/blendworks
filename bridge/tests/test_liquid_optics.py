@@ -1,3 +1,4 @@
+import json
 import math
 import os
 import sys
@@ -159,10 +160,11 @@ def test_every_preset_states_its_physics_and_sources(bridge):
             assert entry["temperature"] > 1000.0 and 0.0 < entry["crust"] < 1.0, name
         result = bridge.ok("material_liquid", preset=name)
         assert result["sources"] == entry["sources"]
-    research = open(os.path.join(os.path.dirname(__file__), "..", "..", "docs", "research", "liquids.md"), encoding="utf-8").read()
+    with open(os.path.join(os.path.dirname(__file__), "..", "..", "data", "sources", "liquids.json"), encoding="utf-8") as handle:
+        cited = {row[0].strip("`") for table in json.load(handle)["tables"] for row in table["rows"]}
     for name in required:
         for source in liquid_presets.PRESETS[name]["sources"]:
-            assert f"`{source}`" in research, (name, source)
+            assert source in cited, (name, source)
     assert liquid_presets.PRESETS["beer"]["foam"]["height"] > 0.0
     bridge.refuse("material_liquid", "bad_args", preset="water_fresh", temperature=1200.0)
     bridge.refuse("material_liquid", "bad_args", preset="wine", color=[1.0, 0.0, 0.0])

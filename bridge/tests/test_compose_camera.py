@@ -108,7 +108,7 @@ def object_mask(layers, name):
 
 def test_the_showcase_scenes_compose_their_cameras(bridge):
     """The showcase examples stand every camera with compose_camera, none by hand, and their helpers place none."""
-    examples = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "examples")
+    examples = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scenes")
     for script in SHOWCASES:
         with open(os.path.join(examples, script), encoding="utf-8") as handle:
             source = handle.read()

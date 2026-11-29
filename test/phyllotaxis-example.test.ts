@@ -15,7 +15,7 @@ describe("the phyllotaxis example", workBudget(240_000), () => {
   it("builds a sunflower head, a pine cone and a succulent rosette with commands only and renders them", () => {
     const out = freshDir("phyllotaxis-example");
     const env = { ...process.env, BLENDWORKS_SHOT_SIZE: "128", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "docs/examples/phyllotaxis.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "scenes/phyllotaxis.py", "--", out], { env, stdio: "pipe" });
     const log = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Entry[];
     const placed = Object.fromEntries(log.filter((entry) => entry.cmd === "instances").map((entry, index) => [index, entry]));
     expect(Object.keys(placed)).toHaveLength(5);

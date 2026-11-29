@@ -16,16 +16,16 @@ const VERIFY_SCANS = ["rock_09", "namaqualand_boulder_02"];
 const STAND_IN_SETS = ["natural_fixtures", "natural_sets_fixtures"];
 const VERIFY_STAND_INS = ["clouds-ico", "jittered-ico"];
 
-const USAGE = `usage: npm run calibrate:natural -- [--offline <scans.json>] [--json <file>] [--doc <file>] [--defaults <file>] [--verify]
+const USAGE = `usage: npm run calibrate:natural -- [--offline <scans.json>] [--json <file>] [--defaults <file>] [--verify]
 
 Downloads the pinned Poly Haven scans into the cache, builds the stand-ins, judges every asset with the natural
-rules and writes calibration.json, the percentile and threshold tables in natural-shapes.md and the calibrated
+rules and writes calibration.json and the calibrated
 defaults of the judge. --offline reads local scans from a JSON list of { id, class, path } and downloads nothing.
 --verify calibrates nothing: it judges ${VERIFY_SCANS.join(" and ")} and the stand-ins ${VERIFY_STAND_INS.join(" and ")} with a rock
 spec built from the judge's defaults, and exits 0 when the scans pass and the stand-ins fail.`;
 
 const { values } = parseArgs({
-  options: { offline: { type: "string" }, json: { type: "string" }, doc: { type: "string" }, defaults: { type: "string" }, verify: { type: "boolean" }, help: { type: "boolean" } },
+  options: { offline: { type: "string" }, json: { type: "string" }, defaults: { type: "string" }, verify: { type: "boolean" }, help: { type: "boolean" } },
   strict: true,
 });
 if (values.help === true) {
@@ -83,8 +83,7 @@ if (values.offline === undefined && short.length > 0) {
 }
 
 writeCalibration(document, {
-  json: resolve(values.json ?? join(repoRoot, "docs", "research", "natural-shapes", "calibration.json")),
-  doc: resolve(values.doc ?? join(repoRoot, "docs", "research", "natural-shapes.md")),
+  json: resolve(values.json ?? join(repoRoot, "data", "natural-shapes", "calibration.json")),
   defaults: resolve(values.defaults ?? join(repoRoot, "src", "judge", "natural-defaults.ts")),
 });
 for (const entry of document.thresholds) {

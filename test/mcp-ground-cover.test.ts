@@ -32,15 +32,4 @@ describe("ground cover in the MCP server and the docs", () => {
     for (const tool of TOOLS) expect(expected.has(tool), tool).toBe(true);
   });
 
-  it("documents the commands, every preset, the wind colours and the example", () => {
-    const design = readFileSync("docs/DESIGN.md", "utf8");
-    const examples = readFileSync("docs/examples/README.md", "utf8");
-    const presets = presetNames();
-    expect(presets).toEqual(["meadow", "forest_floor", "dry_steppe", "lawn"]);
-    for (const preset of presets) expect(design, preset).toContain(`\`${preset}\``);
-    for (const tool of TOOLS) expect(design, tool).toContain(`\`${tool.replace("blender_", "")}\``);
-    expect(design).toContain("R is the flutter weight");
-    expect(design).toContain("EXT_mesh_gpu_instancing");
-    expect(examples).toContain("meadow_cover.py");
-  });
 });

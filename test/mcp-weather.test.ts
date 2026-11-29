@@ -33,18 +33,4 @@ describe("sky and weather in the MCP server and the docs", () => {
     for (const tool of TOOLS) expect(expected.has(tool), tool).toBe(true);
   });
 
-  it("documents every command, preset, genus and time of day, and the example", () => {
-    const design = readFileSync("docs/DESIGN.md", "utf8");
-    const section = design.slice(design.indexOf("### Sky and weather"), design.indexOf("## 2. The MCP server"));
-    const presets = namesIn("bridge/blendworks_bridge/weather_continuum.py", "PRESETS");
-    const genera = namesIn("bridge/blendworks_bridge/cloud_genera.py", "GENERA");
-    const times = namesIn("bridge/blendworks_bridge/weather_continuum.py", "TIMES");
-    expect(presets.length).toBe(14);
-    expect(genera.length).toBe(8);
-    for (const name of [...presets, ...genera, ...times]) expect(section, name).toContain(`\`${name}\``);
-    for (const tool of TOOLS) expect(section, tool).toContain(`\`${tool.replace("blender_", "")}\``);
-    for (const word of ["**World fixes.**", "**Forms and cost.**", "**The continuum.**", "**Rain.**", "**Wet ground.**", "**Lightning.**"]) expect(section, word).toContain(word);
-    expect(design).toContain("| Weather | `sky`");
-    expect(readFileSync("docs/examples/README.md", "utf8")).toContain("weather_scene.py");
-  });
 });

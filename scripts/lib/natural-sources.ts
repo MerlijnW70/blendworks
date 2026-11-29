@@ -61,7 +61,7 @@ function noiseRock(id: string, layers: Record<string, unknown>[], description: s
 }
 
 export const PROCEDURAL: readonly Recipe[] = [
-  noiseRock("noise-rock-example", EXAMPLE_LAYERS, "the rock of docs/examples/noise_terrain.py: billow, warped ridged Worley and fine fBm layers on a 6-subdivision ico sphere, base colour baked from the boulder stone material"),
+  noiseRock("noise-rock-example", EXAMPLE_LAYERS, "the rock of scenes/noise_terrain.py: billow, warped ridged Worley and fine fBm layers on a 6-subdivision ico sphere, base colour baked from the boulder stone material"),
   noiseRock("noise-rock-billow", EXAMPLE_LAYERS.slice(0, 1), "the example's first layer alone: billow perlin, 3 octaves"),
   noiseRock("noise-rock-ridged", [{ amplitude: 0.4, seed: 12, basis: "worley_f2_minus_f1", mode: "ridged", ridge_offset: 0.7, scale: 1.4, octaves: 5, hurst: 0.6 }], "one ridged Worley layer, 5 octaves"),
   noiseRock("noise-rock-fine", [...EXAMPLE_LAYERS, { amplitude: 0.015, seed: 21, scale: 0.08, octaves: 3, hurst: 0.5 }], "the example with a fourth, 8 cm fBm layer"),

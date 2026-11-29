@@ -1,4 +1,4 @@
-"""Break faces of rock: fresh fracture faces grouped into breaks, made hackly and hollowed; docs/research/rock-realism.md.
+"""Break faces of rock: fresh fracture faces grouped into breaks, made hackly and hollowed.
 
 A break across a block is no clean cut: it runs along grain boundaries and cleavage and jumps between them, a hackly
 surface: ridged noise of BREAK_ROUGHNESS of its feature size, which is BREAK_FEATURE or, on a coarser mesh, FEATURE_EDGES

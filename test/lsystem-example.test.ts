@@ -22,7 +22,7 @@ describe("the L-system plants example", workBudget(240_000), () => {
   it("grows a herb, three stochastic bushes, a parametric tree and a compound leaf from the book's presets and renders them", () => {
     const out = freshDir("lsystem-plants-example");
     const env = { ...process.env, BLENDWORKS_SHOT_SIZE: "128", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "docs/examples/lsystem_plants.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "scenes/lsystem_plants.py", "--", out], { env, stdio: "pipe" });
     const log = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Entry[];
     const plants = log.filter((entry) => entry.cmd === "lsystem");
     expect(plants.map((entry) => [entry.name, entry.lsystem?.preset])).toEqual([

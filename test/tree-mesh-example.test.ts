@@ -17,7 +17,7 @@ describe("the tree meshes example", workBudget(300_000), () => {
   it("turns the three grown skeletons into closed bark meshes with leaves by commands only and renders them", () => {
     const out = freshDir("tree-meshes-example");
     const env = { ...process.env, BLENDWORKS_TREE_DETAIL: "0.3", BLENDWORKS_SHOT_SIZE: "128", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "docs/examples/tree_meshes.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "scenes/tree_meshes.py", "--", out], { env, stdio: "pipe" });
     const log = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Entry[];
     const meshes = log.filter((entry) => entry.cmd === "tree_mesh");
     expect(meshes.map((entry) => entry.name)).toEqual(["oak_bark", "conifer_bark", "windswept_bark"]);

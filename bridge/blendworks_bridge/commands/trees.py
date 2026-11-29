@@ -114,7 +114,7 @@ ROOTS = described(
 
 FIELDS = {
     "name": ref(string("Name of the preview curve object that carries the skeleton.", default="Tree"), "object", CREATES),
-    "preset": string("A tree form documented in docs/DESIGN.md: the species oak, birch, pine, willow, maple and olive (tree_mesh and tree_leaves then pick the species' bark, leaves and twigs), or the forms default, weeping_willow, gnarled_oak, windswept_coastal; any field you give replaces the preset's, and objects merge by field.", preset_names()),
+    "preset": string("A tree form: the species oak, birch, pine, willow, maple and olive (tree_mesh and tree_leaves then pick the species' bark, leaves and twigs), or the forms default, weeping_willow, gnarled_oak, windswept_coastal; any field you give replaces the preset's, and objects merge by field.", preset_names()),
     "method": string("colonization grows towards attraction points in a crown envelope (Runions et al. 2007); levels builds recursive stems (Weber and Penn 1995). Default colonization, or the preset's.", METHODS),
     "location": vector3("Where the trunk base stands, in world metres.", [0.0, 0.0, 0.0]),
     "seed": integer("Seed of the attraction points; the same seed and settings give the same skeleton whatever the face or point order.", 0, MAX_SEED, 0),

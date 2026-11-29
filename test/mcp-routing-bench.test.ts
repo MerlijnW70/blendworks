@@ -1,9 +1,7 @@
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { sameMembers } from "../bench/tool-selection/core.js";
 import { derivedCoreScores } from "../bench/tool-selection/core-data.js";
-import { DESIGN_FILE, DOCS_COMMAND, docsFigures, staleFigures } from "../bench/tool-selection/docs-numbers.js";
 import { loadIntents, missingTools } from "../bench/tool-selection/intents.js";
 import { estimateTokens, listingBytes, scoreRouting } from "../bench/tool-selection/metrics.js";
 import { productRoutes, productSearch } from "../bench/tool-selection/modes.js";
@@ -162,14 +160,6 @@ describe("tool routing on the real bridge", workBudget(240_000), () => {
     const mentioned = [...plan.text.matchAll(/(?:blender|library)_[a-z_]+/g)].map((match) => match[0]);
     expect(mentioned.filter((name) => !tools.has(name) && name !== CALL_TOOL)).toEqual([]);
     for (const line of FAMILY_LINES) expect(families.has(line.family), line.family).toBe(true);
-  });
-
-  it("quotes in docs/DESIGN.md the figures npm run bench:tools prints", async () => {
-    const client = await server.connect("routing-test-docs", { toolsets: { kind: "core", families: [] } });
-    const core = (await client.listing()).tools;
-    await client.close();
-    const stale = staleFigures(readFileSync(DESIGN_FILE, "utf8"), docsFigures({ all, core, intents }));
-    expect(stale, `${stale.join("; ")}. Run ${DOCS_COMMAND}`).toEqual([]);
   });
 
   it("writes an example call for every tool that its schema accepts", () => {

@@ -16,7 +16,7 @@ describe("the eroded terrain example", workBudget(240_000), () => {
   it("erodes four joined tiles together, dresses them with attribute masks and renders them", () => {
     const out = freshDir("eroded-terrain-example");
     const env = { ...process.env, BLENDWORKS_TERRAIN_RESOLUTION: "21", BLENDWORKS_DROPLETS: "400", BLENDWORKS_SWEEPS: "20", BLENDWORKS_SHOT_SIZE: "128", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "docs/examples/eroded_terrain.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python", "scenes/eroded_terrain.py", "--", out], { env, stdio: "pipe" });
     const summary = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Summary;
     const tiles = summary.commands.filter((entry) => entry.cmd === "heightfield");
     expect(tiles).toHaveLength(4);

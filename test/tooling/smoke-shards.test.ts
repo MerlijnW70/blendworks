@@ -62,7 +62,7 @@ describe("the smoke scenes are split into shards by measured duration", () => {
   });
 
   it("gives a new scene with no measured time the median time and still runs it once", () => {
-    const added: Scene[] = [...SCENES, { name: "brand-new", script: "docs/examples/brand_new.py" }];
+    const added: Scene[] = [...SCENES, { name: "brand-new", script: "scenes/brand_new.py" }];
     const median = medianSeconds(added, DURATIONS);
     const known = SCENES.map((scene) => DURATIONS[scene.name] as number).sort((a, b) => a - b);
     expect(known).toContain(median);

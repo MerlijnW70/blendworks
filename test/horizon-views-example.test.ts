@@ -31,7 +31,7 @@ describe("the horizon views example", workBudget(600_000), () => {
       BLENDWORKS_HORIZON_PIXELS: "32",
       BLENDWORKS_DEVICE: "cpu",
     };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "docs/examples/horizon_views.py", "--", out, "hill"], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "scenes/horizon_views.py", "--", out, "hill"], { env, stdio: "pipe" });
     const summary = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Summary;
     const used = new Set(summary.commands.map((entry) => entry.cmd));
     for (const command of ["distant_land", "distant_forest", "atmosphere", "render_final"]) expect(used.has(command), command).toBe(true);

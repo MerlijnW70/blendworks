@@ -1,0 +1,73 @@
+{
+ "tables": [
+  {
+   "header": [
+    "Id",
+    "Source",
+    "Used for"
+   ],
+   "rows": [
+    [
+     "M1",
+     "K. J. Beven, M. J. Kirkby, \"A physically based, variable contributing area model of basin hydrology\", Hydrological Sciences Bulletin 24 (1979) 43-69",
+     "The topographic wetness index `ln(a / tan β)` behind moisture"
+    ],
+    [
+     "M2",
+     "T. G. Freeman, \"Calculating catchment area with divergent flow based on a regular grid\", Computers & Geosciences 17 (1991) 413-422",
+     "Upslope area routed to every lower neighbour in proportion to slope^1.1"
+    ],
+    [
+     "M3",
+     "A. M. Heimsath, W. E. Dietrich, K. Nishiizumi, R. C. Finkel, \"The soil production function and landscape equilibrium\", Nature 388 (1997) 358-361",
+     "Soil depth: thicker in convergent hollows, thinner on convex crests"
+    ],
+    [
+     "M4",
+     "W. Tobler, \"Three presentations on geographical analysis and modeling\", NCGIA Technical Report 93-1 (1993)",
+     "The hiking function `6 e^(-3.5 |s + 0.05|)` km/h that paths minimise"
+    ],
+    [
+     "M5",
+     "D. Helbing, J. Keltsch, P. Molnár, \"Modelling the evolution of human trail systems\", Nature 388 (1997) 47-50",
+     "Later paths follow trodden ground, so trails merge into a network"
+    ],
+    [
+     "M6",
+     "D. N. Cole, \"Experimental trampling of vegetation. I. Relationship between trampling intensity and vegetation response\", Journal of Applied Ecology 32 (1995) 203-214",
+     "Trodden ground loses height and cover first, then turns bare"
+    ],
+    [
+     "M7",
+     "P. B. Adler, D. A. Raff, W. K. Lauenroth, \"The effect of grazing on the spatial heterogeneity of vegetation\", Oecologia 128 (2001) 465-479",
+     "Patch grazing: a mosaic of short lawns and rejected tall patches"
+    ],
+    [
+     "M8",
+     "M. H. Andrew, \"Grazing impact in relation to livestock watering points\", Trends in Ecology & Evolution 3 (1988) 336-339",
+     "Grazing and trampling heavier near water (the piosphere)"
+    ],
+    [
+     "M9",
+     "H. Ellenberg, H. E. Weber, R. Düll, V. Wirth, W. Werner, D. Paulißen, \"Zeigerwerte von Pflanzen in Mitteleuropa\", Scripta Geobotanica 18 (1991); M. O. Hill, J. O. Mountford, D. B. Roy, R. G. H. Bunce, \"Ellenberg's indicator values for British plants\", ECOFACT 2 (1999)",
+     "Moisture values F of the drifting species"
+    ],
+    [
+     "M10",
+     "P. J. Clark, F. C. Evans, \"Distance to nearest neighbor as a measure of spatial relationships in populations\", Ecology 35 (1954) 445-453",
+     "The aggregation index R the drift test measures"
+    ],
+    [
+     "M11",
+     "M. L. Gorman, R. D. Stone, \"The Natural History of Moles\", Christopher Helm (1990)",
+     "Molehills: domes of loose soil a few decimetres across, thrown up in runs where the soil is deep and not waterlogged"
+    ],
+    [
+     "M12",
+     "J. S. Rodwell (ed.), \"British Plant Communities, Volume 3: Grasslands and montane communities\", Cambridge University Press (1992)",
+     "Mesotrophic grassland (MG5 hay meadow, MG10 rush pasture): tussocks and sedges on wet ground, shorter swards where grazed"
+    ]
+   ]
+  }
+ ]
+}

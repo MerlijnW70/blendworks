@@ -30,7 +30,7 @@ describe("the tree species example", workBudget(420_000), () => {
   it("grows, meshes and leafs the six species presets by commands only and renders each at mid and close range", () => {
     const out = freshDir("tree-species-example");
     const env = { ...process.env, BLENDWORKS_TREE_DETAIL: "0.25", BLENDWORKS_MEASURE_CROWNS: "0", BLENDWORKS_SHOT_SIZE: "96", BLENDWORKS_SHOT_SAMPLES: "2", BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "docs/examples/tree_species.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "scenes/tree_species.py", "--", out], { env, stdio: "pipe" });
     const log = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Entry[];
     const grown = log.filter((entry) => entry.cmd === "grow_tree");
     expect(grown.map((entry) => [entry.name, entry.preset, entry.species])).toEqual(SPECIES.map((species) => [species, species, species]));

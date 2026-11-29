@@ -8,15 +8,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 
 from harness import run
-from limits_doc import MACHINE_DEPENDENT
 
 from blendworks_bridge import limit_base, limits, limits_parts, limits_parts_more, plan
 from blendworks_bridge.commands import validate as validate_command
 from blendworks_bridge.registry import COMMANDS
 from blendworks_bridge.schema import bounds
 
-REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-LIMITS_DOC = os.path.join(REPO, "docs", "LIMITS.md")
+MACHINE_DEPENDENT = ("scene_memory", "cover_instances", "leaf_clusters")
 FAR = 150_000.0
 PLACEMENT_ERROR = 0.0079
 
@@ -56,8 +54,6 @@ def test_placement_error_at_150_km_stays_under_8_mm(bridge):
 
 
 def test_every_schema_bound_comes_from_a_named_limit_with_a_reason(bridge):
-    with open(LIMITS_DOC, encoding="utf-8") as handle:
-        doc = handle.read()
     problems = []
     for name in sorted(COMMANDS):
         for where, keyword, value, tag in bounds(COMMANDS[name].schema):
@@ -70,19 +66,7 @@ def test_every_schema_bound_comes_from_a_named_limit_with_a_reason(bridge):
     for key, entry in limits.LIMITS.items():
         if entry.kind not in limits.KINDS or len(entry.reason.strip()) < 15:
             problems.append(f"limit {key} has no reason")
-        if not re.search(rf"^\| `{re.escape(key)}` \|", doc, re.M):
-            problems.append(f"limit {key} is missing from docs/LIMITS.md")
     assert not problems, "\n".join(problems[:40]) + f"\n({len(problems)} in all)"
-
-
-def test_limits_doc_is_written_from_the_limits(bridge):
-    import limits_doc
-
-    with open(LIMITS_DOC, encoding="utf-8") as handle:
-        written = handle.read()
-    table = [line for line in limits_doc.render().splitlines() if not any(f"`{key}`" in line for key in limits_doc.MACHINE_DEPENDENT)]
-    kept = [line for line in written.splitlines() if not any(f"`{key}`" in line for key in limits_doc.MACHINE_DEPENDENT)]
-    assert table == kept, "docs/LIMITS.md is out of date: run bridge/tests/limits_doc.py"
 
 
 def test_equal_quantities_have_equal_limits(bridge):

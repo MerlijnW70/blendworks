@@ -22,7 +22,7 @@ describe("the meadow cover example", workBudget(300_000), () => {
   it("dresses a meadow with a tree and rocks by commands only, keeps its budget, changes the renders and exports a valid instanced glb", async () => {
     const out = freshDir("meadow-cover-example");
     const env = { ...process.env, BLENDWORKS_TERRAIN_RESOLUTION: "41", BLENDWORKS_SHOT_SIZE: "96", BLENDWORKS_SHOT_SAMPLES: "4", BLENDWORKS_TREE_DETAIL: "0.1", BLENDWORKS_COVER_BUDGET: String(BUDGET), BLENDWORKS_DEVICE: "cpu" };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "docs/examples/meadow_cover.py", "--", out], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "scenes/meadow_cover.py", "--", out], { env, stdio: "pipe" });
     const summary = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Summary;
     const cover = summary.commands.filter((entry) => entry.cmd === "ground_cover");
     expect(cover).toHaveLength(1);

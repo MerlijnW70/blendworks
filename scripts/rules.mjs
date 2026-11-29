@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { docProblems, projectPaths } from "./lib/doc-guard.mjs";
 
 const root = process.cwd();
 const problems = [];
@@ -26,7 +27,7 @@ const SIZED = [
   { dir: "test", files: /\.(ts|py|mjs)$/ },
   { dir: "native", files: /\.rs$/ },
   { dir: "scripts", files: /\.(ts|py|mjs|js|cjs|sh)$/ },
-  { dir: "docs/examples", files: /\.(ts|py|mjs|js)$/ },
+  { dir: "scenes", files: /\.(ts|py|mjs|js)$/ },
   { dir: "bench", files: /\.(ts|py|mjs|js|cjs|rs|sh)$/ },
 ];
 for (const { dir, files } of SIZED) {
@@ -50,7 +51,7 @@ for (const file of [...walk(join(root, "src")), ...walk(join(root, "bridge")), .
 }
 
 const strictUtf8 = new TextDecoder("utf-8", { fatal: true });
-const textFiles = [...readdirSync(root).map((name) => join(root, name)).filter((path) => statSync(path).isFile()), ...["src", "bridge", "test", "docs", "jobs", "schemas", "scripts"].flatMap((dir) => walk(join(root, dir)))];
+const textFiles = [...readdirSync(root).map((name) => join(root, name)).filter((path) => statSync(path).isFile()), ...["src", "bridge", "test", "scenes", "templates", "data", "jobs", "schemas", "scripts"].flatMap((dir) => walk(join(root, dir)))];
 for (const file of textFiles) {
   const rel = relative(root, file).split(sep).join("/");
   if (!/\.(ts|py|mjs|js|json|md|toml)$/.test(rel)) continue;
@@ -70,6 +71,8 @@ for (const rel of tracked) {
     if (FORBIDDEN_NAMES.test(line)) problems.push(`${rel}:${index + 1}: names a forbidden marketplace or build-process term`);
   });
 }
+
+problems.push(...docProblems(projectPaths(root).filter((rel) => existsSync(join(root, rel)))));
 
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const allowedRuntime = ["@modelcontextprotocol/sdk", "zod", "gltf-validator", "@anthropic-ai/sdk", "gltfpack"];

@@ -29,7 +29,7 @@ describe("the weather scene example", workBudget(400_000), () => {
       BLENDWORKS_CLOUD_FORM: "sheet",
       BLENDWORKS_DEVICE: "cpu",
     };
-    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "docs/examples/weather_scene.py", "--", out, "clear,thunderstorm", "noon"], { env, stdio: "pipe" });
+    execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "scenes/weather_scene.py", "--", out, "clear,thunderstorm", "noon"], { env, stdio: "pipe" });
     const summary = JSON.parse(readFileSync(join(out, "summary.json"), "utf8")) as Summary;
     const used = new Set(summary.commands.map((entry) => entry.cmd));
     for (const command of ["heightfield", "chip", "abrade", "instances", "grow_tree", "tree_mesh", "tree_leaves", "ground_cover", "weather", "render_final"]) expect(used.has(command), command).toBe(true);

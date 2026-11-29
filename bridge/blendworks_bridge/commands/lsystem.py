@@ -33,7 +33,7 @@ CONSTANT = obj({"name": string("Name used in the rules.", max_length=MAX_GRAMMAR
 
 FIELDS = {
     "name": ref(string("Name of the preview curve object that carries the skeleton.", default="Plant"), "object", CREATES),
-    "preset": string("A grammar from the book (documented in docs/DESIGN.md); anything else you give overrides it.", preset_names()),
+    "preset": string("A grammar from the book; anything else you give overrides it.", preset_names()),
     "axiom": string("The starting string, such as F or A(1,10): letters, turtle symbols and [ ], with numbers in parentheses for parametric modules.", max_length=MAX_GRAMMAR_TEXT),
     "rules": array(
         string("One production: predecessor [: condition] -> successor [: probability]. Examples: F -> F[+F]F[-F]F; A(l,w) : w > 1 -> !(w)F(l)A(l*0.9,w*0.7); F -> F[+F]F : 0.5.", max_length=MAX_GRAMMAR_TEXT),

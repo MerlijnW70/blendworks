@@ -113,7 +113,7 @@ describe("the layers keep to their import rules", () => {
 
   it("fails on a module that matches no layer or several", () => {
     const none = checkBoundaries(tree({ ...FILES, "stray.py": '"""Stray."""\n' }, TODAY));
-    expect(none.problems.some((problem) => problem.endsWith("stray.py: matches no layer rule in docs/boundary-layers.json"))).toBe(true);
+    expect(none.problems.some((problem) => problem.endsWith("stray.py: matches no layer rule in scripts/boundary-layers.json"))).toBe(true);
     const twice = { layers: [...LAYERS.layers, { id: "again", kind: "domain", blurb: "Again.", match: ["^py:util$"] }] };
     const several = checkBoundaries(tree(FILES, TODAY, twice));
     expect(several.problems.some((problem) => problem.includes("util.py: matches several layers (core, again)"))).toBe(true);

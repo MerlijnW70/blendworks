@@ -36,7 +36,7 @@ def depth(bridge, name):
 def test_near_ground_has_the_micro_relief_of_its_class_and_none_far_away(bridge):
     """Formed flat ground rendered against the same ground unformed: near the camera (depth under 4 m, where the depth
     change is the height change over the cosine of the view) the RMS height change lies in the cited range of its surface
-    class (turf, gravel, mud: docs/research/bank-form.md), gravel rougher than turf rougher than mud, and beyond FAR there is
+    class (turf, gravel, mud), gravel rougher than turf rougher than mud, and beyond FAR there is
     none. The smooth fBm terrain of before has no relief at this scale at all. Proven by a SPREAD of 0 (no relief) and by
     the near share set to 1 everywhere (the far depth then moves)."""
     found = {}

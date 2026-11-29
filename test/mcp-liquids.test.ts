@@ -36,18 +36,11 @@ describe("liquids in the MCP server and the docs", () => {
     for (const tool of TOOLS) expect(expected.has(tool), tool).toBe(true);
   });
 
-  it("documents every command, preset and the examples, with a source for every preset", () => {
-    const design = readFileSync("docs/DESIGN.md", "utf8");
-    const section = design.slice(design.indexOf("### Liquids"), design.indexOf("## 2. The MCP server"));
-    for (const tool of TOOLS) expect(section, tool).toContain(`\`${tool.replace("blender_", "")}\``);
-    for (const name of presetNames()) expect(section, name).toContain(`\`${name}\``);
-    for (const word of ["**Materials.**", "**Bodies.**", "**Containers.**", "**With the rest of the scene.**", "**Measured.**"]) expect(section, word).toContain(word);
-    expect(design).toContain("| Liquids | `material_liquid`");
-    const research = readFileSync("docs/research/liquids.md", "utf8");
+  it("cites a listed source for every preset", () => {
+    const listed = JSON.parse(readFileSync("data/sources/liquids.json", "utf8")) as { tables: { rows: string[][] }[] };
+    const cited = new Set(listed.tables.flatMap((table) => table.rows.map((row) => row[0]!.replaceAll("`", ""))));
     const keys = [...readFileSync("bridge/blendworks_bridge/liquid_presets.py", "utf8").matchAll(/"sources": \[([^\]]*)\]/g)].flatMap((match) => [...match[1]!.matchAll(/"([a-z0-9_]+)"/g)].map((key) => key[1]!));
     expect(keys.length).toBeGreaterThan(30);
-    for (const key of keys) expect(research, key).toContain(`\`${key}\``);
-    const examples = readFileSync("docs/examples/README.md", "utf8");
-    for (const file of ["liquid_lake.py", "liquid_still_life.py"]) expect(examples, file).toContain(file);
+    for (const key of keys) expect(cited.has(key), key).toBe(true);
   });
 });

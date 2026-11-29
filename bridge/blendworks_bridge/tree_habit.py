@@ -35,7 +35,7 @@ def first_order_branches(skeleton):
 
 
 def habit_statistics(skeleton):
-    """How a skeleton branches off its trunk: whorls, branch angles and the clear bole, the marks of a pine's habit (docs/DESIGN.md, Tree skeletons)."""
+    """How a skeleton branches off its trunk: whorls, branch angles and the clear bole, the marks of a pine's habit."""
     branches = first_order_branches(skeleton)
     if not branches:
         return {"branches": 0, "conifer": False}
