@@ -120,6 +120,21 @@ def cut_loose(block, paths, report):
         clear_nested_paths(block, paths, report)
 
 
+def missing_file(image):
+    return image.source == "FILE" and bool(image.filepath) and not packed(image) and not os.path.exists(resolved(image.filepath, image.library))
+
+
+def blank_missing_images(known=frozenset()):
+    """Images an import created whose file is not there: an importer may re-root an absolute path under the folder it reads,
+    so the reference names no file. Each becomes a blank image, as an outside one does, and is reported."""
+    report = []
+    for image in list(bpy.data.images):
+        if image.as_pointer() not in known and missing_file(image):
+            report.append(entry("image", image.name, resolved(image.filepath, image.library), "replaced by a blank image"))
+            placeholder(image)
+    return report
+
+
 def confine_external_files(workspace, known=frozenset()):
     report = []
     for block, paths in external_map(workspace, known):

@@ -73,7 +73,7 @@ def apply_texel_density(ctx, obj, args, margin):
     },
     ["name"],
     family="uv",
-    intents=("automatic UV unwrap without seams", "unwrap by angle, merge small islands"),
+    intents=("automatic UV unwrap without seams", "unwrap by angle, merge small islands", "unwrap a crate or any model that has no UVs yet"),
     nearest=(("uv_unwrap", "when seams are marked"),),
 )
 def uv_smart_project(ctx, args):

@@ -48,7 +48,7 @@ def with_shape_fields(properties, name):
     ),
     ["profile"],
     family="shapes",
-    intents=("revolve a profile around an axis", "turned part such as a bottle, vase, knob or pawn", "spin an outline"),
+    intents=("revolve a profile around an axis", "turned part such as a bottle, vase, knob or pawn", "spin an outline", "candlestick, chess piece, baluster or table leg turned on a lathe"),
     nearest=(("loft", "when sections change shape"), ("sweep", "to follow a path")),
 )
 def lathe(ctx, args):

@@ -46,6 +46,7 @@ export const LIVE_CLOCK = /\btime\.(perf_counter|time|monotonic)\(\)/;
 export const HOST_PROBE = /\b(freemem|loadavg|availableParallelism|cpu_count|available_memory|available_cpus|meminfo_available|GlobalMemoryStatusEx)\s*\(\s*\)/;
 
 export const LIVE_READING_ALLOWED: Record<string, string> = {
+  "bridge/tests/cover_speed.py": "it divides the time of each native kernel by the time of its Python reference measured in the same process, takes the fastest of five runs of each, and allows a factor of four over the recorded ratio",
   "bridge/tests/fluvial_speed.py": "it compares a single-threaded run with a single-threaded calibration measured in the same process just before, takes the fastest of three, and compares the ratio with the recorded one",
   "bridge/tests/shared.py": "it times each file for the runner's records and asserts nothing about the time",
   "bridge/tests/terrain_speed.py": "it compares each kernel with a calibration measured in the same process just before, takes the fastest of five runs, and allows a factor of four",

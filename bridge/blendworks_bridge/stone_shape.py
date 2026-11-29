@@ -21,7 +21,7 @@ import numpy
 from . import rock_joints, rock_lithology, rock_shape, rock_uv
 from .fragments import fresh_material, write_solid
 from .registry import COMMANDS
-from .rock_fresh import FRESH_FLAG, fresh_variant, rock_params
+from .rock_fresh import FRESH_FLAG, fresh_variant
 from .rock_relief import is_rock_material
 from .schema import validate
 
@@ -157,10 +157,6 @@ def assign_slots(obj, main, fresh_kept):
     is_fresh = face_flags(mesh) & fresh_kept & (main is not None)
     keep_fresh(obj, main, is_fresh)
     return is_fresh
-
-
-def lithology_of(material):
-    return rock_params(material).get("lithology", "granite") if is_rock_material(material) else "granite"
 
 
 def build_stone(ctx, name, transport, seed, material=None):

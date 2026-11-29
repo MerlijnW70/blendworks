@@ -26,7 +26,7 @@ export const LIBRARY_ROUTING: Record<string, LibraryRouting> = {
     nearest: [{ name: "library_apply", when: "once you know the asset id" }],
   },
   library_preview: {
-    intents: ["see a Poly Haven asset's thumbnail before downloading"],
+    intents: ["see a Poly Haven asset's thumbnail before downloading", "preview what a named HDRI, texture or model looks like"],
     nearest: [{ name: "library_search", when: "to find assets" }],
   },
   library_download: {

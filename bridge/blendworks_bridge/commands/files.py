@@ -24,7 +24,7 @@ from ..registry import command
 from ..schema import EXISTS, boolean, names, ref, string
 from ..util import GEOMETRY_TYPES, get_objects
 from ..workspace import IMPORT_EXTENSIONS
-from .blend_paths import confine_external_files, existing_blocks
+from .blend_paths import blank_missing_images, confine_external_files, existing_blocks
 from .checkpoints import DISCARD, ensure_may_replace, opened, plan_replaced_scene
 from .hierarchy import get_collection
 
@@ -223,7 +223,7 @@ def import_command(ctx, args):
             bpy.ops.import_scene.fbx(filepath=path, use_image_search=False)
         else:
             bpy.ops.wm.obj_import(filepath=path)
-    external = confine_external_files(ctx.workspace, known)
+    external = confine_external_files(ctx.workspace, known) + blank_missing_images(known)
     imported = [obj for obj in ctx.scene.objects if obj.as_pointer() not in before]
     if not imported:
         raise failed(f"{args['path']} holds no objects to import")
@@ -245,7 +245,8 @@ def check_references(workspace, path, extension):
     folder = os.path.dirname(path)
     if extension in (".gltf", ".glb"):
         for uri in gltf_uris(path):
-            check_resolved(workspace, uri, gltf_uri_path(folder, uri))
+            for path in gltf_uri_readings(folder, uri):
+                check_resolved(workspace, uri, path)
     elif extension == ".obj":
         for library in obj_libraries(path):
             library_path = check_reference(workspace, folder, library)
@@ -271,6 +272,13 @@ def check_resolved(workspace, reference, path):
 def gltf_uri_path(folder, uri):
     """The file a glTF URI names, decoded the way Blender's glTF importer decodes it (io_scene_gltf2 uri_to_path)."""
     return os.path.join(folder, os.path.normpath(unquote(uri.replace("\\", "/"))))
+
+
+def gltf_uri_readings(folder, uri):
+    """Every file the URI may name: as the importer on this system reads it, and with an encoded backslash as the separator
+    it is on Windows, so the same document is judged alike on every system."""
+    decoded = unquote(uri.replace("\\", "/")).replace("\\", "/")
+    return list(dict.fromkeys([gltf_uri_path(folder, uri), os.path.join(folder, os.path.normpath(decoded))]))
 
 
 def gltf_document(path):
