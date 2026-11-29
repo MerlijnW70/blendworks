@@ -34,6 +34,7 @@ DESIGN_COMMANDS = {
     "sky", "clouds", "weather", "distant_land", "distant_forest", "valley_mist",
     "material_liquid", "liquid_body", "liquid_fill", "shore_stones",
     "cloth_drape", "cloth_item", "drape_test",
+    "room", "window", "door", "floor_finish", "wall_finish", "trim", "stairs", "daylight", "surroundings",
 }
 ASSET_LIBRARY_COMMANDS = {"set_world_hdri"}
 SLOW = {"slow": True, "timeout": 300, "max_timeout": 1800}

@@ -9,7 +9,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `atmosphere_haze`: Haze maths: extinction, layered density, optical depth and transmittance. | fn: extinction layers_of + | test: air_and_light atmosphere +4
 - `camera_compose`: Camera placement as a photographer would choose it: stands on walkable ground around a subject are searched, each view | fn: Request subject_points + | test: compose_camera
 - `camera_cover`: How much the ground cover a ground_cover call would grow dims the camera's view, before it is grown. | fn: layers profile + | test: camera_photography camera_setup
-- `camera_exposure`: Exposure and colour the way a camera makes them. | fn: ev100 exposure_from_ev + | test: camera_photography camera_setup
+- `camera_exposure`: Exposure and colour the way a camera makes them. | fn: ev100 exposure_from_ev + | test: camera_photography camera_setup +1
 - `camera_frame`: The frame of a camera: its axes from a heading and tilt, where points fall in it, its rays, and the tilts that hold a | fn: Frame heading_of + | test: camera_photography camera_setup
 - `camera_reach`: Far clips that cover the scene. A camera's far clip is raised to reach the farthest corner of every visible object's | fn: scene_reach covering_clip + | test: camera_photography camera_setup
 - `camera_rules`: The photographic rules a camera stand is scored by, each a score from 0 to 1 with a stated weight. | fn: thirds horizon + | test: camera_photography camera_setup
@@ -33,7 +33,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `rig`: Preview rig of camera and lights, and the render settings it sets. | fn: PreviewRig sphere_of + | test: objects
 - `sky_measure`: Measures the sky: sun irradiance, hemisphere and luminance with a probe scene. | fn: copy_sky ProbeScene + | test: air_and_light
 - `sky_nodes`: Node graph helper for the sky shader. | fn: Graph | test: cloud_bases
-- `sky_sun`: Solar position from date, time and place. | fn: direction angles + | test: sky
+- `sky_sun`: Solar position from date, time and place. | fn: direction angles + | test: daylight sky
 - `sky_world`: Sky world nodes: build, store and place the sun lamp. | fn: node_settings build + | test: camera_photography grass_light +1
 - `valley_mist`: Mist that lies in low ground. The ground under a square around a centre is measured on a grid by ray casts; the low | fn: burn_off formation + | test: valley_mist air_and_light
 - `view_materials`: Temporary shaders for preview shadings (clay, normals and so on). | fn: temporary_material Shader + | test: render_views

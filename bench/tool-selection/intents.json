@@ -332,5 +332,14 @@
   {"id":"validate-2","text":"Validate these calls and list every problem in one answer without building anything","kind":"single","split":"tune","expect":["blender_validate"]},
   {"id":"validate-3","text":"How big can a scene be before the limits refuse my landscape?","kind":"single","split":"tune","expect":["blender_validate"]},
   {"id":"shore_stones-1","text":"Lay clustered boulders along the lake shore, rounder where the waves reach them","kind":"near-miss","split":"tune","expect":["blender_shore_stones"],"confusable":"blender_scatter"},
-  {"id":"shore_stones-2","text":"Natural pebbles and angular rocks half buried at the water line of the pond","kind":"single","split":"tune","expect":["blender_shore_stones"]}
+  {"id":"shore_stones-2","text":"Natural pebbles and angular rocks half buried at the water line of the pond","kind":"single","split":"tune","expect":["blender_shore_stones"]},
+  {"id":"room-1","text":"Lay out a kitchen and a hallway from these corner points, 2.7 m high, with a doorway between them","kind":"single","split":"tune","expect":["blender_room"]},
+  {"id":"window-1","text":"Put a two-sash timber window with double glazing into the opening called south_window","kind":"near-miss","split":"tune","expect":["blender_window"],"confusable":"blender_door"},
+  {"id":"door-1","text":"Hang a panelled door in the bedroom doorway and leave it half open","kind":"near-miss","split":"tune","expect":["blender_door"],"confusable":"blender_window"},
+  {"id":"floor_finish-1","text":"Give the lounge an oak herringbone parquet floor that is worn where people walk","kind":"near-miss","split":"tune","expect":["blender_floor_finish"],"confusable":"blender_material_procedural"},
+  {"id":"wall_finish-1","text":"Paper the hall walls with a striped wallpaper and let them look a bit grubby","kind":"single","split":"tune","expect":["blender_wall_finish"]},
+  {"id":"trim-1","text":"Run skirting boards round the study and add a coving where the walls meet the ceiling","kind":"single","split":"tune","expect":["blender_trim"]},
+  {"id":"stairs-1","text":"Build a staircase climbing 2.9 m that turns ninety degrees at a landing","kind":"single","split":"tune","expect":["blender_stairs"]},
+  {"id":"daylight-1","text":"Let the afternoon sun into the living room through its windows and expose for the interior","kind":"near-miss","split":"tune","expect":["blender_daylight"],"confusable":"blender_sky"},
+  {"id":"surroundings-1","text":"Put a garden with a hedge and the neighbours' house outside the living room windows","kind":"near-miss","split":"tune","expect":["blender_surroundings"],"confusable":"blender_ground_cover"}
 ]

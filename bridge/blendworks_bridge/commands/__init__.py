@@ -75,6 +75,14 @@ MODULES = (
     "files",
     "run_python",
     "checkpoints",
+    "room",
+    "joinery",
+    "daylight",
+    "floor_finish",
+    "wall_finish",
+    "trim",
+    "stairs",
+    "surroundings",
 )
 
 

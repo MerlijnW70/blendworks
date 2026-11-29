@@ -13,10 +13,12 @@ GLAZES = {"glossy": 0.03, "satin": 0.15, "matte": 0.35}
 PLASTIC_FINISHES = {"glossy": 0.06, "matte": 0.45, "translucent": 0.2, "clear": 0.02}
 PLASTIC_POLYMERS = ["polystyrene", "polycarbonate", "pet"]
 CLEARCOAT = "pmma"
-PAINT_FINISHES = {"gloss": 0.02, "satin": 0.12}
+PAINT_FINISHES = {"gloss": 0.02, "satin": 0.12, "matte": None}
+MATTE_PAINT_ROUGHNESS = 0.85
 PAINT_BASE_ROUGHNESS = 0.35
 PRIMER = [0.35, 0.35, 0.33]
-SUBSTRATES = ["steel", "aluminium", "primer"]
+SUBSTRATES = ["steel", "aluminium", "primer", "undercoat"]
+UNDERCOAT = [0.78, 0.77, 0.73]
 WORN_GLAZE_ROUGHNESS = 0.3
 SCUFFED_PLASTIC_ROUGHNESS = 0.5
 
@@ -110,13 +112,15 @@ def plastic(graph, p):
 def paint_schema():
     return {
         "color": color("Paint colour, linear RGB.", [0.04, 0.1, 0.32], False),
-        "finish": string("Clear coat finish: gloss or satin.", list(PAINT_FINISHES), "gloss"),
-        "substrate": string("What chipped edges show: bare steel, bare aluminium or grey primer.", SUBSTRATES, "steel"),
+        "finish": string("Finish: gloss or satin under a clear coat; matte is wall emulsion with no coat (EN 13300 matt, under 10 gloss units at 85 degrees).", list(PAINT_FINISHES), "gloss"),
+        "substrate": string("What chipped edges show: bare steel, bare aluminium, grey primer, or the white undercoat of painted joinery.", SUBSTRATES, "steel"),
         **wear_schema(),
     }
 
 
 def substrate(name):
+    if name == "undercoat":
+        return {"base_color": UNDERCOAT, "roughness": 0.75, "metallic": 0.0, "inputs": {"Coat Weight": 0.0}}
     if name == "primer":
         return {"base_color": PRIMER, "roughness": 0.7, "metallic": 0.0, "inputs": {"Coat Weight": 0.0}}
     optics = metal_parameters("iron" if name == "steel" else "aluminium")
@@ -124,6 +128,9 @@ def substrate(name):
 
 
 def paint(graph, p):
+    if PAINT_FINISHES[p["finish"]] is None:
+        result = channels(p["color"], MATTE_PAINT_ROUGHNESS, **{"Coat Weight": 0.0, "Specular Tint": [1.0, 1.0, 1.0]})
+        return finish(graph, p, result, glossy=("roughness",), worn_edges=substrate(p["substrate"]))
     result = channels(p["color"], PAINT_BASE_ROUGHNESS, **{"Coat Weight": 1.0, "Coat Roughness": PAINT_FINISHES[p["finish"]],
                                                            "Coat IOR": polymer_ior(CLEARCOAT), "Specular Tint": [1.0, 1.0, 1.0]})
     return finish(graph, p, result, glossy=("Coat Roughness",), worn_edges=substrate(p["substrate"]))

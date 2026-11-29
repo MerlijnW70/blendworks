@@ -76,7 +76,7 @@
       "id": "interiors",
       "kind": "domain",
       "blurb": "Home for the interiors pack: rooms, walls, floors, stairs, doors, windows, roofs and architecture.",
-      "match": ["^py:(interior.*|room.*|wall.*|floor.*|stair.*|door.*|window.*|roof.*|architect.*|building.*|limits_interior.*)$"]
+      "match": ["^py:(interior.*|room.*|wall.*|floor.*|stair.*|door.*|window.*|roof.*|architect.*|building.*|limits_interior.*|joinery.*|trim.*|daylight|surroundings)$"]
     }
   ]
 }

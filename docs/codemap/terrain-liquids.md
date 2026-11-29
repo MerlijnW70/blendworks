@@ -33,7 +33,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `liquid_extras`: Extra liquid forms: puddles, edge profiles and spill rings. | fn: outline polygon_area + | test: liquid_bodies liquid_fill +3
 - `liquid_foam`: Foam and bubble materials for liquid surfaces. | fn: boundary_edges head + | test: liquid_bodies liquid_fill +3
 - `liquid_grid`: Flood fill of liquid over a ground grid. | fn: world_triangles Ground + | test: grid_steps liquid_bodies
-- `liquid_light`: Photometry for liquids: blackbody, emission strength and diffuse reflectance. | fn: photopic planck + | test: liquid_scene
+- `liquid_light`: Photometry for liquids: blackbody, emission strength and diffuse reflectance. | fn: photopic planck + | test: daylight liquid_scene
 - `liquid_masks`: Depth and band masks of liquid bodies. | fn: corner_depth band + | test: liquid_bodies liquid_fill +3
 - `liquid_mesh`: Liquid surface meshes: building, volume, area and closing sheets. | fn: build_mesh flag + | test: liquid_fill
 - `liquid_ocean`: Ocean surface grid, skirt and beach heights. | fn: square_grid skirt + | test: liquid_bodies liquid_fill +3

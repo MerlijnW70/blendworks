@@ -4758,6 +4758,109 @@
   }
  },
  {
+  "name": "blender_daylight",
+  "description": "Daylight in rooms: sky portals over every window and the interior exposure set from the illuminance measured on the reference plane. Instead: blender_sky for the sky and sun outside; blender_camera_setup to set an exposure by hand.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "walls": {
+     "type": "string",
+     "description": "Walls object made by the room command.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "rooms": {
+     "type": "array",
+     "description": "Rooms to measure. Default: every room.",
+     "minItems": 1,
+     "maxItems": 32,
+     "items": {
+      "type": "string",
+      "description": "Room name.",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "exposure_room": {
+     "type": "string",
+     "description": "Room whose median illuminance sets the scene exposure, as an incident meter held there. Default: the brightest measured room.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "exposure": {
+     "type": "string",
+     "description": "meter: render_final meters the rendered room (its average luminance at middle grey, the window and sun patches rolled off by the view); set: the exposure an incident meter at the room's measured median illuminance gives; keep: only measure.",
+     "enum": [
+      "meter",
+      "set",
+      "keep"
+     ],
+     "default": "set"
+    },
+    "compensation": {
+     "type": "number",
+     "description": "Stops added to the metered exposure.",
+     "minimum": -32,
+     "maximum": 32,
+     "default": 0
+    },
+    "portals": {
+     "type": "boolean",
+     "description": "Place a sky portal over every window.",
+     "default": true
+    },
+    "grid": {
+     "type": "number",
+     "description": "Spacing of the measuring points in metres (EN 17037 grid).",
+     "minimum": 0.1,
+     "maximum": 1,
+     "default": 0.5
+    },
+    "dust": {
+     "type": "number",
+     "description": "Airborne dust that glints in the sun shafts, 0 to 1. Default: the room's age's dust.",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "beam": {
+     "type": "boolean",
+     "description": "A faint forward-scattering haze inside the sun shafts, so the beam is just perceptible.",
+     "default": true
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the dust specks.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "camera": {
+     "type": "string",
+     "description": "Camera to frame as an interior photographer does: levelled so verticals stay vertical, the frame kept by a lens shift.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "rays": {
+     "type": "integer",
+     "description": "Hemisphere rays per point.",
+     "minimum": 16,
+     "maximum": 4096,
+     "default": 128
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "walls"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_decimate",
   "description": "Reduce the face count to a ratio of the current count. Instead: blender_generate_lods for named LOD copies with error reports.",
   "inputSchema": {
@@ -5364,6 +5467,103 @@
      "maximum": 1800
     }
    },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_door",
+  "description": "Door in a room opening: lining, architraves, a panelled leaf on hinges that may stand open, lever handles, aged with the room. Instead: blender_room to cut the doorway first; blender_window for a window.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "walls": {
+     "type": "string",
+     "description": "Walls object made by the room command.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "opening": {
+     "type": "string",
+     "description": "Name of the opening in those walls.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "name": {
+     "type": "string",
+     "description": "Object name. Default: the opening's name with _window or _door.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "age": {
+     "type": "number",
+     "description": "Age from 0, new, to 1, old and neglected. Default: the room's age.",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the small irregularities: drips, sealant and dirt.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "open": {
+     "type": "number",
+     "description": "How far the leaf stands open, in degrees.",
+     "minimum": 0,
+     "maximum": 180,
+     "default": 0
+    },
+    "hinge": {
+     "type": "string",
+     "description": "Hinge side seen from the side the door opens to.",
+     "enum": [
+      "left",
+      "right"
+     ],
+     "default": "left"
+    },
+    "swing": {
+     "type": "string",
+     "description": "in: the leaf opens into the opening's room; out: into the other side.",
+     "enum": [
+      "in",
+      "out"
+     ],
+     "default": "in"
+    },
+    "panels": {
+     "type": "integer",
+     "description": "Raised panels one above the other on each face; 0 is a flush door.",
+     "minimum": 0,
+     "maximum": 6,
+     "default": 2
+    },
+    "leaf_thickness": {
+     "type": "number",
+     "description": "Leaf thickness in metres (DIN 18101: about 40 mm).",
+     "minimum": 0.02,
+     "maximum": 0.1,
+     "default": 0.04
+    },
+    "handle_height": {
+     "type": "number",
+     "description": "Handle height above the floor in metres (DIN 18101: 1.05 m).",
+     "minimum": 0.5,
+     "maximum": 1.5,
+     "default": 1.05
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "walls",
+    "opening"
+   ],
    "additionalProperties": false
   }
  },
@@ -6883,6 +7083,7 @@
        "from_data",
        "ground_cover",
        "hierarchy",
+       "interior",
        "library",
        "lighting",
        "liquids",
@@ -6906,7 +7107,7 @@
       ]
      },
      "minItems": 1,
-     "maxItems": 29
+     "maxItems": 30
     },
     "limit": {
      "type": "integer",
@@ -6916,6 +7117,153 @@
      "default": 5
     }
    },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_floor_finish",
+  "description": "Lay a floor finish over a room: staggered planks, herringbone or chevron parquet, or tiles with grout, worn along walking lines. Instead: blender_room to build the room first; blender_wall_finish for walls.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "walls": {
+     "type": "string",
+     "description": "Walls object made by the room command.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "room": {
+     "type": "string",
+     "description": "Room whose floor is finished.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "pattern": {
+     "type": "string",
+     "description": "planks, herringbone, chevron or tiles.",
+     "enum": [
+      "planks",
+      "herringbone",
+      "chevron",
+      "tiles"
+     ],
+     "default": "planks"
+    },
+    "material": {
+     "type": "string",
+     "description": "Wood species for wooden floors, tile colour for tiles.",
+     "enum": [
+      "oak",
+      "walnut",
+      "ash",
+      "cream",
+      "terracotta",
+      "slate",
+      "white"
+     ]
+    },
+    "angle": {
+     "type": "number",
+     "description": "Direction of the boards or rows in degrees from the plan x axis.",
+     "minimum": -180,
+     "maximum": 180,
+     "default": 0
+    },
+    "width": {
+     "type": "number",
+     "description": "Board width in metres (EN 13489 planks 0.12 to 0.24 m, EN 13226 blocks 50 to 90 mm), 0.01 to 3.5.",
+     "exclusiveMinimum": 0,
+     "maximum": 1000000
+    },
+    "length": {
+     "type": "number",
+     "description": "Board length in metres; planks vary between 0.6 and 1 times it.",
+     "minimum": 0.01,
+     "maximum": 3.5
+    },
+    "size": {
+     "type": "number",
+     "description": "Tile size in metres.",
+     "minimum": 0.01,
+     "maximum": 3.5
+    },
+    "offset": {
+     "type": "number",
+     "description": "Tiles: share of a tile each other row shifts by (0.5 is running bond).",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "joint": {
+     "type": "number",
+     "description": "Joint width in metres (BS 5385: at least 3 mm for floor tiles).",
+     "minimum": 0,
+     "maximum": 0.02
+    },
+    "stagger": {
+     "type": "number",
+     "description": "Least distance between end joints of neighbouring plank rows (NWFA: 152 mm).",
+     "minimum": 0,
+     "maximum": 3.5,
+     "default": 0.3
+    },
+    "furniture": {
+     "type": "array",
+     "description": "Furniture walked to: worn lines run from the doors to them.",
+     "minItems": 0,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "paths": {
+     "type": "array",
+     "description": "Walking lines [x, y] instead of those from doors and furniture.",
+     "minItems": 0,
+     "maxItems": 16,
+     "items": {
+      "type": "array",
+      "description": "Walking line.",
+      "minItems": 2,
+      "maxItems": 64,
+      "items": {
+       "type": "array",
+       "description": "Point [x, y] in metres.",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
+      }
+     }
+    },
+    "age": {
+     "type": "number",
+     "description": "Age from 0, new, to 1, old and neglected. Default: the room's age.",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the lengths, tones and wear.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "walls",
+    "room"
+   ],
    "additionalProperties": false
   }
  },
@@ -15982,20 +16330,22 @@
       },
       "finish": {
        "type": "string",
-       "description": "Clear coat finish: gloss or satin.",
+       "description": "Finish: gloss or satin under a clear coat; matte is wall emulsion with no coat (EN 13300 matt, under 10 gloss units at 85 degrees).",
        "enum": [
         "gloss",
-        "satin"
+        "satin",
+        "matte"
        ],
        "default": "gloss"
       },
       "substrate": {
        "type": "string",
-       "description": "What chipped edges show: bare steel, bare aluminium or grey primer.",
+       "description": "What chipped edges show: bare steel, bare aluminium, grey primer, or the white undercoat of painted joinery.",
        "enum": [
         "steel",
         "aluminium",
-        "primer"
+        "primer",
+        "undercoat"
        ],
        "default": "steel"
       },
@@ -19722,20 +20072,22 @@
       },
       "finish": {
        "type": "string",
-       "description": "Clear coat finish: gloss or satin.",
+       "description": "Finish: gloss or satin under a clear coat; matte is wall emulsion with no coat (EN 13300 matt, under 10 gloss units at 85 degrees).",
        "enum": [
         "gloss",
-        "satin"
+        "satin",
+        "matte"
        ],
        "default": "gloss"
       },
       "substrate": {
        "type": "string",
-       "description": "What chipped edges show: bare steel, bare aluminium or grey primer.",
+       "description": "What chipped edges show: bare steel, bare aluminium, grey primer, or the white undercoat of painted joinery.",
        "enum": [
         "steel",
         "aluminium",
-        "primer"
+        "primer",
+        "undercoat"
        ],
        "default": "steel"
       },
@@ -22519,6 +22871,185 @@
   }
  },
  {
+  "name": "blender_room",
+  "description": "Rooms from floor plans: solid walls meeting at corners, shared partitions, window and door openings, floors and ceilings. Instead: blender_window for the window joinery in an opening; blender_door for a door in an opening; blender_floor_finish for planks or tiles.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Name of the walls object, <name>_walls, which records the rooms and openings for the other interior commands.",
+     "minLength": 1,
+     "maxLength": 255,
+     "default": "House"
+    },
+    "rooms": {
+     "type": "array",
+     "description": "Rooms; plans that share an edge share that wall, as a partition.",
+     "minItems": 1,
+     "maxItems": 32,
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Room name; its floor is <name>_floor, its ceiling <name>_ceiling, its wall finish <name>_wall.",
+        "minLength": 1,
+        "maxLength": 255
+       },
+       "plan": {
+        "type": "array",
+        "description": "Corners [x, y] of the wall centre lines in metres, in order around the room.",
+        "minItems": 3,
+        "maxItems": 256,
+        "items": {
+         "type": "array",
+         "description": "Point [x, y] in metres.",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": -200000,
+          "maximum": 200000
+         }
+        }
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "plan"
+      ]
+     }
+    },
+    "openings": {
+     "type": "array",
+     "description": "Windows, doors and doorways cut through the walls.",
+     "minItems": 0,
+     "maxItems": 128,
+     "default": [],
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Opening name, used by the window and door commands.",
+        "minLength": 1,
+        "maxLength": 255
+       },
+       "kind": {
+        "type": "string",
+        "description": "window: a sill above the floor; door: down to the floor; opening: a doorway with no door.",
+        "enum": [
+         "window",
+         "door",
+         "opening"
+        ],
+        "default": "window"
+       },
+       "at": {
+        "type": "array",
+        "description": "Centre of the opening on the wall centre line, [x, y] in metres; the nearest wall is cut.",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "room": {
+        "type": "string",
+        "description": "Room whose wall is meant, when the point is near walls of several rooms. Default: the nearest wall of any room.",
+        "minLength": 1,
+        "maxLength": 255
+       },
+       "width": {
+        "type": "number",
+        "description": "Width in metres, 0.2 to 12.0. Default: a door 0.885 m (DIN 18101), a window 1.2 m.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
+       "height": {
+        "type": "number",
+        "description": "Height in metres. Default: a door 2.01 m (DIN 18101), a window 1.35 m.",
+        "minimum": 0.2,
+        "maximum": 12
+       },
+       "sill": {
+        "type": "number",
+        "description": "Height of the bottom above the floor in metres. Default: a window 0.9 m (Approved Document K guards below 0.8 m), a door 0.",
+        "minimum": 0,
+        "maximum": 12
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "at"
+      ]
+     }
+    },
+    "height": {
+     "type": "number",
+     "description": "Floor to ceiling height in metres (Bouwbesluit 2012: at least 2.6 m).",
+     "minimum": 1.8,
+     "maximum": 12,
+     "default": 2.6
+    },
+    "wall_thickness": {
+     "type": "number",
+     "description": "Outside wall thickness in metres.",
+     "minimum": 0.05,
+     "maximum": 1.5,
+     "default": 0.3
+    },
+    "partition_thickness": {
+     "type": "number",
+     "description": "Thickness of walls between rooms in metres.",
+     "minimum": 0.05,
+     "maximum": 1.5,
+     "default": 0.1
+    },
+    "slab_thickness": {
+     "type": "number",
+     "description": "Thickness of the floor and ceiling slabs in metres.",
+     "minimum": 0.02,
+     "maximum": 1,
+     "default": 0.2
+    },
+    "age": {
+     "type": "number",
+     "description": "Age of the interior from 0, just finished, through 0.35, lived in, to 1, old and neglected; the finish, joinery and trim commands wear by it.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.35
+    },
+    "origin": {
+     "type": "array",
+     "description": "Offset [x, y] added to every plan point and opening, in metres.",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "rooms"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_run_python",
   "description": "DANGEROUS: runs arbitrary Python code inside Blender, with the same access to files, network and programs as the user running it. Use it only when no other blender_ tool can do the step. DANGEROUS: run arbitrary Python inside Blender; set result to return a JSON value. Off unless --allow-python. Instead: blender_find_tools to find a built-in tool first.",
   "inputSchema": {
@@ -24352,6 +24883,133 @@
   }
  },
  {
+  "name": "blender_stairs",
+  "description": "A straight or quarter-turn stair whose rise and going keep 2R + G, rise, going and pitch in the cited ranges, with handrail and balusters. Instead: blender_room for the rooms the stair joins.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Object name.",
+     "minLength": 1,
+     "maxLength": 255,
+     "default": "Stairs"
+    },
+    "rise": {
+     "type": "number",
+     "description": "Total rise floor to floor in metres.",
+     "minimum": 0.3,
+     "maximum": 8,
+     "default": 2.8
+    },
+    "shape": {
+     "type": "string",
+     "description": "straight, or quarter_turn with a square landing halfway.",
+     "enum": [
+      "straight",
+      "quarter_turn"
+     ],
+     "default": "straight"
+    },
+    "turn": {
+     "type": "string",
+     "description": "quarter_turn: the side the upper flight turns to.",
+     "enum": [
+      "left",
+      "right"
+     ],
+     "default": "left"
+    },
+    "width": {
+     "type": "number",
+     "description": "Clear width of the flight in metres, 0.5 to 6.0.",
+     "exclusiveMinimum": 0,
+     "maximum": 1000000,
+     "default": 0.9
+    },
+    "riser": {
+     "type": "number",
+     "description": "Wanted rise of one step in metres; the nearest that divides the total rise is used (Approved Document K: 150 to 220 mm).",
+     "minimum": 0.02,
+     "maximum": 0.3
+    },
+    "going": {
+     "type": "number",
+     "description": "Going of one step in metres. Default: 630 mm minus twice the rise (DIN 18065).",
+     "minimum": 0.02,
+     "maximum": 0.3
+    },
+    "nosing": {
+     "type": "number",
+     "description": "Nosing projection in metres.",
+     "minimum": 0,
+     "maximum": 0.02,
+     "default": 0.02
+    },
+    "handrail_height": {
+     "type": "number",
+     "description": "Handrail height above the pitch line in metres (Approved Document K: 0.9 to 1.0 m).",
+     "minimum": 0.5,
+     "maximum": 1.5,
+     "default": 0.9
+    },
+    "rail_side": {
+     "type": "string",
+     "description": "Side of the handrail seen going up.",
+     "enum": [
+      "left",
+      "right"
+     ],
+     "default": "right"
+    },
+    "location": {
+     "type": "array",
+     "description": "Foot of the first riser, at the left edge seen going up, in metres.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "heading": {
+     "type": "number",
+     "description": "Direction the stair climbs, degrees from the x axis.",
+     "minimum": -180,
+     "maximum": 180,
+     "default": 0
+    },
+    "age": {
+     "type": "number",
+     "description": "Age from 0, new, to 1, worn: treads worn on the walking line.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.35
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the wear.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_subdivide",
   "description": "Subdivide every edge (or those of the selected faces) into cuts + 1 parts, optionally smoothed. Instead: blender_decimate to reduce faces.",
   "inputSchema": {
@@ -24487,6 +25145,117 @@
    },
    "required": [
     "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_surroundings",
+  "description": "The world outside a room's windows from the engine's tools: weather, distant land, a lawn, a hedge, garden trees and the house across the street. Instead: blender_weather for the sky alone; blender_ground_cover for a lawn alone.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "walls": {
+     "type": "string",
+     "description": "Walls object made by the room command.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "weather": {
+     "type": "string",
+     "description": "Weather preset of the weather command for the sky and clouds.",
+     "minLength": 1,
+     "maxLength": 255,
+     "default": "fair_cumulus"
+    },
+    "sun": {
+     "type": "object",
+     "description": "Where the sun stands, passed to the weather command.",
+     "properties": {
+      "elevation": {
+       "type": "number",
+       "description": "Sun height above the horizon in degrees.",
+       "minimum": -90,
+       "maximum": 90
+      },
+      "azimuth": {
+       "type": "number",
+       "description": "Compass direction of the sun in degrees, clockwise from north (+Y).",
+       "minimum": 0,
+       "maximum": 360
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "elevation",
+      "azimuth"
+     ]
+    },
+    "hedge": {
+     "type": "number",
+     "description": "Distance of the hedge from the facade in metres; 0 leaves it out.",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 6
+    },
+    "trees": {
+     "type": "integer",
+     "description": "Garden trees between the hedge and the street.",
+     "minimum": 0,
+     "maximum": 4,
+     "default": 2
+    },
+    "street": {
+     "type": "number",
+     "description": "Distance to the facade of the house across the street in metres; 0 leaves it out.",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 18
+    },
+    "lawn": {
+     "type": "boolean",
+     "description": "Grow a lawn of ground cover.",
+     "default": true
+    },
+    "budget": {
+     "type": "integer",
+     "description": "Lawn ground cover budget in elements.",
+     "minimum": 1,
+     "maximum": 5000000,
+     "default": 400000
+    },
+    "detail": {
+     "type": "string",
+     "description": "Leaf detail of the hedge and trees.",
+     "enum": [
+      "low",
+      "full"
+     ],
+     "default": "full"
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the plants and the land.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "age": {
+     "type": "number",
+     "description": "Age of the house across the street, 0 to 1.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.5
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "walls"
    ],
    "additionalProperties": false
   }
@@ -26084,6 +26853,97 @@
   }
  },
  {
+  "name": "blender_trim",
+  "description": "Skirting boards along every wall of a room, stopping at doorways and architraves, and a cove cornice at the ceiling; scuffed with age. Instead: blender_wall_finish for the wall surface; blender_door for architraves around doors.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "walls": {
+     "type": "string",
+     "description": "Walls object made by the room command.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "room": {
+     "type": "string",
+     "description": "Room to trim.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "skirting_height": {
+     "type": "number",
+     "description": "Skirting height in metres.",
+     "minimum": 0.02,
+     "maximum": 0.3,
+     "default": 0.12
+    },
+    "cornice": {
+     "type": "number",
+     "description": "Cornice size in metres; 0 leaves the ceiling joint bare.",
+     "minimum": 0,
+     "maximum": 0.3,
+     "default": 0.08
+    },
+    "skirting": {
+     "type": "boolean",
+     "description": "Build the skirting boards.",
+     "default": true
+    },
+    "color": {
+     "type": "array",
+     "description": "Paint colour of the trim, linear RGB.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0.8,
+      0.79,
+      0.76
+     ],
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "furniture": {
+     "type": "array",
+     "description": "Furniture whose legs and backs knock the skirting near them.",
+     "minItems": 0,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "age": {
+     "type": "number",
+     "description": "Age from 0, new, to 1, old and neglected. Default: the room's age.",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the scuffs.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "walls",
+    "room"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_uv_info",
   "description": "Measure a mesh's UVs: coverage of the 0-1 square, overlap, and texel density in pixels per metre. Instead: blender_uv_pack to improve the layout.",
   "inputSchema": {
@@ -26771,6 +27631,166 @@
   }
  },
  {
+  "name": "blender_wall_finish",
+  "description": "Finish a room's walls: plaster, matt paint with roller texture, patterned wallpaper or tiles, with cracks, grime and age. Instead: blender_floor_finish for the floor; blender_trim for skirting and cornices.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "walls": {
+     "type": "string",
+     "description": "Walls object made by the room command.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "room": {
+     "type": "string",
+     "description": "Room whose walls are finished.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "kind": {
+     "type": "string",
+     "description": "plaster, paint, wallpaper or tiles (tiles to tile_height, paint above).",
+     "enum": [
+      "plaster",
+      "paint",
+      "wallpaper",
+      "tiles"
+     ],
+     "default": "paint"
+    },
+    "color": {
+     "type": "array",
+     "description": "Paint, plaster or paper colour, linear RGB.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0.75,
+      0.73,
+      0.68
+     ],
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "ink": {
+     "type": "array",
+     "description": "Wallpaper: colour of the printed figure, linear RGB.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0.45,
+      0.5,
+      0.42
+     ],
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Wallpaper figure.",
+     "enum": [
+      "stripes",
+      "diamonds",
+      "dots"
+     ],
+     "default": "stripes"
+    },
+    "repeat": {
+     "type": "number",
+     "description": "Wallpaper pattern repeat in metres (EN 233: 0.27 to 0.64 m).",
+     "minimum": 0.01,
+     "maximum": 3.5,
+     "default": 0.53
+    },
+    "roll": {
+     "type": "number",
+     "description": "Wallpaper roll width in metres; seams show between drops (EN 233: 0.53 m).",
+     "minimum": 0.01,
+     "maximum": 3.5,
+     "default": 0.53
+    },
+    "tile_size": {
+     "type": "number",
+     "description": "Tiles: square tile size in metres.",
+     "minimum": 0.01,
+     "maximum": 3.5,
+     "default": 0.15
+    },
+    "joint": {
+     "type": "number",
+     "description": "Tiles: joint width in metres (BS 5385-1: at least 2 mm on walls).",
+     "minimum": 0,
+     "maximum": 0.02,
+     "default": 0.002
+    },
+    "tile_height": {
+     "type": "number",
+     "description": "Tiles: height the tiling reaches in metres.",
+     "minimum": 0.01,
+     "maximum": 12,
+     "default": 1.2
+    },
+    "tile_color": {
+     "type": "array",
+     "description": "Tiles: glaze colour, linear RGB.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0.78,
+      0.8,
+      0.8
+     ],
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "furniture": {
+     "type": "array",
+     "description": "Furniture standing against the walls: chair backs and table edges scuff the paint behind them.",
+     "minItems": 0,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "age": {
+     "type": "number",
+     "description": "Age from 0, new, to 1, old and neglected. Default: the room's age.",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the cracks, ghosts and patches.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "walls",
+    "room"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_weather",
   "description": "Whole weather in one call: presets from clear to thunderstorm or a storm value 0-1, sky, clouds, light, rain, wet ground, lightning, haze. Instead: blender_sky for a clear sky only; blender_clouds for your own cloud layers.",
   "inputSchema": {
@@ -26957,6 +27977,120 @@
      "maximum": 1800
     }
    },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_window",
+  "description": "Window joinery in a room opening: frame, sashes that may stand ajar, glazing bars, double glazing, sills and sealant, aged with the room. Instead: blender_room to cut the opening first; blender_daylight to light the room through its windows.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "walls": {
+     "type": "string",
+     "description": "Walls object made by the room command.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "opening": {
+     "type": "string",
+     "description": "Name of the opening in those walls.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "name": {
+     "type": "string",
+     "description": "Object name. Default: the opening's name with _window or _door.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "age": {
+     "type": "number",
+     "description": "Age from 0, new, to 1, old and neglected. Default: the room's age.",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the small irregularities: drips, sealant and dirt.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "sashes": {
+     "type": "integer",
+     "description": "Sashes side by side. Default: 1 under 0.9 m wide, 2 under 1.8 m, else 3.",
+     "minimum": 1,
+     "maximum": 8
+    },
+    "bars": {
+     "type": "array",
+     "description": "Glazing bars per sash: [horizontal, vertical].",
+     "minItems": 2,
+     "maxItems": 2,
+     "default": [
+      0,
+      0
+     ],
+     "items": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12
+     }
+    },
+    "open": {
+     "type": "number",
+     "description": "How far one sash stands open into the room, in degrees.",
+     "minimum": 0,
+     "maximum": 90,
+     "default": 0
+    },
+    "open_sash": {
+     "type": "integer",
+     "description": "Which sash stands open, counted from the left seen from the room.",
+     "minimum": 0,
+     "maximum": 8,
+     "default": 0
+    },
+    "frame_section": {
+     "type": "number",
+     "description": "Frame and sash depth in metres (DIN 68121 IV68: 0.068).",
+     "minimum": 0.02,
+     "maximum": 0.3,
+     "default": 0.068
+    },
+    "pane": {
+     "type": "number",
+     "description": "Glass pane thickness in metres (EN 1279: 4 mm).",
+     "minimum": 0.002,
+     "maximum": 0.012,
+     "default": 0.004
+    },
+    "cavity": {
+     "type": "number",
+     "description": "Gap between the two panes in metres (EN 1279: 16 mm).",
+     "minimum": 0.004,
+     "maximum": 0.03,
+     "default": 0.016
+    },
+    "setback": {
+     "type": "number",
+     "description": "Distance of the frame from the outer wall face in metres.",
+     "minimum": 0,
+     "maximum": 0.3,
+     "default": 0.1
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "walls",
+    "opening"
+   ],
    "additionalProperties": false
   }
  },

@@ -113,6 +113,8 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `camera_shift` | 2 | frames | physical | Lens shift in frame widths; at 2 the frame lies wholly beside the lens axis, far past any shift lens, and Blender's slider ends there. | - | `camera_setup.shift_x`, `camera_setup.shift_y` |
 | `card_blades` | 64 | blades | physical | Past 64 blades across one card a blade is only a few texels wide on a 1024 px card. | - | `material_layer.grass_blade.card_blades`, `material_procedural.grass_blade.card_blades` |
 | `cavity_voxels` | 160 | voxels | memory | The cavity is found on a cube of voxels; 160 a side is 4.1 million cells. | - | `liquid_fill.voxels` |
+| `ceiling_height` | 12 | m | physical | Halls and churches reach 12 m; higher spaces are not built by a room shell. | - | `room.openings[].height`, `room.openings[].sill`, `room.height`, `wall_finish.tile_height` |
+| `ceiling_height_min` | 1.8 | m | physical | Below 1.8 m a person cannot stand: attics and cellars, not rooms. | - | `room.height` |
 | `chain_links` | 2,000 | links | time | Each link adds its plates, rollers and pins to the chain mesh one by one. | - | (internal) |
 | `chain_wheels` | 16 | wheels | protocol | Wheels of one chain drive listed inline; real drives have two to a handful. | - | `roller_chain.wheels` |
 | `channel_area` | 1e+08 | m^2 | physical | Channels begin at source areas of 1e2 to 1e5 m^2 (Montgomery and Dietrich 1988); a head of 100 km^2 would leave no network. | - | `fluvial_terrain.channel_area` |
@@ -137,7 +139,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `concentration` | 100 | - | physical | A hundredfold concentrate of any liquid preset is already opaque within a millimetre. | - | `material_liquid.concentration` |
 | `contact_angle` | 179 | deg | physical | Contact angles lie between complete wetting (0) and none (180); the film thickness needs both ends open. | - | `liquid_fill.spill.contact_angle` |
 | `contact_darkening` | 0.36 | - | physical | The darkest soil of the CC0 forest-ground photo is 0.64 of its median; darkening past 0.36 would go below it. | - | `ground_cover.darken` |
-| `coordinate` | 200000 | m | physical | A view from a mountain reaches past 100 km; 200 km from the origin holds such a view around a camera anywhere near the centre, and float32 still places a point there within 7.8 mm. | - | `add_camera.location[]`, `add_camera.rotation[]`, `add_camera.target[]`, `add_empty.location[]`, `add_empty.rotation[]`, `add_light.location[]` and 195 more |
+| `coordinate` | 200000 | m | physical | A view from a mountain reaches past 100 km; 200 km from the origin holds such a view around a camera anywhere near the centre, and float32 still places a point there within 7.8 mm. | - | `add_camera.location[]`, `add_camera.rotation[]`, `add_camera.target[]`, `add_empty.location[]`, `add_empty.rotation[]`, `add_light.location[]` and 200 more |
 | `corner_segments` | 64 | segments | physical | 64 segments round a corner of up to half a turn to within 0.03 % of its radius; more add no visible roundness. | - | `sweep.fillet_segments` |
 | `cover_budget` | 100,000,000 | instances | memory | The instance budget the ground_cover schema accepts on every machine, so the published schema is the same everywhere; cover_instances is what this machine can hold, checked when the call runs. | - | `ground_cover.budget` |
 | `cover_density` | 100000 | 1/m^2 | physical | Elements per square metre: 100 000 is one every 3 mm, past the densest moss or lawn; the instance budget caps the count as well. | - | `ground_cover.populations[].density` |
@@ -154,12 +156,18 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `cycle_frames` | 2,400 | frames | time | A preset keys every moving bone on every frame of its cycle; 2 400 frames is 100 s at 24 frames a second. | - | `animation_preset.frames` |
 | `data_file_bytes` | 268,435,456 | bytes | memory | One JSON data file is read whole into memory and parsed. | - | (internal) |
 | `date_length` | 10 | characters | protocol | A date written YYYY-MM-DD. | - | `sky.sun.date`, `weather.sun.date` |
+| `daylight_grid` | 1 | m | physical | EN 17037 measures on a grid finer than 1 m; a coarser grid misses the window zone. | - | `daylight.grid` |
+| `daylight_grid_min` | 0.1 | m | time | A 100 mm grid already resolves a sun patch's edge. | - | `daylight.grid` |
+| `daylight_rays` | 4,096 | rays | time | Each ray is one scene cast per grid point; 4096 rays settle the sky component to 1 %. | - | `daylight.rays` |
+| `daylight_rays_min` | 16 | rays | physical | Fewer than 16 hemisphere rays per point miss a window seen at a narrow angle. | - | `daylight.rays` |
 | `density_scale` | 100 | - | physical | Multiplies every population's density; the instance budget caps the count as well. | - | `compose_camera.cover.density_scale`, `ground_cover.density_scale` |
 | `dents` | 2,000 | dents | time | Dents are pressed one at a time, each visiting the vertices within its reach. | - | `displace_noise.count` |
 | `derivation_steps` | 100 | steps | time | Steps of a derivation; growth is capped by lsystem_modules, so 100 serves grammars that grow slowly. | - | `lsystem.iterations` |
 | `dial_marks` | 3,600 | marks | time | Each mark is a cutter solid joined into one boolean; 3600 marks divide a dial into tenths of a degree. | - | `engrave_scale.count`, `engrave_scale.classes[].every` |
 | `display_gamma` | 5 | - | blender | Blender's display gamma runs up to 5. | - | `camera_setup.gamma` |
 | `distance_masks` | 8 | masks | time | Each distance mask measures every candidate point against its objects' surfaces. | - | `ground_cover.populations[].distance` |
+| `door_leaf` | 0.1 | m | physical | Fire and security leaves reach 100 mm. | - | `door.leaf_thickness` |
+| `door_panels` | 6 | panels | physical | Six panels one above the other is the most a leaf carries. | - | `door.panels` |
 | `draco_level` | 10 | - | blender | The glTF exporter's Draco compression levels run from 0 to 10. | - | `export.draco_level` |
 | `drape_sample_spacing` | 0.015 | m | physical | A 300 mm drape specimen needs cells under 15 mm to resolve its six to ten folds. | - | (internal) |
 | `drips` | 64 | drips | time | Each drip is traced down the outside wall on its own. | - | `liquid_fill.drips.count` |
@@ -178,7 +186,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `erodibility` | 0.001 | m^(1-2m)/yr | physical | Stream-power erodibility spans about 1e-7 to 1e-4 over rock types (Stock and Montgomery 1999); 1e-3 leaves room for very weak rock. | - | `fluvial_terrain.erodibility` |
 | `erosion_brush` | 1000 | m | memory | The brush lists every grid cell within its radius for each droplet of a batch, (radius / grid spacing) squared cells. 1000 m was the cap before and stays: the schema cannot see the grid spacing, so a spacing-aware check belongs in erode itself (a known gap). | - | `erode.radius` |
 | `erosion_tiles` | 64 | tiles | memory | Tiles eroded together are held as one float64 grid with copies for the change and the mask; 64 tiles of the largest resolution take about 1 GB per copy. | - | `erode.names` |
-| `exposure_stops` | 32 | stops | blender | Blender's scene exposure runs from -32 to 32 stops. | - | `camera_setup.exposure`, `camera_setup.exposure_compensation` |
+| `exposure_stops` | 32 | stops | blender | Blender's scene exposure runs from -32 to 32 stops. | - | `camera_setup.exposure`, `camera_setup.exposure_compensation`, `daylight.compensation` |
 | `exposure_value` | 30 | EV | physical | EV100 far past any lit surface: sunlit snow is about EV 16, and only the sun's own disc is brighter than EV 30. | - | `camera_setup.physical.reference_ev` |
 | `extinction_scale` | 20 | - | physical | Twenty times a genus's extinction is past the densest storm cores. | - | `clouds.layers[].density` |
 | `eye_height` | 500 | m | physical | A camera above the ground it stands on: from a low view in the grass to a tower, a high bank or a drone; 500 m is the most an aircraft camera usually flies over the ground it shows. | - | `compose_camera.eye_height[]` |
@@ -202,6 +210,10 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `field_responses` | 16 | responses | time | Each response is evaluated at every candidate of its population; sixteen cover every field and effect. | - | `ground_cover.populations[].responses` |
 | `final_resolution` | 4,096 | px | memory | A 4096 px square frame with its float passes and denoiser buffers takes about 1 GB, the pixel guard. | - | `render_final.width`, `render_final.height` |
 | `final_samples` | 65,536 | samples | time | Cycles stops converging visibly long before 65 536 samples a pixel; the time limit ends a render first. | - | `render_final.samples`, `render_final.min_samples` |
+| `finish_element` | 3.5 | m | physical | Wide planks reach 3.5 m long and porcelain slabs 3.2 m; longer elements are not laid. | - | `floor_finish.length`, `floor_finish.size`, `floor_finish.stagger`, `wall_finish.repeat`, `wall_finish.roll`, `wall_finish.tile_size` |
+| `finish_element_min` | 0.01 | m | physical | Mosaic tiles and parquet fillets of 10 mm are the smallest laid elements. | - | `floor_finish.length`, `floor_finish.size`, `wall_finish.repeat`, `wall_finish.roll`, `wall_finish.tile_size`, `wall_finish.tile_height` |
+| `finish_elements` | 60,000 | elements | time | Each element is a small mesh island; 60 000 mosaic tiles take seconds to build. | - | (internal) |
+| `finish_joint` | 0.02 | m | physical | Grout joints of 20 mm are the widest for rustic tiles. | - | `floor_finish.joint`, `wall_finish.joint` |
 | `flank_samples` | 24 | points | physical | 24 points draw an involute flank or a roller seat smoother than any render resolves. | - | `gear.tooth_samples`, `sprocket.seat_samples` |
 | `fluvial_cell` | 1000 | m | physical | Past 1 km a cell holds whole valleys, and its channel stands for a network the grid cannot show. | - | `fluvial_terrain.cell` |
 | `fluvial_lods` | 4 | levels | time | Every level of detail decimates every tile again; four halvings take a tile to a sixteenth of its triangles. | - | `fluvial_terrain.lods` |
@@ -213,10 +225,16 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `forest_species` | 6 | species | protocol | Blendworks grows six tree species: oak, birch, pine, willow, maple and olive. | - | (internal) |
 | `forest_trees` | 200,000 | trees | memory | Near trees are linked instances (about 300 bytes each) and impostor cards four vertices each; 200 000 of them stay under 100 MB. | - | `distant_forest.budget` |
 | `forest_variants` | 12 | trees | time | Each variant is a whole tree that is grown, meshed, leafed and baked into an atlas, several seconds each. | - | `distant_forest.variants`, `distant_forest.sources` |
-| `fraction` | 1 | - | physical | A share, weight, mix or colour channel runs from 0 to 1. | - | `abrade.amount`, `abrade.target_convexity`, `add_light.color[]`, `add_material.base_color[]`, `add_material.metallic`, `add_material.roughness` and 453 more |
+| `fraction` | 1 | - | physical | A share, weight, mix or colour channel runs from 0 to 1. | - | `abrade.amount`, `abrade.target_convexity`, `add_light.color[]`, `add_material.base_color[]`, `add_material.metallic`, `add_material.roughness` and 467 more |
 | `fracture_pieces` | 1,000 | pieces | time | Each piece is cut by exact planes and becomes its own object. | - | `fracture.pieces` |
 | `frame` | 1,048,574 | frames | blender | Blender's frame range ends at 1 048 574 (MAXFRAME). | - | `animation_preset.start`, `clip_edit.frame_start`, `clip_edit.frame_end`, `clip_keys.keys[].frame`, `clip_pose.frame`, `render_final.frame` |
+| `garden_trees` | 4 | trees | time | Four grown trees frame the view from a window; more are a woodland. | - | `surroundings.trees` |
 | `gear_teeth` | 400 | teeth | physical | Teeth of one gear or sprocket; at 400 a tooth spans under one degree of the pitch circle and reads as a knurl. | - | `gear.teeth`, `sprocket.teeth` |
+| `glass_cavity` | 0.03 | m | physical | Past 30 mm convection in the cavity undoes the insulation (EN 673). | - | `window.cavity` |
+| `glass_cavity_min` | 0.004 | m | physical | Slim heritage units keep a 4 mm cavity. | - | `window.cavity` |
+| `glass_pane` | 0.012 | m | physical | Laminated safety panes reach 12 mm; thicker glass is structural. | - | `window.pane` |
+| `glass_pane_min` | 0.002 | m | physical | Picture glass of 2 mm is the thinnest pane in a window. | - | `window.pane` |
+| `glazing_bars` | 12 | bars | physical | Twelve bars a way make panes of 100 mm in a large sash, the smallest panes of Georgian windows. | - | `window.bars[]` |
 | `glow_temperature` | 3000 | degC | physical | Molten metals pour below about 3000 degrees Celsius (iron 1538, platinum 1768). | - | `material_liquid.temperature` |
 | `gpu_wait_seconds` | 600 | s | time | A render waits at most one long call for a free GPU slot before it moves to the CPU. | - | `bake.gpu_wait`, `render_final.gpu_wait`, `render_preview.gpu_wait` |
 | `grammar_constants` | 64 | constants | protocol | Named numbers of one grammar sent inline. | - | `lsystem.constants` |
@@ -227,7 +245,9 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `graph_links` | 300 | links | protocol | Links one material_nodes call may add. | - | `material_nodes.links` |
 | `graph_nodes` | 100 | nodes | protocol | Nodes one material_nodes call may add. | - | `material_nodes.nodes` |
 | `grid_side` | 1,414 | vertices | memory | Vertices per side of a square grid: the square root of mesh_vertices. | - | `heightfield.resolution` |
-| `half_turn` | 180 | deg | physical | Angles between two directions run from 0 to 180 degrees. | - | `add_light.spot_angle`, `add_modifier.bevel.angle`, `bevel.angle`, `bevel.normal_angle`, `camera_setup.aperture_rotation`, `displace_noise.normal_angle` and 48 more |
+| `half_turn` | 180 | deg | physical | Angles between two directions run from 0 to 180 degrees. | - | `add_light.spot_angle`, `add_modifier.bevel.angle`, `bevel.angle`, `bevel.normal_angle`, `camera_setup.aperture_rotation`, `displace_noise.normal_angle` and 51 more |
+| `handle_height` | 1.5 | m | physical | Handles above 1.5 m are out of reach for many adults. | - | `door.handle_height`, `stairs.handrail_height` |
+| `handle_height_min` | 0.5 | m | physical | Handles lower than 0.5 m are out of reach standing. | - | `door.handle_height`, `stairs.handrail_height` |
 | `height_band` | 1e+06 | m | physical | A height mask only selects points; callers write far ends up to 1000 km to mean no bound, past any height the world holds. | - | `ground_cover.populations[].height_range[]`, `scatter.height_range[]` |
 | `helix_turns` | 1000 | turns | physical | Coil springs and screw threads have up to a few hundred turns; the segment count is checked against path_points as well. | - | `sweep.helix.turns` |
 | `hem_width` | 0.2 | m | physical | Hems of household textiles are under 20 cm, even a curtain's weighted hem. | - | `cloth_drape.hem` |
@@ -245,6 +265,8 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `instances` | 20,000 | instances | time | Each copy is its own Blender object; past 20 000 objects the dependency graph update after every later call slows down. | scatter or ground_cover (instances drawn by the renderer) | `instances.count`, `instances.rotations`, `instances.scales`, `instances.points`, `instances.normals`, `instances.circle.count` and 6 more |
 | `iso` | 409600 | - | physical | ISO 409 600 is the top setting of current professional cameras. | - | `camera_setup.physical.iso` |
 | `jitter_scale` | 0.99 | - | physical | A random scale change as a share either way; below 1 so that no organ shrinks to nothing. | - | `instances.phyllotaxis.jitter.scale` |
+| `joinery_profile` | 0.3 | m | physical | Frame members wider than 300 mm are walls, not joinery. | - | `stairs.riser`, `stairs.going`, `trim.skirting_height`, `trim.cornice`, `window.frame_section`, `window.setback` |
+| `joinery_profile_min` | 0.02 | m | physical | A frame or sash member under 20 mm cannot hold glass; steel windows start there. | - | `door.leaf_thickness`, `stairs.riser`, `stairs.going`, `stairs.nosing`, `trim.skirting_height`, `window.frame_section` |
 | `joint_concentration` | 1000 | - | physical | Measured joint sets reach concentrations of about 100 (Priest 1993); 1000 is all but parallel. | - | `fracture.dispersion` |
 | `jpeg_quality` | 100 | - | physical | The JPEG quality scale ends at 100. | - | `export.jpeg_quality`, `image_save.quality`, `render_preview.quality` |
 | `key_value` | 1e+06 | - | physical | A key holds a location in metres, a rotation in degrees, a scale or a shape key value; a million is past the edge of the world (coordinate) and past 2 700 turns. | - | `clip_keys.keys[].value[]` |
@@ -260,6 +282,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `land_slope_tolerance` | 0.05 | - | physical | Largest change of the outward slope (rise over run) across the border of distant land, over one region vertex spacing each side: a 3 degree kink, under what the eye reads as an edge in shaded ground. | - | (internal) |
 | `land_triangle_bytes` | 240 | bytes | memory | Per triangle of land: the mesh in Blender (positions, corners, edges, normals, UVs and three attributes, about 110 bytes) and in Cycles (vertices, triangles, normals and BVH nodes, about 130 bytes). | - | (internal) |
 | `land_triangles` | 3,000,000 | triangles | memory | Three million triangles take about 1.5 million vertices, under the mesh vertex limit, and about 0.7 GB with the renderer's BVH (land_triangle_bytes), well inside an 8 GB machine. | - | `distant_land.budget` |
+| `lawn_elements` | 5,000,000 | elements | time | Five million grass tufts cover a garden densely; the cover itself caps them further by the memory of the machine. | - | `surroundings.budget` |
 | `leaf_aspect` | 1.5 | - | physical | Kidney-shaped leaves such as ginkgo grow up to about 1.5 times wider than long. | - | `ground_cover.populations[].params.aspect`, `ground_element.params.aspect` |
 | `leaf_clusters` | machine | instances | memory | scene_memory divided by 1 024 bytes per instanced leaf cluster of tree_leaves: one point with its transform and tints in the crown mesh, the placement arrays while it is built and the render instance. | - | (internal) |
 | `leaf_shapes` | 6 | shapes | physical | The leaf preset draws a species' outline in at most six variants. | - | `grow_trees.trees[].leaves.shapes`, `tree_leaves.shapes` |
@@ -299,7 +322,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `least_wave_cells` | 16 | cells | physical | With fewer than 16 cells a side a wave mesh cannot show crests and troughs. | - | `liquid_body.cells` |
 | `least_widening` | 1 | - | physical | A widening factor of 1 leaves an element as it is; below 1 it would narrow it. | - | `ground_cover.populations[].max_widen` |
 | `least_width_ratio` | 0.05 | - | physical | A branch thinner than a twentieth of its parent is lost beside it. | - | `lsystem.width_ratio` |
-| `length` | 1e+06 | m | physical | Any distance inside the world (its diagonal is 566 km) and beyond it the longest views and visibilities on Earth (near 500 km), with room; cloud fields drift and fade over such distances. | - | `abrade.radius`, `abrade.edge_length`, `add_camera.orthographic_scale`, `add_empty.size`, `add_light.size`, `add_modifier.displace.texture.size` and 273 more |
+| `length` | 1e+06 | m | physical | Any distance inside the world (its diagonal is 566 km) and beyond it the longest views and visibilities on Earth (near 500 km), with room; cloud fields drift and fade over such distances. | - | `abrade.radius`, `abrade.edge_length`, `add_camera.orthographic_scale`, `add_empty.size`, `add_light.size`, `add_modifier.displace.texture.size` and 278 more |
 | `length_ratio` | 2 | - | physical | A child more than twice as long as its parent no longer reads as a branch of it. | - | `grow_tree.length_ratio[]`, `grow_trees.trees[].grow.length_ratio[]`, `grow_trees.trees[].leaves.clusters.fork_length`, `tree_leaves.clusters.fork_length` |
 | `letter_spacing` | 10 | - | blender | Blender's character spacing runs up to 10. | - | `engrave.spacing` |
 | `light_power` | 1e+06 | W | physical | A million watts of light, past any searchlight or stadium mast, where Blender's power slider ends. | - | `add_light.energy` |
@@ -325,7 +348,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `material_offset_min` | -32,768 | slots | blender | Blender's solidify material offset is a signed 16-bit number and starts at -32 768. | - | `add_modifier.solidify.material_offset` |
 | `material_slots` | 32,767 | slots | blender | Blender's material slot indices end at 32 767. | - | `add_modifier.solidify.material_offset`, `mesh_from_data.material_indices[]` |
 | `meadow_path_points` | 64 | points | time | Each point costs one least-time search over the path grid; 64 make a dense network. | - | `ground_cover.path_points`, `meadow_fields.path_points` |
-| `meadow_path_points_min` | 2 | points | physical | A path joins at least two points. | - | `ground_cover.path_points`, `meadow_fields.path_points` |
+| `meadow_path_points_min` | 2 | points | physical | A path joins at least two points. | - | `floor_finish.paths[]`, `ground_cover.path_points`, `meadow_fields.path_points` |
 | `mesh_from_data_corners` | 800,000 | corners | protocol | Face corners sent inline as JSON: four for each of mesh_from_data_faces. | import (a mesh file in the workspace) | `mesh_from_data.uvs` |
 | `mesh_from_data_faces` | 200,000 | faces | protocol | Faces sent inline as JSON; larger meshes come in through import. | import (a mesh file in the workspace) | `mesh_from_data.faces`, `mesh_from_data.edges`, `mesh_from_data.material_indices`, `mesh_from_data.smooth_faces`, `mesh_from_data.sharp_edges`, `mesh_from_data.creases` |
 | `mesh_from_data_vertices` | 100,000 | vertices | protocol | Vertices sent inline as JSON; larger meshes come in through import. | import (a mesh file in the workspace) | `mesh_from_data.vertices`, `mesh_from_data.vertex_uvs` |
@@ -333,14 +356,18 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `metaball_level` | 4 | - | blender | Each sphere's stiffness is the field level over 0.42, so that a lone sphere keeps its radius; Blender caps stiffness at 10. | - | `blob.threshold` |
 | `mist_cells` | 1,024 | cells | memory | The low-ground map is a float image of at most 1024 by 1024 cells (4 MB) and as many ray casts. | - | `valley_mist.cells` |
 | `mist_cells_min` | 16 | cells | physical | Fewer than 16 cells across cannot hold a valley. | - | `valley_mist.cells` |
-| `name_length` | 255 | bytes | blender | Blender 5.2 keeps datablock names (objects, materials, images, collections, actions) up to 255 bytes and cuts longer ones, which would then no longer match. | - | `abrade.name`, `add_camera.name`, `add_empty.name`, `add_empty.parent`, `add_empty.collection`, `add_light.name` and 294 more |
-| `names` | 1,000 | names | protocol | Names one call may list; bigger sets go by collection. | collection (where the tool takes one) | `bake.names`, `bake.atlas_sizes[].materials`, `bake.source`, `bone_mirror.bones`, `boolean.cutters`, `cloth_drape.colliders` and 38 more |
+| `name_length` | 255 | bytes | blender | Blender 5.2 keeps datablock names (objects, materials, images, collections, actions) up to 255 bytes and cuts longer ones, which would then no longer match. | - | `abrade.name`, `add_camera.name`, `add_empty.name`, `add_empty.parent`, `add_empty.collection`, `add_light.name` and 320 more |
+| `names` | 1,000 | names | protocol | Names one call may list; bigger sets go by collection. | collection (where the tool takes one) | `bake.names`, `bake.atlas_sizes[].materials`, `bake.source`, `bone_mirror.bones`, `boolean.cutters`, `cloth_drape.colliders` and 41 more |
 | `needles` | 64 | needles | physical | More than 64 needles on one card blur into a solid blade at the size a card is seen. | - | `material_layer.leaf.needles`, `material_procedural.leaf.needles` |
 | `node_inputs` | 64 | inputs | protocol | Input values set inline on one node. | - | `material_nodes.nodes[].inputs` |
 | `node_settings` | 16 | settings | protocol | Settings set inline on one node. | - | `material_nodes.nodes[].settings` |
 | `normal_weight` | 100 | - | blender | Blender's weighted normal strength runs from 1 to 100. | - | `add_modifier.weighted_normal.weight` |
 | `normal_weight_threshold` | 10 | - | blender | Blender's weighted normal threshold runs from 0 to 10. | - | `add_modifier.weighted_normal.threshold` |
 | `octaves` | 12 | octaves | time | Each octave evaluates the noise once more at every point; at lacunarity 2 the twelfth octave is 2048 times finer than the first, finer than the vertex spacing of any mesh it displaces. | - | `ground_cover.populations[].noise.octaves`, `ground_cover.populations[].noise.warp_octaves`, `grow_trees.trees[].mesh.bark_noise.octaves`, `grow_trees.trees[].mesh.bark_noise.warp_octaves`, `heightfield.octaves`, `heightfield.warp_octaves` and 6 more |
+| `opening_height_min` | 0.2 | m | physical | A 200 mm high window is a slot; lower is a vent. | - | `room.openings[].height` |
+| `opening_width` | 12 | m | physical | A glazed wall 12 m wide is the widest opening one lintel spans. | - | (internal) |
+| `opening_width_min` | 0.2 | m | physical | A slit window 200 mm wide is the narrowest opening built. | - | (internal) |
+| `openings` | 128 | openings | time | Each opening is one cutter in the wall boolean; 128 cover every window and door of a large floor. | - | `room.openings` |
 | `organ_index` | 1,000,000 | - | physical | Index of the first organ of a phyllotaxis; a sunflower head holds a few thousand florets, so a million covers any part of any spiral. | - | `instances.phyllotaxis.start` |
 | `organ_symbols` | 8 | symbols | protocol | Organ symbols of one plant, each placed as its own group of copies. | - | `lsystem.organs` |
 | `outline_holes` | 64 | holes | protocol | Hole outlines of one flat plate sent inline as JSON. | - | `extrude_outline.holes` |
@@ -355,6 +382,8 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `pipe_exponent` | 3 | - | physical | Measured trees follow the pipe model with exponents from about 1.8 to 3; 3 is Murray's law for vessels. | - | `grow_tree.exponent`, `grow_trees.trees[].grow.exponent` |
 | `pixel_guard_bytes` | 1,073,741,824 | bytes | memory | Pixels one call may hold in memory at once. | - | (internal) |
 | `plan_calls` | 10,000 | calls | time | validate checks each call's schema and names in about a millisecond; 10 000 calls answer within seconds, and a larger plan is checked in parts. | validate the plan in parts | `validate.calls` |
+| `plan_points` | 256 | points | time | Each corner adds a wall segment; 256 corners describe any room, curved bays included. | - | `room.rooms[].plan` |
+| `plan_points_min` | 3 | points | physical | A floor plan polygon needs at least three corners. | - | `room.rooms[].plan` |
 | `plan_problems` | 500 | problems | protocol | Problems one validate answer lists, about 1 MB at most, well inside the MCP line link; the rest are counted. | validate the plan in parts | (internal) |
 | `planet_radius` | 1e+08 | m | physical | Far beyond any rocky planet (Earth 6371 km); a larger radius is a flat world. | - | `distant_land.earth_radius` |
 | `planet_radius_min` | 100000 | m | physical | A world smaller than 100 km across bends its horizon within a few kilometres; smaller worlds are not landscapes. | - | `distant_land.earth_radius` |
@@ -369,7 +398,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `profile_segments` | 256 | segments | memory | Segments of a preset cross-section: a rounded rectangle with 256 per corner already has about 1000 points, twice profile_points, which a sweep along a full path would build before the vertex check. | - | `loft.sections[].segments`, `sweep.segments` |
 | `prop_dimension` | 100 | - | physical | Prop dimensions are metres, degrees, litres or kilograms; none of the families reaches 100 of its unit. | - | `prop_family.dimensions.back_height`, `prop_family.dimensions.back_rake`, `prop_family.dimensions.back_thickness`, `prop_family.dimensions.bail_diameter`, `prop_family.dimensions.blade_length`, `prop_family.dimensions.board_thickness` and 38 more |
 | `python_source` | 200,000 | characters | protocol | Source of one run_python call. | - | `run_python.code` |
-| `quarter_turn` | 90 | deg | physical | Slopes, elevations and tilts from a plane run up to 90 degrees. | - | `animation_preset.arm_swing`, `animation_preset.heel_angle`, `assign_material.facing_angle`, `bevel.facing_angle`, `displace_noise.facing_angle`, `distant_forest.max_slope` and 43 more |
+| `quarter_turn` | 90 | deg | physical | Slopes, elevations and tilts from a plane run up to 90 degrees. | - | `animation_preset.arm_swing`, `animation_preset.heel_angle`, `assign_material.facing_angle`, `bevel.facing_angle`, `displace_noise.facing_angle`, `distant_forest.max_slope` and 45 more |
 | `query_page` | 1,000 | items | protocol | Items one reply page lists; use offset for more. | - | `grow_tree.limit`, `grow_trees.trees[].grow.limit`, `lsystem.limit`, `mesh_query.limit`, `tree_skeleton.limit` |
 | `rain_rate` | 100 | mm/h | physical | Cloudbursts reach about 100 mm/h; the streak count saturates well before. | - | `weather.rain` |
 | `ramp_stops` | 32 | stops | blender | Blender's colour ramp holds at most 32 stops (MAXCOLORBAND). | - | `material_nodes.nodes[].stops` |
@@ -388,8 +417,10 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `rings_between_nodes` | 32 | rings | physical | Rings sit about one edge apart; 32 between two skeleton nodes follow any bend, and the vertex check caps the mesh. | - | `grow_trees.trees[].mesh.rings_per_segment`, `tree_mesh.rings_per_segment` |
 | `rod_projection` | 0.3 | m | physical | Brackets project 8 to 15 cm; 30 cm clears a deep sill or a radiator, more needs a ceiling track. | - | `cloth_item.curtain.projection` |
 | `rod_projection_min` | 0.05 | m | physical | A curtain rod bracket stands at least 5 cm off the wall, or the rings rub on it. | - | `cloth_item.curtain.projection` |
+| `rooms` | 32 | rooms | time | Every room adds a ring of walls to one boolean union; 32 rooms make a large house floor. | - | `daylight.rooms`, `room.rooms` |
 | `rug_curl` | 0.2 | m | physical | A rug corner remembered 20 cm up has been rolled hard; more is a rolled rug, not a curl. | - | `cloth_item.rug.curl` |
 | `safe_camera_distance` | 16384 | m | blender | Renders flatten meshes into float32 world space; within 16 384 m of the origin that keeps every point within 0.5 mm. A render whose camera stands farther out moves the world so the camera sits near the origin (floating_origin.py). | - | (internal) |
+| `sashes` | 8 | sashes | physical | Eight sashes side by side make a long window band. | - | `window.sashes`, `window.open_sash` |
 | `scale_factor` | 10000 | - | physical | A scale factor of an object, a copy, a profile or a texture: ten thousandfold turns a millimetre part into a 10 m one, or a 1 m tile into a 10 km one; anything larger is built at its own size. | - | `add_empty.scale[]`, `add_modifier.simple_deform.factor`, `array.relative_offset[]`, `ground_cover.populations[].scale_range[]`, `grow_trees.trees[].leaves.size_by_order`, `grow_trees.trees[].leaves.shape_length[]` and 66 more |
 | `scene_info_page` | 1,000 | objects | protocol | Objects one scene_info page lists. | - | `scene_info.limit` |
 | `scene_memory` | machine | bytes | memory | Half of the memory this process may use (its container's limit, else the physical memory), measured when the bridge starts; the other half stays for Blender, its undo copy and the renderer. | - | (internal) |
@@ -398,7 +429,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `search_distance` | 2000 | m | time | compose_camera tests stands on a grid of about 3 000 points over the ring it searches; past 2 km from the subject each step of that grid is wider than a stand's surroundings stay alike. | a point or subject nearer the stand, or several compositions | `compose_camera.distance[]` |
 | `search_seconds` | 300 | s | time | A packing or fitting search stops after this many seconds, well inside the longest call the MCP server waits for. | - | `uv_pack.time_limit` |
 | `sediment_capacity` | 1000 | - | physical | The capacity factor Kc of droplet erosion is about 1 to 30 in practice; 1000 already strips a slope in one pass. | - | `erode.capacity` |
-| `seed` | 2,147,483,647 | - | blender | Blender's random seeds are signed 32-bit integers. | - | `abrade.seed`, `chip.seed`, `cloth_drape.seed`, `cloth_item.seed`, `clouds.layers[].seed`, `compose_camera.cover.seed` and 83 more |
+| `seed` | 2,147,483,647 | - | blender | Blender's random seeds are signed 32-bit integers. | - | `abrade.seed`, `chip.seed`, `cloth_drape.seed`, `cloth_item.seed`, `clouds.layers[].seed`, `compose_camera.cover.seed` and 91 more |
 | `sensor_size` | 200 | mm | physical | Film and sensors up to large format: 8x10 inch sheet film exposes about 200 by 250 mm. | - | `camera_setup.sensor_width`, `camera_setup.sensor_height` |
 | `shortest_droplet_step` | 0.001 | m | physical | At 1 mm a step a droplet travels at most 10 m in its longest life (droplet_lifetime), and each step erodes only a step-sized patch; shorter steps carve nothing. | - | `erode.step` |
 | `shortest_leaf` | 0.002 | m | physical | The smallest leaves and twigs of forest-floor litter, such as conifer scale leaves, are about 2 mm long. | - | `ground_cover.populations[].params.length[]`, `ground_element.params.length[]` |
@@ -415,6 +446,8 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `simple_check_points` | 6,000 | points | time | The self-crossing check compares every edge with every other; past 6 000 points (36 million pairs) it is skipped. | - | (internal) |
 | `size_exponent` | 4 | - | physical | An exponent of a size ratio: at 4 a branch half as thick already bends or shrinks 16 times as much; more makes every thin twig limp. | - | `grow_tree.ratio_power`, `grow_tree.gravitropism.thinness`, `grow_tree.phototropism.thinness`, `grow_tree.gnarl.radius_power`, `grow_tree.wind.profile`, `grow_tree.wind.thinness` and 6 more |
 | `sky_altitude` | 60000 | m | physical | Balloons and high aircraft fly below about 40 km; at 60 km the sky above is black. | - | `sky.altitude` |
+| `slab_thickness` | 1 | m | physical | Floor slabs stay under one metre. | - | `room.slab_thickness` |
+| `slab_thickness_min` | 0.02 | m | physical | A floor or ceiling thinner than 20 mm lets light through its edges. | - | `room.slab_thickness` |
 | `smallest_arc` | 1 | deg | physical | An arc or a spherical cap under one degree bends from a straight row or a flat disc by less than 0.5 % of its width. | waypoints (a straight row) or phyllotaxis disc mode | `instances.circle.sweep`, `instances.phyllotaxis.polar_extent` |
 | `smallest_aspect_ratio` | 0.05 | - | physical | The inverse of aspect_ratio: an ellipse more than 20 times wider than high reads as a slit. | - | `ground_cover.populations[].params.aspect`, `ground_element.params.aspect`, `shell.aspect` |
 | `smallest_blade_width` | 0.0002 | m | physical | The finest grass blades, such as fine fescues, are about 0.2 mm wide at the root. | - | `ground_cover.populations[].params.width`, `ground_element.params.width` |
@@ -448,6 +481,10 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `spill_area` | 1000 | m^2 | physical | A spill from a cup covers a fraction of a square metre; 1000 square metres is a burst tank. | - | `liquid_fill.spill.area` |
 | `spin_turns` | 100 | turns | physical | Turns in one clip; at 100 turns in a 2 s clip a part spins 50 times a second, past what frames can show. | - | `animation_preset.turns` |
 | `spray_forks` | 8 | twigs | physical | A leaf spray branches into at most about eight side twigs before it reads as a branch. | - | `grow_trees.trees[].leaves.clusters.forks[]`, `tree_leaves.clusters.forks[]` |
+| `stair_rise_total` | 8 | m | physical | A flight pair rising more than 8 m crosses two storeys; build one stair per storey. | - | `stairs.rise` |
+| `stair_rise_total_min` | 0.3 | m | physical | Under 300 mm two steps or a ramp do; a stair needs more. | - | `stairs.rise` |
+| `stair_width` | 6 | m | physical | Monumental stairs reach 6 m; wider flights are terraces. | - | (internal) |
+| `stair_width_min` | 0.5 | m | physical | A stair under 500 mm wide is a ladder. | - | (internal) |
 | `stem_children` | 200 | branches | physical | A stem carries at most a couple of hundred side branches; max_nodes caps the whole tree. | - | `grow_tree.branches[]`, `grow_trees.trees[].grow.branches[]` |
 | `stem_levels` | 4 | levels | physical | Weber and Penn build a tree from at most four stem levels, trunk to twigs; leaves come after. | - | `grow_tree.levels`, `grow_trees.trees[].grow.levels` |
 | `stem_segments` | 200 | nodes | physical | 200 nodes bend one stem more smoothly than any render shows; max_nodes caps the whole tree. | - | `grow_tree.segments[]`, `grow_trees.trees[].grow.segments[]` |
@@ -482,7 +519,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `triangle_budget` | 2,000,000 | triangles | memory | 2 million triangles hold about 1 million vertices, half the mesh_vertices limit, leaving room for the junction work. | - | `grow_trees.trees[].mesh.lod`, `tree_mesh.lod` |
 | `tropism_bend` | 100 | - | physical | The turtle turns by e /H x T/ radians after each step; at 100 it already turns fully towards T in one step, so a larger e or T changes nothing. | - | `lsystem.tropism.vector[]`, `lsystem.tropism.strength` |
 | `tropism_weight` | 4 | - | physical | A tropism vector of length 4 already outweighs the unit growth direction fourfold; longer ones point every step straight along it. | - | `grow_tree.tropism[]`, `grow_tree.phototropism.direction[]`, `grow_tree.roots.tropism[]`, `grow_trees.trees[].grow.tropism[]`, `grow_trees.trees[].grow.phototropism.direction[]`, `grow_trees.trees[].grow.roots.tropism[]` |
-| `turn` | 360 | deg | physical | One full turn; more repeats the same orientation. | - | `armature_create.bones[].roll`, `bone_add.bones[].roll`, `bone_constraint.min[]`, `bone_constraint.max[]`, `bone_edit.bones[].roll`, `cloth_item.rug.rotation` and 29 more |
+| `turn` | 360 | deg | physical | One full turn; more repeats the same orientation. | - | `armature_create.bones[].roll`, `bone_add.bones[].roll`, `bone_constraint.min[]`, `bone_constraint.max[]`, `bone_edit.bones[].roll`, `cloth_item.rug.rotation` and 30 more |
 | `turn_segments` | 512 | segments | physical | Steps around a turned part; at 512 steps a chord leaves the true circle by less than 0.002 % of the radius, so more steps add no visible roundness. | - | `add_primitive.segments`, `add_primitive.rings`, `grow_trees.trees[].mesh.ring_segments.min`, `grow_trees.trees[].mesh.ring_segments.max`, `lathe.segments`, `shell.steps` and 2 more |
 | `twilight_depth` | 20 | deg | physical | Twilight ends when the sun is 18 degrees below the horizon; 20 covers all of it. | - | `sky.sun.elevation`, `valley_mist.conditions.sun_elevation`, `weather.sun.elevation` |
 | `understorey_variants` | 32 | plants | time | Ferns and herbs are built in code in well under a second each; 32 per kind is more than the eye separates. | - | `woodland.understorey_variants` |
@@ -497,8 +534,12 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `view_margin` | 2 | - | physical | A margin of twice the frame on every side covers what a panning camera swings past. | - | `ground_cover.view_margin` |
 | `volume_bounces` | 128 | bounces | time | Each bounce traces one more scattering event per path; past 128 clouds grow no brighter and renders only take longer. | - | `clouds.bounces` |
 | `wall_gap` | 0.01 | m | physical | The gap between a liquid and its glass only separates the two surfaces for refraction; wider than 1 cm it shows as an air layer. | - | `liquid_fill.gap` |
+| `wall_thickness` | 1.5 | m | physical | Castle and church walls reach 1.5 m; nothing thicker encloses a room. | - | `room.wall_thickness`, `room.partition_thickness` |
+| `wall_thickness_min` | 0.05 | m | physical | A 50 mm board partition is the thinnest wall that stands on its own. | - | `room.wall_thickness`, `room.partition_thickness` |
 | `wave_cells` | 512 | cells | time | The wave field is summed from the spectrum at every vertex; 512 cells a side is 263 000 vertices. | - | `liquid_body.cells` |
 | `wave_distortion` | 20 | - | physical | Past a distortion of 20 a wave texture's rings or bands tear into plain noise. | - | `material_layer.wood.ring_distortion`, `material_procedural.wood.ring_distortion` |
+| `wear_path_points` | 64 | points | physical | A walking line bends at most 64 times in a room. | - | `floor_finish.paths[]` |
+| `wear_paths` | 16 | paths | physical | Sixteen walking lines cover every route through a room. | - | `floor_finish.paths` |
 | `whorl_branches` | 12 | branches | physical | Conifers set at most about a dozen branches in one whorl. | - | `grow_tree.whorl[]`, `grow_trees.trees[].grow.whorl[]` |
 | `whorl_expansion` | 100 | - | physical | Raup's W: coiled snails, ammonites and the nautilus lie between 1.1 and 10; 100 reaches the flaring forms of limpets and ears. | - | `shell.W` |
 | `whorl_translation` | 20 | - | physical | Raup's T: tall spires reach about 10; 20 leaves room for needle-like towers. | - | `shell.T` |

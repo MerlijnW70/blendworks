@@ -54,6 +54,12 @@
       "match": ["^py:(terrain.*|fluvial_.*|heightfield|heightgrid|erode|erosion_.*|noise.*|land_.*|distant_land|ground_level|liquid_.*|material_liquid|shore_stones|stone_.*|sediment|rock_.*|bank_form|ground_form|ground_relief|abrade|abrasion|chip|fracture|fracturing|fragments|blob|polyhedron)$"]
     },
     {
+      "id": "interior",
+      "title": "Interior architecture",
+      "blurb": "rooms, openings, windows and doors, floor, wall and trim finishes, stairs, interior age and wear, daylight through windows, the surroundings outside them, building standards.",
+      "match": ["^py:(room|room_.*|joinery|joinery_.*|floor_.*|wall_.*|trim|trim_.*|stairs|stair_.*|daylight|surroundings|interior_.*|building_standards)$"]
+    },
+    {
       "id": "materials",
       "title": "Materials and texturing",
       "blurb": "materials, procedural and product presets, measured optics, PBR, node graphs, masks, wear, baking, UVs, texel density.",
