@@ -17,17 +17,22 @@ import numpy
 from .portable_math import acos
 
 HISTORIES = {
-    "talus": {"roundness": (0.1, 0.42), "sphericity": (0.55, 0.88), "flatness": (0.35, 0.85),
-              "intermediate": (0.55, 0.95), "short": (0.6, 0.9), "chips": 4, "chip_depth": 0.06, "fresh_faces": 0.5, "fresh": True},
-    "shore": {"roundness": (0.3, 0.62), "sphericity": (0.5, 0.88), "flatness": (0.3, 0.8),
-              "intermediate": (0.55, 0.95), "short": (0.55, 0.85), "chips": 6, "chip_depth": 0.1, "fresh_faces": 0.0, "fresh": True},
-    "river": {"roundness": (0.45, 0.85), "sphericity": (0.5, 0.88), "flatness": (0.28, 0.75),
-              "intermediate": (0.55, 0.95), "short": (0.45, 0.8), "chips": 3, "chip_depth": 0.14, "fresh_faces": 0.0, "fresh": False},
+    "talus": {"roundness": (0.1, 0.42), "sphericity": (0.55, 0.88), "flatness": (0.35, 0.85), "edge_sharpness": (0.55, 1.0),
+              "intermediate": (0.55, 0.95), "short": (0.6, 0.9), "breaks": 2, "chips": 4, "chip_depth": 0.06, "fresh_faces": 1.0,
+              "weathering": 0.1, "abrade": False, "fresh": True},
+    "shore": {"roundness": (0.3, 0.62), "sphericity": (0.5, 0.88), "flatness": (0.3, 0.8), "edge_sharpness": (0.25, 0.95),
+              "intermediate": (0.55, 0.95), "short": (0.55, 0.85), "breaks": 1, "chips": 6, "chip_depth": 0.1, "fresh_faces": 0.0,
+              "weathering": 0.25, "abrade": True, "fresh": True},
+    "river": {"roundness": (0.45, 0.85), "sphericity": (0.5, 0.88), "flatness": (0.28, 0.75), "edge_sharpness": (0.08, 0.8),
+              "intermediate": (0.55, 0.95), "short": (0.45, 0.8), "breaks": 1, "chips": 3, "chip_depth": 0.14, "fresh_faces": 0.0,
+              "weathering": 0.3, "abrade": True, "fresh": False},
 }
 ORDER = ("talus", "shore", "river")
 OUTLINE_POINTS = 360
 SMOOTHING = 2
 INSCRIBED_GRID = 64
+DIRECTION_BINS = 200
+DENSE_SHARE = 0.05
 
 
 def history_of(transport):
@@ -58,6 +63,13 @@ def principal_axes(points, triangles):
     spans = numpy.ptp((points - middle) @ vectors, axis=0)
     order = numpy.argsort(spans)[::-1]
     return vectors[:, order], spans[order], middle
+
+
+def outline_inscribed(points, triangles):
+    """Radius of the largest circle inside the outline of a stone lying on its short axis: the radius Wadell's roundness
+    divides by."""
+    axes, _, middle = principal_axes(points, triangles)
+    return inscribed_radius(hull(((points - middle) @ axes)[:, :2]))
 
 
 def sphericity(spans):
@@ -144,13 +156,37 @@ def roundness(points):
     return min(1.0, float(numpy.mean(radii)) / radius_inside)
 
 
+def direction_bins():
+    """DIRECTION_BINS unit directions spread evenly over the sphere (a Fibonacci lattice, each bin of equal solid angle)."""
+    index = numpy.arange(DIRECTION_BINS) + 0.5
+    height = 1.0 - 2.0 * index / DIRECTION_BINS
+    ring = numpy.sqrt(1.0 - height * height)
+    turn = numpy.pi * (3.0 - numpy.sqrt(5.0)) * index
+    return numpy.column_stack([ring * numpy.cos(turn), ring * numpy.sin(turn), height])
+
+
+def edge_sharpness(points, triangles):
+    """How much of the surface lies on planar faces between sharp edges: the share of the area whose normals fall in the
+    densest DENSE_SHARE of DIRECTION_BINS equal directions. A planar face puts all its area on one direction and a rounded
+    edge or corner spreads it over many, so a block with sharp edges reads near 1, one rounded to radius r by size L about
+    1 - 2 pi r / L, and a surface curved evenly everywhere, as a sphere, reads DENSE_SHARE."""
+    corners = points[triangles]
+    doubled = numpy.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    area = 0.5 * numpy.linalg.norm(doubled, axis=1)
+    normals = doubled / numpy.maximum(2.0 * area, 1e-300)[:, None]
+    bins = numpy.argmax(normals @ direction_bins().T, axis=1)
+    held = numpy.sort(numpy.bincount(bins, weights=area, minlength=DIRECTION_BINS))[::-1]
+    return float(held[: int(round(DENSE_SHARE * DIRECTION_BINS))].sum() / max(held.sum(), 1e-300))
+
+
 def shape_report(points, triangles):
-    """Roundness, sphericity and flatness of a stone in its own axes."""
+    """Roundness, sphericity, flatness and edge sharpness of a stone in its own axes."""
     axes, spans, middle = principal_axes(points, triangles)
     aligned = (points - middle) @ axes
-    return {"roundness": roundness(aligned), "sphericity": sphericity(spans), "flatness": flatness(spans), "axes": spans.tolist()}
+    return {"roundness": roundness(aligned), "sphericity": sphericity(spans), "flatness": flatness(spans),
+            "edge_sharpness": edge_sharpness(points, triangles), "axes": spans.tolist()}
 
 
 def in_ranges(report, history):
     ranges = HISTORIES[history]
-    return all(ranges[key][0] <= report[key] <= ranges[key][1] for key in ("roundness", "sphericity", "flatness"))
+    return all(ranges[key][0] <= report[key] <= ranges[key][1] for key in ("roundness", "sphericity", "flatness", "edge_sharpness"))

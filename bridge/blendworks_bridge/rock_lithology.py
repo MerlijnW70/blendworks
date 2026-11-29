@@ -9,6 +9,8 @@ Colours are linear albedo, roughness the Principled roughness of dry rock, lengt
   limestone pale (0.3 to 0.55).
 - Wentworth (1922) grain sizes of sediments; Campbell (1967) bed and lamina thicknesses of sandstone;
 - Ford and Williams (2007) solution pits on limestone;
+- break_hollow is the depth of a break face's hollow over its radius: conchoidal on fine-grained, brittle rock (basalt,
+  limestone), shallow scallops where a break in coarse granite or sandstone jumps between grain boundaries;
 - Lekner and Dorf (1988) why wet surfaces are darker.
 Dry rock is rough: its roughness is set high (0.8 to 0.96) and the wet and dry test holds the specular light of dry rock
 to a quarter of wet rock's.
@@ -37,9 +39,10 @@ GRANITE = {
     "roughness": (0.8, 0.9),
     "rind": (0.3, 0.27, 0.22),
     "relief_share": {"grain": 0.6, "pits": 0.05, "cracks": 0.5, "fracture": 1.0, "surface": 1.25},
-    "pits": {"size": 0.004, "cover": 0.01},
+    "pits": {"size": 0.002, "spread": 0.4, "cover": 0.01, "cluster": 0.0, "elongation": 1.0},
     "crack_spacing": 0.16,
     "conchoidal": 0.0,
+    "break_hollow": 0.03,
 }
 
 SANDSTONE = {
@@ -47,13 +50,17 @@ SANDSTONE = {
     "band_color": (0.22, 0.13, 0.07),
     "grain": 0.0004,
     "bed": 0.06,
-    "lamina": 0.006,
-    "roughness": (0.8, 0.88),
+    "lamina": 0.004,
+    "roughness": (0.86, 0.95),
     "rind": (0.26, 0.2, 0.14),
-    "relief_share": {"grain": 0.3, "pits": 0.05, "cracks": 0.45, "fracture": 0.9, "bedding": 0.4, "surface": 1.0},
-    "pits": {"size": 0.003, "cover": 0.01},
+    "relief_share": {"grain": 0.3, "pits": 1.0, "cracks": 0.45, "fracture": 0.9, "bedding": 0.2, "surface": 1.0},
+    "mottle": 0.3,
+    "pits": {"size": 0.0012, "spread": 0.5, "cover": 0.02, "cluster": 0.05, "elongation": 1.0},
+    "specks": {"size": 0.0008, "share": 0.12, "color": (0.07, 0.06, 0.05)},
+    "stain": {"color": (0.16, 0.08, 0.035), "patch": 0.05, "cover": 0.25},
     "crack_spacing": 0.25,
     "conchoidal": 0.0,
+    "break_hollow": 0.02,
 }
 
 LIMESTONE = {
@@ -62,21 +69,28 @@ LIMESTONE = {
     "roughness": (0.85, 0.93),
     "rind": (0.36, 0.35, 0.33),
     "relief_share": {"grain": 0.15, "pits": 2.5, "cracks": 0.5, "fracture": 0.8, "surface": 0.9},
-    "pits": {"size": 0.008, "cover": 0.12},
+    "pits": {"size": 0.004, "spread": 0.5, "cover": 0.12, "cluster": 0.1, "elongation": 1.0},
+    "specks": {"size": 0.001, "share": 0.04, "color": (0.5, 0.49, 0.46)},
+    "stain": {"color": (0.26, 0.22, 0.17), "patch": 0.08, "cover": 0.25},
     "crack_spacing": 0.2,
     "conchoidal": 0.03,
+    "break_hollow": 0.04,
 }
 
 BASALT = {
     "color": (0.05, 0.047, 0.044),
     "speck_color": (0.085, 0.08, 0.074),
     "grain": 0.0006,
-    "roughness": (0.88, 0.96),
+    "roughness": (0.9, 0.97),
     "rind": (0.075, 0.062, 0.05),
-    "relief_share": {"grain": 0.25, "pits": 2.0, "cracks": 0.45, "fracture": 0.9, "surface": 1.1},
-    "pits": {"size": 0.004, "cover": 0.09},
+    "relief_share": {"grain": 0.25, "pits": 1.0, "cracks": 0.45, "fracture": 0.9, "surface": 1.1},
+    "pits": {"size": 0.002, "spread": 0.6, "cover": 0.08, "cluster": 0.08, "elongation": 2.0},
+    "mottle": 0.4,
+    "specks": {"size": 0.0015, "share": 0.05, "color": (0.12, 0.12, 0.11)},
+    "stain": {"color": (0.11, 0.075, 0.045), "patch": 0.06, "cover": 0.3},
     "crack_spacing": 0.14,
     "conchoidal": 0.04,
+    "break_hollow": 0.05,
 }
 
 TABLE = {"granite": GRANITE, "sandstone": SANDSTONE, "limestone": LIMESTONE, "basalt": BASALT}

@@ -9,8 +9,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "bridge"))
+sys.path.insert(0, HERE)
 
 from blendworks_bridge import Handler
+
+import scene_kit
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = os.path.abspath(ARGS[0] if ARGS else os.path.join(os.getcwd(), "rock-realism"))
@@ -39,31 +42,15 @@ def stage(ground, sun):
     cmd("sky", sun=sun)
 
 
-def stone(name, size, at, material, seed, chips, depth, passes, yaw=0.0, base=None, cell=True):
-    """A stone the way shore_stones makes one: the second largest Voronoi cell of a block (most of its faces are breaks, not
-    the block's), stretched to its size, chipped with fresh faces, worn in passes of one per cent of its volume, with a little
-    relief at its own scale; it stands at base metres or is sunk by 0.15 of its height, and is turned. Without cell it stays
-    a block bounded by joints and bedding planes, as bedrock breaks."""
-    cmd("add_primitive", type="cube", name=name, size=1.0)
-    if cell:
-        cells = cmd("fracture", name=name, pieces=8, mode="voronoi", seed=seed, min_size=0.05)
-        ranked = sorted(zip(cells["volumes"], cells["pieces"]), reverse=True)
-        cmd("delete", names=[piece for _, piece in ranked if piece != ranked[1][1]])
-        cmd("rename", name=ranked[1][1], new_name=name)
-    cmd("set_origin", name=name, to="geometry_centre")
-    cell = cmd("scene_info", names=name)["objects"][0]["bounds"]["size"]
-    cmd("transform", name=name, location=[0.0, 0.0, 0.0], scale=[want / have for want, have in zip(size, cell)])
-    cmd("apply_transform", name=name, location=True, scale=True)
-    cmd("assign_material", name=name, material=material)
-    longest = max(size)
-    cmd("chip", name=name, count=chips, depth=depth * longest, seed=seed + 1)
-    cmd("abrade", name=name, amount=0.0, edge_length=longest / 14.0)
-    for index in range(passes):
-        cmd("abrade", name=name, amount=0.1, seed=seed + 10 + index, edge_length=longest / 14.0)
-    cmd("noise_displace", name=name, amplitude=0.008 * longest, scale=0.25 * longest, octaves=5, hurst=0.5, seed=seed + 2)
-    cmd("shade_smooth", name=name, angle=35.0)
-    cmd("set_origin", name=name, to="bottom_centre")
-    cmd("transform", name=name, location=[at[0], at[1], -0.15 * size[2] if base is None else base], rotation=[0.0, 0.0, yaw])
+BOULDER = {"material": "granite", "edge": 24.0, "breaks": 3, "break_depth": 0.4, "chips": 5, "chip_depth": 0.08, "weathering": 0.1, "noise": 0.008, "noise_scale": 0.3}
+BED = {"material": "sandstone", "edge": 24.0, "breaks": 2, "break_depth": 0.3, "chips": 8, "chip_depth": 0.1, "weathering": 0.03, "noise": 0.004, "noise_scale": 0.25}
+COBBLE = {"edge": 14.0, "breaks": 1, "break_depth": 0.4, "chips": 3, "chip_depth": 0.12, "weathering": 0.12, "passes": 10, "noise": 0.006, "noise_scale": 0.25}
+
+
+def stone(name, size, at, seed, wear, yaw=0.0, base=None, joints=True):
+    """A stone the way the showcase scenes make one (scene_kit.stone): a joint block, broken, chipped and weathered; it
+    stands at base metres or is sunk by 0.15 of its height. Without joints it stays a slab between bedding planes."""
+    scene_kit.stone(cmd, name, size, at, 0.0 if base is None else base, seed, yaw, wear, sink=0.15 if base is None else 0.0, joints=joints)
 
 
 def render(name, camera, location, target, lens):
@@ -79,19 +66,16 @@ def boulder():
     """A granite boulder in a meadow, its top lit and lichened, seen from about a metre."""
     stage({"grass_ground": {"density": 0.6, "dryness": 0.3}}, {"elevation": 32.0, "azimuth": 220.0})
     cmd("material_procedural", name="granite", stone={"lithology": "granite", "lichen": 0.35, "moss": 0.2})
-    stone("boulder", [2.2, 1.6, 1.15], [0.0, 0.0], "granite", 7, 6, 0.1, 1, yaw=20.0)
+    stone("boulder", [2.2, 1.6, 1.15], [0.0, 0.0], 7, BOULDER, yaw=20.0)
     return render("boulder", "near", [0.55, -1.35, 1.05], [0.1, -0.2, 0.55], 35.0)
 
 
 def ledge():
-    """A ledge of sandstone beds: three slabs, the upper ones set back, broken at their ends, little worn."""
+    """A ledge of sandstone: one mass of beds between bedding planes, broken at its ends, its soft beds weathered back
+    behind the harder ones."""
     stage({"soil": {}}, {"elevation": 24.0, "azimuth": 250.0})
     cmd("material_procedural", name="sandstone", stone={"lithology": "sandstone", "lichen": 0.2, "moss": 0.25})
-    beds = (([3.4, 2.0, 0.6], [0.0, 0.0], 5.0), ([2.8, 1.6, 0.5], [0.25, 0.4], -4.0), ([2.0, 1.2, 0.45], [0.4, 0.7], 8.0))
-    top = -0.1
-    for index, (size, at, yaw) in enumerate(beds):
-        stone(f"bed_{index}", size, at, "sandstone", 31 + 5 * index, 10, 0.12, 1, yaw=yaw, base=top, cell=False)
-        top = cmd("scene_info", names=f"bed_{index}")["objects"][0]["bounds"]["max"][2] - 0.04
+    stone("ledge", [3.4, 2.0, 1.5], [0.2, 0.3], 31, BED, yaw=5.0, base=-0.1, joints=False)
     return render("ledge", "side", [2.6, -3.2, 1.4], [0.2, 0.2, 0.55], 40.0)
 
 
@@ -105,13 +89,13 @@ def cobbles():
         cmd("material_procedural", name=material, stone={"lithology": lithology, "lichen": 0.05, "moss": 0.0})
         for variant in range(2):
             name = f"cobble_{index}_{variant}"
-            stone(name, [1.0, 0.7 + 0.1 * variant, 0.45 + 0.08 * index], [40.0 + 3.0 * len(sources), 40.0], material, 50 + 7 * len(sources), 3, 0.12, 12)
+            stone(name, [1.0, 0.7 + 0.1 * variant, 0.45 + 0.08 * index], [40.0 + 3.0 * len(sources), 40.0], 50 + 7 * len(sources), dict(COBBLE, material=material))
             sources.append({"name": name})
     cmd("add_primitive", type="plane", name="gravel", size=5.0, location=[0.0, 0.8, 0.02])
     cmd("subdivide", name="gravel", cuts=6)
     cmd("assign_material", name="gravel", material="ground")
     cmd("scatter", target="gravel", sources=sources, min_distance=0.1, scale_range=[0.07, 0.32], scale_distribution="lognormal",
-        align="blend", align_factor=0.8, random_yaw=True, tilt=10.0, embed=0.25, seed=9, name="bar", realize=True)
+        align="blend", align_factor=0.8, random_yaw=True, tilt=10.0, embed=0.25, clearance=True, seed=9, name="bar", realize=True)
     cmd("delete", names=[source["name"] for source in sources])
     return render("cobbles", "low", [0.0, -1.6, 0.9], [0.0, 0.3, 0.0], 35.0)
 

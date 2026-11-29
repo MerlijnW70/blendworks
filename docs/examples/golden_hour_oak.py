@@ -18,7 +18,7 @@ import scene_profile
 
 PROFILE = scene_profile.load("golden-hour-oak")
 SIZE = 160.0
-WEAR = {"edge": 14.0, "chips": 6, "chip_depth": 0.1, "abrade": 0.1, "noise": 0.008, "noise_scale": 0.25}
+WEAR = {"material": "granite", "edge": 20.0, "breaks": 2, "break_depth": 0.4, "chips": 5, "chip_depth": 0.08, "weathering": 0.06, "passes": 1, "noise": 0.005, "noise_scale": 0.25}
 
 
 def main():

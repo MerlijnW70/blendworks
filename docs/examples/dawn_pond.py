@@ -21,7 +21,7 @@ PROFILE = scene_profile.load("dawn-pond")
 SUN_ELEV = 6.0
 SUN_AZ = 95.0
 SIZE = 160.0
-WEAR = {"edge": 16.0, "chips": 12, "chip_depth": 0.13, "abrade": 0.05, "noise": 0.016, "noise_scale": 0.2}
+WEAR = {"material": "granite", "edge": 24.0, "breaks": 3, "break_depth": 0.4, "chips": 5, "chip_depth": 0.08, "weathering": 0.1, "noise": 0.008, "noise_scale": 0.3}
 cmd = None
 
 

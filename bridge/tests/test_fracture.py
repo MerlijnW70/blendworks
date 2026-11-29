@@ -61,7 +61,7 @@ def test_every_face_is_mapped_and_cut_faces_have_their_own_slot(bridge):
     bridge.ok("material_procedural", name="Rock", stone={"color": [0.4, 0.4, 0.4], "cracks": False})
     block(bridge)
     bridge.ok("assign_material", name="Block", material="Rock")
-    result = bridge.ok("fracture", name="Block", pieces=6, seed=1, min_size=0.1)
+    result = bridge.ok("fracture", name="Block", pieces=6, seed=1, min_size=0.1, unwrap=False)
     assert result["fresh_slot"] == 1 and result["fresh_material"] == "FreshBreak"
     fresh_faces = 0
     for name in result["pieces"]:

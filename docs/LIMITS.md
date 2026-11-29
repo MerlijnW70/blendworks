@@ -228,6 +228,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `instances` | 20,000 | instances | time | Each copy is its own Blender object; past 20 000 objects the dependency graph update after every later call slows down. | scatter or ground_cover (instances drawn by the renderer) | `instances.count`, `instances.rotations`, `instances.scales`, `instances.points`, `instances.normals`, `instances.circle.count` and 6 more |
 | `iso` | 409600 | - | physical | ISO 409 600 is the top setting of current professional cameras. | - | `camera_setup.physical.iso` |
 | `jitter_scale` | 0.99 | - | physical | A random scale change as a share either way; below 1 so that no organ shrinks to nothing. | - | `instances.phyllotaxis.jitter.scale` |
+| `joint_concentration` | 1000 | - | physical | Measured joint sets reach concentrations of about 100 (Priest 1993); 1000 is all but parallel. | - | `fracture.dispersion` |
 | `jpeg_quality` | 100 | - | physical | The JPEG quality scale ends at 100. | - | `export.jpeg_quality`, `image_save.quality`, `render_preview.quality` |
 | `key_value` | 1e+06 | - | physical | A key holds a location in metres, a rotation in degrees, a scale or a shape key value; a million is past the edge of the world (coordinate) and past 2 700 turns. | - | `clip_keys.keys[].value[]` |
 | `label_number` | 1e+09 | - | protocol | Numbers printed by a repeat; past a billion they are no longer read as dial or scale labels. | - | `engrave.repeat.number_start`, `engrave.repeat.number_step` |
@@ -267,6 +268,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `least_fluvial_cell` | 5 | m | physical | Below about 5 m the hillslope processes, not stream power, shape the ground; the detail belongs to the amplification stage. | - | `fluvial_terrain.cell` |
 | `least_fluvial_side` | 65 | cells | physical | Below 65 cells a side no drainage network has room to branch, so Strahler orders and Hack's law say nothing. | - | (internal) |
 | `least_iso` | 1 | - | physical | The ISO arithmetic speed scale starts at 1; the slowest films and sensors are near ISO 6 to 50. | - | `camera_setup.physical.iso` |
+| `least_joint_concentration` | 1 | - | physical | A Fisher concentration of 1 scatters a joint set's poles over most of a hemisphere, no longer a set. | - | `fracture.dispersion` |
 | `least_letter_spacing` | 0.1 | - | physical | At a tenth of the font's spacing letters already overlap into one blot. | - | `engrave.spacing` |
 | `least_manning_n` | 0.01 | s/m^(1/3) | physical | Manning's n of the smoothest channels (glass, finished concrete) is about 0.01. | - | `liquid_body.roughness` |
 | `least_metaball_level` | 0.05 | - | blender | Below 0.05 the stiffness (level over 0.42) nears Blender's floor of 0, where a sphere adds no field. | - | `blob.threshold` |
@@ -279,7 +281,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `least_wave_cells` | 16 | cells | physical | With fewer than 16 cells a side a wave mesh cannot show crests and troughs. | - | `liquid_body.cells` |
 | `least_widening` | 1 | - | physical | A widening factor of 1 leaves an element as it is; below 1 it would narrow it. | - | `ground_cover.populations[].max_widen` |
 | `least_width_ratio` | 0.05 | - | physical | A branch thinner than a twentieth of its parent is lost beside it. | - | `lsystem.width_ratio` |
-| `length` | 1e+06 | m | physical | Any distance inside the world (its diagonal is 566 km) and beyond it the longest views and visibilities on Earth (near 500 km), with room; cloud fields drift and fade over such distances. | - | `abrade.edge_length`, `add_camera.orthographic_scale`, `add_empty.size`, `add_light.size`, `add_modifier.displace.texture.size`, `add_modifier.weld.distance` and 250 more |
+| `length` | 1e+06 | m | physical | Any distance inside the world (its diagonal is 566 km) and beyond it the longest views and visibilities on Earth (near 500 km), with room; cloud fields drift and fade over such distances. | - | `abrade.radius`, `abrade.edge_length`, `add_camera.orthographic_scale`, `add_empty.size`, `add_light.size`, `add_modifier.displace.texture.size` and 252 more |
 | `length_ratio` | 2 | - | physical | A child more than twice as long as its parent no longer reads as a branch of it. | - | `grow_tree.length_ratio[]`, `grow_trees.trees[].grow.length_ratio[]`, `grow_trees.trees[].leaves.clusters.fork_length`, `tree_leaves.clusters.fork_length` |
 | `letter_spacing` | 10 | - | blender | Blender's character spacing runs up to 10. | - | `engrave.spacing` |
 | `light_power` | 1e+06 | W | physical | A million watts of light, past any searchlight or stadium mast, where Blender's power slider ends. | - | `add_light.energy` |

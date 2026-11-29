@@ -4,9 +4,9 @@ heightfields, fluvial terrain, erosion, noise, land and distant land, liquid_*, 
 
 One line per module: its docstring, its first public names (`fn`, `+` means more), the commands it registers (`cmd`) and its tests (`test`). Bridge tests are `bridge/tests/test_<name>.py`; vitest ones are `test/<name>.test.ts`. A module with no `test` is covered only by the core tests (smoke, describe, crate, scene).
 
-### bridge/blendworks_bridge/ (66)
+### bridge/blendworks_bridge/ (73)
 
-- `abrasion`: Abrasion maths: refines a mesh and splits its faces into a worn, rounded pattern. | fn: mesh_triangles edge_table + | test: rock_shape rocks-example
+- `abrasion`: Abrasion maths: refines a mesh and splits its faces into a worn, rounded pattern. | fn: mesh_triangles edge_table + | test: rock_form rock_shape +1
 - `bank_form`: River banks shaped by their bends: cut banks and point bars, slumps, stage steps and undercut lips. | fn: curvature bend_intensity + | test: bank_form
 - `erosion_droplets`: Hydraulic erosion by simulated water droplets on a height grid. | fn: locate height_and_gradient + | test: erode eroded-terrain-example
 - `erosion_thermal`: Thermal erosion of a heightfield: the terrain core's weighted thermal slides with a stop once slopes settle at the talus angle. | fn: max_slope_degrees thermal_erode | test: erosion_thermal eroded-terrain-example
@@ -18,7 +18,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `fluvial_run`: A fluvial terrain run from settings to grids, rivers and lakes. | fn: settings_of belts_of + | test: fluvial_network
 - `fluvial_spinup`: Coarse-to-fine spin-up of the fluvial model. | fn: Schedule default_schedule + | test: fluvial_fields fluvial_physics
 - `fracturing`: Fracture maths: random directions and cuts of a convex solid into pieces. | fn: random_direction binary_pieces + | test: rocks-example
-- `fragments`: Fragments of a fractured or chipped solid: materials, slots and the solid read from an object. | fn: fresh_material plan_fresh_material + | test: rock_integration rocks-example
+- `fragments`: Fragments of a fractured or chipped solid: materials, slots and the solid read from an object. | fn: fresh_material plan_fresh_material + | test: rock_exposure rock_form +2
 - `heightgrid`: Height grid tiles and tile sets for terrain. | fn: grid_resolution Tile + | test: eroded-terrain-example
 - `land_border`: How distant land meets the region: at each border point the land takes the region's height and outward slope, and the | fn: fade ramp + | test: landscape_air
 - `land_field`: The height field of distant land: octaves of gradient noise whose amplitudes are calibrated until the land measures as | fn: noise_moments smoothstep + | test: landscape_air
@@ -47,16 +47,23 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `noise`: Seeded noise functions: lattice hash, Perlin and feature points. | fn: finalize lattice_hash + | test: noise_displace noise_math +1
 - `noise_stack`: Noise stacks: octaves, gains and domain warping evaluated in world metres. | fn: octave_frame octave_point + | test: heightfield noise_displace +2
 - `polyhedron`: Convex solid data structure with box UVs, face splits and compaction. | fn: Solid box_uv + | test: chip fracture
-- `rock_fresh`: The fresh fracture variant of a rock material, which fracture and chip give their cut faces. | fn: rock_params fresh_variant + | test: rock_integration rock_material +2
+- `rock_breaks`: Break faces of rock: fresh fracture faces grouped into breaks, made hackly and hollowed; docs/research/rock-realism.md. | fn: neighbours_of break_patches + | test: rock_exposure rock_form +5
+- `rock_exposure`: How far weathering has rounded each part of a block: corners most, exposed upper edges more than the base, fresh breaks least. | fn: smoothstep shares + | test: rock_exposure
+- `rock_fresh`: The fresh fracture variant of a rock material, which fracture and chip give their cut faces. | fn: rock_params fresh_variant + | test: rock_exposure rock_form +5
+- `rock_joints`: Joint sets of rock: blocks bounded by joints whose spacing and orientation scatter as measured; docs/research/rock-realism.md. | fn: fisher_pole family_poles + | test: rock_form
 - `rock_lithology`: What each rock type looks like at the scale of its grains, and where every number comes from. | fn: lithology mixed + | test: rock_material
 - `rock_material`: The stone preset's natural rock: lithology grains, pits, cracks and colour, with weathering and relief on top. | fn: shifted_vector warped + | test: rock_material
+- `rock_pits`: Pits in rock: vesicles of basalt and solution pits of limestone, in clusters, of log-normal sizes, stretched along flow. | fn: site_chance pits | test: rock_exposure rock_form +5
 - `rock_relief`: Surface relief of rock: true displacement near the camera, bump beyond, within a triangle budget. | fn: near_share finish + | test: rock_relief rock_integration
-- `rock_shape`: Shape statistics of stones and the three transport histories; sources in docs/research/rock-realism.md. | fn: history_of target_roundness + | test: rock_shape
-- `rock_weathering`: Weathering of a rock surface: a rind, lichen, moss, worn edges and the marks of water; docs/research/rock-realism.md. | fn: attribute facing_up + | test: rock_integration rock_material +2
+- `rock_rounding`: Weathering rounding of a convex solid: faces stay planar and every edge and corner gets one stated radius. | fn: eroded inscribed_radius + | test: rock_form
+- `rock_sandstone`: Sandstone beds: thickness, laminae, colour and relief that change from bed to bed and along each bed. | fn: separated bed_coordinate + | test: rock_exposure rock_form +5
+- `rock_shape`: Shape statistics of stones and the three transport histories; sources in docs/research/rock-realism.md. | fn: history_of target_roundness + | test: rock_shape rock_form
+- `rock_uv`: UV islands of rocks: few, compact, at one texel density, packed to cover at least MIN_COVERAGE of the texture square. | fn: unwrap project_box + | test: rock_form rock_shape
+- `rock_weathering`: Weathering of a rock surface: a rind, lichen, moss, worn edges and the marks of water; docs/research/rock-realism.md. | fn: attribute facing_up + | test: rock_exposure rock_form +5
 - `sediment`: Sediment on banks and beds, sorted by the flow. | fn: mobile_grain grain_field + | test: riparian_ground
 - `stone_contact`: Stones in the ground, not on it: the ground heaps a collar against a sunk stone, water scours ahead of it and leaves | fn: smoothstep collar_offset + | test: riparian_ground
 - `stone_plan`: Stone placement plan: size bands, spacing and matrices. | fn: clark_evans normal_cdf + | test: shore_stones
-- `stone_shape`: Shapes of stones by how far water has moved them (rock_shape holds the measures, classes and sources). | fn: mesh_arrays volume + | test: rock_shape shore_stones
+- `stone_shape`: Shapes of stones by how far water has moved them (rock_shape holds the measures, classes and sources). | fn: mesh_arrays volume + | test: rock_exposure rock_form +2
 - `terrain`: Terrain tile mesh: grid points, heights, rim and unfold. | fn: grid_points surface_heights + | test: terrain_kernels terrain_loader +6
 - `terrain_bundle`: Selects the prebuilt native terrain core for the running platform and checks its sha256 against the release manifest. | fn: platform_key bundled_roots + | test: native_dist
 - `terrain_core`: Loader of the native terrain core: finds and loads the library through ctypes, describes numpy buffers, falls back with one stated reason. | fn: NativeError CoreMissing + | test: native_dist terrain_loader +1
@@ -75,7 +82,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 
 ### bridge/blendworks_bridge/commands/ (13)
 
-- `abrade`: The abrade command: wears the edges and corners of a closed mesh into a rounded, worn form. | fn: require_closed write_back | cmd: abrade | test: abrade rocks-example
+- `abrade`: The abrade command: wears the edges and corners of a closed mesh into a rounded, worn form. | fn: require_closed write_back + | cmd: abrade | test: abrade rocks-example
 - `blob`: The blob command: a smooth union of spheres built as metaballs and voxel remeshed into one closed mesh. | fn: stiffness_for refuse_oversize + | cmd: blob | test: remesh_blob rocks-example
 - `chip`: The chip command: knocks chips off the edges and corners of a closed convex solid. | cmd: chip | test: chip rocks-example
 - `distant_land`: The distant_land command: land that surrounds a region out to tens of kilometres and continues its terrain. | fn: plan_distant_land measured_region + | cmd: distant_land | test: distant_land

@@ -225,6 +225,10 @@ MAX_STONE_CLASSES = limit("stone_classes", 8, "classes", TIME,
                           "angular to round are finer than the eye tells apart.")
 MAX_STONE_VARIANTS = limit("stone_variants", 8, "meshes", TIME,
                            "Meshes built for each class; eight give a shore no two alike next to each other.")
+LEAST_JOINT_CONCENTRATION = limit("least_joint_concentration", 1.0, "", PHYSICAL,
+                                  "A Fisher concentration of 1 scatters a joint set's poles over most of a hemisphere, no longer a set.")
+MAX_JOINT_CONCENTRATION = limit("joint_concentration", 1_000.0, "", PHYSICAL,
+                                "Measured joint sets reach concentrations of about 100 (Priest 1993); 1000 is all but parallel.")
 MAX_BUBBLES = limit("bubbles", 5_000, "bubbles", MEMORY, "Each bubble is a small closed mesh in the bubbles object.")
 MAX_GRAMMAR_TEXT = limit("grammar_text", 1_024, "characters", PROTOCOL, "One axiom or production sent as text.")
 MAX_GRAMMAR_RULES = limit("grammar_rules", 64, "rules", TIME,

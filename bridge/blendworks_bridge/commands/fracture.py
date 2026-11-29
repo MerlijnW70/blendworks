@@ -3,16 +3,16 @@
 import bpy
 import numpy
 
-from .. import kit_limits
+from .. import kit_limits, rock_joints, rock_uv
 from ..errors import bad_args, failed
 from ..fracturing import binary_pieces, seed_points, voronoi_cells
 from ..fragments import UV_NAME, plan_fresh_material, require_convex, slot_layout, solid_from_object, solid_stats, write_solid
 from ..registry import command
-from ..limits import MAX_SEED, PAIR
-from ..schema import EXISTS, boolean, integer, length, ref, string
+from ..limits import LEAST_JOINT_CONCENTRATION, MAX_JOINT_CONCENTRATION, MAX_LENGTH, MAX_SEED, PAIR
+from ..schema import EXISTS, array, boolean, integer, length, number, ref, string
 from ..util import get_mesh_object, rounded
 
-MODES = ("binary", "voronoi")
+MODES = ("binary", "voronoi", "joints")
 
 
 def piece_name(base, number):
@@ -31,8 +31,8 @@ def make_piece(source, name, solid, slots):
 
 
 def plan_fracture(args, state):
-    """The pieces are name_piece_000 and on, as many as asked for (fewer only when min_size leaves no room); the
-    source goes unless keep_original."""
+    """The pieces are name_piece_000 and on, as many as asked for (fewer only when min_size leaves no room; with joints as
+    many as the joints cut, at most pieces); the source goes unless keep_original."""
     plan_fresh_material(args, state)
     for number in range(args["pieces"]):
         state.add("object", piece_name(args["name"], number))
@@ -42,15 +42,18 @@ def plan_fracture(args, state):
 
 @command(
     "fracture",
-    "Break a closed convex solid into closed convex pieces by exact plane cuts (binary splits or Voronoi cells); cut faces get box-mapped UVs in metres and a fresh-break material slot.",
+    "Break a closed convex solid into closed convex pieces by exact plane cuts: binary splits, Voronoi cells or blocks between joint sets; cut faces get a fresh-break slot, pieces packed UVs.",
     {
         "name": ref(string("Closed convex mesh object to break; its transform is baked into the pieces (metres)."), "object", EXISTS),
         "pieces": integer("Number of pieces (fewer if min_size leaves no room).", PAIR, kit_limits.MAX_FRACTURE_PIECES, 8),
-        "mode": string("binary splits the largest piece by a random plane near its centroid again and again (blocky fragments, about 6 faces and 8 vertices each); voronoi cuts cells by bisector planes between random seed points.", list(MODES), "binary"),
+        "mode": string("binary splits the largest piece by a random plane near its centroid again and again (blocky fragments, about 6 faces and 8 vertices each); voronoi cuts cells by bisector planes between random seed points; joints cuts along two steep joint sets crossing at 60 to 90 degrees and a set of sheeting joints, as granite and other massive rock break into blocks.", list(MODES), "binary"),
+        "spacing": array({"type": "number", "exclusiveMinimum": 0, "maximum": MAX_LENGTH}, "joints: mean spacing in metres of the two steep joint sets and the sheeting joints; gaps are negative exponential about it (Priest and Hudson 1976). Default: wide granite joints (ISRM 1978).", 3, 3, list(rock_joints.SPACING)),
+        "dispersion": number("joints: Fisher concentration of each set's poles; 10 to 100 is the range of measured joint sets (Priest 1993), higher is more nearly parallel.", LEAST_JOINT_CONCENTRATION, MAX_JOINT_CONCENTRATION, rock_joints.DISPERSION),
         "seed": integer("Random seed; the same seed gives the same pieces.", 0, MAX_SEED, 0),
         "min_size": length("Smallest allowed thickness of a piece in metres: the distance from any face plane of the piece to its farthest point; 0.0001 allows slivers.", 0.01),
         "fresh_material": ref(string("Existing material for the fresh faces' own slot; default creates FreshBreak."), "material", EXISTS),
         "keep_original": boolean("Keep the source object beside its pieces instead of deleting it.", False),
+        "unwrap": boolean("Unwrap every piece into compact UV islands at one texel density packed into the texture square; false keeps box-mapped UVs in metres.", True),
     },
     ["name"],
     slow=True,
@@ -69,6 +72,10 @@ def fracture(ctx, args):
     min_size = args["min_size"]
     if args["mode"] == "binary":
         cells = binary_pieces(solid, args["pieces"], rng, min_size, fresh)
+    elif args["mode"] == "joints":
+        cells = rock_joints.joint_cells(solid, rng, args["spacing"], args["dispersion"], fresh, min_size)
+        if len(cells) > args["pieces"]:
+            raise bad_args(f"the joints cut {source.name} into {len(cells)} pieces, more than pieces {args['pieces']}; raise pieces or spacing")
     else:
         seeds = seed_points(solid, args["pieces"], rng, min_size)
         if len(seeds) < 2:
@@ -81,6 +88,10 @@ def fracture(ctx, args):
     if taken:
         raise bad_args(f"an object named {taken[0]} already exists")
     objects = [make_piece(source, name, cell, slots) for name, cell in zip(names, cells)]
+    if args["unwrap"]:
+        ctx.view_layer.update()
+        for obj in objects:
+            rock_uv.unwrap(ctx.view_layer, obj)
     total = sum(cell.volume() for cell in cells)
     original = solid.volume()
     counts = numpy.array([solid_stats(cell) for cell in cells], dtype=float)
@@ -104,4 +115,5 @@ def fracture(ctx, args):
         "fresh_slot": fresh,
         "fresh_material": slots[fresh].name,
         "uv_map": UV_NAME,
+        "unwrapped": args["unwrap"],
     }

@@ -1,5 +1,5 @@
 """The stone preset's natural rock: lithology grains, pits, cracks and colour, with weathering and relief on top."""
-from . import rock_lithology, rock_relief, rock_weathering
+from . import rock_lithology, rock_pits, rock_relief, rock_sandstone, rock_weathering
 from .limits import FRACTION
 from .procedural import preset_vector
 from .schema import boolean, number, string
@@ -11,8 +11,10 @@ CRACK_WIDTH = 0.0004
 CRACK_KEEP = 0.45
 FRACTURE_SIZE = 0.025
 FRACTURE_STEPS = 5.0
+STEP_RISER = 0.3
 SURFACE_SIZE = 0.04
 CONCHOIDAL_RINGS = 0.012
+RING_RELIEF = 3.0
 
 
 def shifted_vector(graph, p):
@@ -28,9 +30,10 @@ def warped(graph, vector, size, reach):
     return graph.vector_math("ADD", vector, graph.vector_math("MULTIPLY", centred, (reach, reach, reach)))
 
 
-def mottle(graph, vector):
+def mottle(graph, vector, spread=MOTTLE_SPREAD):
+    """Tone of the rock varying by up to spread over MOTTLE_SIZE patches, as cement, grain and weathering vary."""
     field = graph.noise(vector, 1.0 / MOTTLE_SIZE, detail=4.0, roughness=0.55).outputs["Factor"]
-    return graph.map_range(field, 0.3, 0.7, 1.0 - MOTTLE_SPREAD, 1.0 + MOTTLE_SPREAD)
+    return graph.map_range(field, 0.3, 0.7, 1.0 - spread, 1.0 + spread)
 
 
 def minerals_of(graph, draw, minerals):
@@ -68,38 +71,30 @@ def granite(graph, vector, table):
     return color, graph.math("ADD", graph.math("MULTIPLY", relief, 0.5), seams)
 
 
-def sandstone(graph, vector, table):
-    """Sand grains as fine speckle over beds and laminae: bands along the object's own z (the stone's short axis, which lies on
-    the bedding of a slab), warped, at the stated bed and lamina thicknesses; iron bands darken some beds; laminae are
-    grooves where the softer layers weather back."""
-    along = warped(graph, vector, 3.0 * table["bed"], 0.5 * table["bed"])
-    height = graph.node("ShaderNodeSeparateXYZ", {"Vector": along}).outputs["Z"]
-    beds = graph.math("SINE", graph.math("MULTIPLY", height, 6.2832 / table["bed"]))
-    laminae = graph.math("SINE", graph.math("MULTIPLY", height, 6.2832 / table["lamina"]))
-    iron = graph.map_range(graph.math("MULTIPLY_ADD", beds, 0.5, graph.math("MULTIPLY", graph.noise(vector, 4.0, detail=2.0).outputs["Factor"], 0.8)), 0.55, 0.85)
-    speck = graph.noise(vector, 0.5 / max(table["grain"], 1e-4), detail=1.0).outputs["Factor"]
-    color = graph.mix(graph.math("MULTIPLY", iron, 0.45), table["color"], table["band_color"])
-    fine = graph.map_range(graph.math("MULTIPLY_ADD", laminae, 0.04, speck), 0.2, 1.1, 0.88, 1.1)
-    color = graph.mix(1.0, color, graph.node("ShaderNodeCombineXYZ", {"X": fine, "Y": fine, "Z": fine}).outputs[0], blend="MULTIPLY")
-    groove = graph.math("MULTIPLY", graph.map_range(laminae, -1.0, -0.4, -1.0, 0.0), table["relief_share"]["bedding"])
-    return color, graph.math("ADD", groove, graph.math("MULTIPLY", graph.math("SUBTRACT", speck, 0.5), 2.0 * table["relief_share"]["grain"]))
-
-
 def fine_grained(graph, vector, table, speck_color):
     speck = graph.noise(vector, 0.5 / max(table["grain"], 1e-4), detail=2.0, roughness=0.6).outputs["Factor"]
     color = graph.mix(graph.map_range(speck, 0.55, 0.75), table["color"], speck_color)
     return color, graph.math("MULTIPLY", graph.math("SUBTRACT", speck, 0.5), 2.0 * table["relief_share"]["grain"])
 
 
-def pits(graph, vector, table):
-    """Round pits (solution pits on limestone, vesicles in basalt): Voronoi cells of twice the pit size, a pit in the share of
-    cells that gives the stated cover, each a bowl of its own radius."""
-    size = table["pits"]["size"]
-    cells = graph.voronoi(vector, 0.5 / size)
-    chosen = graph.math("LESS_THAN", graph.node("ShaderNodeSeparateColor", {"Color": cells.outputs["Color"]}).outputs[0], min(1.0, 4.0 * table["pits"]["cover"]))
-    radius = graph.math("MULTIPLY_ADD", graph.node("ShaderNodeSeparateColor", {"Color": cells.outputs["Color"]}).outputs[1], 0.25, 0.15)
-    bowl = graph.map_range(graph.math("DIVIDE", cells.outputs["Distance"], radius), 0.0, 1.0, -1.0, 0.0, "SMOOTHSTEP")
-    return graph.math("MULTIPLY", graph.math("MULTIPLY", bowl, chosen), table["relief_share"]["pits"])
+def specks(graph, vector, table, color):
+    """Single coarser grains in the fine matrix (pale feldspar in basalt, dark rock fragments in sandstone, shell bits in
+    limestone): Voronoi cells of the speck size, the table's share of them in the speck colour."""
+    spec = table["specks"]
+    cells = graph.voronoi(warped(graph, vector, 2.0 * spec["size"], 0.4 * spec["size"]), 1.0 / (2.0 * spec["size"]))
+    draw = graph.node("ShaderNodeSeparateColor", {"Color": cells.outputs["Color"]}).outputs[0]
+    inside = graph.math("MULTIPLY", graph.math("LESS_THAN", draw, spec["share"]), graph.map_range(cells.outputs["Distance"], 0.45, 0.3))
+    return graph.mix(inside, color, spec["color"])
+
+
+def stains(graph, vector, table, color, pit_mask):
+    """Stains on the surface: patches of the table's stain (iron oxide, or the brown of weathered basalt) over its stated
+    cover, and grime darkening the pits, where dust and water collect."""
+    spec = table["stain"]
+    field = graph.noise(graph.vector_math("ADD", vector, (31.7, 5.3, 12.9)), 1.0 / spec["patch"], detail=5.0, roughness=0.62).outputs["Factor"]
+    patch = graph.map_range(field, 0.62 - 0.3 * spec["cover"], 0.7 - 0.3 * spec["cover"])
+    color = graph.mix(graph.math("MULTIPLY", patch, 0.8), color, spec["color"])
+    return graph.mix(graph.math("MULTIPLY", pit_mask, 0.6), color, graph.mix(1.0, color, (0.35, 0.32, 0.28), blend="MULTIPLY"))
 
 
 def cracks(graph, vector, table):
@@ -114,16 +109,20 @@ def cracks(graph, vector, table):
 
 def fracture_relief(graph, vector, table):
     """Rough relief of a fresh fracture face: a hackly surface of ridged noise at FRACTURE_SIZE broken into steps (a break
-    runs along grain boundaries and cleavage planes and jumps between them), and for fine-grained rock conchoidal ripples,
-    rings about the object's origin like the shell-like faces of a brittle break."""
+    runs along grain boundaries and cleavage planes and jumps between them), whose risers climb over STEP_RISER of a step
+    so a displaced face does not tear, and for fine-grained rock conchoidal ripples, rings about the object's origin like
+    the shell-like faces of a brittle break, faint and fading in and out so they read as ripples, not ribs."""
     ridged = graph.math("SUBTRACT", 0.5, graph.math("ABSOLUTE", graph.math("SUBTRACT", graph.noise(vector, 1.0 / FRACTURE_SIZE, detail=5.0, roughness=0.62).outputs["Factor"], 0.5)))
     terrace = graph.noise(warped(graph, vector, FRACTURE_SIZE, 0.3 * FRACTURE_SIZE), 0.5 / FRACTURE_SIZE, detail=2.0).outputs["Factor"]
-    steps = graph.math("DIVIDE", graph.math("FLOOR", graph.math("MULTIPLY", terrace, FRACTURE_STEPS)), FRACTURE_STEPS)
+    level = graph.math("MULTIPLY", terrace, FRACTURE_STEPS)
+    riser = graph.map_range(graph.math("FRACT", level), 1.0 - STEP_RISER, 1.0, 0.0, 1.0, "SMOOTHSTEP")
+    steps = graph.math("DIVIDE", graph.math("ADD", graph.math("FLOOR", level), riser), FRACTURE_STEPS)
     relief = graph.math("MULTIPLY", graph.math("ADD", graph.math("SUBTRACT", ridged, 0.3), graph.math("SUBTRACT", steps, 0.5)), 2.0 * table["relief_share"]["fracture"])
     if table["conchoidal"] > 0.0:
         distance = graph.vector_math("LENGTH", warped(graph, vector, 0.05, 0.01))
         rings = graph.math("SINE", graph.math("MULTIPLY", distance, 6.2832 / CONCHOIDAL_RINGS))
-        relief = graph.math("MULTIPLY_ADD", rings, table["conchoidal"] * 10.0, relief)
+        fading = graph.map_range(graph.noise(vector, 1.0 / (4.0 * CONCHOIDAL_RINGS), detail=2.0).outputs["Factor"], 0.4, 0.65)
+        relief = graph.math("MULTIPLY_ADD", graph.math("MULTIPLY", rings, fading), table["conchoidal"] * RING_RELIEF, relief)
     return relief
 
 
@@ -131,25 +130,33 @@ def rock(graph, p):
     name = p["lithology"]
     table = rock_lithology.lithology(name)
     vector = shifted_vector(graph, p)
+    aovs = {}
     if name == "granite":
         color, grain_relief = granite(graph, vector, table)
     elif name == "sandstone":
-        color, grain_relief = sandstone(graph, vector, table)
+        color, grain_relief, aovs = rock_sandstone.sandstone(graph, vector, table)
     else:
         color, grain_relief = fine_grained(graph, vector, table, table.get("speck_color", [value * 0.85 for value in table["color"]]))
-    tint = mottle(graph, vector)
+    if "specks" in table:
+        color = specks(graph, vector, table, color)
+    pit_relief, pit_mask = rock_pits.pits(graph, vector, table)
+    if "stain" in table and not p["fresh"]:
+        color = stains(graph, vector, table, color, pit_mask)
+    spread = table.get("mottle", MOTTLE_SPREAD)
+    tint = mottle(graph, vector, spread)
     color = graph.mix(1.0, color, graph.node("ShaderNodeCombineXYZ", {"X": tint, "Y": tint, "Z": tint}).outputs[0], blend="MULTIPLY")
     crack = cracks(graph, vector, table)
     surface = graph.math("SUBTRACT", graph.noise(vector, 1.0 / SURFACE_SIZE, detail=5.0, roughness=0.62).outputs["Factor"], 0.5)
     height = graph.math("MULTIPLY_ADD", grain_relief, table["relief_share"]["grain"] * 2.0, graph.math("MULTIPLY", surface, 4.0 * table["relief_share"]["surface"]))
-    height = graph.math("ADD", height, pits(graph, vector, table))
+    height = graph.math("ADD", height, pit_relief)
     height = graph.math("SUBTRACT", height, graph.math("MULTIPLY", crack, table["relief_share"]["cracks"] * 2.0))
     if p["fresh"]:
         height = graph.math("ADD", height, fracture_relief(graph, vector, table))
     color = graph.mix(graph.math("MULTIPLY", crack, 0.7), color, [value * 0.25 for value in rock_lithology.mean_color(name)])
     low, high = table["roughness"]
-    roughness = graph.map_range(tint, 1.0 - MOTTLE_SPREAD, 1.0 + MOTTLE_SPREAD, high, low)
+    roughness = graph.map_range(tint, 1.0 - spread, 1.0 + spread, high, low)
     layers = rock_weathering.weather(graph, p, vector, table, {"color": color, "roughness": roughness, "height": height, "crack": crack})
+    layers["aovs"] = dict(aovs, rock_pits=pit_mask)
     return rock_relief.finish(graph, p, layers)
 
 

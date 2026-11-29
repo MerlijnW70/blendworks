@@ -2,13 +2,13 @@
 
 import numpy
 
-from .. import kit_limits
+from .. import kit_limits, rock_uv
 from ..errors import failed
 from ..fracturing import chip_once
 from ..fragments import plan_fresh_material, require_convex, slot_layout, solid_from_object, write_solid
 from ..limits import MAX_SEED
 from ..registry import command
-from ..schema import EXISTS, integer, length, ref, string
+from ..schema import EXISTS, boolean, integer, length, ref, string
 from ..util import get_mesh_object, mesh_counts, rounded
 
 
@@ -21,6 +21,7 @@ from ..util import get_mesh_object, mesh_counts, rounded
         "depth": length("Largest distance in metres from the hit edge or corner to any removed point.", 0.02),
         "seed": integer("Random seed; the same seed gives the same chips.", 0, MAX_SEED, 0),
         "fresh_material": ref(string("Existing material for the fresh faces' own slot; default creates FreshBreak."), "material", EXISTS),
+        "unwrap": boolean("Unwrap the result into compact UV islands at one texel density packed into the texture square; false keeps box-mapped UVs in metres.", True),
     },
     ["name"],
     slow=True,
@@ -48,6 +49,8 @@ def chip(ctx, args):
         raise failed(f"no chip of depth {args['depth']} m fits on {obj.name}; use a larger depth or a solid with sharper edges")
     inverse = numpy.linalg.inv(numpy.array(obj.matrix_world, dtype=numpy.float64))
     write_solid(obj.data, solid, numpy.zeros(3), slots, inverse)
+    if args["unwrap"]:
+        rock_uv.unwrap(ctx.view_layer, obj)
     return {
         "name": obj.name,
         "chips": len(removed),

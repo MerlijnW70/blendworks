@@ -58,7 +58,8 @@ def finish(graph, p, layers):
         "displacement_method": "BOTH",
         "max_displacement": HEADROOM * p["bump"] / 1000.0,
         "flag": (ROCK_FLAG, json.dumps(p, sort_keys=True)),
-        "aov": {"rock_lichen": layers["lichen"], "rock_moss": layers["moss"], "rock_algae": layers["algae"], "rock_mark": layers["mark"], "rock_relief": displaced},
+        "aov": {"rock_lichen": layers["lichen"], "rock_moss": layers["moss"], "rock_algae": layers["algae"], "rock_mark": layers["mark"], "rock_relief": displaced,
+                **layers.get("aovs", {})},
     }
 
 

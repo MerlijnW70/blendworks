@@ -33,11 +33,11 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `poisson`: Poisson disc spacing: disk grid, overlap tests and thinning. | fn: DiskGrid overlaps + | test: instances scatter +1
 - `profiles`: Profile schemas and presets (circle, rectangle) for sweeps. | fn: profile_fields rounded_rectangle + | test: shell_surface
 - `revolve`: Lathe maths: profile cleaning, axis splitting, rings and caps. | fn: clean_profile split_axis + | test: lathe loft +3
-- `scatter_frames`: Scatter instance frames: axes, tilt and instance matrices. | fn: axis_directions reference_frame + | test: scatter scatter_options +1
-- `scatter_masks`: Scatter masks: slope, height and ramp masks over a surface. | fn: chosen_masks inside + | test: scatter scatter_options +1
-- `scatter_plan`: Scatter planning: dart count, size checks and the resulting plan. | fn: ScatterPlan mean_square_size + | test: scatter scatter_options +1
-- `scatter_sizes`: Scatter size distributions: power law, lognormal and histograms. | fn: power_sizes lognormal_sizes + | test: scatter scatter_options +1
-- `scatter_surface`: The surface scatter reads: triangles, corner normals and weights. | fn: Surface corner_normals + | test: scatter scatter_options +1
+- `scatter_frames`: Scatter instance frames: axes, tilt and instance matrices. | fn: axis_directions reference_frame + | test: scatter scatter_clearance +2
+- `scatter_masks`: Scatter masks: slope, height and ramp masks over a surface. | fn: chosen_masks inside + | test: scatter scatter_clearance +2
+- `scatter_plan`: Scatter planning: dart count, size checks and the resulting plan. | fn: ScatterPlan mean_square_size + | test: scatter scatter_clearance +2
+- `scatter_sizes`: Scatter size distributions: power law, lognormal and histograms. | fn: power_sizes lognormal_sizes + | test: scatter scatter_clearance +2
+- `scatter_surface`: The surface scatter reads: triangles, corner normals and weights. | fn: Surface corner_normals + | test: scatter scatter_clearance +2
 - `shading`: Smooth and flat shading with hard corners. | fn: hard_corners apply_shading | test: lathe loft +3
 - `shell`: Shell builder: spiral rings, hardening and shell mesh data. | fn: build_spiral harden_ring + | test: shell shell_surface +2
 - `shell_profile`: Shell generating curve profiles. | fn: smoothstep Profile + | test: shell shell_surface +2
@@ -65,7 +65,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `remesh`: The remesh command: rebuilds a mesh as one clean surface of even voxels. | fn: surface_area shell_count + | cmd: remesh | test: remesh_blob rocks-example
 - `roller_chain`: The roller_chain command: a roller chain with alternating inner and outer links. | cmd: roller_chain | test: roller_chain early_counts
 - `scales`: The engrave_scale command: the tick marks of a dial cut or embossed in one boolean. | fn: class_schema scale_surface + | cmd: engrave_scale | test: scales early_counts
-- `scatter`: The scatter command: copies of meshes over a surface with Poisson-disc spacing. | fn: range_pair sources_from + | cmd: scatter | test: scatter scatter_options +1
+- `scatter`: The scatter command: copies of meshes over a surface with Poisson-disc spacing. | fn: range_pair sources_from + | cmd: scatter | test: scatter scatter_clearance +2
 - `shapes`: Shape commands: lathe, sweep and loft build meshes from profiles and paths. | fn: with_shape_fields sweep_path + | cmd: lathe sweep loft | test: lathe loft +3
 - `shell`: The shell command: a closed Raup shell grown from a generating curve along a spiral. | cmd: shell | test: shell shell_surface +2
 - `solids`: Solid commands: extrude_outline, gear and sprocket. | fn: shape_fields bore_loop + | cmd: extrude_outline gear sprocket | test: outline_solids roller_chain

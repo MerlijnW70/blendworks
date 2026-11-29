@@ -8,7 +8,7 @@ import numpy as np
 
 from harness import run
 
-from blendworks_bridge import abrasion, rock_shape, stone_shape
+from blendworks_bridge import abrasion, rock_shape, rock_uv, stone_shape
 from blendworks_bridge.handler import Context
 
 TRANSPORTS = {"talus": (0.05, 0.2), "shore": (0.4, 0.55), "river": (0.75, 0.9)}
@@ -24,9 +24,11 @@ def granite(bridge):
 
 
 def test_each_history_class_has_its_stated_roundness_sphericity_and_flatness(bridge):
-    """Stones of each class (two transports, two seeds) fall within the class's ranges in rock_shape.HISTORIES, the classes
-    rise in mean roundness from talus to river, talus blocks keep fresh fracture faces and river cobbles none. Proven by
-    building every class without abrasion (MAX_PASSES 0): the river cobbles then stay angular, under their range."""
+    """Stones of each class (two transports, two seeds) fall within the class's ranges in rock_shape.HISTORIES (roundness,
+    sphericity, flatness and edge sharpness), the classes rise in mean roundness from talus to river, talus blocks keep
+    fresh fracture faces and river cobbles none, abrasion runs only for the classes water moved (no pass on a talus
+    block) and every stone's UVs cover at least MIN_COVERAGE. Proven by building every class without abrasion
+    (MAX_PASSES 0: the river cobbles then stay under their range) and by abrading talus too (it then takes passes)."""
     context = granite(bridge)
     found = {name: [] for name in TRANSPORTS}
     for name, transports in TRANSPORTS.items():
@@ -35,6 +37,7 @@ def test_each_history_class_has_its_stated_roundness_sphericity_and_flatness(bri
                 stone, _, shape = stone_shape.build_stone(context, f"{name}_{transport}_{seed}", transport, seed, "Granite")
                 assert shape["history"] == name
                 assert rock_shape.in_ranges(shape, name), (name, transport, seed, shape)
+                assert shape["uv_coverage"] >= rock_uv.MIN_COVERAGE, shape
                 found[name].append(shape)
     means = {name: np.mean([shape["roundness"] for shape in shapes]) for name, shapes in found.items()}
     assert means["talus"] < means["shore"] < means["river"], means

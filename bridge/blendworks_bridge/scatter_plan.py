@@ -51,7 +51,7 @@ def check_sizes(args):
     return low, high
 
 
-def plan_scatter(surface, args, masks, weights, heights):
+def plan_scatter(surface, args, masks, weights, heights, footprints=None):
     low, high = check_sizes(args)
     power = args["scale_distribution"] == "power"
     limit = args["max_count"]
@@ -70,7 +70,10 @@ def plan_scatter(surface, args, masks, weights, heights):
     density = mask_values(surface, args, masks, triangle, barycentric, points)
     alive = numpy.nonzero(coin < density)[0]
     radii = base_radius * sizes / low if power else numpy.full(count, base_radius)
-    order = alive[numpy.lexsort((alive, -sizes[alive]))] if power else alive
+    clear = args.get("clearance", False) and footprints is not None
+    if clear:
+        radii = numpy.maximum(radii, footprints[source_ids] * sizes)
+    order = alive[numpy.lexsort((alive, -sizes[alive]))] if power or clear else alive
     kept = numpy.array(thin_to_disks(points, radii, order, None if power else limit), dtype=numpy.int64)
     if len(kept) > limit:
         kept = kept[numpy.argsort(priority[kept], kind="stable")[:limit]]

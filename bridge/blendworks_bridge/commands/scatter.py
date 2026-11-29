@@ -147,6 +147,7 @@ def plan_scatter_names(args, state):
         "align_factor": number("blend: 0 is upright, 1 follows the surface normal.", 0.0, FRACTION, 0.5),
         "random_yaw": boolean("Turn every instance by a random angle about its own Z axis.", True),
         "tilt": number("Lean every instance away from its axis by a random angle up to this many degrees.", 0.0, QUARTER_TURN, 0.0),
+        "clearance": boolean("Keep every instance its own reach (the farthest horizontal distance of the source from its origin, times its scale) clear of the next, so solid copies of mixed sizes, such as stones, never pass through each other.", False),
         "embed": number("Sink every instance along its axis by this fraction of its scaled height (the source's size in Z), so it does not float on a slope. Above 0 the copies sit in the ground as stones do (stone_contact): a soil collar in the target round each, ground cover growing right up to them, and on realized copies a soil and moss stain at the contact.", 0.0, FRACTION, 0.0),
         "seed": integer("Random seed; the same seed, surface and settings give the same instances whatever the order of the faces.", 0, MAX_SEED, 0),
         "max_count": integer("Most instances to place.", 1, MAX_INSTANCES, MAX_INSTANCES),
@@ -173,7 +174,8 @@ def scatter(ctx, args):
         if surface.liquid is None:
             raise bad_args("the liquid and shore masks need water from liquid_body or liquid_fill in the scene")
     weights = numpy.array([weight for _, weight in sources])
-    plan = plan_scatter(surface, args, masks, weights, numpy.array([source_height(source.data) for source, _ in sources]))
+    footprints = numpy.array([reach(source.data) for source, _ in sources])
+    plan = plan_scatter(surface, args, masks, weights, numpy.array([source_height(source.data) for source, _ in sources]), footprints)
     if plan.report["count"] == 0:
         raise bad_args("no instance fits: the masks removed every candidate or the surface is smaller than min_distance")
     result = place_sources(ctx, args, sources, plan)
@@ -192,6 +194,15 @@ def footprint(mesh):
     mesh.vertices.foreach_get("co", coordinates)
     points = coordinates.reshape(-1, 3)
     return 0.5 * float(max(numpy.ptp(points[:, 0]), numpy.ptp(points[:, 1])))
+
+
+def reach(mesh):
+    """The farthest horizontal distance of a source mesh's vertices from its origin, the point set on the surface: the
+    radius that holds it turned to any yaw, at scale 1."""
+    coordinates = numpy.empty(len(mesh.vertices) * 3)
+    mesh.vertices.foreach_get("co", coordinates)
+    points = coordinates.reshape(-1, 3)
+    return float(numpy.hypot(points[:, 0], points[:, 1]).max())
 
 
 def set_in_ground(ctx, target, sources, plan, placed, realized):

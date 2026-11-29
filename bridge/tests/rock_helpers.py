@@ -60,3 +60,14 @@ def convex(name, tolerance=1e-4):
         if numpy.max((world - corners[0]) @ (normal / length)) > tolerance:
             return False
     return True
+
+
+def jointed_block(bridge, name="Block", seed=4):
+    """The joint block at the centre of a jointed cube, the way a boulder is cut from the rock."""
+    bridge.ok("add_primitive", type="cube", name=name, size=3.0)
+    result = bridge.ok("fracture", name=name, mode="joints", spacing=[1.0, 0.8, 0.6], pieces=400, seed=seed, min_size=0.1, unwrap=False)
+    centre = int(numpy.argmin(numpy.linalg.norm(numpy.array(result["centres"]), axis=1)))
+    keep = result["pieces"][centre]
+    bridge.ok("delete", names=[piece for piece in result["pieces"] if piece != keep])
+    bridge.ok("rename", name=keep, new_name=name)
+    return result
