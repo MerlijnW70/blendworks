@@ -1,4 +1,5 @@
 """The Old Oak at Golden Hour: a lone gnarled oak on a grassy hill crest, low sun behind it, boulders half sunk below.
+compose_camera stands both cameras: a low one with the boulders before it, and a wide one farther down the hill.
 
 Run: blender -b --factory-startup --python docs/examples/golden_hour_oak.py -- <out dir> [--profile smoke|final]"""
 
@@ -51,15 +52,15 @@ def main():
 
     cmd("weather", preset="clear", time_of_day="golden_hour", seed=2)
     cmd("atmosphere")
-
-    eye_x, eye_y = tx + 24.0, ty - 8.0
-    eye = [eye_x, eye_y, scene_kit.ground_at(h, eye_x, eye_y) + 0.6]
-    cmd("add_camera", name="eye", location=eye, target=[tx - 7.0, ty + 1.0, tz + 7.0], lens=35.0)
-    wide_x, wide_y = tx + 75.0, ty - 25.0
-    wide = [wide_x, wide_y, scene_kit.ground_at(h, wide_x, wide_y) + 2.5]
-    cmd("add_camera", name="wide", location=wide, target=[tx - 4.0, ty + 2.0, tz + 8.0], lens=28.0)
+    cmd("distant_land", terrain=["hill"], style="rolling", seed=21)
 
     cmd("meadow_fields", targets=["hill"], seed=5, shade=["oak_bark", *boulders], obstacles=["oak_bark", *boulders])
+    cover = {"target": "hill", "preset": "meadow"}
+    oak = ["oak_bark", "oak_leaves"]
+    cmd("compose_camera", name="eye", subject=oak, ground=["hill"], must_see=["horizon"], anchors=boulders, sun="backlit", eye_height=[0.5, 0.8],
+        lens=[24.0, 50.0], distance=[15.0, 45.0], cover=cover)
+    cmd("compose_camera", name="wide", subject=oak, ground=["hill"], must_see=["horizon"], sun="backlit", eye_height=[1.5, 2.5], lens=[24.0, 35.0],
+        distance=[50.0, 110.0], cover=cover, active=False)
     cmd("ground_cover", target="hill", preset="meadow", cameras=["eye", "wide"], near=16.0, view_only=True, budget=PROFILE.budget(6_000_000),
         obstacles=["oak_bark", *boulders], trees=["oak_bark"], seed=5, wind=True)
     cmd("save_blend", path="golden-hour-oak.blend")

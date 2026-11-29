@@ -51,7 +51,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `meadow_inputs`: Sun, water and shade on the field grid. | fn: sun_direction water_measures + | test: meadow_cover meadow_fields +1
 - `meadow_paths`: Worn paths as least-time routes. | fn: PathGrid dijkstra + | test: meadow_cover meadow_fields
 - `meadow_rules`: Cover responses to the meadow fields. | fn: pair check_responses + | test: grass_light meadow_cover +1
-- `riparian`: Riparian ground: the plant communities, sediment and drift of a waterside, as ground-cover populations. | fn: height reach + | test: riparian_ground open_water
+- `riparian`: Riparian ground: the plant communities, sediment and drift of a waterside, as ground-cover populations. | fn: height reach + | test: riparian_ground compose_camera +1
 - `tree_axes`: Tree axes and twigs built from a skeleton. | fn: Axis Twig + | test: tree_batch tree_colonization +17
 - `tree_bark`: Bark mesh: tubes skinned or voxel remeshed with density control. | fn: Built build_tubes + | test: tree_batch tree_colonization +17
 - `tree_canopy`: Tree canopy: writes meshes with materials and reports leaf variation and area. | fn: write_mesh built_mesh + | test: tree_batch tree_colonization +17

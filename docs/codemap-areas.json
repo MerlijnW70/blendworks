@@ -39,7 +39,7 @@
       "id": "sky-render",
       "title": "Sky, weather, atmosphere and render",
       "blurb": "sky, clouds, weather, atmosphere, mist, camera, lights, previews, final renders, floating origin.",
-      "match": ["^py:(sky.*|cloud.*|atmosphere.*|weather.*|valley_mist|mist_depth|camera_.*|lights|render.*|preview|rig|floating_.*|world_background|view_.*)$"]
+      "match": ["^py:(sky.*|cloud.*|atmosphere.*|weather.*|valley_mist|mist_depth|camera_.*|compose_camera|lights|render.*|preview|rig|floating_.*|world_background|view_.*)$"]
     },
     {
       "id": "vegetation",

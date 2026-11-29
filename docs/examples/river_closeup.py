@@ -1,5 +1,6 @@
 """A close view of a small river reach: water first, a cobble and boulder shore, its waterside plants, sediment and drift
-line, a low camera near the water. Every render setting is the default.
+line, a low camera near the water that compose_camera stands with the river leading into the frame. Every render setting
+is the default.
 
 Run: blender -b --factory-startup --python docs/examples/river_closeup.py -- <out dir> [--profile smoke|final]"""
 
@@ -20,7 +21,7 @@ import scene_profile
 PROFILE = scene_profile.load("river-closeup")
 OUT = PROFILE.out
 TIME = os.environ.get("BLENDWORKS_TIME", "morning")
-EYE = 1.1
+EYE = [1.2, 2.0]
 HANDLER = None
 
 
@@ -34,10 +35,6 @@ def cmd(name, /, **args):
 def heights(name):
     obj = bpy.data.objects[name]
     return numpy.array([list(obj.matrix_world @ v.co) for v in obj.data.vertices])
-
-
-def ground_at(h, x, y):
-    return float(h[numpy.argmin(numpy.hypot(h[:, 0] - x, h[:, 1] - y)), 2])
 
 
 def main():
@@ -55,18 +52,15 @@ def main():
                  per_cluster=14.0, cluster_radius=0.8, size_range=[0.06, 0.9], worked_distance=1.2, shore_wet=0.35, seed=4, max_count=900)
     cmd("weather", preset="fair_cumulus", time_of_day=TIME, seed=2, haze=False)
     cmd("atmosphere")
-    h = heights("land")
-    level = river.get("level", None)
+    cmd("distant_land", terrain=["land"], style="rolling", seed=11)
     w = heights("river")
-    near = w[(w[:, 0] > 22.0) & (w[:, 0] < 24.0)]
-    edge_y = float(near[:, 1].min())
-    water_z = float(numpy.median(near[:, 2]))
-    cx, cy = 23.0, edge_y - 0.35
-    cam = [cx, cy, max(ground_at(h, cx, cy), water_z) + EYE]
-    far = w[(w[:, 0] > 32.0) & (w[:, 0] < 34.0)]
-    look = [33.0, float(numpy.median(far[:, 1])) + 1.0, float(numpy.median(far[:, 2])) + 0.05]
-    cmd("add_camera", name="eye", location=cam, target=look, lens=24.0)
-    cmd("ground_cover", target="land", preset="meadow", camera="eye", near=8.0, view_only=True, budget=PROFILE.budget(3_000_000), obstacles=stones.get("objects") or [stones["name"]], seed=5)
+    reach = w[(w[:, 0] > 32.0) & (w[:, 0] < 34.0)]
+    subject = [33.0, float(numpy.median(reach[:, 1])), float(reach[:, 2].max())]
+    rocks = stones.get("objects") or [stones["name"]]
+    cmd("meadow_fields", targets=["land"], seed=5, shade=rocks, obstacles=rocks)
+    cmd("compose_camera", name="eye", point=subject, radius=3.0, ground=["land"], must_see=["water"], horizon="above", anchors=rocks, eye_height=EYE, lens=[18.0, 35.0],
+        distance=[4.0, 30.0], cover={"target": "land", "preset": "meadow"})
+    cmd("ground_cover", target="land", preset="meadow", camera="eye", near=8.0, view_only=True, budget=PROFILE.budget(3_000_000), obstacles=rocks, seed=5)
     cmd("save_blend", path=f"river-{TIME}.blend")
     cmd("render_final", **PROFILE.shot(f"river-{TIME}.png", "eye"))
 

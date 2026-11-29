@@ -192,6 +192,16 @@ LEAST_CARD_WIDTH = limit("least_card_width", 0.02, "", PHYSICAL,
 MIN_MATERIAL_OFFSET = limit("material_offset_min", -32_768, "slots", BLENDER,
                             "Blender's solidify material offset is a signed 16-bit number and starts at -32 768.")
 
+LEAST_EYE_HEIGHT = limit("least_eye_height", 0.05, "m", PHYSICAL,
+                         "A lens resting on the ground still has its centre a few centimetres above it.")
+MAX_EYE_HEIGHT = limit("eye_height", 500.0, "m", PHYSICAL,
+                       "A camera above the ground it stands on: from a low view in the grass to a tower, a high bank or a "
+                       "drone; 500 m is the most an aircraft camera usually flies over the ground it shows.")
+MAX_SEARCH_DISTANCE = limit("search_distance", 2_000.0, "m", TIME,
+                            "compose_camera tests stands on a grid of about 3 000 points over the ring it searches; past 2 km "
+                            "from the subject each step of that grid is wider than a stand's surroundings stay alike.",
+                            "a point or subject nearer the stand, or several compositions")
+
 
 def _gather(*modules):
     """The limits of every tool family, defined in their own modules, are names of this module too."""

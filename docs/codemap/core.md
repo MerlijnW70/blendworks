@@ -24,7 +24,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `device`: Render device choice: GPU backend probing, mode selection and a scope that applies it. | fn: requested_mode cycles_preferences + | test: render
 - `errors`: The bridge's error class and the constructors for bad arguments, not found, failed and forbidden. | fn: BridgeError bad_args + | test: autosave_session bake_failures +2
 - `exporting`: Export option checks and preparation for glb, fbx and obj exports. | fn: option_fields check_options + | test: autosave checkpoints +2
-- `exr_read`: Minimal OpenEXR header and part reader. | fn: ExrError Part + | test: air_and_light camera_photography +13
+- `exr_read`: Minimal OpenEXR header and part reader. | fn: ExrError Part + | test: air_and_light camera_photography +14
 - `gltf_extras`: Reads and writes glTF files to add skeleton extras. | fn: skeleton_extras read_glb + | test: autosave checkpoints +2
 - `grid_steps`: Neighbour offsets, border tests and cell-to-world mapping shared by the modules that walk regular grids. | fn: inside on_border + | test: grid_steps
 - `handler`: Request handler: validates a request, runs a command in a context and encodes the reply. | fn: Context Handler + | test: crate describe +2
@@ -51,7 +51,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `plan`: Check a list of calls without running any of them. | fn: PlanState references + | test: plan_checks world_scale
 - `policy`: The Policy of a command: whether it mutates, is slow, snapshots or is internal. | fn: Policy | test: autosave checkpoints +2
 - `portable_math`: Math functions with the same results on every platform. | fn: ratio acos | test: portable_math
-- `registry`: The command registry: the command decorator, routing metadata and the COMMANDS table. | fn: Routing Command + | test: describe render_final +1
+- `registry`: The command registry: the command decorator, routing metadata and the COMMANDS table. | fn: Routing Command + | test: compose_camera describe +2
 - `schema`: Schema builders for command arguments: number, length, integer, string, vector3 and so on. | fn: number length + | test: phyllotaxis world_scale
 - `selection`: Face selection by selectors: islands, area, material and refine. | fn: has_selector face_islands + | test: objects
 - `transaction`: Transactions: undo steps around a command so a failure rolls back. | fn: NoSnapshot Transaction + | test: mesh_edit

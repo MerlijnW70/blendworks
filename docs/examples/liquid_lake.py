@@ -1,5 +1,4 @@
 import json
-import math
 import os
 import sys
 import time
@@ -37,12 +36,13 @@ HILLS = {"amplitude": 100.0, "seed": 260, "scale": 2500.0, "octaves": 3, "hurst"
 RIVER_WIDTH = 4.0
 RIVER_DEPTH = 0.6
 RIVER_TRIALS = int(os.environ.get("BLENDWORKS_RIVER_TRIALS", "6"))
-MEADOW_EYE = 1.0
-MEADOW_NEAR = 18.0
-MEADOW_FAR = 70.0
-MEADOW_RISE = 5.0
-MEADOW_AHEAD = 30.0
-MEADOW_ASIDE = 1.2
+MEADOW_NEAR = 40.0
+MEADOW_FAR = 140.0
+MEADOW_RADIUS = 15.0
+EDGE_HEIGHT = 8.0
+EDGE_RADIUS = 15.0
+REEDS = [{"name": "reeds", "element": "sedge", "density": 25.0, "liquid": "shore", "shore": 1.2, "clumping": {"radius": 0.6, "per_clump": 12.0}}]
+COVER = {"target": "land", "preset": "meadow", "populations": REEDS}
 RINGS = ((TILE, range(3, 6), 101, 4.0), (3.0 * TILE, range(0, 3), 91, 10.0), (9.0 * TILE, range(-1, 2), 55, 40.0))
 HANDLER = None
 LOG = []
@@ -149,76 +149,47 @@ def rock_points(placed):
     return numpy.concatenate(found)
 
 
-def cameras(heights, lake_report, mouth, placed):
-    """The main shot stands on a rise of the land, the lake between it and the river mouth, so the lake, the mouth, the
-    rocks on its banks, the trees near it and the hills behind are in one frame: of the spots 90 to 170 m from the mouth
-    inside the land, the one whose line to the mouth passes closest to the lake's centre. The second shot stands at the
-    water line by the most crowded group of stones, looking across it over the lake."""
+def main_camera(lake_report, mouth):
+    """The main shot looks from a rise of the land over the lake to the river mouth, so the lake, the mouth, the rocks on
+    its banks, the trees near it and the hills behind are in one frame; compose_camera stands it."""
     level = lake_report["level"]
     centre = numpy.array(lake_report["centre"])
-    best = None
-    for distance in (90.0, 110.0, 130.0, 150.0, 170.0):
-        for angle in numpy.radians(numpy.arange(0.0, 360.0, 5.0)):
-            spot = mouth[:2] + distance * numpy.array([math.cos(angle), math.sin(angle)])
-            if numpy.abs(spot).max() > TILE / 2.0 - 25.0 or ground_at(heights, *spot) < level + 2.0:
-                continue
-            ahead = (mouth[:2] - spot) / distance
-            miss = abs(float(numpy.cross(ahead, centre - spot)))
-            if best is None or miss < best[0]:
-                best = (miss, spot)
-    spot = best[1]
-    ahead = (mouth[:2] - spot) / numpy.linalg.norm(mouth[:2] - spot)
-    location = [float(spot[0]), float(spot[1]), ground_at(heights, *spot) + 12.0]
-    target = [float(0.5 * (mouth[0] + centre[0])), float(0.5 * (mouth[1] + centre[1])), level]
-    cmd("add_camera", name="eye", location=location, target=target, lens=26.0)
+    middle = 0.5 * (mouth[:2] + centre)
+    reach = 0.5 * float(numpy.linalg.norm(mouth[:2] - centre)) + 20.0
+    cmd("compose_camera", name="eye", point=[float(middle[0]), float(middle[1]), level], radius=reach, ground=["land"], must_see=["water", "horizon"],
+        eye_height=[10.0, 14.0], lens=[20.0, 35.0], distance=[90.0, 200.0])
+    return "eye"
+
+
+def shore_camera(lake_report, placed):
+    """A camera at the water line by the most crowded group of stones, stood by compose_camera once the meadow fields are
+    on the land, so the cover it foresees is the cover that grows."""
+    level = lake_report["level"]
     rocks = rock_points(placed)
     shore = rocks[numpy.abs(rocks[:, 2] - level) < 0.8]
     shore = shore[:: max(1, len(shore) // 1500)]
     crowded = (numpy.hypot(shore[:, None, 0] - shore[None, :, 0], shore[:, None, 1] - shore[None, :, 1]) < 2.0).sum(axis=1)
     rock = shore[numpy.argmax(crowded)]
-    outward = (rock[:2] - centre) / numpy.linalg.norm(rock[:2] - centre)
-    stand = rock[:2] + outward * 4.5
-    look = [float(rock[0]), float(rock[1]), level + 0.2]
-    cmd("add_camera", name="shore", location=[float(stand[0]), float(stand[1]), ground_at(heights, *stand) + 1.1], target=look, lens=32.0)
-    return ["eye", "shore"]
+    cmd("compose_camera", name="shore", point=[float(rock[0]), float(rock[1]), level + 0.2], radius=4.0, ground=["land"], must_see=["water"],
+        anchors=placed.get("objects") or [placed["name"]], eye_height=[1.0, 1.6], lens=[20.0, 50.0], distance=[3.0, 40.0], cover=COVER, active=False)
+    return "shore"
 
 
-def meadow_camera(lake_report, heights):
-    """A low camera in the meadow, at the eye height of someone sitting in the grass: of the points along the worn paths
-    that lie MEADOW_NEAR to MEADOW_FAR metres from the water inside the land tile and MEADOW_RISE metres above it (over
-    the valley mist), the one where the path heads most straight for the lake, looking along it over the meadow to the
-    lake. Without paths there, the dry point at that
-    distance nearest the lake's centre, facing it."""
-    from blendworks_bridge import liquid_world
+def edge_camera(eye, mouth):
+    """A close view of the forest edge: the middle of its rim, from the open land before it."""
+    rim = lake_woodland.rim_middle(eye, mouth)
+    base = ground_at(points(), *rim)
+    cmd("compose_camera", name="edge", point=[float(rim[0]), float(rim[1]), base + EDGE_HEIGHT], radius=EDGE_RADIUS, ground=["land"],
+        eye_height=[1.5, 1.7], lens=[24.0, 35.0], distance=[25.0, 70.0], cover=COVER, active=False)
+    return "edge"
 
+
+def meadow_camera(lake_report):
+    """A low camera in the meadow, at the eye height of someone sitting in the grass, looking over it to the lake."""
     level = lake_report["level"]
-    centre = numpy.array(lake_report["centre"])
-    water = liquid_world.Water(liquid_world.liquid_objects(bpy.context.scene))
-    best = None
-    for line in json.loads(bpy.data.objects["land"].data.get("meadow_paths", "[]")):
-        points = numpy.asarray(line, dtype=float)
-        inside = numpy.abs(points[:, :2]).max(axis=1) < TILE / 2.0 - 10.0
-        if inside.sum() < 3:
-            continue
-        dry = -water.signed_depth(points, MEADOW_FAR + 10.0)
-        for index in numpy.nonzero(inside & (dry > MEADOW_NEAR) & (dry < MEADOW_FAR) & (points[:, 2] > level + MEADOW_RISE))[0][1:-1].tolist():
-            heading = points[index + 1, :2] - points[index - 1, :2]
-            toward = centre - points[index, :2]
-            score = abs(float(numpy.dot(heading, toward))) / max(float(numpy.linalg.norm(heading) * numpy.linalg.norm(toward)), 1e-9)
-            if best is None or score > best[0]:
-                best = (score, points[index])
-    if best is None:
-        candidates = heights[(numpy.abs(heights[:, 0]) < TILE / 2.0 - 10.0) & (numpy.abs(heights[:, 1]) < TILE / 2.0 - 10.0)]
-        dry = -water.signed_depth(candidates, MEADOW_FAR + 10.0)
-        candidates = candidates[(dry > MEADOW_NEAR) & (dry < MEADOW_FAR) & (candidates[:, 2] > level + MEADOW_RISE)]
-        stand = candidates[numpy.argmin(numpy.hypot(candidates[:, 0] - centre[0], candidates[:, 1] - centre[1]))]
-    else:
-        stand = best[1]
-    toward = (centre - stand[:2]) / max(float(numpy.linalg.norm(centre - stand[:2])), 1e-9)
-    spot = stand[:2] + MEADOW_ASIDE * numpy.array([-toward[1], toward[0]])
-    location = [float(spot[0]), float(spot[1]), ground_at(heights, *spot) + MEADOW_EYE]
-    look = stand[:2] + MEADOW_AHEAD * toward
-    cmd("add_camera", name="meadow", location=location, target=[float(look[0]), float(look[1]), level + 0.3], lens=30.0)
+    centre = lake_report["centre"]
+    cmd("compose_camera", name="meadow", point=[float(centre[0]), float(centre[1]), level], radius=MEADOW_RADIUS, ground=["land"], must_see=["water"],
+        eye_height=[0.8, 1.1], lens=[24.0, 35.0], distance=[MEADOW_NEAR, MEADOW_FAR], cover=COVER, active=False)
     return "meadow"
 
 
@@ -247,9 +218,8 @@ def build():
     report["centre"] = [float(numpy.median(water[:, 0])), float(numpy.median(water[:, 1]))]
     flow = river(heights, report)
     mouth = numpy.array(flow["path"][-1])
-    heights = points()
     placed = rocks()
-    shots = cameras(heights, report, mouth, placed)
+    shots = [main_camera(report, mouth)]
     eye = numpy.array(bpy.data.objects["eye"].location)
     cmd("atmosphere")
     tiles = [obj.name for obj in bpy.data.objects if obj.type == "MESH" and (obj.name == "land" or obj.name.startswith("ground_"))]
@@ -258,15 +228,13 @@ def build():
         mist = {"radius": 2500.0, "fade": 6.0, "valley_width": 250.0}
         horizon = to_the_horizon.surround(cmd, tiles, "eye", water=["lake", "river"], species=("birch", "pine", "oak"), mist=mist, fields=True)
     grown = lake_woodland.grow(cmd, tiles, eye, mouth, report["centre"], "DistantForest" if horizon and "forest" in horizon else None)
-    shots.append(lake_woodland.edge_camera(cmd, report["level"], eye, mouth, tiles))
     obstacles = placed.get("objects") or [placed["name"]]
     inner, outer = meadow_tiles()
     fields = cmd("meadow_fields", targets=inner, seed=5, shade=obstacles, obstacles=obstacles)
     if outer:
         cmd("meadow_fields", targets=outer, seed=5, paths="none")
-    shots.append(meadow_camera(report, heights))
-    reeds = [{"name": "reeds", "element": "sedge", "density": 25.0, "liquid": "shore", "shore": 1.2, "clumping": {"radius": 0.6, "per_clump": 12.0}}]
-    cover = cmd("ground_cover", target="land", preset="meadow", cameras=shots, near=COVER_NEAR, view_only=True, budget=BUDGET, obstacles=obstacles, seed=5, populations=reeds)
+    shots += [shore_camera(report, placed), edge_camera(eye, mouth), meadow_camera(report)]
+    cover = cmd("ground_cover", target="land", preset="meadow", cameras=shots, near=COVER_NEAR, view_only=True, budget=BUDGET, obstacles=obstacles, seed=5, populations=REEDS)
     horizon = dict(horizon or {}, woodland=lake_woodland.summary(grown))
     cmd("save_blend", path="liquid-lake.blend")
     meadow = {"fields": {key: fields[key] for key in ("moisture", "soil", "disturbance", "shade", "grazing", "paths", "path_length")},

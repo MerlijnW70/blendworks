@@ -292,6 +292,8 @@
   {"id":"render_preview-5","text":"Show me the topology of the rock as a wireframe","kind":"single","split":"tune","expect":["blender_render_preview"],"alternatives":["blender_render_final"]},
   {"id":"camera_setup-1","text":"Blur the background behind the rock with an f/2 aperture focused on it","kind":"single","split":"tune","expect":["blender_camera_setup"]},
   {"id":"camera_setup-2","text":"Expose the shot like a real camera at 1/500 s and ISO 200","kind":"single","split":"tune","expect":["blender_camera_setup"]},
+  {"id":"compose_camera-1","text":"Find a good spot to photograph the old oak from, with the grass in front not blocking the view","kind":"single","split":"tune","expect":["blender_compose_camera"]},
+  {"id":"compose_camera-2","text":"Stand the camera where a photographer would shoot the birches across the pond with the sun behind them","kind":"single","split":"tune","expect":["blender_compose_camera"]},
   {"id":"atmosphere-1","text":"Make the far trees fade into a soft blue haze","kind":"single","split":"tune","expect":["blender_atmosphere"]},
   {"id":"atmosphere-2","text":"Add morning mist lying low over the meadow","kind":"single","split":"tune","expect":["blender_atmosphere"]},
   {"id":"ground_cover-1","text":"Cover the hillside with a wildflower meadow: short grass everywhere, tall grass in clumps and some daisies","kind":"single","split":"tune","expect":["blender_ground_cover"]},

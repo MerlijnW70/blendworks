@@ -66,6 +66,7 @@ MODULES = (
     "shore_stones",
     "render",
     "camera_setup",
+    "compose_camera",
     "atmosphere",
     "valley_mist",
     "render_final",

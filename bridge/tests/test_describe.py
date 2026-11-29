@@ -29,7 +29,7 @@ DESIGN_COMMANDS = {
     "material_nodes", "material_info", "add_empty", "collection_create", "collection_link", "collection_unlink",
     "armature_create", "bone_add", "bone_edit", "bone_mirror", "rig_template", "rig_info", "vertex_group", "skin_bind",
     "ik_chain", "bone_constraint", "animation_preset", "clip_keys", "clip_edit", "clip_info", "clip_pose", "shape_key_add",
-    "camera_setup", "atmosphere", "render_final",
+    "camera_setup", "compose_camera", "atmosphere", "render_final",
     "ground_element", "ground_cover", "ground_cover_export", "meadow_fields",
     "sky", "clouds", "weather", "distant_land", "distant_forest", "valley_mist",
     "material_liquid", "liquid_body", "liquid_fill", "shore_stones",
