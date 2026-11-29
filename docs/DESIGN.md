@@ -694,11 +694,11 @@ The `bank-form` work makes the near ground uneven, cut and worn by process; valu
 <!-- numbers: printed by npm run bench:tools, checked by test/mcp-routing-bench.test.ts -->
 | Figure | Value |
 |---|---|
-| Tools (bridge commands and library tools) | 138 |
+| Tools (bridge commands and library tools) | 141 |
 | Tools in the default core listing | 12 |
-| Full listing, tokens | about 222 000 |
+| Full listing, tokens | about 229 000 |
 | Default listing, tokens | about 16 000 |
-| Benchmark intents | 330 |
+| Benchmark intents | 334 |
 | Held-out intents | 113 |
 | Instructions with a 200-character workspace path, characters | 4 091 |
 | Tier 0 of the instructions, characters | 1 432 |

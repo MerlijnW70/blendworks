@@ -15,7 +15,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `channel`: Authenticated desktop channel: the per-start token file and the hello both sides prove it with. | fn: token_folder token_path +
 - `server`: Threaded socket server of the desktop add-on: queues each client's requests and runs them on Blender's main thread. | fn: stopped_reply Job + | test: addon
 
-### bridge/blendworks_bridge/ (43)
+### bridge/blendworks_bridge/ (44)
 
 - `__init__`: Blendworks bridge package: the command registry and handlers that run inside Blender.
 - `autosave`: Autosave of the headless session: interval from the environment and the journal of replayable commands. | fn: interval_from_environment now_text + | test: autosave autosave_bench +2
@@ -46,6 +46,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `limits_parts`: Named limits of the shape, terrain, tree, scatter and liquid tools (commands a to l). | test: world_scale
 - `limits_parts_more`: Named limits of the material, mesh, render, rig and weather tools (commands m to z). | test: world_scale
 - `limits_props`: Limits of the prop families.
+- `limits_textiles`: Limits of the cloth and fabric tools.
 - `limits_woodland`: Woodland limits. | test: woodland
 - `meshdata`: The MeshData container of vertices, faces and UVs. | fn: MeshData | test: engrave_cutters
 - `operators`: Contexts for running Blender operators: window, selection and edit mode. | fn: window_context operator_context + | test: mesh_edit

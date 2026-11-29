@@ -18,6 +18,7 @@ MODULES = (
     "scatter",
     "ground_cover",
     "meadow_fields",
+    "cloth",
     "ground_export",
     "roller_chain",
     "prop_family",

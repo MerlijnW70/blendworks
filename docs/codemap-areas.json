@@ -60,6 +60,12 @@
       "match": ["^py:(material.*|procedural|presets|product_.*|optics_carry|gltf_optics|pbr|nodes|graph_.*|masks|marble|brass|natural|occlusion|wear|scratches|bake.*|baking|uv.*|texel|wire_edges)$"]
     },
     {
+      "id": "textiles",
+      "title": "Textiles",
+      "blurb": "cloth solver (stretch, bending, contact, self-contact, settling), patterns, fabric items, drape tester, fabric data and the fabric material with weave and age.",
+      "match": ["^py:(cloth.*|fabric_.*)$"]
+    },
+    {
       "id": "shapes",
       "title": "Shapes and modelling",
       "blurb": "sweep, lathe, loft, solids, shells, mesh edits, modifiers, objects, transforms, placement, scatter, engraving, text, cleaning, LODs.",

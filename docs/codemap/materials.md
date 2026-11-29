@@ -4,7 +4,7 @@ materials, procedural and product presets, measured optics, PBR, node graphs, ma
 
 One line per module: its docstring, its first public names (`fn`, `+` means more), the commands it registers (`cmd`) and its tests (`test`). Bridge tests are `bridge/tests/test_<name>.py`; vitest ones are `test/<name>.test.ts`. A module with no `test` is covered only by the core tests (smoke, describe, crate, scene).
 
-### bridge/blendworks_bridge/ (32)
+### bridge/blendworks_bridge/ (35)
 
 - `bake_sizes`: Per-material and per-channel bake image size rules and the GPU memory they imply. | fn: gpu_bytes size_rules_schema + | test: bake_sizes
 - `baking`: Bake machinery: scene settings, emission swaps and the Blender bake operator run. | fn: SceneSettings shading_materials + | test: bake bake_failures +1
@@ -15,6 +15,9 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `graph_read`: Reads a node graph back into the description format, listing only changed settings and inputs. | fn: plain socket_value + | test: material_nodes
 - `marble`: Marble material: finish and vein layers with capillaries and clouds. | fn: finish_schema veins_schema + | test: marble marble_finish
 - `masks`: Geometric masks for procedural materials (window, axis and height masks). | fn: geometric_schema mask_kinds + | test: brass procedural +1
+- `material_fabric`: The fabric material preset: weave at the yarn scale, fibre sheen, grazing fuzz, a woven or printed pattern, and age. | fn: fabric_schema resolved + | test: cloth_drape
+- `material_fabric_age`: Age of a fabric's surface: pilling, fading on the faces the light falls on, faint stains and lint, from one age value. | fn: age_schema amounts + | test: fabric_material
+- `material_weave`: Weave structure at the yarn scale as shader nodes: plain, twill, satin, knit and pile, one yarn per unit of thread space. | fn: thread_space components + | test: material_nodes materials
 - `materials_info`: Reads a material's Principled node and summarises it. | fn: principled_node material_summary | test: materials pbr
 - `natural`: Shared helpers of the natural material presets: scaling, tones and vectors. | fn: amount scaled + | test: natural_materials grass_light
 - `nodes`: Shader node graph helper with socket lookup. | fn: find_socket Graph | test: materials pbr

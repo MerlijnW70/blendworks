@@ -17,7 +17,7 @@ DESIGN_COMMANDS = {
     "lathe", "sweep", "loft", "extrude_outline", "gear", "sprocket", "roller_chain", "prop_family",
     "instances", "rivet_line", "generate_lods", "add_modifier", "mesh_query", "transform_selection", "displace_noise", "noise_displace", "heightfield", "fluvial_terrain", "scatter", "erode", "shell",
     "grow_tree", "tree_skeleton", "lsystem", "tree_mesh", "tree_leaves", "grow_trees", "woodland",
-    "fracture", "chip", "abrade", "remesh", "blob",
+    "fracture", "chip", "abrade", "remesh", "cloth_drape", "cloth_item", "drape_test", "blob",
     "add_material", "assign_material", "vertex_colors",
     "uv_smart_project", "uv_unwrap", "uv_info", "uv_pack",
     "image_load", "image_new", "image_save", "image_info",
@@ -33,6 +33,7 @@ DESIGN_COMMANDS = {
     "ground_element", "ground_cover", "ground_cover_export", "meadow_fields",
     "sky", "clouds", "weather", "distant_land", "distant_forest", "valley_mist",
     "material_liquid", "liquid_body", "liquid_fill", "shore_stones",
+    "cloth_drape", "cloth_item", "drape_test",
 }
 ASSET_LIBRARY_COMMANDS = {"set_world_hdri"}
 SLOW = {"slow": True, "timeout": 300, "max_timeout": 1800}

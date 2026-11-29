@@ -1,9 +1,10 @@
 """Procedural material presets (wood, worn metal, rust, stone)."""
 
 from .brass import brass, brass_schema
+from .material_fabric import FABRIC_HELP, fabric, fabric_schema
 from .cover_materials import cover_presets
 from .marble import MARBLE_VEIN_COLOR, finish_schema, marble, vein_mask, veins_schema
-from .limits import (FEWEST_GROWTH_RINGS, FEWEST_STONE_CELLS, FEWEST_THREADS, FRACTION, LEAST_SCRATCH_DENSITY,
+from .limits import (FEWEST_GROWTH_RINGS, FEWEST_STONE_CELLS, FRACTION, LEAST_SCRATCH_DENSITY,
                      MAX_SCRATCH_DENSITY, TEXTURE_FREQUENCY, WAVE_DISTORTION)
 from .natural import natural_presets
 from .product_catalog import product_presets
@@ -128,24 +129,6 @@ def concrete(graph, p):
     }
 
 
-def fabric(graph, p):
-    vector = preset_vector(graph, p)
-    threads = p["threads"]
-    warp = graph.wave(vector, threads / WAVE_FREQUENCY, 0.0, 0.0, "X").outputs["Factor"]
-    weft = graph.wave(vector, threads / WAVE_FREQUENCY, 0.0, 0.0, "Y").outputs["Factor"]
-    checker = graph.node("ShaderNodeTexChecker", {"Vector": vector, "Scale": threads, "Color1": (1.0, 1.0, 1.0), "Color2": (0.0, 0.0, 0.0)})
-    weave = graph.mix(checker.outputs["Fac"], warp, weft, "FLOAT")
-    fuzz = graph.noise(vector, threads * 0.5, detail=8.0, roughness=0.7).outputs["Factor"]
-    figure = graph.math("MULTIPLY_ADD", fuzz, 0.3 * p["fuzz"], graph.math("MULTIPLY", weave, 1.0 - 0.3 * p["fuzz"]))
-    low, high = spread(p["roughness"], 0.05, 0.05)
-    return {
-        "base_color": graph.mix(figure, p["thread_color"], p["color"]),
-        "roughness": graph.map_range(figure, 0.0, 1.0, high, low),
-        "metallic": 0.0,
-        "height": weave,
-    }
-
-
 def dirt(graph, p):
     vector = preset_vector(graph, p)
     clumps = threshold(graph, graph.noise(vector, 2.0, detail=10.0, roughness=0.6).outputs["Factor"], p["amount"], 0.08)
@@ -219,13 +202,7 @@ PRESETS = {
             "pores": amount("How visible the pores are.", 0.5),
             "roughness": amount("Average roughness.", 0.9),
         }, concrete),
-        Preset("fabric", "Woven fabric with crossing threads and fuzz.", 0.3, {
-            "color": color("Thread colour, linear RGB.", [0.22, 0.28, 0.45], False),
-            "thread_color": color("Shadow colour between threads, linear RGB.", [0.08, 0.1, 0.18], False),
-            "threads": number("Threads per metre (per UV unit with uv coordinates).", FEWEST_THREADS, TEXTURE_FREQUENCY, 120.0),
-            "fuzz": amount("Fuzz over the weave.", 0.3),
-            "roughness": amount("Average roughness.", 0.9),
-        }, fabric),
+        Preset("fabric", FABRIC_HELP, 0.3, fabric_schema(), fabric),
         Preset("dirt", "Dirt and dust in clumps, for overlays.", 0.4, {
             "color": color("Dirt colour, linear RGB.", [0.12, 0.09, 0.06], False),
             "amount": amount("Share of the surface with thick clumps.", 0.5),

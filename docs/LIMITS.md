@@ -96,7 +96,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `bake_seconds` | 600 | s | time | The longest call the MCP server waits for. | - | `bake.time_limit` |
 | `bake_size` | 4,096 | px | memory | Six float channels of 4096 px squared stay near the pixel guard. | - | `bake.size`, `bake.atlas_sizes[].size` |
 | `base_leaves` | 8 | leaves | physical | Leaves at the base of a wildflower's stem. | - | `ground_cover.populations[].params.leaves`, `ground_element.params.leaves` |
-| `base_name_length` | 60 | characters | protocol | A name the call extends with suffixes or population names; 60 characters leave room for them within Blender's 255-byte names. | - | `ground_cover.name`, `ground_cover.populations[].name`, `liquid_body.name`, `liquid_fill.name`, `shore_stones.name` |
+| `base_name_length` | 60 | characters | protocol | A name the call extends with suffixes or population names; 60 characters leave room for them within Blender's 255-byte names. | - | `cloth_drape.name`, `cloth_item.name`, `ground_cover.name`, `ground_cover.populations[].name`, `liquid_body.name`, `liquid_fill.name` and 1 more |
 | `batch_trees` | 200 | trees | time | Trees in one grow_trees call; at 10 to 15 s per tree on one core, 200 trees keep a batch under an hour on a few workers. | - | `grow_trees.trees` |
 | `batch_workers` | 16 | processes | memory | Child Blender sessions of one batch; each holds a whole Blender in memory, and more than 16 gain little when the parent merges their results one after another. | - | `grow_trees.workers`, `woodland.workers` |
 | `bend_rate` | 20 | rad/m | physical | A bend of 20 radians per metre turns a twig tip a full circle within 30 cm; faster bends no longer read as growth. | - | `grow_tree.gravitropism.strength`, `grow_tree.phototropism.strength`, `grow_tree.wind.vector[]`, `grow_tree.sway.strength`, `grow_trees.trees[].grow.gravitropism.strength`, `grow_trees.trees[].grow.phototropism.strength` and 2 more |
@@ -121,6 +121,14 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `chips` | 500 | chips | time | Each chip is an exact plane cut of the whole solid. | - | `chip.count` |
 | `clip_keys` | 4,096 | keys | protocol | Keys sent inline in one call. | - | `clip_keys.keys` |
 | `clip_rotation` | 720 | deg | physical | Open and turn presets rotate a part up to two full turns in one clip; for more use spin. | - | `animation_preset.angle` |
+| `cloth_seconds` | 30 | s | physical | Cloth time to settle: a dropped tablecloth or a hanging curtain comes to rest within seconds; 30 s allows a slow swing to die out. | - | `cloth_drape.seconds`, `cloth_item.seconds` |
+| `cloth_seconds_min` | 0.5 | s | physical | Half a second of cloth time is the least in which dropped cloth can come to rest. | - | `cloth_drape.seconds`, `cloth_item.seconds` |
+| `cloth_size` | 6 | m | physical | A 6 m side covers the largest bedspread, curtain drop or rug; the vertex limit still caps the mesh. | - | `cloth_item.curtain.length` |
+| `cloth_spacing` | 0.1 | m | physical | A cloth cell over 10 cm cannot bend into the folds even a stiff rug or denim forms. | - | (internal) |
+| `cloth_spacing_min` | 0.003 | m | time | Cloth vertices closer than 3 mm resolve folds finer than any fabric makes, at a cost that grows with the fourth power of the refinement. | - | `cloth_drape.spacing`, `cloth_item.spacing`, `drape_test.spacing` |
+| `cloth_time_limit` | 1200 | s | time | Wall time one settle may take before it is refused; the command's slow timeout is 1800 s. | - | `cloth_drape.time_limit`, `cloth_item.time_limit`, `drape_test.time_limit` |
+| `cloth_time_limit_min` | 1 | s | time | A settle needs at least a second of wall time to set up its constraints and measure its pace. | - | `cloth_drape.time_limit`, `cloth_item.time_limit`, `drape_test.time_limit` |
+| `cloth_vertices` | 60,000 | vertices | time | About 60 000 cloth vertices settle in minutes on one CPU; larger sheets go in pieces or at a coarser spacing. | - | (internal) |
 | `cloud_layers` | 6 | layers | time | Each layer adds its noise to the world shader and may add a volume the renderer marches; six hold one layer per height band with room to spare. | - | `clouds.layers` |
 | `clump_blades` | 400 | blades | time | Blades of one clump are shaped one by one; the triangle budget caps their detail as well. | - | `ground_cover.populations[].params.blades`, `ground_element.params.blades` |
 | `clump_size` | 1000 | elements | physical | A thousand elements is a dense tussock or patch; larger groups are populations of their own. | - | `ground_cover.populations[].clumping.per_clump` |
@@ -129,15 +137,20 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `concentration` | 100 | - | physical | A hundredfold concentrate of any liquid preset is already opaque within a millimetre. | - | `material_liquid.concentration` |
 | `contact_angle` | 179 | deg | physical | Contact angles lie between complete wetting (0) and none (180); the film thickness needs both ends open. | - | `liquid_fill.spill.contact_angle` |
 | `contact_darkening` | 0.36 | - | physical | The darkest soil of the CC0 forest-ground photo is 0.64 of its median; darkening past 0.36 would go below it. | - | `ground_cover.darken` |
-| `coordinate` | 200000 | m | physical | A view from a mountain reaches past 100 km; 200 km from the origin holds such a view around a camera anywhere near the centre, and float32 still places a point there within 7.8 mm. | - | `add_camera.location[]`, `add_camera.rotation[]`, `add_camera.target[]`, `add_empty.location[]`, `add_empty.rotation[]`, `add_light.location[]` and 185 more |
+| `coordinate` | 200000 | m | physical | A view from a mountain reaches past 100 km; 200 km from the origin holds such a view around a camera anywhere near the centre, and float32 still places a point there within 7.8 mm. | - | `add_camera.location[]`, `add_camera.rotation[]`, `add_camera.target[]`, `add_empty.location[]`, `add_empty.rotation[]`, `add_light.location[]` and 195 more |
 | `corner_segments` | 64 | segments | physical | 64 segments round a corner of up to half a turn to within 0.03 % of its radius; more add no visible roundness. | - | `sweep.fillet_segments` |
 | `cover_budget` | 100,000,000 | instances | memory | The instance budget the ground_cover schema accepts on every machine, so the published schema is the same everywhere; cover_instances is what this machine can hold, checked when the call runs. | - | `ground_cover.budget` |
 | `cover_density` | 100000 | 1/m^2 | physical | Elements per square metre: 100 000 is one every 3 mm, past the densest moss or lawn; the instance budget caps the count as well. | - | `ground_cover.populations[].density` |
 | `cover_instances` | machine | instances | memory | scene_memory divided by 640 bytes per ground-cover instance: 92 bytes of stored attributes, about 250 bytes of planning arrays and about 300 bytes of render instance. | - | (internal) |
 | `cover_share` | 1 | - | physical | A share of the land runs from 0 to 1. | - | (internal) |
+| `curtain_fullness` | 3 | - | physical | Triple fullness is the most a ring or pleat heading gathers. | - | `cloth_item.curtain.fullness` |
+| `curtain_fullness_min` | 1 | - | physical | Fullness 1 is a flat panel as wide as its stretch of rod. | - | `cloth_item.curtain.fullness` |
 | `curve_distance` | 0.95 | - | physical | Raup's D: above 0.95 the generating curve shrinks to a thin sliver far from the axis. | - | `shell.D` |
 | `curve_points` | 10,000 | points | protocol | Curve points sent inline as JSON. | - | `curve_from_points.points`, `woodland.stands[].line`, `woodland.stands[].outline` |
 | `curve_resolution` | 64 | segments | memory | Segments between two points of a smooth curve; with 10 000 points (curve_points) a curve evaluates to 640 000 segments. | - | `curve_from_points.resolution` |
+| `cushion_dent` | 0.2 | m | physical | A dent deeper than 20 cm goes through any cushion. | - | `cloth_item.cushion.dent` |
+| `cushion_pressure` | 5000 | Pa | physical | Fill pressure of a cushion: a few hundred pascals for a soft one; 5 kPa is an air mattress. | - | `cloth_item.cushion.pressure` |
+| `cushion_pressure_min` | 10 | Pa | physical | Below 10 Pa a cushion's fill cannot hold up its own cover against gravity. | - | `cloth_item.cushion.pressure` |
 | `cycle_frames` | 2,400 | frames | time | A preset keys every moving bone on every frame of its cycle; 2 400 frames is 100 s at 24 frames a second. | - | `animation_preset.frames` |
 | `data_file_bytes` | 268,435,456 | bytes | memory | One JSON data file is read whole into memory and parsed. | - | (internal) |
 | `date_length` | 10 | characters | protocol | A date written YYYY-MM-DD. | - | `sky.sun.date`, `weather.sun.date` |
@@ -148,6 +161,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `display_gamma` | 5 | - | blender | Blender's display gamma runs up to 5. | - | `camera_setup.gamma` |
 | `distance_masks` | 8 | masks | time | Each distance mask measures every candidate point against its objects' surfaces. | - | `ground_cover.populations[].distance` |
 | `draco_level` | 10 | - | blender | The glTF exporter's Draco compression levels run from 0 to 10. | - | `export.draco_level` |
+| `drape_sample_spacing` | 0.015 | m | physical | A 300 mm drape specimen needs cells under 15 mm to resolve its six to ten folds. | - | (internal) |
 | `drips` | 64 | drips | time | Each drip is traced down the outside wall on its own. | - | `liquid_fill.drips.count` |
 | `droplet_gravity` | 1000 | - | physical | How fast a droplet speeds up per metre it descends; 4 to 10 is usual, and 1000 already makes every droplet race. | - | `erode.gravity` |
 | `droplet_inertia` | 0.99 | - | physical | At 1 a droplet would never turn downhill. | - | `erode.inertia` |
@@ -199,7 +213,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `forest_species` | 6 | species | protocol | Blendworks grows six tree species: oak, birch, pine, willow, maple and olive. | - | (internal) |
 | `forest_trees` | 200,000 | trees | memory | Near trees are linked instances (about 300 bytes each) and impostor cards four vertices each; 200 000 of them stay under 100 MB. | - | `distant_forest.budget` |
 | `forest_variants` | 12 | trees | time | Each variant is a whole tree that is grown, meshed, leafed and baked into an atlas, several seconds each. | - | `distant_forest.variants`, `distant_forest.sources` |
-| `fraction` | 1 | - | physical | A share, weight, mix or colour channel runs from 0 to 1. | - | `abrade.amount`, `abrade.target_convexity`, `add_light.color[]`, `add_material.base_color[]`, `add_material.metallic`, `add_material.roughness` and 432 more |
+| `fraction` | 1 | - | physical | A share, weight, mix or colour channel runs from 0 to 1. | - | `abrade.amount`, `abrade.target_convexity`, `add_light.color[]`, `add_material.base_color[]`, `add_material.metallic`, `add_material.roughness` and 453 more |
 | `fracture_pieces` | 1,000 | pieces | time | Each piece is cut by exact planes and becomes its own object. | - | `fracture.pieces` |
 | `frame` | 1,048,574 | frames | blender | Blender's frame range ends at 1 048 574 (MAXFRAME). | - | `animation_preset.start`, `clip_edit.frame_start`, `clip_edit.frame_end`, `clip_keys.keys[].frame`, `clip_pose.frame`, `render_final.frame` |
 | `gear_teeth` | 400 | teeth | physical | Teeth of one gear or sprocket; at 400 a tooth spans under one degree of the pitch circle and reads as a knurl. | - | `gear.teeth`, `sprocket.teeth` |
@@ -216,6 +230,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `half_turn` | 180 | deg | physical | Angles between two directions run from 0 to 180 degrees. | - | `add_light.spot_angle`, `add_modifier.bevel.angle`, `bevel.angle`, `bevel.normal_angle`, `camera_setup.aperture_rotation`, `displace_noise.normal_angle` and 48 more |
 | `height_band` | 1e+06 | m | physical | A height mask only selects points; callers write far ends up to 1000 km to mean no bound, past any height the world holds. | - | `ground_cover.populations[].height_range[]`, `scatter.height_range[]` |
 | `helix_turns` | 1000 | turns | physical | Coil springs and screw threads have up to a few hundred turns; the segment count is checked against path_points as well. | - | `sweep.helix.turns` |
+| `hem_width` | 0.2 | m | physical | Hems of household textiles are under 20 cm, even a curtain's weighted hem. | - | `cloth_drape.hem` |
 | `hillslope_diffusivity` | 1 | m^2/yr | physical | Measured hillslope diffusivities are about 0.001 to 0.02 m^2/yr (Roering et al. 1999, Hurst et al. 2012); 1 m^2/yr is already far beyond soil creep. | - | `fluvial_terrain.diffusivity` |
 | `hillslope_gradient` | 3 | m/m | physical | A gradient of 3 is 72 degrees; soil and rubble do not stand on steeper hillslopes. | - | `fluvial_terrain.critical_slope`, `fluvial_terrain.threshold_slope` |
 | `hue_shift` | 0.2 | - | physical | Leaves of one tree vary in hue by at most a fifth of the colour circle either way; more turns green leaves blue or red. | - | `grow_trees.trees[].leaves.variation.hue`, `tree_leaves.variation.hue` |
@@ -284,7 +299,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `least_wave_cells` | 16 | cells | physical | With fewer than 16 cells a side a wave mesh cannot show crests and troughs. | - | `liquid_body.cells` |
 | `least_widening` | 1 | - | physical | A widening factor of 1 leaves an element as it is; below 1 it would narrow it. | - | `ground_cover.populations[].max_widen` |
 | `least_width_ratio` | 0.05 | - | physical | A branch thinner than a twentieth of its parent is lost beside it. | - | `lsystem.width_ratio` |
-| `length` | 1e+06 | m | physical | Any distance inside the world (its diagonal is 566 km) and beyond it the longest views and visibilities on Earth (near 500 km), with room; cloud fields drift and fade over such distances. | - | `abrade.radius`, `abrade.edge_length`, `add_camera.orthographic_scale`, `add_empty.size`, `add_light.size`, `add_modifier.displace.texture.size` and 265 more |
+| `length` | 1e+06 | m | physical | Any distance inside the world (its diagonal is 566 km) and beyond it the longest views and visibilities on Earth (near 500 km), with room; cloud fields drift and fade over such distances. | - | `abrade.radius`, `abrade.edge_length`, `add_camera.orthographic_scale`, `add_empty.size`, `add_light.size`, `add_modifier.displace.texture.size` and 273 more |
 | `length_ratio` | 2 | - | physical | A child more than twice as long as its parent no longer reads as a branch of it. | - | `grow_tree.length_ratio[]`, `grow_trees.trees[].grow.length_ratio[]`, `grow_trees.trees[].leaves.clusters.fork_length`, `tree_leaves.clusters.fork_length` |
 | `letter_spacing` | 10 | - | blender | Blender's character spacing runs up to 10. | - | `engrave.spacing` |
 | `light_power` | 1e+06 | W | physical | A million watts of light, past any searchlight or stadium mast, where Blender's power slider ends. | - | `add_light.energy` |
@@ -318,8 +333,8 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `metaball_level` | 4 | - | blender | Each sphere's stiffness is the field level over 0.42, so that a lone sphere keeps its radius; Blender caps stiffness at 10. | - | `blob.threshold` |
 | `mist_cells` | 1,024 | cells | memory | The low-ground map is a float image of at most 1024 by 1024 cells (4 MB) and as many ray casts. | - | `valley_mist.cells` |
 | `mist_cells_min` | 16 | cells | physical | Fewer than 16 cells across cannot hold a valley. | - | `valley_mist.cells` |
-| `name_length` | 255 | bytes | blender | Blender 5.2 keeps datablock names (objects, materials, images, collections, actions) up to 255 bytes and cuts longer ones, which would then no longer match. | - | `abrade.name`, `add_camera.name`, `add_empty.name`, `add_empty.parent`, `add_empty.collection`, `add_light.name` and 284 more |
-| `names` | 1,000 | names | protocol | Names one call may list; bigger sets go by collection. | collection (where the tool takes one) | `bake.names`, `bake.atlas_sizes[].materials`, `bake.source`, `bone_mirror.bones`, `boolean.cutters`, `collection_create.objects` and 32 more |
+| `name_length` | 255 | bytes | blender | Blender 5.2 keeps datablock names (objects, materials, images, collections, actions) up to 255 bytes and cuts longer ones, which would then no longer match. | - | `abrade.name`, `add_camera.name`, `add_empty.name`, `add_empty.parent`, `add_empty.collection`, `add_light.name` and 294 more |
+| `names` | 1,000 | names | protocol | Names one call may list; bigger sets go by collection. | collection (where the tool takes one) | `bake.names`, `bake.atlas_sizes[].materials`, `bake.source`, `bone_mirror.bones`, `boolean.cutters`, `cloth_drape.colliders` and 38 more |
 | `needles` | 64 | needles | physical | More than 64 needles on one card blur into a solid blade at the size a card is seen. | - | `material_layer.leaf.needles`, `material_procedural.leaf.needles` |
 | `node_inputs` | 64 | inputs | protocol | Input values set inline on one node. | - | `material_nodes.nodes[].inputs` |
 | `node_settings` | 16 | settings | protocol | Settings set inline on one node. | - | `material_nodes.nodes[].settings` |
@@ -371,6 +386,9 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `rigid_parts` | 256 | parts | protocol | Rigid parts listed inline in one skin_bind call. | - | `skin_bind.rigid` |
 | `rim_wander` | 50 | m | physical | Edges of woods and copses wander by metres to tens of metres around their mapped line. | - | `woodland.rim_wander` |
 | `rings_between_nodes` | 32 | rings | physical | Rings sit about one edge apart; 32 between two skeleton nodes follow any bend, and the vertex check caps the mesh. | - | `grow_trees.trees[].mesh.rings_per_segment`, `tree_mesh.rings_per_segment` |
+| `rod_projection` | 0.3 | m | physical | Brackets project 8 to 15 cm; 30 cm clears a deep sill or a radiator, more needs a ceiling track. | - | `cloth_item.curtain.projection` |
+| `rod_projection_min` | 0.05 | m | physical | A curtain rod bracket stands at least 5 cm off the wall, or the rings rub on it. | - | `cloth_item.curtain.projection` |
+| `rug_curl` | 0.2 | m | physical | A rug corner remembered 20 cm up has been rolled hard; more is a rolled rug, not a curl. | - | `cloth_item.rug.curl` |
 | `safe_camera_distance` | 16384 | m | blender | Renders flatten meshes into float32 world space; within 16 384 m of the origin that keeps every point within 0.5 mm. A render whose camera stands farther out moves the world so the camera sits near the origin (floating_origin.py). | - | (internal) |
 | `scale_factor` | 10000 | - | physical | A scale factor of an object, a copy, a profile or a texture: ten thousandfold turns a millimetre part into a 10 m one, or a 1 m tile into a 10 km one; anything larger is built at its own size. | - | `add_empty.scale[]`, `add_modifier.simple_deform.factor`, `array.relative_offset[]`, `ground_cover.populations[].scale_range[]`, `grow_trees.trees[].leaves.size_by_order`, `grow_trees.trees[].leaves.shape_length[]` and 66 more |
 | `scene_info_page` | 1,000 | objects | protocol | Objects one scene_info page lists. | - | `scene_info.limit` |
@@ -380,7 +398,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `search_distance` | 2000 | m | time | compose_camera tests stands on a grid of about 3 000 points over the ring it searches; past 2 km from the subject each step of that grid is wider than a stand's surroundings stay alike. | a point or subject nearer the stand, or several compositions | `compose_camera.distance[]` |
 | `search_seconds` | 300 | s | time | A packing or fitting search stops after this many seconds, well inside the longest call the MCP server waits for. | - | `uv_pack.time_limit` |
 | `sediment_capacity` | 1000 | - | physical | The capacity factor Kc of droplet erosion is about 1 to 30 in practice; 1000 already strips a slope in one pass. | - | `erode.capacity` |
-| `seed` | 2,147,483,647 | - | blender | Blender's random seeds are signed 32-bit integers. | - | `abrade.seed`, `chip.seed`, `clouds.layers[].seed`, `compose_camera.cover.seed`, `displace_noise.seed`, `distant_forest.seed` and 80 more |
+| `seed` | 2,147,483,647 | - | blender | Blender's random seeds are signed 32-bit integers. | - | `abrade.seed`, `chip.seed`, `cloth_drape.seed`, `cloth_item.seed`, `clouds.layers[].seed`, `compose_camera.cover.seed` and 83 more |
 | `sensor_size` | 200 | mm | physical | Film and sensors up to large format: 8x10 inch sheet film exposes about 200 by 250 mm. | - | `camera_setup.sensor_width`, `camera_setup.sensor_height` |
 | `shortest_droplet_step` | 0.001 | m | physical | At 1 mm a step a droplet travels at most 10 m in its longest life (droplet_lifetime), and each step erodes only a step-sized patch; shorter steps carve nothing. | - | `erode.step` |
 | `shortest_leaf` | 0.002 | m | physical | The smallest leaves and twigs of forest-floor litter, such as conifer scale leaves, are about 2 mm long. | - | `ground_cover.populations[].params.length[]`, `ground_element.params.length[]` |
@@ -464,7 +482,7 @@ These keep a 10 km figure in code that the limits table does not govern, so they
 | `triangle_budget` | 2,000,000 | triangles | memory | 2 million triangles hold about 1 million vertices, half the mesh_vertices limit, leaving room for the junction work. | - | `grow_trees.trees[].mesh.lod`, `tree_mesh.lod` |
 | `tropism_bend` | 100 | - | physical | The turtle turns by e /H x T/ radians after each step; at 100 it already turns fully towards T in one step, so a larger e or T changes nothing. | - | `lsystem.tropism.vector[]`, `lsystem.tropism.strength` |
 | `tropism_weight` | 4 | - | physical | A tropism vector of length 4 already outweighs the unit growth direction fourfold; longer ones point every step straight along it. | - | `grow_tree.tropism[]`, `grow_tree.phototropism.direction[]`, `grow_tree.roots.tropism[]`, `grow_trees.trees[].grow.tropism[]`, `grow_trees.trees[].grow.phototropism.direction[]`, `grow_trees.trees[].grow.roots.tropism[]` |
-| `turn` | 360 | deg | physical | One full turn; more repeats the same orientation. | - | `armature_create.bones[].roll`, `bone_add.bones[].roll`, `bone_constraint.min[]`, `bone_constraint.max[]`, `bone_edit.bones[].roll`, `clouds.layers[].wind_direction` and 27 more |
+| `turn` | 360 | deg | physical | One full turn; more repeats the same orientation. | - | `armature_create.bones[].roll`, `bone_add.bones[].roll`, `bone_constraint.min[]`, `bone_constraint.max[]`, `bone_edit.bones[].roll`, `cloth_item.rug.rotation` and 29 more |
 | `turn_segments` | 512 | segments | physical | Steps around a turned part; at 512 steps a chord leaves the true circle by less than 0.002 % of the radius, so more steps add no visible roundness. | - | `add_primitive.segments`, `add_primitive.rings`, `grow_trees.trees[].mesh.ring_segments.min`, `grow_trees.trees[].mesh.ring_segments.max`, `lathe.segments`, `shell.steps` and 2 more |
 | `twilight_depth` | 20 | deg | physical | Twilight ends when the sun is 18 degrees below the horizon; 20 covers all of it. | - | `sky.sun.elevation`, `valley_mist.conditions.sun_elevation`, `weather.sun.elevation` |
 | `understorey_variants` | 32 | plants | time | Ferns and herbs are built in code in well under a second each; 32 per kind is more than the eye separates. | - | `woodland.understorey_variants` |

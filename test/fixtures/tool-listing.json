@@ -3559,6 +3559,581 @@
   }
  },
  {
+  "name": "blender_cloth_drape",
+  "description": "Drop a rectangle or disc of a measured fabric over collision objects, settle it until at rest and keep it as a hemmed mesh. Instead: blender_cloth_item for a tablecloth, cushion, curtain, rug or throw with product sizes.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Name of the cloth object.",
+     "minLength": 1,
+     "maxLength": 60,
+     "default": "Cloth"
+    },
+    "shape": {
+     "type": "string",
+     "description": "Flat shape of the cloth.",
+     "enum": [
+      "rectangle",
+      "disc"
+     ],
+     "default": "rectangle"
+    },
+    "width": {
+     "type": "number",
+     "description": "Rectangle width (along x before rotation, across the weft) in metres; the vertex limit caps the size.",
+     "exclusiveMinimum": 0,
+     "maximum": 1000000,
+     "default": 1
+    },
+    "length": {
+     "type": "number",
+     "description": "Rectangle length (along y, the warp) in metres.",
+     "exclusiveMinimum": 0,
+     "maximum": 1000000,
+     "default": 1
+    },
+    "radius": {
+     "type": "number",
+     "description": "Disc radius in metres.",
+     "exclusiveMinimum": 0,
+     "maximum": 1000000,
+     "default": 0.5
+    },
+    "location": {
+     "type": "array",
+     "description": "Centre of the flat cloth at the start, above what it falls on.",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "rotation": {
+     "type": "array",
+     "description": "Euler XYZ rotation of the flat cloth at the start, degrees.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "colliders": {
+     "type": "array",
+     "description": "Objects the cloth rests on and wraps around.",
+     "minItems": 0,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "hem": {
+     "type": "number",
+     "description": "Width of the double-folded hem along the free edges, metres.",
+     "minimum": 0,
+     "maximum": 0.2,
+     "default": 0.02
+    },
+    "pin": {
+     "type": "string",
+     "description": "Hold an edge where it starts: none, or the top (+y) edge, as for a hanging banner.",
+     "enum": [
+      "none",
+      "top"
+     ],
+     "default": "none"
+    },
+    "fabric": {
+     "type": "string",
+     "description": "Fabric: its measured weight, KES-F bending, shear and tension, thickness and friction drive the cloth.",
+     "enum": [
+      "silk",
+      "cotton",
+      "linen",
+      "wool",
+      "denim",
+      "velvet",
+      "fleece"
+     ],
+     "default": "cotton"
+    },
+    "spacing": {
+     "type": "number",
+     "description": "Distance between cloth vertices in metres; finer gives smaller folds and costs more.",
+     "minimum": 0.003,
+     "maximum": 1000000,
+     "default": 0.02
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the small start perturbation that breaks symmetry; the same seed gives the same mesh.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "age": {
+     "type": "number",
+     "description": "0 new, 0.35 lived-in (default), 1 old: fold creases, dents, uneven gathers and placement.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.35
+    },
+    "seconds": {
+     "type": "number",
+     "description": "Cloth time allowed to settle, in seconds.",
+     "minimum": 0.5,
+     "maximum": 30,
+     "default": 8
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Wall time allowed in seconds: a settle that would take longer is refused before it starts.",
+     "minimum": 1,
+     "maximum": 1200,
+     "default": 300
+    },
+    "material": {
+     "type": "string",
+     "description": "Material to give the cloth.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "location"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_cloth_item",
+  "description": "Build a settled fabric item at a product size: tablecloth, cushion, curtain panel on a rod, rug or a throw over a chair. Instead: blender_cloth_drape for a plain sheet of cloth over any objects.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Name of the item object.",
+     "minLength": 1,
+     "maxLength": 60,
+     "default": "Textile"
+    },
+    "tablecloth": {
+     "type": "object",
+     "description": "A rectangular tablecloth of a standard size over a table, with hems and the fold lines of storage.",
+     "properties": {
+      "table": {
+       "type": "string",
+       "description": "Table object; the cloth is sized to its top and falls over it.",
+       "minLength": 1,
+       "maxLength": 255
+      },
+      "product": {
+       "type": "string",
+       "description": "Product size in inches; default: the size whose drop comes nearest 25 cm.",
+       "enum": [
+        "52x52",
+        "52x70",
+        "60x84",
+        "60x102",
+        "60x120",
+        "70x70",
+        "70x90",
+        "90x132"
+       ]
+      },
+      "colliders": {
+       "type": "array",
+       "description": "Other objects the cloth may touch, such as chairs or the floor.",
+       "minItems": 0,
+       "maxItems": 1000,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255
+       }
+      },
+      "creases": {
+       "type": "number",
+       "description": "Depth of the storage fold lines, 0 to 1 (default: from age).",
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "table"
+     ]
+    },
+    "cushion": {
+     "type": "object",
+     "description": "A sewn square cushion with piping, filled by its pressure, resting on a seat with a dent.",
+     "properties": {
+      "location": {
+       "type": "array",
+       "description": "Centre of the cushion.",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
+      },
+      "rotation": {
+       "type": "array",
+       "description": "Euler XYZ rotation of the cushion, degrees; tilt it back to lean on a sofa back.",
+       "minItems": 3,
+       "maxItems": 3,
+       "default": [
+        0,
+        0,
+        0
+       ],
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
+      },
+      "size": {
+       "type": "string",
+       "description": "Square size in centimetres.",
+       "enum": [
+        "40",
+        "45",
+        "50",
+        "60"
+       ],
+       "default": "45"
+      },
+      "colliders": {
+       "type": "array",
+       "description": "Seat, back and arms it rests against.",
+       "minItems": 0,
+       "maxItems": 1000,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255
+       }
+      },
+      "dent": {
+       "type": "number",
+       "description": "Depth of the dent where someone sat or leant, metres (default: from age).",
+       "minimum": 0,
+       "maximum": 0.2
+      },
+      "pressure": {
+       "type": "number",
+       "description": "Fill pressure in pascals; softer fill sags more.",
+       "minimum": 10,
+       "maximum": 5000,
+       "default": 150
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "location"
+     ]
+    },
+    "curtain": {
+     "type": "object",
+     "description": "One curtain panel hanging from rings on a rod in ripple folds, with a weighted bottom hem and side hems.",
+     "properties": {
+      "start": {
+       "type": "array",
+       "description": "One end of the panel's stretch of rod, at the rod's centre line.",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
+      },
+      "end": {
+       "type": "array",
+       "description": "The other end.",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
+      },
+      "wall": {
+       "type": "string",
+       "description": "Wall the rod is fixed to: the rod then stands off it by its bracket projection, or further to clear the sill, frame or radiator under it, and the drop can be sill, apron or floor length.",
+       "minLength": 1,
+       "maxLength": 255
+      },
+      "drop": {
+       "type": "string",
+       "description": "sill (1 cm above the sill), apron (10 cm below it) or floor (1 cm above the floor) with a wall; or a product drop in inches from the rings. Default: floor with a wall, else 96.",
+       "enum": [
+        "sill",
+        "apron",
+        "floor",
+        "84",
+        "90",
+        "96",
+        "108"
+       ]
+      },
+      "projection": {
+       "type": "number",
+       "description": "Bracket projection of the rod from the wall in metres (8 to 15 cm usual); raised when a sill or frame stands further out.",
+       "minimum": 0.05,
+       "maximum": 0.3,
+       "default": 0.1
+      },
+      "length": {
+       "type": "number",
+       "description": "Drop in metres instead of a product drop.",
+       "exclusiveMinimum": 0,
+       "maximum": 6
+      },
+      "fullness": {
+       "type": "number",
+       "description": "Flat panel width over its stretch of rod: 2 is standard, 2.5 full.",
+       "minimum": 1,
+       "maximum": 3,
+       "default": 2
+      },
+      "rod": {
+       "type": "boolean",
+       "description": "Also build the rod, 10 cm past each end.",
+       "default": true
+      },
+      "colliders": {
+       "type": "array",
+       "description": "Everything near the curtain: floor, sill, window frame, radiator, furniture.",
+       "minItems": 0,
+       "maxItems": 1000,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "start",
+      "end"
+     ]
+    },
+    "rug": {
+     "type": "object",
+     "description": "A tufted rug with bound edges lying on the floor, its corners curling a little.",
+     "properties": {
+      "location": {
+       "type": "array",
+       "description": "Centre of the rug on the floor.",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
+      },
+      "rotation": {
+       "type": "number",
+       "description": "Turn about the vertical in degrees.",
+       "minimum": -360,
+       "maximum": 360,
+       "default": 0
+      },
+      "size": {
+       "type": "string",
+       "description": "Product size in centimetres.",
+       "enum": [
+        "120x170",
+        "160x230",
+        "200x300",
+        "240x340"
+       ],
+       "default": "160x230"
+      },
+      "type": {
+       "type": "string",
+       "description": "Construction, which sets weight, stiffness and thickness: tufted (11 mm overall), low_pile (6.5 mm) or flatweave (4 mm).",
+       "enum": [
+        "tufted",
+        "low_pile",
+        "flatweave"
+       ],
+       "default": "tufted"
+      },
+      "curl": {
+       "type": "number",
+       "description": "Corner lift the rug remembers from being rolled, metres (default: from age).",
+       "minimum": 0,
+       "maximum": 0.2
+      },
+      "colliders": {
+       "type": "array",
+       "description": "Floor and anything under the rug.",
+       "minItems": 0,
+       "maxItems": 1000,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "location"
+     ]
+    },
+    "throw": {
+     "type": "object",
+     "description": "A throw, blanket or towel hanging over a chair back or rail, folded or tossed.",
+     "properties": {
+      "location": {
+       "type": "array",
+       "description": "Centre of the flat throw at the start, above the chair back or rail.",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
+      },
+      "heading": {
+       "type": "number",
+       "description": "Turn of the throw's length about the vertical, degrees.",
+       "minimum": -360,
+       "maximum": 360,
+       "default": 0
+      },
+      "size": {
+       "type": "string",
+       "description": "Product: a throw (127 x 152 cm), blanket, bath or hand towel.",
+       "enum": [
+        "throw",
+        "blanket",
+        "bath_towel",
+        "hand_towel"
+       ],
+       "default": "throw"
+      },
+      "folded": {
+       "type": "boolean",
+       "description": "Fold in half lengthwise first; age then tosses it at a slant and off centre.",
+       "default": true
+      },
+      "colliders": {
+       "type": "array",
+       "description": "Chair, rail or bench it hangs over.",
+       "minItems": 1,
+       "maxItems": 1000,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "location",
+      "colliders"
+     ]
+    },
+    "fabric": {
+     "type": "string",
+     "description": "Fabric: its measured weight, KES-F bending, shear and tension, thickness and friction drive the cloth.",
+     "enum": [
+      "silk",
+      "cotton",
+      "linen",
+      "wool",
+      "denim",
+      "velvet",
+      "fleece"
+     ],
+     "default": "cotton"
+    },
+    "spacing": {
+     "type": "number",
+     "description": "Distance between cloth vertices in metres; finer gives smaller folds and costs more.",
+     "minimum": 0.003,
+     "maximum": 1000000,
+     "default": 0.02
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the small start perturbation that breaks symmetry; the same seed gives the same mesh.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "age": {
+     "type": "number",
+     "description": "0 new, 0.35 lived-in (default), 1 old: fold creases, dents, uneven gathers and placement.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.35
+    },
+    "seconds": {
+     "type": "number",
+     "description": "Cloth time allowed to settle, in seconds.",
+     "minimum": 0.5,
+     "maximum": 30,
+     "default": 8
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Wall time allowed in seconds: a settle that would take longer is refused before it starts.",
+     "minimum": 1,
+     "maximum": 1200,
+     "default": 300
+    },
+    "material": {
+     "type": "string",
+     "description": "Material to give the cloth.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_clouds",
   "description": "Clouds in the procedural sky by genus: cumulus to cumulonimbus, coverage, base, thickness, density, wind and seed; shadows on the ground. Instead: blender_weather for whole weather presets with rain and light; blender_sky for the sky and sun first.",
   "inputSchema": {
@@ -4781,6 +5356,57 @@
      "minimum": 0,
      "maximum": 1,
      "default": 0.18
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_drape_test",
+  "description": "Measure a fabric's drape coefficient and fold count on a simulated drape tester (ISO 9073-9, BS 5058): 300 mm specimen, 180 mm disc. Instead: blender_cloth_drape to drape the fabric over objects in the scene.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "fabric": {
+     "type": "string",
+     "description": "Fabric: its measured weight, KES-F bending, shear and tension, thickness and friction drive the cloth.",
+     "enum": [
+      "silk",
+      "cotton",
+      "linen",
+      "wool",
+      "denim",
+      "velvet",
+      "fleece"
+     ],
+     "default": "cotton"
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the small start perturbation that breaks symmetry; the same seed gives the same mesh.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "spacing": {
+     "type": "number",
+     "description": "Distance between specimen vertices in metres.",
+     "minimum": 0.003,
+     "maximum": 1000000,
+     "default": 0.0075
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Wall time allowed in seconds: a settle that would take longer is refused before it starts.",
+     "minimum": 1,
+     "maximum": 1200,
+     "default": 300
     },
     "timeout_seconds": {
      "type": "number",
@@ -6250,6 +6876,7 @@
       "enum": [
        "animation",
        "baking",
+       "cloth",
        "engraving",
        "faces",
        "files",
@@ -6279,7 +6906,7 @@
       ]
      },
      "minItems": 1,
-     "maxItems": 28
+     "maxItems": 29
     },
     "limit": {
      "type": "integer",
@@ -13574,7 +14201,7 @@
     },
     "fabric": {
      "type": "object",
-     "description": "Woven fabric with crossing threads and fuzz.",
+     "description": "Fabric from measured yarn and fibre data: plain, twill, satin, knit or pile weave at the yarn scale, sheen and fuzz, stripes, checks or dots, and age: 0 is new, 0.35 lived-in (the default), 1 old and worn: pilling, sun fading, faint stains and lint.",
      "properties": {
       "scale": {
        "type": "number",
@@ -13606,16 +14233,35 @@
        "maximum": 50,
        "default": 0.3
       },
+      "fabric": {
+       "type": "string",
+       "description": "Fabric whose measured look sets the defaults (weave, yarn count, sheen, roughness, colour, fibre index).",
+       "enum": [
+        "silk",
+        "cotton",
+        "linen",
+        "wool",
+        "denim",
+        "velvet",
+        "fleece"
+       ]
+      },
+      "weave": {
+       "type": "string",
+       "description": "Yarn structure: plain, twill (3/1), satin (5-end), knit (jersey loops) or pile (cut velvet or fleece fibres).",
+       "enum": [
+        "plain",
+        "twill",
+        "satin",
+        "knit",
+        "pile"
+       ]
+      },
       "color": {
        "type": "array",
-       "description": "Thread colour, linear RGB.",
+       "description": "Warp yarn colour, linear RGB (default: the fabric's).",
        "minItems": 3,
        "maxItems": 3,
-       "default": [
-        0.22,
-        0.28,
-        0.45
-       ],
        "items": {
         "type": "number",
         "minimum": 0,
@@ -13624,14 +14270,9 @@
       },
       "thread_color": {
        "type": "array",
-       "description": "Shadow colour between threads, linear RGB.",
+       "description": "Weft yarn colour, linear RGB; denim has a white weft under an indigo warp (default: a shade of the warp).",
        "minItems": 3,
        "maxItems": 3,
-       "default": [
-        0.08,
-        0.1,
-        0.18
-       ],
        "items": {
         "type": "number",
         "minimum": 0,
@@ -13640,24 +14281,122 @@
       },
       "threads": {
        "type": "number",
-       "description": "Threads per metre (per UV unit with uv coordinates).",
+       "description": "Yarns per metre, warp and weft (per UV unit with uv coordinates); 2000 is 20 per cm, a linen tablecloth.",
        "minimum": 1,
-       "maximum": 10000,
-       "default": 120
+       "maximum": 10000
+      },
+      "sheen": {
+       "type": "number",
+       "description": "Microfibre sheen at grazing angles: about 1 for velvet, 0.1 to 0.3 for flat weaves (default: the fabric's).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "anisotropic": {
+       "type": "number",
+       "description": "Anisotropic highlight along the warp, as on silk satin (default: the fabric's).",
+       "minimum": 0,
+       "maximum": 1
       },
       "fuzz": {
        "type": "number",
-       "description": "Fuzz over the weave.",
+       "description": "Loose fibre fuzz over the weave; adds grazing sheen and softens the yarns.",
        "minimum": 0,
        "maximum": 1,
        "default": 0.3
       },
       "roughness": {
        "type": "number",
-       "description": "Average roughness.",
+       "description": "Average roughness of the yarns (default: the fabric's).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "pattern": {
+       "type": "string",
+       "description": "Pattern in the cloth: woven stripes, check or gingham, or printed dots.",
+       "enum": [
+        "none",
+        "stripes",
+        "check",
+        "gingham",
+        "dots"
+       ],
+       "default": "none"
+      },
+      "pattern_color": {
+       "type": "array",
+       "description": "Colour of the pattern, linear RGB.",
+       "minItems": 3,
+       "maxItems": 3,
+       "default": [
+        0.75,
+        0.73,
+        0.68
+       ],
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "pattern_scale": {
+       "type": "number",
+       "description": "Repeat of the pattern in metres.",
+       "exclusiveMinimum": 0,
+       "maximum": 1000000,
+       "default": 0.02
+      },
+      "age": {
+       "type": "number",
+       "description": "age: 0 is new, 0.35 lived-in (the default), 1 old and worn: pilling, sun fading, faint stains and lint.",
        "minimum": 0,
        "maximum": 1,
-       "default": 0.9
+       "default": 0.35
+      },
+      "pilling": {
+       "type": "number",
+       "description": "Pills of tangled fibre on rubbed faces, 0 to 1 (default: from age).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "fading": {
+       "type": "number",
+       "description": "Fading of the dye on faces turned to the light, 0 to 1 (default: from age).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "stains": {
+       "type": "number",
+       "description": "Faint stains, 0 to 1 (default: from age).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "lint": {
+       "type": "number",
+       "description": "Specks of lint and fluff, 0 to 1 (default: from age).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "fray": {
+       "type": "number",
+       "description": "Frayed hems: loose yarn ends along the cloth's free edges (cloth_item and cloth_drape mark them), 0 to 1 (default: from age, only on old cloth).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "light": {
+       "type": "array",
+       "description": "Direction the light that fades the dye comes from, in world space; a window's daylight.",
+       "minItems": 3,
+       "maxItems": 3,
+       "default": [
+        0.3,
+        -0.4,
+        0.86
+       ],
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
       }
      },
      "additionalProperties": false
@@ -17202,7 +17941,7 @@
     },
     "fabric": {
      "type": "object",
-     "description": "Woven fabric with crossing threads and fuzz.",
+     "description": "Fabric from measured yarn and fibre data: plain, twill, satin, knit or pile weave at the yarn scale, sheen and fuzz, stripes, checks or dots, and age: 0 is new, 0.35 lived-in (the default), 1 old and worn: pilling, sun fading, faint stains and lint.",
      "properties": {
       "scale": {
        "type": "number",
@@ -17234,16 +17973,35 @@
        "maximum": 50,
        "default": 0.3
       },
+      "fabric": {
+       "type": "string",
+       "description": "Fabric whose measured look sets the defaults (weave, yarn count, sheen, roughness, colour, fibre index).",
+       "enum": [
+        "silk",
+        "cotton",
+        "linen",
+        "wool",
+        "denim",
+        "velvet",
+        "fleece"
+       ]
+      },
+      "weave": {
+       "type": "string",
+       "description": "Yarn structure: plain, twill (3/1), satin (5-end), knit (jersey loops) or pile (cut velvet or fleece fibres).",
+       "enum": [
+        "plain",
+        "twill",
+        "satin",
+        "knit",
+        "pile"
+       ]
+      },
       "color": {
        "type": "array",
-       "description": "Thread colour, linear RGB.",
+       "description": "Warp yarn colour, linear RGB (default: the fabric's).",
        "minItems": 3,
        "maxItems": 3,
-       "default": [
-        0.22,
-        0.28,
-        0.45
-       ],
        "items": {
         "type": "number",
         "minimum": 0,
@@ -17252,14 +18010,9 @@
       },
       "thread_color": {
        "type": "array",
-       "description": "Shadow colour between threads, linear RGB.",
+       "description": "Weft yarn colour, linear RGB; denim has a white weft under an indigo warp (default: a shade of the warp).",
        "minItems": 3,
        "maxItems": 3,
-       "default": [
-        0.08,
-        0.1,
-        0.18
-       ],
        "items": {
         "type": "number",
         "minimum": 0,
@@ -17268,24 +18021,122 @@
       },
       "threads": {
        "type": "number",
-       "description": "Threads per metre (per UV unit with uv coordinates).",
+       "description": "Yarns per metre, warp and weft (per UV unit with uv coordinates); 2000 is 20 per cm, a linen tablecloth.",
        "minimum": 1,
-       "maximum": 10000,
-       "default": 120
+       "maximum": 10000
+      },
+      "sheen": {
+       "type": "number",
+       "description": "Microfibre sheen at grazing angles: about 1 for velvet, 0.1 to 0.3 for flat weaves (default: the fabric's).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "anisotropic": {
+       "type": "number",
+       "description": "Anisotropic highlight along the warp, as on silk satin (default: the fabric's).",
+       "minimum": 0,
+       "maximum": 1
       },
       "fuzz": {
        "type": "number",
-       "description": "Fuzz over the weave.",
+       "description": "Loose fibre fuzz over the weave; adds grazing sheen and softens the yarns.",
        "minimum": 0,
        "maximum": 1,
        "default": 0.3
       },
       "roughness": {
        "type": "number",
-       "description": "Average roughness.",
+       "description": "Average roughness of the yarns (default: the fabric's).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "pattern": {
+       "type": "string",
+       "description": "Pattern in the cloth: woven stripes, check or gingham, or printed dots.",
+       "enum": [
+        "none",
+        "stripes",
+        "check",
+        "gingham",
+        "dots"
+       ],
+       "default": "none"
+      },
+      "pattern_color": {
+       "type": "array",
+       "description": "Colour of the pattern, linear RGB.",
+       "minItems": 3,
+       "maxItems": 3,
+       "default": [
+        0.75,
+        0.73,
+        0.68
+       ],
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "pattern_scale": {
+       "type": "number",
+       "description": "Repeat of the pattern in metres.",
+       "exclusiveMinimum": 0,
+       "maximum": 1000000,
+       "default": 0.02
+      },
+      "age": {
+       "type": "number",
+       "description": "age: 0 is new, 0.35 lived-in (the default), 1 old and worn: pilling, sun fading, faint stains and lint.",
        "minimum": 0,
        "maximum": 1,
-       "default": 0.9
+       "default": 0.35
+      },
+      "pilling": {
+       "type": "number",
+       "description": "Pills of tangled fibre on rubbed faces, 0 to 1 (default: from age).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "fading": {
+       "type": "number",
+       "description": "Fading of the dye on faces turned to the light, 0 to 1 (default: from age).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "stains": {
+       "type": "number",
+       "description": "Faint stains, 0 to 1 (default: from age).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "lint": {
+       "type": "number",
+       "description": "Specks of lint and fluff, 0 to 1 (default: from age).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "fray": {
+       "type": "number",
+       "description": "Frayed hems: loose yarn ends along the cloth's free edges (cloth_item and cloth_drape mark them), 0 to 1 (default: from age, only on old cloth).",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "light": {
+       "type": "array",
+       "description": "Direction the light that fades the dye comes from, in world space; a window's daylight.",
+       "minItems": 3,
+       "maxItems": 3,
+       "default": [
+        0.3,
+        -0.4,
+        0.86
+       ],
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
       }
      },
      "additionalProperties": false
