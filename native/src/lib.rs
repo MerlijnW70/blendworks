@@ -1,11 +1,12 @@
 //! Compiled terrain kernels for Blendworks: flow receivers, the breadth-first receiver queue,
 //! accumulation, lake routing, Priority-Flood, implicit stream-power incision, hillslope
-//! diffusion and thermal slides. Every kernel is safe Rust on slices; `ffi` is the only module
-//! with unsafe code.
+//! diffusion and thermal slides, and the ground cover distances and meadow path searches. Every
+//! kernel is safe Rust on slices; `ffi` is the only module with unsafe code.
 #![deny(unsafe_code)]
 
 pub mod accumulate;
 pub mod basin_tree;
+pub mod cover;
 pub mod diffusion;
 pub mod dinf;
 pub mod donors;
@@ -17,12 +18,16 @@ pub mod flood;
 pub mod grid;
 pub mod incision;
 pub mod lakes;
+pub mod nearest;
 pub mod levels;
 pub mod order;
 pub mod parts;
+pub mod paths;
 pub mod pow;
+pub mod rays;
 pub mod receivers;
 pub mod shared;
 pub mod team;
 pub mod thermal;
 pub mod threshold;
+pub mod triangles;

@@ -2,11 +2,11 @@
 
 Worn paths: least-time routes between the meadow's gates and its water, by Tobler's hiking function, joined as a
 minimum spanning tree and routed one after the other so later paths follow the trodden ones (Helbing's active walkers)."""
-import heapq
 import math
 
 import numpy
 
+from .cover_kernels import Walk, nearest_distances, walk_times
 from .grid_steps import centre_of
 from .meadow_grid import NEIGHBOURS
 
@@ -21,12 +21,6 @@ TOBLER_OFFSET = 0.05
 TRAIL_DISCOUNT = 0.5
 STEEPEST = 1.0
 SMOOTHING_PASSES = 3
-
-
-def walking_time(rise, run):
-    """Hours to walk run metres while rising rise metres (Tobler 1993: 6 exp(-3.5 |s + 0.05|) km/h)."""
-    speed = TOBLER_SPEED * math.exp(-TOBLER_RATE * abs(rise / run + TOBLER_OFFSET))
-    return run / 1000.0 / speed
 
 
 class PathGrid:
@@ -50,12 +44,9 @@ class PathGrid:
         row = int(numpy.clip(round(((xy[1] - self.low[1]) / base - 0.5) / self.stride), 0, self.rows - 1))
         return row, column
 
-    def step_time(self, row, column, other_row, other_column):
-        run = self.cell * math.hypot(other_row - row, other_column - column)
-        rise = float(self.heights[other_row, other_column] - self.heights[row, column])
-        if abs(rise) / run > STEEPEST:
-            return math.inf
-        return walking_time(rise, run)
+    def walk(self):
+        """Tobler's hiking function (1993: 6 exp(-3.5 |s + 0.05|) km/h) over this grid's cells."""
+        return Walk(self.cell, STEEPEST, TRAIL_DISCOUNT, TOBLER_SPEED, TOBLER_RATE, TOBLER_OFFSET)
 
     def slope(self, row, column):
         window = self.heights[max(0, row - 1):row + 2, max(0, column - 1):column + 2]
@@ -66,29 +57,8 @@ def dijkstra(grid, start, trodden):
     """Least walking time from start to every cell, and each cell's predecessor.
 
     A shortest-path search (Dijkstra) summing walking times, not a depression fill: it shares only the heap with the
-    terrain core's Priority-Flood."""
-    times = numpy.full((grid.rows, grid.columns), math.inf)
-    previous = numpy.full((grid.rows, grid.columns, 2), -1, dtype=numpy.int64)
-    times[start] = 0.0
-    queue = [(0.0, start[0], start[1])]
-    water = grid.water
-    while queue:
-        time, row, column = heapq.heappop(queue)
-        if time > times[row, column]:
-            continue
-        for dr, dc in NEIGHBOURS:
-            r, c = row + dr, column + dc
-            if r < 0 or c < 0 or r >= grid.rows or c >= grid.columns or water[r, c]:
-                continue
-            step = grid.step_time(row, column, r, c)
-            if trodden is not None and trodden[r, c]:
-                step *= TRAIL_DISCOUNT
-            total = time + step
-            if total < times[r, c]:
-                times[r, c] = total
-                previous[r, c] = (row, column)
-                heapq.heappush(queue, (total, r, c))
-    return times, previous
+    terrain core's Priority-Flood. It runs in the native core, or in its Python reference (`cover_kernels`)."""
+    return walk_times(grid.heights, grid.water, trodden, start, grid.walk())
 
 
 def traced(previous, start, end):
@@ -228,20 +198,17 @@ def densified(lines, spacing):
     return numpy.array(found) if found else numpy.zeros((0, 3))
 
 
-def path_distance(lines, points, reach):
-    """Horizontal distance from each point to the nearest path, at most reach."""
-    from mathutils import kdtree
+def path_samples(lines):
+    """The path lines as points every 0.25 m, from which path_distance measures."""
+    return densified(lines, 0.25)
 
+
+def path_distance(lines, points, reach, samples=None):
+    """Horizontal distance from each point to the nearest path, at most reach; samples are path_samples(lines), given
+    when the same lines are measured many times."""
     result = numpy.full(len(points), reach)
-    samples = densified(lines, 0.25)
+    samples = path_samples(lines) if samples is None else samples
     if not len(samples):
         return result
-    tree = kdtree.KDTree(len(samples))
-    for index, sample in enumerate(samples.tolist()):
-        tree.insert((sample[0], sample[1], 0.0), index)
-    tree.balance()
-    for index, point in enumerate(points[:, :2].tolist()):
-        _, _, distance = tree.find((point[0], point[1], 0.0))
-        if distance is not None:
-            result[index] = min(distance, reach)
+    result[:] = numpy.minimum(nearest_distances(samples[:, :2], points[:, :2]), reach)
     return result

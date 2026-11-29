@@ -4,17 +4,16 @@ import math
 
 import bpy
 import numpy
-from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 
 from . import liquid_masks
+from .cover_kernels import TriangleTree, box_gaps
 from .errors import bad_args
 from .meadow_rules import effect, uses_fields
 from .noise_stack import stack_bounds, stack_field
 from .scatter_masks import ramp, slope_degrees
 from .util import get_object
 
-UP = Vector((0.0, 0.0, 1.0))
+UP = (0.0, 0.0, 1.0)
 MAX_CROSSINGS = 64
 CROSSING_STEP = 1e-5
 
@@ -28,61 +27,81 @@ def soft_band(values, low, high, edge, floor=-math.inf, ceiling=math.inf):
     return inside * numpy.minimum(rising, falling)
 
 
+def world_points(matrix, mesh):
+    """The mesh's vertices in world space exactly as matrix @ vertex.co gives them: each product in single precision,
+    the row summed in double precision and rounded to single, as mathutils multiplies a matrix and a vector."""
+    local = numpy.zeros(3 * len(mesh.vertices), dtype=numpy.float32)
+    mesh.vertices.foreach_get("co", local)
+    local = local.reshape(-1, 3)
+    rows = numpy.array(matrix, dtype=numpy.float32)
+    homogeneous = (local[:, 0], local[:, 1], local[:, 2], numpy.ones(len(local), dtype=numpy.float32))
+    placed = numpy.zeros((len(local), 3), dtype=numpy.float32)
+    for row in range(3):
+        total = numpy.zeros(len(local))
+        for column, values in enumerate(homogeneous):
+            total = total + (rows[row, column] * values).astype(numpy.float64)
+        placed[:, row] = total.astype(numpy.float32)
+    return placed
+
+
+def triangle_indices(mesh):
+    found = numpy.zeros(3 * len(mesh.loop_triangles), dtype=numpy.int64)
+    mesh.loop_triangles.foreach_get("vertices", found)
+    return found.reshape(-1, 3)
+
+
 class Obstacles:
     def __init__(self, objects, depsgraph):
         corners, faces, lows, highs = [], [], [], []
+        offset = 0
         for obj in objects:
             evaluated = obj.evaluated_get(depsgraph)
             mesh = evaluated.to_mesh()
             try:
                 mesh.calc_loop_triangles()
-                matrix = obj.matrix_world
-                offset = len(corners)
-                placed = [(matrix @ vertex.co)[:] for vertex in mesh.vertices]
-                corners.extend(placed)
-                faces.extend(tuple(offset + index for index in triangle.vertices) for triangle in mesh.loop_triangles)
+                placed = world_points(obj.matrix_world, mesh)
+                triangles = triangle_indices(mesh) + offset
             finally:
                 evaluated.to_mesh_clear()
-            if placed:
-                points = numpy.array(placed)
+            corners.append(placed)
+            faces.append(triangles)
+            offset += len(placed)
+            if len(placed):
+                points = placed.astype(numpy.float64)
                 lows.append(points.min(axis=0))
                 highs.append(points.max(axis=0))
-        if not faces:
+        faces = numpy.concatenate(faces) if faces else numpy.zeros((0, 3), dtype=numpy.int64)
+        if not len(faces):
             raise bad_args("the distance mask objects have no faces")
-        self.tree = BVHTree.FromPolygons([Vector(point) for point in corners], faces)
+        self.coords = numpy.concatenate(corners).astype(numpy.float64)
+        self.faces = faces
+        self.triangles = TriangleTree(self.coords, faces)
         self.lows, self.highs = numpy.array(lows), numpy.array(highs)
 
     def box_gaps(self, points):
-        gaps = numpy.full(len(points), numpy.inf)
-        enclosed = numpy.zeros(len(points), dtype=bool)
-        for low, high in zip(self.lows, self.highs):
-            outside = numpy.maximum(numpy.maximum(low - points, points - high), 0.0)
-            gap = numpy.linalg.norm(outside, axis=1)
-            gaps = numpy.minimum(gaps, gap)
-            enclosed |= gap == 0.0
-        return gaps, enclosed
+        return box_gaps(points, self.lows, self.highs)
 
-    def inside(self, point):
-        crossings = 0
-        origin = point.copy()
-        for _ in range(MAX_CROSSINGS):
-            hit, _, _, _ = self.tree.ray_cast(origin, UP)
-            if hit is None:
-                break
-            crossings += 1
-            origin = hit + UP * CROSSING_STEP
-        return crossings % 2 == 1
+    @property
+    def tree(self):
+        """Blender's tree of the obstacles, built on first use for the nearest stone surface point."""
+        return self.triangles.blender_tree()
+
+    def inside(self, points):
+        """Whether each point lies inside the obstacles: an odd number of surfaces above it."""
+        return self.triangles.crossings(points, UP, CROSSING_STEP, MAX_CROSSINGS) % 2 == 1
 
     def signed_distances(self, points, reach):
         box_gap, enclosed = self.box_gaps(points)
         result = box_gap.copy()
         near = numpy.nonzero(box_gap <= reach)[0]
-        for index in near.tolist():
-            point = Vector(points[index])
-            location, _, _, gap = self.tree.find_nearest(point)
-            if location is None:
-                continue
-            result[index] = -gap if enclosed[index] and self.inside(point) else gap
+        if not len(near):
+            return result
+        gaps = self.triangles.distances(points[near])
+        result[near] = gaps
+        enclosed_near = near[enclosed[near]]
+        if len(enclosed_near):
+            within = enclosed_near[self.inside(points[enclosed_near])]
+            result[within] = -result[within]
         return result
 
 

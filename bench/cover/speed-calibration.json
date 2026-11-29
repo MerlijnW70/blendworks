@@ -1,0 +1,14 @@
+{
+  "machine": "Windows-11-10.0.26300-SP0",
+  "note": "native kernel time / Python reference time at 4 threads, smallest of three runs",
+  "ratios": {
+    "view distances": 0.1202,
+    "triangle gaps": 0.0577,
+    "box gaps": 0.0839,
+    "walk times": 0.0147,
+    "triangle distances": 0.4944,
+    "nearest distances": 0.0377,
+    "ray hits": 0.1097,
+    "crossings": 0.15
+  }
+}

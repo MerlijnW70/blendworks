@@ -8,7 +8,7 @@ from mathutils import Vector
 from .cover_kinds import BLADE_KINDS
 from .cover_lod import density_for_cover, drawn_share
 from .cover_masks import expensive_masks, obstacle_set, population_masks, view_mask
-from .cover_sampling import clumped_candidates, expected_count, uniform_candidates
+from .cover_sampling import clumped_candidates, expected_count, surface_triangles, uniform_candidates
 from .meadow_rules import has_effect, instance_shares, ladder_pick, uses_fields
 from .scatter_frames import instance_rotations
 
@@ -120,28 +120,24 @@ class Placed:
         return len(self.positions)
 
 
-def rim_lift(tree, points, rotations, stretch, bases):
+def rim_lift(triangles, points, rotations, stretch, bases):
     lifts = numpy.zeros(len(points))
     for start in range(0, len(points), RIM_CHUNK):
         part = slice(start, start + RIM_CHUNK)
-        lifts[part] = rim_lift_chunk(tree, points[part], rotations[part], stretch[part], bases[part])
+        lifts[part] = rim_lift_chunk(triangles, points[part], rotations[part], stretch[part], bases[part])
     return lifts
 
 
-def rim_lift_chunk(tree, points, rotations, stretch, bases):
+def rim_lift_chunk(triangles, points, rotations, stretch, bases):
     count = len(points)
     offsets = numpy.einsum("nkj,nij->nki", bases * stretch[:, None, :], rotations)
     reach = 2.0 * numpy.linalg.norm(offsets, axis=2).max(axis=1) + 0.05
     axes = rotations[:, :, 2]
     rims = points[:, None, :] + offsets
-    origins = (rims + (axes * reach[:, None])[:, None, :]).reshape(-1, 3).tolist()
-    downs = numpy.repeat(-axes, offsets.shape[1], axis=0).tolist()
-    lengths = numpy.repeat(2.0 * reach, offsets.shape[1]).tolist()
-    hits = numpy.full((len(origins), 3), numpy.nan)
-    for index, (origin, down, length) in enumerate(zip(origins, downs, lengths)):
-        hit, _, _, _ = tree.ray_cast(origin, down, length)
-        if hit is not None:
-            hits[index] = hit[:]
+    origins = (rims + (axes * reach[:, None])[:, None, :]).reshape(-1, 3)
+    downs = numpy.repeat(-axes, offsets.shape[1], axis=0)
+    lengths = numpy.repeat(2.0 * reach, offsets.shape[1])
+    hits = triangles.rays(origins, downs, lengths)
     gaps = numpy.einsum("nki,ni->nk", rims - hits.reshape(count, -1, 3), axes)
     return numpy.maximum(numpy.nan_to_num(gaps, nan=0.0).max(axis=1), 0.0)
 
@@ -216,7 +212,7 @@ def rotation_about(axis, angle):
                         [t * x * z - s * y, t * y * z + s * x, t * z * z + c]])
 
 
-def place_population(surface, tree, draw, population, index, view, factor, seed, elements, context):
+def place_population(surface, draw, population, index, view, factor, seed, elements, context):
     rng = numpy.random.default_rng([seed, index, 0x91ACE])
     accepted = numpy.nonzero(draw.accepted(view, factor))[0]
     candidates = draw.candidates.subset(accepted)
@@ -246,7 +242,7 @@ def place_population(surface, tree, draw, population, index, view, factor, seed,
     curved = numpy.nonzero(bend > BEND_CHECK)[0]
     if len(curved):
         stretch = numpy.stack([scales * widen, scales * widen, scales], axis=1)[curved]
-        lift = rim_lift(tree, candidates.points[curved], rotations[curved], stretch, elements.padded_bases[pick[curved]])
+        lift = rim_lift(surface_triangles(surface), candidates.points[curved], rotations[curved], stretch, elements.padded_bases[pick[curved]])
         sink[curved] = embed[curved] + lift
     positions = candidates.points - axes * sink[:, None]
     matrices = numpy.zeros((count, 4, 4), dtype=numpy.float32)
@@ -290,6 +286,6 @@ def plan_cover(surface, tree, populations, view, budget, seed, context, elements
     draws = [draw_population(surface, tree, population, index, view, start, seed, context, share, footprint)
              for index, (population, share, footprint) in enumerate(zip(populations, shares, footprints))]
     factor = budget_factor(draws, view, start, budget)
-    placed = [place_population(surface, tree, draw, population, index, view, factor, seed, elements[population["name"]], context) for index, (draw, population) in enumerate(zip(draws, populations))]
+    placed = [place_population(surface, draw, population, index, view, factor, seed, elements[population["name"]], context) for index, (draw, population) in enumerate(zip(draws, populations))]
     reports = [population_report(population, draw, item, view, factor, surface.area) for population, draw, item in zip(populations, draws, placed)]
     return placed, reports, factor, start

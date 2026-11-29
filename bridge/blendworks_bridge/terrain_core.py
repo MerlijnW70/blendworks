@@ -14,7 +14,7 @@ from . import terrain_bundle
 LIBRARY_VARIABLE = "BLENDWORKS_NATIVE_LIB"
 REQUIRE_VARIABLE = "BLENDWORKS_NATIVE"
 REQUIRED_MARKER = Path("/etc/blendworks/native-required")
-ABI_VERSION = 3
+ABI_VERSION = 4
 KIND_FLOAT64 = 1
 KIND_INT32 = 3
 KINDS = {numpy.dtype(numpy.float64): KIND_FLOAT64, numpy.dtype(numpy.int32): KIND_INT32}
@@ -59,6 +59,16 @@ SIGNATURES = {
     "bw_threshold": [GRID, BUFFER, BUFFER, BUFFER, OUT],
     "bw_dinf": [GRID, I64, BUFFER, BUFFER, BUFFER],
     "bw_incise_many": [GRID, I64, BUFFER, BUFFER, BUFFER, I64, BUFFER, BUFFER, BUFFER, BUFFER, F64, F64, BUFFER],
+    "bw_view_distances": [I64, BUFFER, BUFFER, BUFFER],
+    "bw_triangle_gaps": [I64, BUFFER, BUFFER, BUFFER],
+    "bw_box_gaps": [I64, BUFFER, BUFFER, BUFFER, BUFFER, BUFFER],
+    "bw_walk_times": [I64, I64, BUFFER, BUFFER, BUFFER, I64, I64, BUFFER, BUFFER, BUFFER],
+    "bw_nearest_distances": [I64, BUFFER, BUFFER, BUFFER],
+    "bw_triangle_distances": [I64, BUFFER, BUFFER, BUFFER, BUFFER],
+    "bw_triangle_tree": [BUFFER, BUFFER, BUFFER, BUFFER, BUFFER, OUT],
+    "bw_tree_distances": [I64, BUFFER, BUFFER, BUFFER, BUFFER, BUFFER, I64, BUFFER, BUFFER],
+    "bw_tree_rays": [I64, BUFFER, BUFFER, BUFFER, BUFFER, BUFFER, I64, BUFFER, BUFFER, BUFFER, BUFFER],
+    "bw_tree_crossings": [I64, BUFFER, BUFFER, BUFFER, BUFFER, BUFFER, I64, BUFFER, BUFFER, I64, BUFFER],
 }
 
 

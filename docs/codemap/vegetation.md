@@ -4,30 +4,31 @@ tree_*, trees, woodland*, meadow_*, lsystem*, cover_*, ground_cover, forest_*, d
 
 One line per module: its docstring, its first public names (`fn`, `+` means more), the commands it registers (`cmd`) and its tests (`test`). Bridge tests are `bridge/tests/test_<name>.py`; vitest ones are `test/<name>.test.ts`. A module with no `test` is covered only by the core tests (smoke, describe, crate, scene).
 
-### bridge/blendworks_bridge/ (84)
+### bridge/blendworks_bridge/ (85)
 
 - `cover_blades`: Grass blade geometry for ground cover: triangles, widths, shapes and clumps. | fn: blade_triangles blade_plan + | test: grass_light
 - `cover_contact`: Ground contact shading for ground cover: triangle coverage and contact values. | fn: triangle_coverage vertex_values + | test: cover_contact
 - `cover_far`: Ground cover from afar: the share of the cover the instances leave to the ground at each vertex, and the one colour | fn: population_weights far_look + | test: cover_seam
-- `cover_far_colour`: The colour of a ground cover class seen from afar, where its single elements merge into one surface. class_appearance | fn: mixed dry_share + | test: cover_budget cover_contact +4
-- `cover_far_probe`: Calibration of the cover's far colour by a probe: a small plot of the same ground with the same populations at full | fn: ProbeContext probe_population + | test: cover_budget cover_contact +4
+- `cover_far_colour`: The colour of a ground cover class seen from afar, where its single elements merge into one surface. class_appearance | fn: mixed dry_share + | test: cover_budget cover_contact +7
+- `cover_far_probe`: Calibration of the cover's far colour by a probe: a small plot of the same ground with the same populations at full | fn: ProbeContext probe_population + | test: cover_budget cover_contact +7
 - `cover_far_shading`: The far cover layer of a ground material: its base colour and roughness turn towards the cover's far look by the | fn: surface_shader continuing + | test: cover_seam
-- `cover_flowers`: Flower geometry for ground cover: stems, heads, petals and centres. | fn: flower_frame stem_points + | test: cover_budget cover_contact +4
-- `cover_gltf`: Reads and writes .glb files and adds GPU instancing for ground cover export. | fn: read_glb padded + | test: cover_budget cover_contact +4
+- `cover_flowers`: Flower geometry for ground cover: stems, heads, petals and centres. | fn: flower_frame stem_points + | test: cover_budget cover_contact +7
+- `cover_gltf`: Reads and writes .glb files and adds GPU instancing for ground cover export. | fn: read_glb padded + | test: cover_budget cover_contact +7
 - `cover_ground`: Meadow ground layer in the materials. | fn: principled field + | test: grass_light
+- `cover_kernels`: Ground cover and meadow path kernels: the native core when it is loaded, else the Python references, which compute | fn: points_of view_distances_reference + | test: cover_kernels
 - `cover_kinds`: Ground cover element kinds: parameters, budgets, geometry and materials. | fn: pair element_params + | test: cover_review grass_light
-- `cover_litter`: Litter geometry for ground cover: twigs, leaf cards and tubes. | fn: twig_axes axis_nodes + | test: cover_budget cover_contact +4
-- `cover_lod`: Level of detail of ground cover by distance: how much of the cover the instances draw at each point, and the fades | fn: smoothstep fade_out + | test: cover_budget cover_contact +4
-- `cover_masks`: Ground cover masks: obstacles, distance, noise and view masks per population. | fn: soft_band Obstacles + | test: cover_masks
-- `cover_materials`: Ground cover shader helpers: per-instance randomness, UV parts and blade grass. | fn: amount instance_random + | test: cover_budget cover_contact +4
-- `cover_mesh`: The mesh of one ground cover element and its rotation and segment helpers. | fn: ElementMesh rotate_about + | test: cover_budget cover_contact +4
+- `cover_litter`: Litter geometry for ground cover: twigs, leaf cards and tubes. | fn: twig_axes axis_nodes + | test: cover_budget cover_contact +7
+- `cover_lod`: Level of detail of ground cover by distance: how much of the cover the instances draw at each point, and the fades | fn: smoothstep fade_out + | test: cover_budget cover_contact +7
+- `cover_masks`: Ground cover masks: obstacles, distance, noise and view masks per population. | fn: soft_band world_points + | test: cover_masks
+- `cover_materials`: Ground cover shader helpers: per-instance randomness, UV parts and blade grass. | fn: amount instance_random + | test: cover_budget cover_contact +7
+- `cover_mesh`: The mesh of one ground cover element and its rotation and segment helpers. | fn: ElementMesh rotate_about + | test: cover_budget cover_contact +7
 - `cover_nodes`: Geometry node group that builds ground cover instances. | fn: named switch + | test: tree_crown_exports woodland +1
-- `cover_plan`: Ground cover planning: drawing candidates, budgets and populations of placed instances. | fn: Draw candidate_limit + | test: cover_budget cover_contact +4
+- `cover_plan`: Ground cover planning: drawing candidates, budgets and populations of placed instances. | fn: Draw candidate_limit + | test: cover_budget cover_contact +7
 - `cover_populations`: Ground cover populations: merging presets with the caller's kind groups. | fn: pair kind_group + | test: cover_seam
 - `cover_presets`: Data table of ground cover presets. | fn: respond waterside | test: grass_light meadow_cover +2
-- `cover_sampling`: Ground cover sampling: view, candidate points, usable areas and barycentric draws. | fn: View Candidates + | test: cover_budget cover_contact +4
-- `cover_shading`: Ground cover shading: preset materials, instance tint and ground darkening. | fn: preset_material instance_tint + | test: cover_budget cover_contact +4
-- `cover_structure`: Ground cover side of the meadow fields. | fn: wanted settings_of + | test: cover_budget cover_contact +4
+- `cover_sampling`: Ground cover sampling: view, candidate points, usable areas and barycentric draws. | fn: View Candidates + | test: cover_budget cover_contact +7
+- `cover_shading`: Ground cover shading: preset materials, instance tint and ground darkening. | fn: preset_material instance_tint + | test: cover_budget cover_contact +7
+- `cover_structure`: Ground cover side of the meadow fields. | fn: wanted settings_of + | test: cover_budget cover_contact +7
 - `forest_canopy`: The canopy surface of distant forest: past the cards the land itself rises by the canopy height times the forest | fn: canopy_surface crown_colour | test: distant_forest
 - `forest_cards`: Impostor cards, their material, the canopy surface far out, and the calibration that makes a card as bright as the tree | fn: card_mesh blended + | test: distant_forest
 - `forest_grove`: Calibration of impostor brightness in a grove: a small stand of trees on a ground, seen from the camera's direction | fn: Grove compare | test: distant_forest
@@ -48,7 +49,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `meadow_fields`: The meadow structure fields. | fn: noise smoothstep + | test: meadow_fields
 - `meadow_grid`: Height grid and terrain measures for meadow fields. | fn: Grid filled + | test: meadow_cover meadow_fields +1
 - `meadow_inputs`: Sun, water and shade on the field grid. | fn: sun_direction water_measures + | test: meadow_cover meadow_fields +1
-- `meadow_paths`: Worn paths as least-time routes. | fn: walking_time PathGrid + | test: meadow_cover meadow_fields
+- `meadow_paths`: Worn paths as least-time routes. | fn: PathGrid dijkstra + | test: meadow_cover meadow_fields
 - `meadow_rules`: Cover responses to the meadow fields. | fn: pair check_responses + | test: grass_light meadow_cover +1
 - `riparian`: Riparian ground: the plant communities, sediment and drift of a waterside, as ground-cover populations. | fn: height reach + | test: riparian_ground open_water
 - `tree_axes`: Tree axes and twigs built from a skeleton. | fn: Axis Twig + | test: tree_batch tree_colonization +17

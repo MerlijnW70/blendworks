@@ -20,6 +20,8 @@ The compiled kernels that landscape evolution stands on: flow receivers, the bre
 
 The public entry points are in `bridge/blendworks_bridge/terrain_kernels.py`. Each takes `engine="auto"` (the core when it is loaded, else the reference), `"core"` or `"python"`, and `threads` (default: the CPU count, at most 4).
 
+The same crate holds the ground cover and meadow path kernels; `cover-speed.md` describes them and their references.
+
 ## Conventions
 
 - **Grids** are row-major, `rows x columns`; rows grow along +y, columns along +x; `spacing` is `(dx, dy)` in metres. A cell whose height is not finite is no-data: it neither drains nor receives.

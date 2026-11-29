@@ -6,7 +6,7 @@ import numpy
 
 from .limits import ELLENBERG_HIGHEST, ELLENBERG_LOWEST, FRACTION, MAX_LENGTH, MOST_RESPONSES, SMALLEST_COVER_PATCH, TALLEST_RESPONSE
 from .meadow_fields import FIELDS, PATH_REACH, TREAD_HALF_WIDTH, VERGE_HALF_WIDTH, smoothstep
-from .meadow_paths import path_distance
+from .meadow_paths import path_distance, path_samples
 from .schema import array, described, number, obj, string
 
 EFFECTS = ("density", "height", "dryness", "maturity")
@@ -99,6 +99,7 @@ class FieldSampler:
         self.corners = {name: numpy.asarray(values[name], dtype=float)[surface.vertex_ids] for name in FIELDS}
         self.surface = surface
         self.lines = lines
+        self.samples = None
 
     def triangle_bound(self, population):
         """Per triangle, the most the population's density responses allow anywhere on it: each ramp at whichever end of
@@ -119,7 +120,9 @@ class FieldSampler:
         if self.lines:
             near = numpy.nonzero(found["disturbance"] > 0.02)[0]
             if len(near):
-                tread = path_distance(self.lines, candidates.points[near], PATH_REACH)
+                if self.samples is None:
+                    self.samples = path_samples(self.lines)
+                tread = path_distance(self.lines, candidates.points[near], PATH_REACH, self.samples)
                 worn = 1.0 - smoothstep(TREAD_HALF_WIDTH, VERGE_HALF_WIDTH, tread)
                 found["disturbance"][near] = numpy.maximum(found["disturbance"][near], worn)
         return found

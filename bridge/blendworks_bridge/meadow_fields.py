@@ -33,6 +33,7 @@ import numpy
 from . import liquid_world, sediment
 from .meadow_grid import curvature, height_grid, relative_height, slope_tangent, wetness_index
 from .meadow_inputs import canopy_shadow, caster_points, footprint, incidence, sun_direction, terrain_shadow, water_measures
+from .cover_kernels import nearest_distances
 from .meadow_paths import path_distance, path_network
 from .noise_stack import stack_value
 
@@ -195,8 +196,6 @@ class Terrain:
 
 def offshore_distance(grid, wet):
     """Per cell: the horizontal distance from a wet cell to the nearest dry one (the water line), 0 on dry ground."""
-    from mathutils.kdtree import KDTree
-
     result = numpy.zeros(grid.shape)
     if not wet.any() or wet.all():
         return result
@@ -205,13 +204,8 @@ def offshore_distance(grid, wet):
     xs, ys = grid.centres()
     dry = ~wet
     shore = numpy.column_stack([xs[dry & neighbour_dry], ys[dry & neighbour_dry]]) if (dry & neighbour_dry).any() else numpy.column_stack([xs[dry], ys[dry]])
-    tree = KDTree(len(shore))
-    for index, (x, y) in enumerate(shore.tolist()):
-        tree.insert((x, y, 0.0), index)
-    tree.balance()
     rows, columns = numpy.nonzero(wet)
-    for row, column in zip(rows.tolist(), columns.tolist()):
-        result[row, column] = tree.find((float(xs[row, column]), float(ys[row, column]), 0.0))[2]
+    result[rows, columns] = nearest_distances(shore, numpy.column_stack([xs[rows, columns], ys[rows, columns]]))
     return result
 
 

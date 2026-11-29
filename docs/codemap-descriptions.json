@@ -1,5 +1,7 @@
 {
   "bench/autosave/crash.ts": "Benchmark of autosave recovery after a crash of the headless session.",
+  "bench/cover/record.ts": "Regenerates the recorded ground cover set from a branch in a temporary worktree.",
+  "bench/cover/run.ts": "Times the showcase scenes with a profile of every ground_cover and meadow_fields call.",
   "bench/terrain-kernels/run.ts": "Entry point of `npm run bench:terrain`: times the terrain kernels at 1 and 4 threads in Blender and can record the speed table.",
   "bench/terrain-kernels/table.ts": "Reads the terrain benchmark results and writes the speed table into docs/terrain-core.md between its markers.",
   "bench/tool-selection/baseline-router.ts": "Baseline ranker the router is compared against.",

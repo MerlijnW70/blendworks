@@ -5,7 +5,8 @@ the instances draw less than the whole cover, the ground material carries the re
 import math
 
 import numpy
-from mathutils.kdtree import KDTree
+
+from .cover_kernels import nearest_distances
 
 FAR_FADE_START = 0.75
 EDGE_STEP_SHARE = 0.25
@@ -88,8 +89,8 @@ def open_edges(surface):
     ids = surface.vertex_ids
     pairs = numpy.concatenate([ids[:, [0, 1]], ids[:, [1, 2]], ids[:, [2, 0]]])
     corners = numpy.concatenate([surface.corners[:, [0, 1]], surface.corners[:, [1, 2]], surface.corners[:, [2, 0]]])
-    keys = numpy.sort(pairs, axis=1)
-    _, inverse, counts = numpy.unique(keys, axis=0, return_inverse=True, return_counts=True)
+    keys = numpy.sort(pairs, axis=1).astype(numpy.int64)
+    _, inverse, counts = numpy.unique(keys[:, 0] * (int(keys.max(initial=0)) + 1) + keys[:, 1], return_inverse=True, return_counts=True)
     single = counts[inverse.ravel()] == 1
     return corners[single]
 
@@ -108,7 +109,7 @@ class EdgeFade:
         self.share = share
         self.sights = list(sights)
         segments = open_edges(surface)
-        self.tree = None
+        self.samples = None
         self.gaps = None
         if len(segments) == 0 or share <= 0.0 or view.origin is None:
             return
@@ -120,10 +121,7 @@ class EdgeFade:
         offsets = numpy.concatenate([numpy.arange(count) / count for count in counts.tolist()])
         samples = starts + (ends - starts) * offsets[:, None]
         samples = numpy.concatenate([samples, segments[:, 1, :2]])
-        self.tree = KDTree(len(samples))
-        for index, (x, y) in enumerate(samples.tolist()):
-            self.tree.insert((x, y, 0.0), index)
-        self.tree.balance()
+        self.samples = samples
         self.step = step
         self.gaps = self.corner_gaps(surface)
 
@@ -133,7 +131,7 @@ class EdgeFade:
 
     @property
     def active(self):
-        return self.tree is not None
+        return self.samples is not None
 
     def reach(self, points):
         pick, distances, _ = seeing_origin(self.view, points, self.sights)
@@ -148,9 +146,7 @@ class EdgeFade:
         ids = surface.vertex_ids.ravel()
         unique, first = numpy.unique(ids, return_index=True)
         points = surface.corners.reshape(-1, 3)[first]
-        gaps = numpy.empty(len(unique))
-        for index, (x, y) in enumerate(points[:, :2].tolist()):
-            gaps[index] = self.tree.find((x, y, 0.0))[2]
+        gaps = nearest_distances(self.samples, points[:, :2])
         return gaps[numpy.searchsorted(unique, surface.vertex_ids)]
 
     def factors(self, gaps, points, factor):
@@ -164,18 +160,18 @@ class EdgeFade:
         """The fade at points inside the given triangles, from the corner distances by the barycentric weights, with
         the full-density reach factor times near."""
         points = numpy.asarray(points, dtype=float).reshape(-1, 3)
-        if self.tree is None or not len(points):
+        if self.samples is None or not len(points):
             return numpy.ones(len(points))
         gaps = numpy.einsum("ij,ij->i", self.gaps[triangle], weights)
         return self.factors(gaps, points, factor)
 
     def at_corners(self, surface, factor):
-        if self.tree is None:
+        if self.samples is None:
             return numpy.ones(surface.vertex_ids.shape)
         return self.factors(self.gaps.ravel(), surface.corners.reshape(-1, 3), factor).reshape(surface.vertex_ids.shape)
 
     def describe(self):
-        if self.tree is None:
+        if self.samples is None:
             return {"share": self.share, "open_edges": False}
         return {"share": self.share, "open_edges": True, "sample_step": round(self.step, 4)}
 

@@ -66,7 +66,7 @@ One line per module: its docstring, its first public names (`fn`, `+` means more
 - `stone_shape`: Shapes of stones by how far water has moved them (rock_shape holds the measures, classes and sources). | fn: mesh_arrays volume + | test: rock_exposure rock_form +2
 - `terrain`: Terrain tile mesh: grid points, heights, rim and unfold. | fn: grid_points surface_heights + | test: terrain_kernels terrain_loader +6
 - `terrain_bundle`: Selects the prebuilt native terrain core for the running platform and checks its sha256 against the release manifest. | fn: platform_key bundled_roots + | test: native_dist
-- `terrain_core`: Loader of the native terrain core: finds and loads the library through ctypes, describes numpy buffers, falls back with one stated reason. | fn: NativeError CoreMissing + | test: native_dist terrain_loader +1
+- `terrain_core`: Loader of the native terrain core: finds and loads the library through ctypes, describes numpy buffers, falls back with one stated reason. | fn: NativeError CoreMissing + | test: cover_kernels cover_speed +3
 - `terrain_diffusion`: Python reference of hillslope diffusion: linear by ADI and non-linear critical-slope diffusion (Roering et al. 1999). | fn: check_settings cross_gradient + | test: terrain_kernels terrain_loader +4
 - `terrain_dinf`: Python reference of D-infinity flow directions (Tarboton 1997) and implicit incision over several receivers. | fn: atan_series atan_positive + | test: terrain_kernels terrain_loader +4
 - `terrain_flood`: Python reference of Priority-Flood with epsilon (Barnes et al. 2014). | fn: ordered_key next_up + | test: terrain_kernels terrain_loader +4

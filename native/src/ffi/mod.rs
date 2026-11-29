@@ -3,10 +3,12 @@
 //! other buffers of the call before it makes a slice of it, runs the kernel inside
 //! `catch_unwind` so that no panic crosses the boundary, and returns 0 or an error code whose
 //! message `bw_last_error` copies out. The kernels then check lengths against the grid.
-//! `entries` holds the exported kernel functions, `views` the shared views of output buffers.
+//! `entries` holds the exported terrain kernel functions, `cover_entries` the ground cover and
+//! meadow path ones, `views` the shared views of output buffers.
 
 #![deny(unsafe_op_in_unsafe_fn)]
 
+mod cover_entries;
 mod entries;
 pub mod views;
 
@@ -19,7 +21,7 @@ use crate::error::{KernelError, KernelResult, PANIC};
 use crate::grid::Grid;
 use crate::team::{check_threads, panic_text};
 
-pub const ABI_VERSION: u32 = 3;
+pub const ABI_VERSION: u32 = 4;
 pub const KIND_F64: u32 = 1;
 pub const KIND_I32: u32 = 3;
 

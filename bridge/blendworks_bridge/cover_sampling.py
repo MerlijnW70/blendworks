@@ -1,9 +1,9 @@
 """Ground cover sampling: view, candidate points, usable areas and barycentric draws."""
 
 import numpy
-from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from .cover_kernels import TriangleTree, triangle_gaps, view_distances
 from .cover_lod import far_fade
 from .scatter_surface import DEGENERATE_AREA
 
@@ -18,11 +18,12 @@ class View:
         self.origin = None if origins is None else self.origins[0]
         self.near = near
         self.far = far
+        self.gaps = {}
 
     def distances(self, points):
         if self.origin is None:
             return numpy.zeros(len(points))
-        return numpy.min([numpy.linalg.norm(points - origin, axis=1) for origin in self.origins], axis=0)
+        return view_distances(points, self.origins)
 
     def falloff(self, distances, factor):
         if self.origin is None:
@@ -46,12 +47,21 @@ class Candidates:
         return Candidates(self.points[keep], self.triangle[keep], self.weights[keep], self.bound[keep])
 
 
+def view_gaps(surface, view):
+    """Per triangle, the distance from the view to the triangle's bounding sphere, before any margin; it depends only on
+    the surface and the view, so it is measured once per pair and every reach after it only rescales it."""
+    cached = view.gaps.get(id(surface))
+    if cached is not None and cached[0] is surface:
+        return cached[1]
+    gaps = triangle_gaps(surface.corners, view.origins)
+    view.gaps[id(surface)] = (surface, gaps)
+    return gaps
+
+
 def triangle_reach(surface, view, factor, margin=0.0):
     if view.origin is None:
         return numpy.full(len(surface.areas), factor)
-    centres = surface.corners.mean(axis=1)
-    spans = numpy.linalg.norm(surface.corners - centres[:, None, :], axis=2).max(axis=1)
-    nearest = numpy.maximum(0.0, view.distances(centres) - spans - margin)
+    nearest = numpy.maximum(0.0, view_gaps(surface, view) - margin)
     return view.falloff(nearest, factor)
 
 
@@ -99,9 +109,20 @@ def empty_candidates():
 
 
 def surface_tree(surface):
-    corners = surface.corners.reshape(-1, 3)
-    faces = numpy.arange(len(corners)).reshape(-1, 3)
-    return BVHTree.FromPolygons([Vector(point) for point in corners.tolist()], faces.tolist())
+    """Blender's tree of the surface triangles, built from each vertex once: the triangles, their order and their
+    coordinates are those of the corners, so every query finds what a tree of the corners would."""
+    _, first, inverse = numpy.unique(surface.vertex_ids.ravel(), return_index=True, return_inverse=True)
+    coords = surface.corners.reshape(-1, 3)[first]
+    return BVHTree.FromPolygons(coords.tolist(), inverse.reshape(-1, 3).tolist())
+
+
+def surface_triangles(surface):
+    """The surface triangles' own tree for ray casts, built once per surface; its hits equal those of surface_tree."""
+    cached = getattr(surface, "ray_triangles", None)
+    if cached is None:
+        cached = TriangleTree(surface.corners.reshape(-1, 3), numpy.arange(3 * len(surface.corners)).reshape(-1, 3))
+        surface.ray_triangles = cached
+    return cached
 
 
 def tangent_frames(normals):
@@ -127,6 +148,21 @@ def barycentric_of(points, corners):
     return weights / weights.sum(axis=1)[:, None]
 
 
+def nearest_on_surface(tree, points):
+    """Blender's nearest surface point and face for every point, (0, 0, 0) and -1 where there is none."""
+    locations, faces = [], []
+    nearest = tree.find_nearest
+    for point in points.tolist():
+        location, _, face, _ = nearest(point)
+        if location is None:
+            locations.append((0.0, 0.0, 0.0))
+            faces.append(-1)
+        else:
+            locations.append(location[:])
+            faces.append(face)
+    return numpy.array(locations, dtype=numpy.float64).reshape(-1, 3), numpy.array(faces, dtype=numpy.int64)
+
+
 def clumped_candidates(surface, tree, rng, density, clumping, view, factor):
     sigma = 0.5 * clumping["radius"]
     per_clump = clumping["per_clump"]
@@ -143,13 +179,7 @@ def clumped_candidates(surface, tree, rng, density, clumping, view, factor):
     first, second = tangent_frames(surface.normals[triangle[owner]])
     offsets = rng.normal(0.0, sigma, (len(owner), 2))
     wanted = centres[owner] + first * offsets[:, :1] + second * offsets[:, 1:]
-    found = numpy.zeros((len(wanted), 3))
-    faces = numpy.full(len(wanted), -1, dtype=numpy.int64)
-    for index, point in enumerate(wanted.tolist()):
-        location, _, face, _ = tree.find_nearest(point)
-        if location is not None:
-            found[index] = location[:]
-            faces[index] = face
+    found, faces = nearest_on_surface(tree, wanted)
     away = wanted - found
     normals = surface.normals[triangle[owner]]
     relief = numpy.einsum("ij,ij->i", away, normals)
