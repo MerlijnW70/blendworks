@@ -78,7 +78,7 @@ def test_manifests_are_read_without_importing_their_packs(bridge):
         imported = {name for name in sys.modules if name.startswith(f"{copy.name}.packs")}
         found = loader.manifests()
         assert [manifest["layer"] for manifest in found] == sorted((manifest["layer"] for manifest in found), key=commands.LAYERS.index)
-        assert {manifest["id"] for manifest in found} >= {"modelling", "materials", "render", "terrain", "vegetation"}
+        assert {manifest["id"] for manifest in found} >= {"modelling", "materials", "render", "terrain", "trees", "cover", "forest", "rocks"}
         assert {name for name in sys.modules if name.startswith(f"{copy.name}.packs")} == imported
         assert not [name for name in imported if ".commands" in name]
     finally:
@@ -104,13 +104,33 @@ def test_a_command_registered_twice_fails_at_load(bridge):
     assert copy.load_error() == "command erode is registered twice"
 
 
-def test_a_pack_needing_another_core_or_requiring_a_domain_pack_fails_at_load(bridge):
+def test_a_pack_needing_another_core_or_requiring_no_pack_fails_at_load(bridge):
     copy = Copy()
     copy.edit("render", 'core = ">=1,<2"', 'core = ">=2"')
     assert copy.load_error().startswith("pack render: needs core API >=2, the core is 1")
     copy = Copy()
-    copy.edit("liquids", "requires = []", 'requires = ["sky"]')
-    assert copy.load_error().startswith("pack liquids: requires sky, but a domain pack may require foundation packs only")
+    copy.edit("liquids", "requires = []", 'requires = ["vegetation"]')
+    assert copy.load_error().startswith("pack liquids: requires vegetation, which is no pack")
+
+
+def test_a_domain_pack_loads_with_the_domain_packs_it_declares(bridge):
+    declared = {manifest["id"]: manifest["requires"] for manifest in commands.manifests()}
+    assert "trees" in declared["forest"] and {"terrain", "rocks"} <= set(declared["cover"]) and "rocks" in declared["terrain"]
+    copy = Copy()
+    try:
+        copy.edit("liquids", "requires = []", 'requires = ["sky"]')
+        copy.loader().load()
+    finally:
+        copy.close()
+
+
+def test_every_pack_command_describes_the_pack_that_registers_it(bridge):
+    described = {entry["name"]: entry for entry in bridge.ok("describe")["commands"]}
+    for manifest in commands.manifests():
+        for name in manifest["commands"]:
+            assert described[name]["pack"] == manifest["id"], name
+    assert {described[name]["pack"] for name in ("grow_tree", "ground_cover", "woodland", "fracture", "shore_stones")} == {"trees", "cover", "forest", "rocks", "terrain"}
+    assert not [name for name in commands.registered_by("blendworks_bridge.core") if "pack" in described.get(name, {})]
 
 
 def test_core_api_ranges_accept_only_the_versions_they_name(bridge):

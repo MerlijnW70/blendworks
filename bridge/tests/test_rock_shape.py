@@ -8,8 +8,8 @@ import numpy as np
 
 from harness import run
 
-from blendworks_bridge.packs.modelling import abrasion
-from blendworks_bridge.packs.terrain import rock_shape, rock_uv, stone_shape
+from blendworks_bridge.packs.rocks import abrasion
+from blendworks_bridge.packs.rocks import rock_shape, rock_uv, stone_shape
 from blendworks_bridge.core.handler import Context
 
 TRANSPORTS = {"talus": (0.05, 0.2), "shore": (0.4, 0.55), "river": (0.75, 0.9)}

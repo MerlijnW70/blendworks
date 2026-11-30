@@ -9,7 +9,7 @@ import bpy
 import numpy
 
 from blendworks_bridge.core.kit_limits import MAX_TREE_POINTS
-from blendworks_bridge.packs.vegetation.tree_skeleton import FORMAT, PROPERTY, VERSION
+from blendworks_bridge.packs.trees.tree_skeleton import FORMAT, PROPERTY, VERSION
 from tree_helpers import tree_of
 
 CROWN = dict(height=6.0, trunk_height=1.5, crown_radius=2.0, points=800, influence=0.9, kill=0.2, step=0.12)

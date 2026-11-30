@@ -10,7 +10,7 @@ import bpy
 import numpy as np
 
 from blendworks_bridge.packs.render import exr_read
-from blendworks_bridge.packs.vegetation import forest_canopy, forest_cards, forest_grove, forest_inplace, forest_place, impostors
+from blendworks_bridge.packs.forest import forest_canopy, forest_cards, forest_grove, forest_inplace, forest_place, impostors
 from final_helpers import EXACT
 from land_helpers import region
 

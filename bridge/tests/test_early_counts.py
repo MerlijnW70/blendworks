@@ -14,7 +14,7 @@ from tree_mesh_helpers import SMALL, SMALL_ROOTS
 
 from blendworks_bridge.packs.modelling import chain, cutters, extrusion, modifier_growth, surfaces
 from blendworks_bridge.core import util
-from blendworks_bridge.packs.vegetation import tree_leaves as leaf_engine
+from blendworks_bridge.packs.trees import tree_leaves as leaf_engine
 from blendworks_bridge.packs.modelling.commands import mesh_edit, modifiers, roller_chain, scales
 
 PITCH = 0.0127

@@ -8,10 +8,10 @@ import bpy
 import numpy
 
 from harness import run
-from blendworks_bridge.packs.vegetation import forest_place
-from blendworks_bridge.packs.vegetation.commands.distant_forest import FIELD_PROPERTY
-from blendworks_bridge.packs.vegetation.cover_nodes import TRANSFORM
-from blendworks_bridge.packs.vegetation.woodland_shapes import forest_field
+from blendworks_bridge.packs.forest import forest_place
+from blendworks_bridge.packs.forest.commands.distant_forest import FIELD_PROPERTY
+from blendworks_bridge.packs.modelling.instance_nodes import TRANSFORM
+from blendworks_bridge.packs.forest.woodland_shapes import forest_field
 from land_helpers import region
 
 SIZE = 300.0

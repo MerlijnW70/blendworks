@@ -18,7 +18,7 @@ from meadow_helpers import grid_mesh
 from blendworks_bridge.packs.sky import atmosphere_haze
 from blendworks_bridge.packs.render import camera_compose, render_outputs
 from blendworks_bridge.packs.render import exr_read
-from blendworks_bridge.packs.vegetation import riparian
+from blendworks_bridge.packs.cover import riparian
 from blendworks_bridge.core.registry import COMMANDS
 
 WIDTH, HEIGHT = 128, 72

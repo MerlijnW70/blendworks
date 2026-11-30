@@ -9,10 +9,10 @@ from harness import run
 import bpy
 import numpy
 
-from blendworks_bridge.packs.vegetation import leaf_optics
+from blendworks_bridge.packs.cover import leaf_optics
 from blendworks_bridge.core.gltf_extras import read_glb
 from blendworks_bridge.core.kit_limits import MAX_INSTANCES
-from blendworks_bridge.packs.vegetation.tree_skeleton import PROPERTY
+from blendworks_bridge.packs.trees.tree_skeleton import PROPERTY
 from tree_helpers import plain
 from tree_mesh_helpers import LEVELS, SMALL, SMALL_ROOTS, Skeleton, segment_distances
 

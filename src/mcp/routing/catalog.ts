@@ -6,6 +6,7 @@ import { LIBRARY_FAMILY, toolNameOf } from "./names.js";
 export interface Route {
   name: string;
   family: string;
+  pack?: string;
   summary: string;
   intents: string[];
   nearest: Nearest[];
@@ -63,6 +64,7 @@ export function routesFor(bridgeTools: Map<string, ToolEntry>, libraryTools: Too
     routes.push({
       name,
       family: entry.command.family ?? UNSORTED_FAMILY,
+      ...(entry.command.pack === undefined ? {} : { pack: entry.command.pack }),
       summary: entry.command.description,
       intents: entry.command.intents,
       nearest: entry.command.nearest,

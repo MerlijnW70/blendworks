@@ -4,7 +4,6 @@ layer = "foundation"
 core = ">=1,<2"
 requires = []
 commands = [
-  "abrade",
   "add_empty",
   "add_modifier",
   "add_primitive",
@@ -14,7 +13,6 @@ commands = [
   "bevel",
   "blob",
   "boolean",
-  "chip",
   "clean_mesh",
   "collection_create",
   "collection_link",
@@ -26,7 +24,6 @@ commands = [
   "engrave_scale",
   "extrude",
   "extrude_outline",
-  "fracture",
   "gear",
   "generate_lods",
   "inset",

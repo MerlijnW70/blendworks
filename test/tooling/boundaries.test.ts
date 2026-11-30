@@ -1,12 +1,14 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { BASELINE_PATH, BRIDGE_FOLDER, bridgeModules, checkBoundaries, UPDATE_COMMAND, readBaseline, relativeImports, type Baseline } from "../../scripts/lib/boundaries.js";
+import { BASELINE_PATH, BRIDGE_FOLDER, bridgeModules, checkBoundaries, PACKS_FOLDER, readLayers, UPDATE_COMMAND, readBaseline, relativeImports, type Baseline } from "../../scripts/lib/boundaries.js";
+import { repoRoot } from "../../scripts/lib/paths.js";
 
 const made: string[] = [];
 
-const MANIFEST = (id: string, layer: string): string => `id = "${id}"\nversion = "1.0.0"\nlayer = "${layer}"\ncore = ">=1,<2"\nrequires = []\ncommands = []\n`;
+const MANIFEST = (id: string, layer: string, requires: string[] = [], reasons = ""): string =>
+  `id = "${id}"\nversion = "1.0.0"\nlayer = "${layer}"\ncore = ">=1,<2"\nrequires = [${requires.map((name) => `"${name}"`).join(", ")}]\ncommands = []\n${reasons === "" ? "" : `\n[reasons]\n${reasons}`}`;
 
 const FILES: Record<string, string> = {
   "core/handler.py": '"""Handler."""\n\nfrom .util import clamp\n',
@@ -144,5 +146,61 @@ describe("the core stays within its size budget", () => {
     const check = checkBoundaries();
     expect(check.size.modules).toBeLessThanOrEqual(baseline?.coreBudget.modules ?? 0);
     expect(check.size.lines).toBeLessThanOrEqual(baseline?.coreBudget.lines ?? 0);
+  });
+});
+
+describe("domain packs declare the domain packs they import", () => {
+  const EMPTY: Baseline = { violations: [], coreBudget: TODAY.coreBudget };
+  const domains = (vegetation: string[], terrain: string[] = [], reasons = ""): Record<string, string> => ({
+    ...FILES,
+    "packs/vegetation/pack.toml": MANIFEST("vegetation", "domain", vegetation, reasons),
+    "packs/terrain/pack.toml": MANIFEST("terrain", "domain", terrain),
+  });
+  const more = { "packs/sky/pack.toml": MANIFEST("sky", "domain"), "packs/rocks/pack.toml": MANIFEST("rocks", "domain") };
+  const tooMany = (missing: string): string => `${PACKS_FOLDER}/vegetation/pack.toml: requires 3 domain packs, more than 2, without a reason for ${missing} under [reasons]`;
+
+  it("passes a domain import the importer's manifest requires, and fails the same import undeclared", () => {
+    const declared = checkBoundaries(tree(domains(["terrain"]), EMPTY));
+    expect(declared.problems).toEqual([]);
+    expect(declared.result.violations).toEqual([]);
+    const undeclared = checkBoundaries(tree(domains([]), EMPTY));
+    expect(undeclared.problems).toEqual(["new violation: packs/vegetation/tree -> packs/terrain/terrain (domain-imports-domain); remove the import, the baseline never grows"]);
+  });
+
+  it("fails on packs that require each other in a cycle, even with no import between them", () => {
+    const check = checkBoundaries(tree(domains(["terrain"], ["vegetation"]), EMPTY));
+    expect(check.problems).toEqual(["the packs require each other in a cycle: terrain -> vegetation -> terrain"]);
+  });
+
+  it("fails on a domain pack requiring more than two domain packs unless the manifest gives a reason for each", () => {
+    expect(checkBoundaries(tree({ ...domains(["terrain", "sky", "rocks", "modelling"]), ...more }, EMPTY)).problems).toEqual([tooMany("terrain, sky, rocks")]);
+    const partly = 'terrain = "trees stand on it"\nsky = "leaves read the sun"\n';
+    expect(checkBoundaries(tree({ ...domains(["terrain", "sky", "rocks"], [], partly), ...more }, EMPTY)).problems).toEqual([tooMany("rocks")]);
+    const reasoned = `${partly}rocks = "roots grip the stones"\n`;
+    expect(checkBoundaries(tree({ ...domains(["terrain", "sky", "rocks"], [], reasoned), ...more }, EMPTY)).problems).toEqual([]);
+  });
+
+  it("fails on a required pack that does not exist and on a foundation pack requiring a domain pack", () => {
+    const files = { ...FILES, "packs/modelling/pack.toml": MANIFEST("modelling", "foundation", ["terrain"]), "packs/vegetation/pack.toml": MANIFEST("vegetation", "domain", ["glaciers"]) };
+    const check = checkBoundaries(tree(files, TODAY));
+    expect(check.problems).toContain(`${PACKS_FOLDER}/modelling/pack.toml: requires the domain pack terrain; a foundation pack requires foundation packs only`);
+    expect(check.problems).toContain(`${PACKS_FOLDER}/vegetation/pack.toml: requires glaciers, which is no pack`);
+  });
+
+  it("keeps the real domain edges to the declared few, each with its reason, and no pack requiring a cycle", () => {
+    const layers = readLayers();
+    const kinds = new Map(layers.map((layer) => [layer.id, layer.kind]));
+    const edges = layers.flatMap((layer) => layer.requires.filter((other) => layer.kind === "domain" && kinds.get(other) === "domain").map((other) => [layer, other] as const));
+    expect(edges.map(([layer, other]) => `${layer.id} -> ${other}`).sort()).toEqual(["cover -> rocks", "cover -> terrain", "forest -> terrain", "forest -> trees", "terrain -> rocks"]);
+    for (const [layer, other] of edges) expect(layer.reasons[other], `${layer.id} -> ${other}`).toMatch(/^\S+( \S+){4,}/);
+    expect(checkBoundaries().problems).toEqual([]);
+  });
+
+  it("gives every pack a bridge test file that imports it", () => {
+    const folder = join(repoRoot, "bridge", "tests");
+    const tests = readdirSync(folder).filter((name) => /^test_.*\.py$/.test(name)).map((name) => readFileSync(join(folder, name), "utf8"));
+    const packs = readLayers().filter((layer) => layer.kind !== "core").map((layer) => layer.id);
+    expect(packs).toEqual(expect.arrayContaining(["trees", "cover", "forest", "rocks", "terrain"]));
+    expect(packs.filter((id) => !tests.some((text) => text.includes(`blendworks_bridge.packs.${id}`)))).toEqual([]);
   });
 });

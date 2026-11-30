@@ -7,7 +7,7 @@ from harness import run
 
 import numpy
 
-from blendworks_bridge.packs.vegetation.tree_crown import FILL_BAND, silhouette_fill
+from blendworks_bridge.packs.trees.tree_crown import FILL_BAND, silhouette_fill
 from tree_crown_helpers import check_species, check_thinning, crown_of
 
 SIZE = 128

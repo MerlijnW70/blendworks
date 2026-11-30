@@ -6,7 +6,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from tree_helpers import plain
-from blendworks_bridge.packs.vegetation.tree_skeleton import PROPERTY
+from blendworks_bridge.packs.trees.tree_skeleton import PROPERTY
 
 RAYS = 16
 RADIUS_TOLERANCE = 0.10

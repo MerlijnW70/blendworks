@@ -92,6 +92,24 @@ describe("tool routing on the real bridge", workBudget(240_000), () => {
     expect(first.top5.rate).toBeGreaterThanOrEqual(0.95);
   });
 
+  it("lists each nature pack as its own toolset, and blender_find_tools finds every tool by its name", async () => {
+    const visible = server.commands.filter((command) => !command.internal);
+    const plain = await server.connect("routing-test", { toolsets: { kind: "core", families: [] } });
+    const core = new Set((await plain.listing()).tools.map((tool) => tool.name));
+    await plain.close();
+    for (const pack of ["trees", "cover", "forest", "rocks", "terrain"]) {
+      const client = await server.connect("routing-test", { toolsets: { kind: "core", families: [pack] } });
+      const listed = new Set((await client.listing()).tools.map((tool) => tool.name));
+      await client.close();
+      const own = visible.filter((command) => command.pack === pack || command.family === pack).map((command) => toolNameOf(command.name));
+      expect(own.length, pack).toBeGreaterThan(0);
+      expect([...listed].filter((name) => !core.has(name)).sort(), pack).toEqual([...new Set(own)].filter((name) => !core.has(name)).sort());
+    }
+    const search = productSearch(server.commands);
+    const lost = visible.map((command) => toolNameOf(command.name)).filter((name) => !search.search(words(name)).slice(0, 5).some((match) => match.name === name));
+    expect(lost).toEqual([]);
+  });
+
   it("answers a query in under 20 ms", () => {
     const search = productSearch(server.commands);
     for (const intent of intents) search.search(intent.text);

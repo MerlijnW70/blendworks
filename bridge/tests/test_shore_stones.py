@@ -11,7 +11,8 @@ from harness import run
 from liquid_helpers import dimple, mesh_points
 
 from blendworks_bridge.packs.liquids import liquid_world
-from blendworks_bridge.packs.terrain import stone_plan, stone_shape
+from blendworks_bridge.packs.terrain import stone_plan
+from blendworks_bridge.packs.rocks import stone_shape
 from blendworks_bridge.core.handler import Context
 
 RADIUS, CURVATURE, SIZE = 3.0, 6.0, 40.0

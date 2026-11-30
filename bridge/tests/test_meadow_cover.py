@@ -10,7 +10,7 @@ from harness import run
 import bpy
 import numpy
 
-from blendworks_bridge.packs.vegetation.limits_meadow import MOST_RESPONSES
+from blendworks_bridge.packs.cover.limits_meadow import MOST_RESPONSES
 from cover_helpers import attribute_of
 from meadow_helpers import fields_of, grid_mesh, instance_matrices, instance_positions, nearest_vertex_values, paths_of, vertices_of
 
@@ -21,7 +21,7 @@ CELL = 2.0
 
 
 def preset_population(name, **changes):
-    from blendworks_bridge.packs.vegetation.cover_presets import MEADOW
+    from blendworks_bridge.packs.cover.cover_presets import MEADOW
 
     entry = dict(next(item for item in MEADOW if item["name"] == name))
     entry.update(changes)
@@ -88,7 +88,7 @@ def test_flowers_grow_in_single_species_drifts_that_follow_moisture(bridge):
     moisture = fields_of("Bowl")["moisture"]
     daisies = instance_positions("GroundCover_daisies")
     buttercups = instance_positions("GroundCover_buttercups")
-    from blendworks_bridge.packs.vegetation.meadow_drifts import clark_evans
+    from blendworks_bridge.packs.cover.meadow_drifts import clark_evans
 
     area = 100.0 * 100.0
     assert len(daisies) > 200 and len(buttercups) > 200, (len(daisies), len(buttercups))
@@ -147,8 +147,8 @@ def test_paths_are_bare_and_molehills_keep_to_deep_soil_in_clusters(bridge):
     result = bridge.ok("ground_cover", target="Plain", seed=3, path_points=ends,
                        populations=[preset_population("short_grass", form="cards", variants=2, density=5.5), preset_population("molehills")])
     lines = paths_of("Plain")
-    from blendworks_bridge.packs.vegetation.meadow_drifts import clark_evans
-    from blendworks_bridge.packs.vegetation.meadow_paths import path_distance
+    from blendworks_bridge.packs.cover.meadow_drifts import clark_evans
+    from blendworks_bridge.packs.cover.meadow_paths import path_distance
 
     grass = instance_positions("GroundCover_short_grass")
     tread = path_distance(lines, grass, 50.0)
@@ -162,7 +162,7 @@ def test_paths_are_bare_and_molehills_keep_to_deep_soil_in_clusters(bridge):
     assert clark_evans(hills, 160.0 * 160.0) < 0.7
     report = next(entry for entry in result["populations"] if entry["name"] == "molehills")
     fields = fields_of("Plain")
-    from blendworks_bridge.packs.vegetation.meadow_rules import effect
+    from blendworks_bridge.packs.cover.meadow_rules import effect
 
     expected = 0.012 * float(numpy.clip(effect(preset_population("molehills"), fields, "density"), 0.0, 1.0).sum())
     assert abs(report["count"] - expected) < 0.35 * expected + 3.0 * math.sqrt(expected), (report["count"], expected)

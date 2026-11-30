@@ -1,4 +1,4 @@
-"""Geometry node group that builds ground cover instances."""
+"""Geometry node group that instances a collection's elements on points: ground cover, distant forest and tree crowns."""
 
 import bpy
 import numpy

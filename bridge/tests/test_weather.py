@@ -7,10 +7,11 @@ import bpy
 import numpy as np
 
 from harness import close, run
+from crown_helpers import grow
 from sky_helpers import ground, luminance, ortho_down, render
 
 from blendworks_bridge.core import world as world_state
-from blendworks_bridge.packs.sky import weather_continuum
+from blendworks_bridge.packs.sky import weather_continuum, weather_wet
 
 STORMS = (0.0, 0.25, 0.5, 0.75, 1.0)
 TOP = 128
@@ -134,6 +135,32 @@ def test_render_final_uses_volumes_for_auto_clouds_and_restores(bridge):
     sheet = render(bridge, "sheet", 24, 2, "Eye")
     assert float(np.abs(auto - volume).mean()) < 0.02 * float(volume.mean()), (auto.mean(), volume.mean())
     assert float(np.abs(auto - sheet).mean()) > 0.05 * float(sheet.mean()), (auto.mean(), sheet.mean())
+
+
+def wet_tree(bridge):
+    grow(bridge)
+    bridge.ok("tree_mesh", name="Grown")
+    bridge.ok("material_procedural", name="Leaf", leaf={"cutout": True, "leaf_type": "broadleaf"})
+    bridge.ok("tree_leaves", name="Grown_bark", leaves_name="Crown", material="Leaf", seed=2)
+    bridge.ok("add_camera", name="Side", location=[0.0, -14.0, 4.5], target=[0.0, 0.0, 4.5], lens=40.0)
+
+
+def crown_luminance(bridge, name):
+    pixels = render(bridge, name, 64, 8, "Side", alpha=True)
+    mask = pixels[..., 3] > 0.5
+    return float(luminance(pixels[..., :3][mask]).mean())
+
+
+def test_a_wet_tree_under_overcast_darkens_a_little_and_never_whitens(bridge):
+    wet_tree(bridge)
+    bridge.ok("weather", preset="overcast", form="sheet", haze=False, exposure="keep")
+    dry = crown_luminance(bridge, "dry")
+    bridge.ok("weather", preset="overcast", form="sheet", haze=False, exposure="keep", wet=1.0)
+    wet = crown_luminance(bridge, "wet")
+    assert 0.75 * dry < wet <= dry, (dry, wet)
+    leaf = bpy.data.materials["Leaf"]
+    assert weather_wet.thin_leaf(leaf) and not weather_wet.thin_leaf(bpy.data.materials["bark"])
+    assert not any(node.bl_idname == "ShaderNodeTexNoise" and node.name.startswith(weather_wet.PREFIX) for node in leaf.node_tree.nodes)
 
 
 run(globals())

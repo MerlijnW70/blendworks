@@ -11,7 +11,7 @@ from ..limits_woodland import LEAST_LIOCOURT_Q, MAX_DENSITY_FACTOR, MAX_EDGE_ZON
 from ..limits_woodland import DEFAULT_WOODLAND_MEMORY, DEFAULT_WOODLAND_PLANTS, DEFAULT_WOODLAND_TRIANGLES
 from ....core.registry import command
 from ....core.schema import CREATES, EXISTS, array, boolean, described, integer, length, names, number, obj, ref, string
-from ..tree_species import SHRUB_NAMES, TREE_NAMES
+from ...trees.tree_species import SHRUB_NAMES, TREE_NAMES
 from ....core.util import get_object, require_free_name
 from ..woodland_canopy import crown_rows, shade_ground, write_canopy
 from ..woodland_edges import EDGE_DEFAULTS, KINDS, profile_table

@@ -10,16 +10,16 @@ from mathutils import Matrix, Vector
 from .. import forest_cards, forest_grove, forest_inplace, forest_place, impostors
 from ..forest_canopy import LIFT_ATTRIBUTE, canopy_surface
 from ...render.camera_reach import raise_all
-from ..cover_nodes import points_object
+from ...modelling.instance_nodes import points_object
 from ....core.errors import bad_args
 from ....core.ground import GROUND_MATERIAL
 from ....core.limits import FRACTION, MAX_COORDINATE, MAX_SEED, QUARTER_TURN
-from ...terrain.limits_land import (LEAST_IMPOSTOR_PIXELS, MAX_FOREST_BAND, MAX_FOREST_TREES, MAX_FOREST_VARIANTS, MAX_IMPOSTOR_FRAMES,
-                           MAX_IMPOSTOR_PIXELS, MAX_PROTOCOL_SPECIES)
+from ..limits_forest import (LEAST_IMPOSTOR_PIXELS, MAX_FOREST_BAND, MAX_FOREST_TREES, MAX_FOREST_VARIANTS, MAX_IMPOSTOR_FRAMES,
+                             MAX_IMPOSTOR_PIXELS, MAX_PROTOCOL_SPECIES)
 from ....core.registry import COMMANDS, command
 from ....core.schema import CREATES, EXISTS, array, boolean, integer, length, names, number, ref, string, validate
-from ..tree_presets import SPECIES as TREE_PRESETS
-from ..tree_species import TREE_NAMES
+from ...trees.tree_presets import SPECIES as TREE_PRESETS
+from ...trees.tree_species import TREE_NAMES
 from ....core.util import get_object, require_free_name, rounded
 from ...terrain.commands.distant_land import PROPERTY
 

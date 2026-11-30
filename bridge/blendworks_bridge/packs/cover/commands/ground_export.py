@@ -9,7 +9,7 @@ import bpy
 import numpy
 
 from ..cover_gltf import add_instancing
-from ..cover_nodes import CARD, CARDS_PROPERTY, KEY, MODIFIER_NAME, PICK, TINT, TRANSFORM, get_input, realized_vertices, set_input
+from ...modelling.instance_nodes import CARD, CARDS_PROPERTY, KEY, MODIFIER_NAME, PICK, TINT, TRANSFORM, get_input, realized_vertices, set_input
 from ....core.edge_order import canonical_edges
 from ....core.errors import bad_args, failed
 from ....core.limits import MAX_LOD_LEVELS, MAX_MESH_VERTICES, PATH_LENGTH

@@ -14,10 +14,11 @@ from final_helpers import EXACT
 from harness import run
 
 from blendworks_bridge.packs.sky import atmosphere_haze
-from blendworks_bridge.packs.vegetation import cover_presets, meadow_rules, riparian
+from blendworks_bridge.packs.cover import cover_presets, meadow_rules, riparian
 from blendworks_bridge.packs.render import exr_read
 from blendworks_bridge.core.ground import SEDIMENT_CLASSES, grain_of_field
-from blendworks_bridge.packs.terrain import ground_form, sediment, stone_contact
+from blendworks_bridge.packs.terrain import ground_form, sediment
+from blendworks_bridge.packs.rocks import stone_contact
 from blendworks_bridge.packs.render import render_outputs
 
 DRY_MEADOW = {"short_grass": 10823, "tall_grass": 404, "sedges": 23, "daisies": 14, "buttercups": 207, "knapweed": 17, "ragged_robin": 18,

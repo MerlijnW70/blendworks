@@ -8,8 +8,8 @@ import bpy
 from harness import run
 from liquid_helpers import dimple
 
-from blendworks_bridge.packs.terrain import rock_relief
-from blendworks_bridge.packs.modelling.fragments import FRESH_FLAG
+from blendworks_bridge.packs.rocks import rock_relief
+from blendworks_bridge.packs.rocks.fragments import FRESH_FLAG
 
 
 def test_chip_and_fracture_give_a_rock_its_fresh_variant_and_plain_meshes_keep_freshbreak(bridge):

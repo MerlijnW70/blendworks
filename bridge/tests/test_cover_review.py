@@ -12,8 +12,8 @@ import bpy
 import numpy
 
 from blendworks_bridge.core import limits
-from blendworks_bridge.packs.vegetation.commands.ground_export import level_vertices
-from blendworks_bridge.packs.vegetation.cover_kinds import element_materials, element_params
+from blendworks_bridge.packs.cover.commands.ground_export import level_vertices
+from blendworks_bridge.packs.cover.cover_kinds import element_materials, element_params
 from cover_helpers import attribute_of, glb_document, instanced_translations, make_plane, points_of, workspace_file
 
 def pixels(image):

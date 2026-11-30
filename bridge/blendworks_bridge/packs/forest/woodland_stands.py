@@ -14,7 +14,7 @@ from ...core.portable_math import smoothstep
 from ...core.limits import FEWEST_SIDES, MAX_COORDINATE, MAX_CURVE_POINTS, MAX_SEED, PAIR
 from .limits_woodland import MAX_COPSES
 from ...core.schema import EXISTS, array, boolean, integer, length, obj, ref, string
-from .tree_species import SHRUB_NAMES, TREE_NAMES
+from ..trees.tree_species import SHRUB_NAMES, TREE_NAMES
 from ...core.util import get_object
 from .woodland_pattern import matern_centres, poisson_rectangle
 from .woodland_shapes import Band, Disc, Polygon, Raster, forest_field

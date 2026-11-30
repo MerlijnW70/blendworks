@@ -27,7 +27,7 @@ describe("--toolsets", () => {
     expect(parseToolsets("core,uv,materials")).toEqual({ kind: "core", families: ["uv", "materials"] });
     expect(parseToolsets("uv")).toEqual({ kind: "core", families: ["uv"] });
     expect(() => parseToolsets("all,uv")).toThrow(/stand alone/);
-    expect(() => parseToolsets("UV!")).toThrow(/not a family name/);
+    expect(() => parseToolsets("UV!")).toThrow(/not a family or pack name/);
     expect(parseOptions([]).toolsets).toEqual({ kind: "auto" });
     expect(parseOptions(["--toolsets", "core,uv"]).toolsets).toEqual({ kind: "core", families: ["uv"] });
   });

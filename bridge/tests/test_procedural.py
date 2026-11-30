@@ -12,7 +12,7 @@ from blendworks_bridge.packs.materials.commands import procedural as procedural_
 from blendworks_bridge.core.nodes import find_socket
 from blendworks_bridge.packs.materials.presets import PRESETS
 from blendworks_bridge.packs.products.product_catalog import PRODUCT_NAMES
-from blendworks_bridge.packs.vegetation import leaf_optics
+from blendworks_bridge.packs.cover import leaf_optics
 from blendworks_bridge.packs.materials.procedural import surface_principled
 
 SIZE = 16

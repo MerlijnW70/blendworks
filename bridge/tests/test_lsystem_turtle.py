@@ -10,7 +10,7 @@ import bpy
 import numpy
 
 from lsystem_helpers import assert_frame, positions_of, tree_data, turtle
-from blendworks_bridge.packs.vegetation.tree_skeleton import FORMAT, VERSION
+from blendworks_bridge.packs.trees.tree_skeleton import FORMAT, VERSION
 from tree_helpers import tree_of
 
 HEADING = (0.0, 0.0, 1.0)

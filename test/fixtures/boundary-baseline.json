@@ -12,12 +12,17 @@
     },
     {
       "importer": "packs/materials/natural",
-      "imported": "packs/vegetation/leaf_optics",
+      "imported": "packs/cover/leaf_optics",
       "rule": "foundation-imports-domain"
     },
     {
       "importer": "packs/materials/natural",
-      "imported": "packs/vegetation/tree_leaf_shader",
+      "imported": "packs/trees/tree_leaf_shader",
+      "rule": "foundation-imports-domain"
+    },
+    {
+      "importer": "packs/materials/presets",
+      "imported": "packs/cover/cover_materials",
       "rule": "foundation-imports-domain"
     },
     {
@@ -27,12 +32,7 @@
     },
     {
       "importer": "packs/materials/presets",
-      "imported": "packs/terrain/rock_material",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/materials/presets",
-      "imported": "packs/vegetation/cover_materials",
+      "imported": "packs/rocks/rock_material",
       "rule": "foundation-imports-domain"
     },
     {
@@ -61,58 +61,8 @@
       "rule": "foundation-imports-foundation"
     },
     {
-      "importer": "packs/modelling/commands/abrade",
-      "imported": "packs/terrain/rock_breaks",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/abrade",
-      "imported": "packs/terrain/rock_exposure",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/abrade",
-      "imported": "packs/terrain/rock_fresh",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/abrade",
-      "imported": "packs/terrain/rock_lithology",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/abrade",
-      "imported": "packs/terrain/rock_relief",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/abrade",
-      "imported": "packs/terrain/rock_rounding",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/abrade",
-      "imported": "packs/terrain/rock_uv",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/chip",
-      "imported": "packs/terrain/rock_uv",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/fracture",
-      "imported": "packs/terrain/rock_joints",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/fracture",
-      "imported": "packs/terrain/rock_uv",
-      "rule": "foundation-imports-domain"
-    },
-    {
       "importer": "packs/modelling/commands/lods",
-      "imported": "packs/vegetation/tree_instances",
+      "imported": "packs/trees/tree_instances",
       "rule": "foundation-imports-domain"
     },
     {
@@ -122,12 +72,7 @@
     },
     {
       "importer": "packs/modelling/commands/scatter",
-      "imported": "packs/terrain/stone_contact",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/fragments",
-      "imported": "packs/terrain/rock_fresh",
+      "imported": "packs/rocks/stone_contact",
       "rule": "foundation-imports-domain"
     },
     {
@@ -137,12 +82,12 @@
     },
     {
       "importer": "packs/render/commands/render_final",
-      "imported": "packs/terrain/ground_relief",
+      "imported": "packs/rocks/rock_relief",
       "rule": "foundation-imports-domain"
     },
     {
       "importer": "packs/render/commands/render_final",
-      "imported": "packs/terrain/rock_relief",
+      "imported": "packs/terrain/ground_relief",
       "rule": "foundation-imports-domain"
     },
     {
@@ -183,31 +128,6 @@
     {
       "importer": "packs/terrain/ground_level",
       "imported": "packs/sky/atmosphere_haze",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/commands/distant_forest",
-      "imported": "packs/terrain/commands/distant_land",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/commands/distant_forest",
-      "imported": "packs/terrain/limits_land",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/cover_kernels",
-      "imported": "packs/terrain/terrain_kernels",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/cover_populations",
-      "imported": "packs/terrain/stone_contact",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/meadow_fields",
-      "imported": "packs/terrain/ground_form",
       "rule": "domain-imports-domain"
     }
   ],

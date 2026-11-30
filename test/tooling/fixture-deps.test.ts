@@ -42,7 +42,7 @@ describe("what each fixture script depends on", () => {
     write("bridge/judge/judge_a.py", "import judge_b\n");
     write("bridge/judge/judge_b.py", "x = 1\n");
     write("bridge/blendworks_bridge/core/__init__.py", "x = 1\n");
-    const script = write("test/judge/one_fixtures.py", "import os\nimport bpy\nfrom judge_a import thing\nfrom blendworks_bridge.packs.modelling.commands import abrade\n");
+    const script = write("test/judge/one_fixtures.py", "import os\nimport bpy\nfrom judge_a import thing\nfrom blendworks_bridge.packs.rocks.commands import abrade\n");
     expect(importedProjectFiles(script, base)).toEqual(["bridge/blendworks_bridge", "bridge/judge/judge_a.py", "bridge/judge/judge_b.py"]);
   });
 
@@ -64,13 +64,13 @@ describe("what each fixture script depends on", () => {
 describe("the fixture cache key", () => {
   it("hashes the declared files and nothing else: a bridge edit leaves the key of a script that does not import the bridge alone", () => {
     const { base, write } = project();
-    write("bridge/blendworks_bridge/packs/modelling/commands/abrade.py", "x = 1\n");
+    write("bridge/blendworks_bridge/packs/rocks/commands/abrade.py", "x = 1\n");
     const judge = write("bridge/judge/judge_font.py", "x = 1\n");
     const plain = write("test/judge/plain_fixtures.py", "FIXTURE_DEPS = ()\nprint(1)\n");
     const bridged = write("test/judge/bridged_fixtures.py", 'FIXTURE_DEPS = ("bridge/blendworks_bridge",)\nprint(1)\n');
     const fonted = write("test/judge/fonted_fixtures.py", 'FIXTURE_DEPS = ("bridge/judge/judge_font.py",)\nprint(1)\n');
     const before = [plain, bridged, fonted].map((script) => fixtureKey(script, "5.2", base));
-    write("bridge/blendworks_bridge/packs/modelling/commands/abrade.py", "x = 2\n");
+    write("bridge/blendworks_bridge/packs/rocks/commands/abrade.py", "x = 2\n");
     const afterBridge = [plain, bridged, fonted].map((script) => fixtureKey(script, "5.2", base));
     expect(afterBridge[0]).toBe(before[0]);
     expect(afterBridge[1]).not.toBe(before[1]);

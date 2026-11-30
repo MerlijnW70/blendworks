@@ -1,10 +1,10 @@
 import bpy
 import numpy
 
-from blendworks_bridge.packs.vegetation.lsystem_derive import derive
-from blendworks_bridge.packs.vegetation.lsystem_rules import format_word, parse_axiom, parse_rules
-from blendworks_bridge.packs.vegetation.lsystem_turtle import Settings, interpret
-from blendworks_bridge.packs.vegetation.tree_skeleton import PROPERTY
+from blendworks_bridge.packs.trees.lsystem_derive import derive
+from blendworks_bridge.packs.trees.lsystem_rules import format_word, parse_axiom, parse_rules
+from blendworks_bridge.packs.trees.lsystem_turtle import Settings, interpret
+from blendworks_bridge.packs.trees.tree_skeleton import PROPERTY
 
 FIG_1_24_A = ["F -> F[+F]F[-F]F"]
 FIG_1_24_D = ["X -> F[+X]F[-X]+X", "F -> FF"]

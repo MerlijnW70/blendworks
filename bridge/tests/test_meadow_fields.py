@@ -141,7 +141,7 @@ def test_paths_reach_the_water_and_tread_is_bare(bridge):
     assert gaps.min() < 4.0
     points = vertices_of("Bowl")
     disturbance = fields_of("Bowl")["disturbance"]
-    from blendworks_bridge.packs.vegetation.meadow_paths import path_distance
+    from blendworks_bridge.packs.cover.meadow_paths import path_distance
 
     tread = path_distance(lines, points, 50.0)
     assert disturbance[tread < 0.25].min() > 0.9
@@ -150,7 +150,7 @@ def test_paths_reach_the_water_and_tread_is_bare(bridge):
 
 def test_trodden_patches_come_at_their_stated_density(bridge):
     grid_mesh(bridge, "Plain", 400.0, 101, flat)
-    from blendworks_bridge.packs.vegetation.meadow_fields import TRAMPLED_AREA
+    from blendworks_bridge.packs.cover.meadow_fields import TRAMPLED_AREA
 
     result = bridge.ok("meadow_fields", targets=["Plain"], seed=9, paths="none")
     expected = 401.0 * 401.0 / TRAMPLED_AREA

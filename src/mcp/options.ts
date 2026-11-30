@@ -20,7 +20,7 @@ The Blendworks MCP server, over stdio. It uses a desktop Blender add-on when one
   --timeout <seconds>    default timeout for every request; without it each command has its own default,
                          listed by describe (120 s, 300 s for slow commands such as run_python and export)
   --toolsets <sets>      which tools tools/list shows: core (a small core set, blender_find_tools and blender_call),
-                         all (every tool), or core plus families, such as core,uv,materials. The default, auto,
+                         all (every tool), or core plus families or packs, such as core,uv,materials or core,trees. The default, auto,
                          is all for clients that search deferred tools themselves (Claude Code) and core otherwise`;
 
 export function parseOptions(argv: string[]): ServerOptions {

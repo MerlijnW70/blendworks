@@ -11,7 +11,7 @@ from harness import run
 
 from blendworks_bridge.core import limit_base, limits, plan
 from blendworks_bridge.core import limits_parts, limits_parts_more
-from blendworks_bridge.packs.vegetation import limits_meadow
+from blendworks_bridge.packs.cover import limits_meadow
 from blendworks_bridge.core.commands import validate as validate_command
 from blendworks_bridge.core.registry import COMMANDS
 from blendworks_bridge.core.schema import bounds

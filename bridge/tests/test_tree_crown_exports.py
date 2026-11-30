@@ -9,8 +9,8 @@ import bpy
 import numpy
 
 from blendworks_bridge.core.gltf_extras import read_glb
-from blendworks_bridge.packs.vegetation.tree_instances import MODIFIER_NAME, set_realized
-from blendworks_bridge.packs.vegetation.cover_nodes import get_input
+from blendworks_bridge.packs.trees.tree_instances import MODIFIER_NAME, set_realized
+from blendworks_bridge.packs.modelling.instance_nodes import get_input
 from crown_helpers import evaluated_triangles, grow
 from view_helpers import render
 

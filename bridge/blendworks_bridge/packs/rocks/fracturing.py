@@ -4,7 +4,7 @@ import math
 
 import numpy
 
-from .polyhedron import split
+from ..modelling.polyhedron import split
 
 CENTROID_SPREAD = 0.25
 ATTEMPTS = 60

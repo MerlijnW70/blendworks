@@ -7,7 +7,7 @@ from ....core.errors import bad_args
 from ....core.limits import MAX_LOD_LEVELS, MAX_LOD_RATIO
 from ....core.registry import command
 from ....core.schema import EXISTS, array, boolean, integer, names, number, ref
-from ...vegetation.tree_instances import crowns_realized
+from ...trees.tree_instances import crowns_realized
 from ....core.util import GEOMETRY_TYPES, get_mesh_object
 
 PACKAGE_FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))), "package")

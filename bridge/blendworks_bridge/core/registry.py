@@ -61,6 +61,8 @@ class Command:
         entry = {"name": self.name, "description": self.description, "schema": self.schema}
         entry.update(self.policy.describe())
         entry.update(self.routing.describe())
+        if ".packs." in self.run.__module__:
+            entry["pack"] = self.run.__module__.split(".packs.")[1].split(".")[0]
         if self.dangerous:
             entry["dangerous"] = True
         return entry

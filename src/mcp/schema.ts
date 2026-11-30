@@ -9,6 +9,7 @@ export interface BridgeCommand {
   name: string;
   description: string;
   family: string | undefined;
+  pack?: string;
   intents: string[];
   nearest: Nearest[];
   inputSchema: JsonSchema & { type: "object" };
@@ -108,6 +109,11 @@ function seconds(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.round(value * 1000) : undefined;
 }
 
+function packOf(command: Record<string, unknown>): { pack?: string } {
+  const pack = text(command["pack"]);
+  return pack === undefined ? {} : { pack };
+}
+
 export function commandsFromDescribe(describe: Record<string, unknown>): BridgeCommand[] {
   const commands = Array.isArray(describe["commands"]) ? describe["commands"] : [];
   return commands.filter(isRecord).flatMap((command) => {
@@ -121,6 +127,7 @@ export function commandsFromDescribe(describe: Record<string, unknown>): BridgeC
         name,
         description: text(command["description"]) ?? `Runs the Blender bridge command ${name}.`,
         family: text(command["family"]),
+        ...packOf(command),
         intents: phrases(command["intents"]),
         nearest: nearestOf(command["nearest"]),
         inputSchema,

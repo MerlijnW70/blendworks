@@ -8,7 +8,7 @@ from harness import run
 
 import numpy
 
-from blendworks_bridge.packs.vegetation.tree_skeleton import check_tree
+from blendworks_bridge.packs.trees.tree_skeleton import check_tree
 from tree_shape_helpers import FORM_LEVELS, LIMBS, SMALL_CROWN, angle_between, expected_pull, grown_tree, lean_profile, mean_tip_direction, segment, stem_starts, tips_of_order, unit
 
 DOWN = numpy.array([0.0, 0.0, -1.0])

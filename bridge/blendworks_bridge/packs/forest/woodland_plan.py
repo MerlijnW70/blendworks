@@ -8,7 +8,7 @@ import numpy
 from . import woodland_edges as edges
 from .woodland_pattern import Inhibition, inhibit, poisson_rectangle, thomas
 from .woodland_species import CLASSES, HEIGHT_SHARE, class_shares, crown_radius, pick_species
-from .tree_presets import PRESETS
+from ..trees.tree_presets import PRESETS
 
 LAYERS = ("tree", "shrub", "herb", "fern")
 TREE_CANDIDATES = 4.0

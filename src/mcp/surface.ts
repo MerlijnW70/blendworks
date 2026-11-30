@@ -23,7 +23,8 @@ export function buildSurface(commands: BridgeCommand[], libraryTools: Tool[], to
   const routes = routesFor(tools, library);
   const strange = commands.length === 0 ? [] : unknownFamilies(toolsets, routes);
   if (strange.length > 0) {
-    throw new Error(`--toolsets names unknown families ${strange.join(", ")}; use ${TOOLSETS_USAGE}, with the families ${[...new Set(routes.map((route) => route.family))].sort().join(", ")}`);
+    const packs = [...new Set(routes.flatMap((route) => (route.pack === undefined ? [] : [route.pack])))].sort();
+    throw new Error(`--toolsets names unknown families ${strange.join(", ")}; use ${TOOLSETS_USAGE}, with the families ${[...new Set(routes.map((route) => route.family))].sort().join(", ")} and the packs ${packs.join(", ")}`);
   }
   const families = [...new Set(routes.map((route) => route.family))].sort();
   return {

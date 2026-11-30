@@ -10,7 +10,7 @@ import bpy
 import numpy
 
 from blendworks_bridge.core.topology import mesh_report
-from blendworks_bridge.packs.vegetation.tree_skeleton import PROPERTY
+from blendworks_bridge.packs.trees.tree_skeleton import PROPERTY
 from tree_helpers import plain
 from tree_mesh_helpers import LEVELS, RADIUS_TOLERANCE, SMALL, SMALL_ROOTS, radius_errors, self_intersections, shells, uv_scales, weighted_share
 

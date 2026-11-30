@@ -13,6 +13,8 @@ PUDDLE_SCALE = 3.5
 SILT = (0.09, 0.07, 0.05)
 SILT_DEPTH = 0.5
 SILT_COVER = 0.75
+LEAF_WET_SHARE = 0.3
+LEAF_WET_ROUGHNESS = 0.35
 
 
 def principled(material):
@@ -43,13 +45,22 @@ def source_of(graph, socket, roughness):
     return graph.rgb(list(socket.default_value)[:3])
 
 
+def thin_leaf(material):
+    return any(node.bl_idname == "ShaderNodeBsdfTranslucent" for node in material.node_tree.nodes)
+
+
 def apply(material, wetness, seed):
-    """Darken the base colour and lower the roughness where the surface faces up; puddles go glossy."""
+    """Darken the base colour and lower the roughness where the surface faces up; puddles go glossy. A thin translucent
+    leaf or blade holds no puddle and no film: its waxy cuticle beads the rain into drops, so it darkens a little and
+    keeps a soft sheen."""
     clear(material)
     bsdf = principled(material)
     if bsdf is None or wetness <= 0.0:
         return False
     graph = WetGraph(material.node_tree, PREFIX)
+    if thin_leaf(material):
+        darken(graph, bsdf, wetness * LEAF_WET_SHARE, None, least_roughness=LEAF_WET_ROUGHNESS)
+        return True
     geometry = graph.node("ShaderNodeNewGeometry")
     _, _, up = graph.separate(geometry.outputs["Normal"])
     facing = graph.smooth(0.3, 0.9, up)
@@ -88,12 +99,13 @@ def read_attribute(graph, name):
     return reader.outputs["Fac"]
 
 
-def darken(graph, bsdf, wet, puddle, silt=None, submerged=None):
+def darken(graph, bsdf, wet, puddle, silt=None, submerged=None, least_roughness=0.0):
     tree = graph.tree
     prefix = graph.prefix
     colour = source_of(graph, bsdf.inputs["Base Color"], False)
     darker = graph.mix(wet, colour, graph.mix(1.0, colour, graph.gray(DARKEN), "MULTIPLY"))
-    darker = graph.mix(graph.mul(puddle, 0.5), darker, graph.mix(1.0, colour, graph.gray(0.35), "MULTIPLY"))
+    if puddle is not None:
+        darker = graph.mix(graph.mul(puddle, 0.5), darker, graph.mix(1.0, colour, graph.gray(0.35), "MULTIPLY"))
     if silt is not None:
         darker = graph.mix(silt, darker, SILT)
     out_colour = graph.node("ShaderNodeMix", prefix + "out_color")
@@ -104,8 +116,9 @@ def darken(graph, bsdf, wet, puddle, silt=None, submerged=None):
     graph.feed(out_colour.inputs[7], darker)
     tree.links.new(out_colour.outputs[2], bsdf.inputs["Base Color"])
     rough = source_of(graph, bsdf.inputs["Roughness"], True)
-    glossy = graph.mix_value(wet, rough, graph.mul(rough, 0.45))
-    glossy = graph.mix_value(puddle, glossy, WET_ROUGHNESS)
+    glossy = graph.mix_value(wet, rough, graph.maximum(graph.mul(rough, 0.45), least_roughness))
+    if puddle is not None:
+        glossy = graph.mix_value(puddle, glossy, WET_ROUGHNESS)
     if submerged is not None:
         glossy = graph.mix_value(submerged, glossy, rough)
     out_rough = graph.node("ShaderNodeMix", prefix + "out_roughness")

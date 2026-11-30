@@ -10,7 +10,7 @@ import bpy
 import numpy
 from mathutils import Matrix, Vector
 
-from .cover_nodes import points_object
+from ..modelling.instance_nodes import points_object
 from ...core.registry import COMMANDS
 from ...core.schema import validate
 from .woodland_plants import build_plants

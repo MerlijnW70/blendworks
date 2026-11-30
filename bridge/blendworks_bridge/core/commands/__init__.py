@@ -46,8 +46,6 @@ def manifest_problems(manifest, layers):
     for other in manifest["requires"]:
         if other not in layers:
             problems.append(f"requires {other}, which is no pack")
-        elif manifest["layer"] == "domain" and layers[other] != "foundation":
-            problems.append(f"requires {other}, but a domain pack may require foundation packs only")
     return problems
 
 

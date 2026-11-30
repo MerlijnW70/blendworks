@@ -1,0 +1,20 @@
+id = "forest"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = [
+  "materials",
+  "modelling",
+  "render",
+  "terrain",
+  "trees",
+]
+limits = ["limits_forest", "limits_woodland"]
+commands = [
+  "distant_forest",
+  "woodland",
+]
+
+[reasons]
+terrain = "distant_forest grows on the mesh distant_land makes and recognises it by distant_land's property"
+trees = "a forest is grown from the tree species and their presets"

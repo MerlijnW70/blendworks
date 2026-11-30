@@ -7,7 +7,7 @@ from harness import run
 
 import bpy
 
-from blendworks_bridge.packs.vegetation.tree_species import OPEN_GROWN_OAK
+from blendworks_bridge.packs.trees.tree_species import OPEN_GROWN_OAK
 
 OAK = dict(preset="gnarled_oak", seed=7, points=4000, limit=0, height=18.0, trunk_height=3.2, crown_radius=11.0)
 

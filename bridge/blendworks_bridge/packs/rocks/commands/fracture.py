@@ -4,7 +4,7 @@ import bpy
 import numpy
 
 from ....core import kit_limits
-from ...terrain import rock_joints, rock_uv
+from .. import rock_joints, rock_uv
 from ....core.errors import bad_args, failed
 from ..fracturing import binary_pieces, seed_points, voronoi_cells
 from ..fragments import UV_NAME, plan_fresh_material, require_convex, slot_layout, solid_from_object, solid_stats, write_solid

@@ -16,7 +16,7 @@ from blendworks_bridge.packs.liquids import liquid_world
 from blendworks_bridge.packs.render import scene_probes
 from blendworks_bridge.packs.render.render_outputs import SettingsScope
 from blendworks_bridge.packs.sky.atmosphere_haze import DOMAIN_FLAG
-from blendworks_bridge.packs.vegetation.tree_skeleton import PROPERTY
+from blendworks_bridge.packs.trees.tree_skeleton import PROPERTY
 
 FAR = 150_000.0
 
@@ -41,13 +41,13 @@ def contributed_by(hook, pack):
 def test_every_hook_is_filled_by_the_packs_that_need_it_in_a_fixed_order(bridge):
     owners = {hook.name: sorted({contribution.__module__.split(".")[2] for contribution in hook.contributions()}) for hook in hooks.HOOKS}
     assert owners == {
-        "export_companions": ["animation"], "export_skips": ["sky"], "export_preparations": ["animation", "vegetation"], "glb_arguments": ["vegetation"],
-        "glb_finish": ["animation", "materials", "vegetation"], "new_scene": ["render"], "scene_reset": ["render"], "before_command": ["render"],
+        "export_companions": ["animation"], "export_skips": ["sky"], "export_preparations": ["animation", "trees"], "glb_arguments": ["trees"],
+        "glb_finish": ["animation", "materials", "trees"], "new_scene": ["render"], "scene_reset": ["render"], "before_command": ["render"],
         "after_command": ["render"], "material_details": ["materials"], "sky_objects": ["sky"], "wet_materials": ["sky"], "weather_removal": ["sky"],
-        "atmosphere": ["sky"], "cloud_rendering": ["sky"], "illuminant": ["sky"], "liquid_rendering": ["liquids"], "occluders": ["vegetation"],
+        "atmosphere": ["sky"], "cloud_rendering": ["sky"], "illuminant": ["sky"], "liquid_rendering": ["liquids"], "occluders": ["cover"],
     }
-    assert [contribution.__module__.split(".")[2] for contribution in hooks.GLB_FINISH.contributions()] == ["vegetation", "materials", "animation"]
-    assert [contribution.__module__.split(".")[2] for contribution in hooks.EXPORT_PREPARATIONS.contributions()] == ["animation", "vegetation"]
+    assert [contribution.__module__.split(".")[2] for contribution in hooks.GLB_FINISH.contributions()] == ["trees", "materials", "animation"]
+    assert [contribution.__module__.split(".")[2] for contribution in hooks.EXPORT_PREPARATIONS.contributions()] == ["animation", "trees"]
 
 
 def test_export_companions_preparations_and_the_rig_report_come_and_go_with_the_animation_pack(bridge):
@@ -70,15 +70,15 @@ def test_export_skips_leave_haze_domains_out_only_while_the_sky_pack_is_there(br
         assert bridge.ok("export", path="bare.glb")["objects"] == ["Box", "Haze"]
 
 
-def test_glb_finish_writes_tree_skeletons_only_while_the_vegetation_pack_is_there(bridge):
+def test_glb_finish_writes_tree_skeletons_only_while_the_trees_pack_is_there(bridge):
     grow(bridge)
     owner = next(obj.name for obj in bpy.data.objects if PROPERTY in obj.keys())
     assert bridge.ok("export", path="tree.glb", names=[owner])["skeletons"] == [owner]
-    with without("vegetation"):
+    with without("trees"):
         assert "skeletons" not in bridge.ok("export", path="bare.glb", names=[owner])
 
 
-def test_glb_arguments_and_crown_preparations_follow_the_vegetation_pack(bridge):
+def test_glb_arguments_and_crown_preparations_follow_the_trees_pack(bridge):
     grow(bridge)
     bridge.ok("material_procedural", name="Leaf", leaf={"cutout": True})
     bridge.ok("tree_leaves", name="Grown", leaves_name="Crown", material="Leaf", seed=2)
@@ -86,7 +86,7 @@ def test_glb_arguments_and_crown_preparations_follow_the_vegetation_pack(bridge)
     args = {"apply_modifiers": True, "yup": True}
     assert exporting.glb_arguments("crown.glb", args, None, crown)["export_gpu_instances"] is True
     assert bridge.ok("export", path="crown.obj", names=["Crown"])["realized_crowns"] == ["Crown"]
-    with without("vegetation"):
+    with without("trees"):
         assert "export_gpu_instances" not in exporting.glb_arguments("crown.glb", args, None, crown)
         assert "realized_crowns" not in bridge.ok("export", path="bare.obj", names=["Crown"])
 
@@ -146,13 +146,13 @@ def test_liquid_render_settings_and_cover_occluders_follow_their_packs(bridge):
     scope = SettingsScope()
     try:
         assert scene_probes.configure_liquids(scope, bpy.context.scene) is None
-        assert contributed_by(hooks.LIQUID_RENDERING, "liquids") and contributed_by(hooks.OCCLUDERS, "vegetation")
+        assert contributed_by(hooks.LIQUID_RENDERING, "liquids") and contributed_by(hooks.OCCLUDERS, "cover")
         with without("liquids"):
             assert hooks.LIQUID_RENDERING.contributions() == []
         bridge.ok("add_primitive", type="plane", name="Meadow", size=4.0)
         points, standing = scene_probes.occluders(bpy.data.objects["Meadow"], {"preset": "meadow"}, bpy.context.evaluated_depsgraph_get(), bpy.context.scene)
         assert len(points) == 4 and standing
-        with without("vegetation"):
+        with without("cover"):
             try:
                 scene_probes.occluders(bpy.data.objects["Meadow"], {"preset": "meadow"}, bpy.context.evaluated_depsgraph_get(), bpy.context.scene)
             except Exception as error:

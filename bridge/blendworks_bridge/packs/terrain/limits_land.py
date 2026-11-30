@@ -1,5 +1,5 @@
-"""Limits of the distant land, forest, impostor and valley mist tools."""
-from ...core.limit_base import MEMORY, PHYSICAL, PROTOCOL, TIME, limit
+"""Limits of the distant land and valley mist tools."""
+from ...core.limit_base import MEMORY, PHYSICAL, limit
 
 LEAST_LAND_DISTANCE = limit("land_distance_min", 80_000.0, "m", PHYSICAL,
                             "Distant land reaches at least 80 km: from a 500 m hill the horizon lies 80 km away, so "
@@ -38,25 +38,9 @@ SLOPE_TOLERANCE = limit("land_slope_tolerance", 0.05, "", PHYSICAL,
 MAX_RANGE_HEIGHT = limit("range_height", 6_000.0, "m", PHYSICAL,
                          "Mountain ranges rise at most about 6 km above the land at their feet (the Himalaya above "
                          "the Ganges plain).")
-MAX_FOREST_TREES = limit("forest_trees", 200_000, "trees", MEMORY,
-                         "Near trees are linked instances (about 300 bytes each) and impostor cards four vertices "
-                         "each; 200 000 of them stay under 100 MB.")
-MAX_FOREST_VARIANTS = limit("forest_variants", 12, "trees", TIME,
-                            "Each variant is a whole tree that is grown, meshed, leafed and baked into an atlas, "
-                            "several seconds each.")
-MAX_IMPOSTOR_FRAMES = limit("impostor_frames", 16, "frames", MEMORY,
-                            "A 16 by 16 atlas of views is 256 directions, 8 degrees apart over the upper hemisphere.")
-MAX_IMPOSTOR_PIXELS = limit("impostor_pixels", 512, "px", MEMORY,
-                            "Frame size; a 16 by 16 atlas of 512 px frames is 8192 px square, the image limit.")
-LEAST_IMPOSTOR_PIXELS = limit("impostor_pixels_min", 16, "px", PHYSICAL,
-                              "A view smaller than 16 px loses the crown's outline; cards that small are canopy.")
-MAX_FOREST_BAND = limit("forest_band", 0.5, "", PHYSICAL,
-                        "A switch band of half its distance each way already spans a factor of three in distance.")
 MAX_MIST_CELLS = limit("mist_cells", 1024, "cells", MEMORY,
                        "The low-ground map is a float image of at most 1024 by 1024 cells (4 MB) and as many ray "
                        "casts.")
 LEAST_MIST_CELLS = limit("mist_cells_min", 16, "cells", PHYSICAL,
                          "Fewer than 16 cells across cannot hold a valley.")
 MAX_COVER_SHARE = limit("cover_share", 1.0, "", PHYSICAL, "A share of the land runs from 0 to 1.")
-MAX_PROTOCOL_SPECIES = limit("forest_species", 6, "species", PROTOCOL,
-                             "Blendworks grows six tree species: oak, birch, pine, willow, maple and olive.")

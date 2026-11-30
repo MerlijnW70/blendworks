@@ -1,5 +1,5 @@
-from blendworks_bridge.packs.vegetation.tree_crown import FILL_BAND, FOLIAGE_BAND
-from blendworks_bridge.packs.vegetation.tree_species import FILL_FLOOR
+from blendworks_bridge.packs.trees.tree_crown import FILL_BAND, FOLIAGE_BAND
+from blendworks_bridge.packs.trees.tree_species import FILL_FLOOR
 
 LEAF_AREA_DENSITY = (0.3, 3.0)
 LEAF_AREA_INDEX = (2.0, 8.0)

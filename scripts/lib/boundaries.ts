@@ -9,7 +9,7 @@ export const UPDATE_COMMAND = "npx tsx scripts/boundaries.mjs --update";
 export const KINDS = ["core", "foundation", "domain"] as const;
 
 export type Kind = (typeof KINDS)[number];
-export type Layer = { id: string; kind: Kind | undefined };
+export type Layer = { id: string; kind: Kind | undefined; requires: string[]; reasons: Record<string, string> };
 export type Module = { id: string; layer: string | undefined; path: string; lines: number; imports: string[] };
 export type Violation = { importer: string; imported: string; rule: string };
 export type CoreBudget = { modules: number; lines: number };
@@ -18,16 +18,30 @@ export type Found = { level: number; module: string; names: string[] };
 export type Scan = { violations: Violation[]; pairs: Map<string, number>; rules: Map<string, number> };
 
 const MANIFEST_LAYER = /^layer\s*=\s*"([^"]*)"\s*$/m;
+const MANIFEST_REQUIRES = /^requires\s*=\s*\[([^\]]*)\]/m;
+const REASONS_TABLE = /^\[reasons\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/m;
+const REASON = /^([A-Za-z0-9_]+)\s*=\s*"((?:\\.|[^"\\])*)"\s*$/gm;
+export const MOST_DOMAIN_REQUIRES = 2;
+
+export function manifestRequires(text: string): string[] {
+  return [...(MANIFEST_REQUIRES.exec(text)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((match) => match[1] ?? "");
+}
+
+export function manifestReasons(text: string): Record<string, string> {
+  const table = REASONS_TABLE.exec(text)?.[1] ?? "";
+  return Object.fromEntries([...table.matchAll(REASON)].map((match) => [match[1] ?? "", (match[2] ?? "").trim()]));
+}
 
 export function readLayers(root: string = repoRoot): Layer[] {
   const folder = join(root, PACKS_FOLDER);
   const packs = existsSync(folder) ? readdirSync(folder).filter((name) => statSync(join(folder, name)).isDirectory() && name !== "__pycache__").sort() : [];
   return [
-    { id: "core", kind: "core" },
+    { id: "core", kind: "core", requires: [], reasons: {} },
     ...packs.map((id): Layer => {
       const manifest = join(folder, id, "pack.toml");
-      const kind = existsSync(manifest) ? MANIFEST_LAYER.exec(readFileSync(manifest, "utf8"))?.[1] : undefined;
-      return { id, kind: kind === "foundation" || kind === "domain" ? kind : undefined };
+      const text = existsSync(manifest) ? readFileSync(manifest, "utf8") : "";
+      const kind = MANIFEST_LAYER.exec(text)?.[1];
+      return { id, kind: kind === "foundation" || kind === "domain" ? kind : undefined, requires: manifestRequires(text), reasons: manifestReasons(text) };
     }),
   ];
 }
@@ -107,7 +121,50 @@ export function layerProblems(modules: Module[], layers: Layer[]): string[] {
 
 export function ruleBroken(from: Layer, to: Layer): string | undefined {
   if (from.id === to.id || to.kind === "core" || (from.kind === "domain" && to.kind === "foundation")) return undefined;
+  if (from.kind === "domain" && to.kind === "domain" && from.requires.includes(to.id)) return undefined;
   return `${from.kind}-imports-${to.kind}`;
+}
+
+export function requiresCycle(layers: Layer[]): string[] | undefined {
+  const byId = new Map(layers.map((layer) => [layer.id, layer]));
+  const done = new Set<string>();
+  const path: string[] = [];
+  const visit = (id: string): string[] | undefined => {
+    if (done.has(id)) return undefined;
+    if (path.includes(id)) return [...path.slice(path.indexOf(id)), id];
+    path.push(id);
+    for (const next of byId.get(id)?.requires ?? []) {
+      const cycle = byId.has(next) ? visit(next) : undefined;
+      if (cycle !== undefined) return cycle;
+    }
+    path.pop();
+    done.add(id);
+    return undefined;
+  };
+  for (const layer of layers) {
+    const cycle = visit(layer.id);
+    if (cycle !== undefined) return cycle;
+  }
+  return undefined;
+}
+
+export function requiresProblems(layers: Layer[]): string[] {
+  const byId = new Map(layers.map((layer) => [layer.id, layer]));
+  const problems: string[] = [];
+  for (const layer of layers) {
+    const manifest = `${PACKS_FOLDER}/${layer.id}/pack.toml`;
+    for (const other of layer.requires) {
+      const kind = byId.get(other)?.kind;
+      if (kind === undefined || other === "core") problems.push(`${manifest}: requires ${other}, which is no pack`);
+      else if (layer.kind === "foundation" && kind === "domain") problems.push(`${manifest}: requires the domain pack ${other}; a foundation pack requires foundation packs only`);
+    }
+    const domains = layer.kind === "domain" ? layer.requires.filter((other) => byId.get(other)?.kind === "domain") : [];
+    const unreasoned = domains.filter((other) => (layer.reasons[other] ?? "") === "");
+    if (domains.length > MOST_DOMAIN_REQUIRES && unreasoned.length > 0) problems.push(`${manifest}: requires ${domains.length} domain packs, more than ${MOST_DOMAIN_REQUIRES}, without a reason for ${unreasoned.join(", ")} under [reasons]`);
+  }
+  const cycle = requiresCycle(layers);
+  if (cycle !== undefined) problems.push(`the packs require each other in a cycle: ${cycle.join(" -> ")}`);
+  return problems;
 }
 
 export function compare(a: Violation, b: Violation): number {
@@ -184,7 +241,7 @@ export function checkBoundaries(root: string = repoRoot): Check {
   const result = scan(modules, layers);
   const size = coreSize(modules, layers);
   const baseline = readBaseline(root) ?? { violations: [], coreBudget: size };
-  const problems = [...layerProblems(modules, layers), ...newViolations(result.violations, baseline.violations).map((key) => `new violation: ${key}; remove the import, the baseline never grows`), ...budgetProblems(size, baseline.coreBudget), ...coreImports(result.violations)];
+  const problems = [...layerProblems(modules, layers), ...requiresProblems(layers), ...newViolations(result.violations, baseline.violations).map((key) => `new violation: ${key}; remove the import, the baseline never grows`), ...budgetProblems(size, baseline.coreBudget), ...coreImports(result.violations)];
   const stale = fixedViolations(result.violations, baseline.violations).map((key) => `in the baseline but no longer occurs: ${key}; run ${UPDATE_COMMAND} so the baseline shrinks`);
   return { problems, stale, text: report(result, size, baseline.coreBudget), result, size };
 }

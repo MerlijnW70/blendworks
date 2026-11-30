@@ -1,8 +1,8 @@
 """Shared helpers of the natural material presets: scaling, tones and vectors."""
 
 from .procedural import AXES, Preset, preset_vector, stretched
-from ..vegetation import leaf_optics
-from ..vegetation import tree_leaf_shader as leaf_shader
+from ..cover import leaf_optics
+from ..trees import tree_leaf_shader as leaf_shader
 from ...core.limits import (FEWEST_NEEDLES, FEWEST_VEIN_PAIRS, FRACTION, MAX_LENGTH, MAX_RELIEF, NEEDLES,
                      SMALLEST_CRUMB, SMALLEST_PATTERN_SPACING, VEIN_PAIRS)
 from ...core.schema import boolean, color, integer, number, string

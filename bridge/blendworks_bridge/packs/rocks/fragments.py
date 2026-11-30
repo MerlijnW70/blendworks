@@ -7,8 +7,8 @@ from mathutils import Vector
 
 from ...core.errors import bad_args, not_found
 from ...core.meshdata import MeshData
-from .polyhedron import Solid, box_uv, merged_counts
-from ..terrain.rock_fresh import FRESH_FLAG, first_rock, fresh_variant
+from ..modelling.polyhedron import Solid, box_uv, merged_counts
+from .rock_fresh import FRESH_FLAG, first_rock, fresh_variant
 from ...core.topology import describe_problems, manifold_report
 
 FRESH_MATERIAL = "FreshBreak"

@@ -9,7 +9,7 @@ import math
 
 import numpy
 
-from .tree_presets import PRESETS
+from ..trees.tree_presets import PRESETS
 
 INDIFFERENT = None
 NICHES = {

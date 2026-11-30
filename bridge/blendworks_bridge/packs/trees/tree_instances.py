@@ -12,7 +12,7 @@ import contextlib
 import bpy
 import numpy
 
-from .cover_nodes import get_input, named, set_input, socket_key, switch
+from ..modelling.instance_nodes import get_input, named, set_input, socket_key, switch
 from .tree_canopy import built_mesh, with_materials
 from .tree_foliage import ATTRIBUTES, OUTER_VALUE, SHARED_SHARE, leaf_attributes, spray_matrix
 from .tree_leaf_shader import INSTANCE_ATTRIBUTES

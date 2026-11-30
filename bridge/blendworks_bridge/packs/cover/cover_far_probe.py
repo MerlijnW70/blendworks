@@ -15,7 +15,7 @@ from mathutils import Vector
 
 from ..render import exr_read
 from .cover_contact import write_contact
-from .cover_nodes import points_object
+from ..modelling.instance_nodes import points_object
 from .cover_plan import plan_cover
 from .cover_sampling import View, surface_tree
 from ...core.mesh_points import write_point_attribute

@@ -6,12 +6,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy
 
 from harness import run
-from blendworks_bridge.packs.vegetation import woodland_pattern
-from blendworks_bridge.packs.vegetation.woodland_edges import EDGE_DEFAULTS
-from blendworks_bridge.packs.vegetation.woodland_measure import edge_profile, measured
-from blendworks_bridge.packs.vegetation.woodland_plan import expected_class_shares, plan_woodland
-from blendworks_bridge.packs.vegetation.woodland_shapes import Band, Disc, Polygon
-from blendworks_bridge.packs.vegetation.woodland_species import niche_weights
+from blendworks_bridge.packs.forest import woodland_pattern
+from blendworks_bridge.packs.forest.woodland_edges import EDGE_DEFAULTS
+from blendworks_bridge.packs.forest.woodland_measure import edge_profile, measured
+from blendworks_bridge.packs.forest.woodland_plan import expected_class_shares, plan_woodland
+from blendworks_bridge.packs.forest.woodland_shapes import Band, Disc, Polygon
+from blendworks_bridge.packs.forest.woodland_species import niche_weights
 
 TREES = ["oak", "birch", "maple", "willow"]
 SHRUBS = ["hazel", "hawthorn", "elder", "sallow"]

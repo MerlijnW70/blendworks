@@ -1,0 +1,24 @@
+id = "cover"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = [
+  "materials",
+  "modelling",
+  "render",
+  "rocks",
+  "terrain",
+]
+limits = ["limits_meadow"]
+hooks = ["contributions"]
+commands = [
+  "compose_camera",
+  "ground_cover",
+  "ground_cover_export",
+  "ground_element",
+  "meadow_fields",
+]
+
+[reasons]
+rocks = "cover grows right up to the stones stone_contact flags, with no clearance ring"
+terrain = "meadow_fields writes the formed ground's relief by its sediment class, and the cover kernels run on the terrain kernel engine"

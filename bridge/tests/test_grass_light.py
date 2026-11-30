@@ -13,7 +13,7 @@ import numpy as np
 from final_helpers import EXACT
 from harness import close, run
 
-from blendworks_bridge.packs.vegetation import cover_blades, cover_ground, cover_kinds, cover_presets, leaf_optics, meadow_rules
+from blendworks_bridge.packs.cover import cover_blades, cover_ground, cover_kinds, cover_presets, leaf_optics, meadow_rules
 from blendworks_bridge.packs.render import exr_read
 from blendworks_bridge.packs.materials import natural
 from blendworks_bridge.packs.sky import sky_world

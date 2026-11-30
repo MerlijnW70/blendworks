@@ -113,7 +113,7 @@ describe("the tests check:affected selects", () => {
 
   it("maps a body change in a real bridge module to its tests and not to unrelated ones", () => {
     const real = workingRepo("HEAD");
-    const file = `${PACKAGE}/packs/terrain/stone_shape.py`;
+    const file = `${PACKAGE}/packs/rocks/stone_shape.py`;
     const text = real.source.read(file) ?? "";
     const line = text.split("\n").findIndex((row, index) => index > 0 && /^ {4}return /.test(row)) + 1;
     expect(line).toBeGreaterThan(1);

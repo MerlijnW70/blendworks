@@ -3,7 +3,7 @@
 import numpy
 
 from ....core import kit_limits
-from ...terrain import rock_uv
+from .. import rock_uv
 from ....core.errors import failed
 from ..fracturing import chip_once
 from ..fragments import plan_fresh_material, require_convex, slot_layout, solid_from_object, write_solid

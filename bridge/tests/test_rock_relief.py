@@ -10,7 +10,7 @@ from final_helpers import EXACT
 from harness import run
 
 from blendworks_bridge.packs.render import exr_read
-from blendworks_bridge.packs.terrain import rock_relief
+from blendworks_bridge.packs.rocks import rock_relief
 
 NEAR_RMS_AT_LEAST = 0.0004
 FAR_AT_MOST = 5e-5

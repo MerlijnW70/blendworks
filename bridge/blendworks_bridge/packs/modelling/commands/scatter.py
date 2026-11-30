@@ -5,7 +5,7 @@ import numpy
 from mathutils import Matrix
 
 from ....core import world as world_state
-from ...terrain import stone_contact
+from ...rocks import stone_contact
 from ..copies import linked_copies, realized_copy
 from ....core.errors import bad_args
 from ....core.ground import corner_depth

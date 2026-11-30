@@ -8,7 +8,8 @@ import bpy
 
 from .. import camera_exposure, camera_reach, exr_read, render_outputs, render_view, scene_probes
 from ....core import device
-from ...terrain import ground_relief, rock_relief
+from ...terrain import ground_relief
+from ...rocks import rock_relief
 from ...materials import view_materials
 from ....core.errors import bad_args
 from ....core.limits import (FINAL_RESOLUTION, FINAL_SAMPLES, FRACTION, LEAST_BIT_DEPTH, MAX_BIT_DEPTH, MAX_FRAME, MAX_SEED,

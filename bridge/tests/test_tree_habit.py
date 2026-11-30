@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import run
 
-from blendworks_bridge.packs.vegetation.tree_habit import CONIFER
+from blendworks_bridge.packs.trees.tree_habit import CONIFER
 
 BROADLEAVES = ("oak", "birch", "maple", "olive", "willow")
 

@@ -3,9 +3,9 @@ version = "1.0.0"
 layer = "domain"
 core = ">=1,<2"
 requires = [
-  "materials",
   "modelling",
   "render",
+  "rocks",
 ]
 limits = ["limits_fluvial", "limits_land"]
 hooks = ["contributions"]
@@ -16,3 +16,6 @@ commands = [
   "heightfield",
   "shore_stones",
 ]
+
+[reasons]
+rocks = "the ground relief dices by rock relief's measure, and shore_stones lays the rock pack's stones along the terrain's sediment flow"

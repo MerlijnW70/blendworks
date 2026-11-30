@@ -8,13 +8,13 @@ from harness import run
 import bpy
 import numpy
 
-from blendworks_bridge.packs.vegetation.commands import tree_leaves as leaves_command
-from blendworks_bridge.packs.vegetation.tree_instances import set_realized
+from blendworks_bridge.packs.trees.commands import tree_leaves as leaves_command
+from blendworks_bridge.packs.trees.tree_instances import set_realized
 from blendworks_bridge.core.limits import CLUSTER_INSTANCE_BYTES, MAX_MESH_VERTICES, MAX_SCENE_MEMORY
-from blendworks_bridge.packs.vegetation.tree_foliage import place_sprays
-from blendworks_bridge.packs.vegetation.tree_skeleton import from_property
-from blendworks_bridge.packs.vegetation.tree_species import foliage_settings, form_of
-from blendworks_bridge.packs.vegetation.tree_sprays import SprayStyle, vertex_bound
+from blendworks_bridge.packs.trees.tree_foliage import place_sprays
+from blendworks_bridge.packs.trees.tree_skeleton import from_property
+from blendworks_bridge.packs.trees.tree_species import foliage_settings, form_of
+from blendworks_bridge.packs.trees.tree_sprays import SprayStyle, vertex_bound
 from blendworks_bridge.core.workers import peak_memory
 from crown_helpers import crown_instances, grow, point_values
 

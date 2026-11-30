@@ -7,9 +7,9 @@ import bpy
 import numpy
 
 from harness import run
-from blendworks_bridge.packs.vegetation.tree_presets import SHRUBS
-from blendworks_bridge.packs.vegetation.tree_skeleton import from_property
-from blendworks_bridge.packs.vegetation.tree_species import SHRUB_NAMES
+from blendworks_bridge.packs.trees.tree_presets import SHRUBS
+from blendworks_bridge.packs.trees.tree_skeleton import from_property
+from blendworks_bridge.packs.trees.tree_species import SHRUB_NAMES
 
 STEM_HEIGHT = 0.3
 LEAST_STEMS = 3

@@ -13,7 +13,8 @@ modifiers are restored after the render.
 import bpy
 import numpy
 
-from . import ground_form, rock_relief
+from . import ground_form
+from ..rocks import rock_relief
 from ...core.nodes import Graph
 
 NEAR = 15.0

@@ -7,7 +7,7 @@ import { CALL_TOOL, SEARCH_TOOL } from "./names.js";
 export type Toolsets = { kind: "auto" } | { kind: "all" } | { kind: "core"; families: string[] };
 export type ResolvedToolsets = { kind: "all"; reason: string } | { kind: "core"; families: string[]; reason: string };
 
-export const TOOLSETS_USAGE = "auto, all, core, or core plus families as a comma list (for example core,uv,materials)";
+export const TOOLSETS_USAGE = "auto, all, core, or core plus families or packs as a comma list (for example core,uv,materials or core,trees,rocks)";
 export const CLIENTS_WITH_TOOL_SEARCH = new Set(["claude-code"]);
 export const ALWAYS_LOAD_META = "anthropic/alwaysLoad";
 export const MAX_ACTIVATED = 24;
@@ -21,7 +21,7 @@ export function parseToolsets(value: string): Toolsets {
   if (parts.length === 1 && parts[0] === "auto") return { kind: "auto" };
   if (parts.length === 1 && parts[0] === "all") return { kind: "all" };
   if (parts.includes("all") || parts.includes("auto")) throw new Error(`--toolsets ${value}: all and auto stand alone; use ${TOOLSETS_USAGE}`);
-  for (const part of parts) if (!/^[a-z][a-z0-9_]*$/.test(part)) throw new Error(`--toolsets ${value}: "${part}" is not a family name`);
+  for (const part of parts) if (!/^[a-z][a-z0-9_]*$/.test(part)) throw new Error(`--toolsets ${value}: "${part}" is not a family or pack name`);
   return { kind: "core", families: [...new Set(parts.filter((part) => part !== "core"))] };
 }
 
@@ -32,9 +32,13 @@ export function resolveToolsets(toolsets: Toolsets, clientName: string | undefin
   return { kind: "core", families: [], reason: "the default for clients without their own tool search" };
 }
 
+export function toolsetsOf(route: Route): string[] {
+  return route.pack === undefined ? [route.family] : [route.family, route.pack];
+}
+
 export function unknownFamilies(toolsets: Toolsets, routes: Route[]): string[] {
   if (toolsets.kind !== "core") return [];
-  const known = new Set(routes.map((route) => route.family));
+  const known = new Set(routes.flatMap(toolsetsOf));
   return toolsets.families.filter((family) => !known.has(family));
 }
 
@@ -74,7 +78,7 @@ export class Disclosure {
   listedNames(resolved: ResolvedToolsets): Set<string> {
     if (resolved.kind === "all") return new Set(this.routes.map((route) => route.name));
     const families = new Set(resolved.families);
-    return new Set([...this.core, ...this.routes.filter((route) => families.has(route.family)).map((route) => route.name), ...this.activated]);
+    return new Set([...this.core, ...this.routes.filter((route) => toolsetsOf(route).some((set) => families.has(set))).map((route) => route.name), ...this.activated]);
   }
 
   listing(resolved: ResolvedToolsets): Tool[] {

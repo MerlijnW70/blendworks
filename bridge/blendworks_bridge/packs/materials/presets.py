@@ -2,13 +2,13 @@
 
 from .brass import brass, brass_schema
 from .material_fabric import FABRIC_HELP, fabric, fabric_schema
-from ..vegetation.cover_materials import cover_presets
+from ..cover.cover_materials import cover_presets
 from .marble import MARBLE_VEIN_COLOR, finish_schema, marble, vein_mask, veins_schema
 from ...core.limits import (FEWEST_GROWTH_RINGS, FEWEST_STONE_CELLS, FRACTION, LEAST_SCRATCH_DENSITY,
                      MAX_SCRATCH_DENSITY, TEXTURE_FREQUENCY, WAVE_DISTORTION)
 from .natural import natural_presets
 from ..products.product_catalog import product_presets
-from ..terrain.rock_material import rock, rock_schema
+from ..rocks.rock_material import rock, rock_schema
 from .procedural import AXES, Preset, preset_vector, stretched
 from .scratches import DIRECTIONS, SCRATCH_DIRECTION_HELP, scratch_axis_schema, scratch_lines
 from ...core.schema import boolean, color, number, string

@@ -9,8 +9,8 @@ import numpy as np
 from harness import run
 from rock_helpers import jointed_block
 
-from blendworks_bridge.packs.modelling import abrasion
-from blendworks_bridge.packs.terrain import rock_joints, rock_rounding, rock_shape, rock_uv, stone_shape
+from blendworks_bridge.packs.rocks import abrasion
+from blendworks_bridge.packs.rocks import rock_joints, rock_rounding, rock_shape, rock_uv, stone_shape
 from blendworks_bridge.packs.materials.commands.uv import uv_report
 
 POLES = 4000
@@ -42,7 +42,7 @@ def test_weathering_rounds_every_edge_to_its_radius_and_keeps_faces_planar(bridg
     most of the area stays flat on the block's faces; and its UV islands cover at least MIN_COVERAGE of the texture
     square at an even texel density. Proven by growing the eroded block back by twice the radius (the offsets then miss)
     and by packing without scaling the islands (coverage falls)."""
-    from blendworks_bridge.packs.modelling.fragments import solid_from_object
+    from blendworks_bridge.packs.rocks.fragments import solid_from_object
 
     jointed_block(bridge)
     obj = bpy.data.objects["Block"]
