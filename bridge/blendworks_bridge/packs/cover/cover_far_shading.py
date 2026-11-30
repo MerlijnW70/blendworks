@@ -17,6 +17,9 @@ FAR_COLOUR = "gc_far_colour"
 FAR_ROUGHNESS = "gc_far_roughness"
 FAR_SHARE = "gc_far_share"
 FAR_READER = "gc_far_attribute"
+LAND_COVER_COLOUR = "land_cover_colour"
+LAND_COVER_READER = "gc_land_cover"
+LAND_COVER_KNOWN = "land_cover_known"
 
 
 def surface_shader(material):
@@ -65,6 +68,10 @@ def apply_far(material, look, attribute):
     share = named(graph.value(look["share"]), FAR_SHARE)
     factor = graph.math("MULTIPLY", share, graph.math("SUBTRACT", 1.0, reader.outputs["Fac"]), clamp=True)
     colour = named(graph.rgb(list(look["colour"])), FAR_COLOUR)
+    classes = graph.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=LAND_COVER_COLOUR)
+    classes.name = LAND_COVER_READER
+    known = graph.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=LAND_COVER_KNOWN)
+    colour = graph.mix(known.outputs["Fac"], colour, classes.outputs["Color"])
     mixed = graph.mix(factor, base, colour)
     mixed.node.name = FAR_MIX
     graph.set(colour_socket, mixed)

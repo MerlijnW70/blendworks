@@ -5184,6 +5184,17 @@
      "minLength": 1,
      "maxLength": 255
     },
+    "ground": {
+     "type": "array",
+     "description": "Other ground meshes with land cover the trees grow on too, such as the terrain tiles between the scene and the distant land.",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
     "species": {
      "type": "array",
      "description": "Tree species to grow, each a variant or more.",
@@ -5231,13 +5242,6 @@
      "maximum": 1,
      "default": 0.25
     },
-    "cover": {
-     "type": "number",
-     "description": "Share of the dry land the forest covers, as far as the rules allow.",
-     "minimum": 0,
-     "maximum": 1,
-     "default": 0.4
-    },
     "max_slope": {
      "type": "number",
      "description": "Steepest ground in degrees that carries forest.",
@@ -5258,17 +5262,10 @@
     },
     "water_margin": {
      "type": "number",
-     "description": "Metres of open shore kept between water and forest.",
+     "description": "Metres of open shore kept between water and the trees; bankside trees grow past it.",
      "exclusiveMinimum": 0,
      "maximum": 1000000,
-     "default": 25
-    },
-    "patch_size": {
-     "type": "number",
-     "description": "Wavelength in metres of the patches of forest and open land.",
-     "exclusiveMinimum": 0,
-     "maximum": 1000000,
-     "default": 1500
+     "default": 2
     },
     "spacing": {
      "type": "number",
@@ -5284,17 +5281,15 @@
     },
     "near": {
      "type": "number",
-     "description": "Trees closer than this many metres to the camera are real trees.",
+     "description": "Trees closer than this many metres to the camera are real trees. Default: where a tree stands 48 px tall in the render.",
      "exclusiveMinimum": 0,
-     "maximum": 1000000,
-     "default": 250
+     "maximum": 1000000
     },
     "far": {
      "type": "number",
-     "description": "Trees out to this many metres are impostor cards; beyond, the canopy surface.",
+     "description": "Trees out to this many metres are impostor cards; beyond, the canopy surface. Default: where a tree stands 3 px tall.",
      "exclusiveMinimum": 0,
-     "maximum": 1000000,
-     "default": 3000
+     "maximum": 1000000
     },
     "band": {
      "type": "number",
@@ -5519,7 +5514,7 @@
      "description": "Broad variation of the ground's tone far out: 0 none, 0.3 strong.",
      "minimum": 0,
      "maximum": 1,
-     "default": 0.18
+     "default": 0
     },
     "timeout_seconds": {
      "type": "number",
@@ -12604,6 +12599,65 @@
    },
    "required": [
     "names"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_land_cover",
+  "description": "Give ground meshes land cover from slope, aspect, wetness, soil depth and distance to water: meadow, dry or wet grass, shrub, forest, hedgerow or bare, and its far colour. Instead: blender_meadow_fields for the meadow's own fine fields; blender_distant_forest grows trees where the land cover is forest, hedgerow or scattered trees.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "targets": {
+     "type": "array",
+     "description": "Ground meshes that get the land_cover and land_cover_colour point attributes.",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "ground": {
+     "type": "array",
+     "description": "All ground meshes the relief is measured on. Default: the targets.",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "camera": {
+     "type": "string",
+     "description": "Camera whose position centres the measuring rings, finest near it. Default: the active camera.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the field parcels whose edges carry hedgerows.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "materials": {
+     "type": "boolean",
+     "description": "Give the targets' materials a far cover layer that shows each class's colour where no cover is drawn.",
+     "default": true
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "targets"
    ],
    "additionalProperties": false
   }

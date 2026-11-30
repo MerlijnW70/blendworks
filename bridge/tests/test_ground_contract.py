@@ -15,7 +15,7 @@ from blendworks_bridge.core.errors import BAD_ARGS, FAILED, BridgeError
 from blendworks_bridge.packs.liquids import liquid_world
 from blendworks_bridge.packs.modelling.ground_surface import DOWN
 from blendworks_bridge.packs.modelling.scatter_surface import read_surface
-from blendworks_bridge.packs.terrain import land_material, sediment
+from blendworks_bridge.packs.terrain import grain_scale, land_material, sediment
 
 RIVER_PATH = [[x, y, 0.0] for x, y in [(1.0, 8.0), (6.0, 9.5), (11.0, 10.5), (15.0, 9.5), (19.0, 10.5)]]
 
@@ -191,11 +191,11 @@ def test_the_water_masks_keep_their_shape(bridge):
 
 
 def test_the_sediment_classes_and_grain_field_round_trip(bridge):
-    edges = np.array([low for low, _ in ground.SEDIMENT_CLASSES.values()] + [ground.COARSEST_GRAIN])
-    field = ground.grain_field(edges)
+    edges = np.array([low for low, _ in grain_scale.SEDIMENT_CLASSES.values()] + [grain_scale.COARSEST_GRAIN])
+    field = grain_scale.grain_field(edges)
     assert 0.0 < field[0] < 0.01 and field[-1] == 1.0 and np.all(np.diff(field) > 0.0)
-    assert np.allclose(ground.grain_of_field(field), edges, rtol=1e-12)
-    assert [sediment.class_of(float(value) * 1.01) for value in edges[:-1]] == list(ground.SEDIMENT_CLASSES)
+    assert np.allclose(grain_scale.grain_of_field(field), edges, rtol=1e-12)
+    assert [sediment.class_of(float(value) * 1.01) for value in edges[:-1]] == list(grain_scale.SEDIMENT_CLASSES)
 
 
 def test_scatter_samples_the_provided_water_depth(bridge):

@@ -19,6 +19,9 @@ import scene_kit
 import scene_profile
 
 PROFILE = scene_profile.load("dawn-pond")
+
+import to_the_horizon
+
 SUN_ELEV = 4.0
 SUN_AZ = 95.0
 SIZE = 160.0
@@ -72,6 +75,7 @@ def main():
     grove = [name for trunk in trunks for name in (trunk, trunk.replace("_bark", "_leaves"))]
     cmd("compose_camera", name="eye", subject=grove, ground=["land"], must_see=["water"], sun="backlit", eye_height=[1.2, 1.6], lens=[16.0, 50.0],
         cover={"target": "land", "preset": "meadow"})
+    to_the_horizon.living_land(cmd, ["land"], "DistantLand", "eye", species=("birch", "oak", "pine"), seed=8)
     cmd("valley_mist", ground=["land", "pond"], radius=120.0, valley_width=40.0, thickness=3.5, fade=3.0,
         conditions={"wind": 0.4, "humidity": 0.98, "sun_elevation": SUN_ELEV, "sun_azimuth": SUN_AZ})
     cmd("ground_cover", target="land", preset="meadow", camera="eye", near=18.0, view_only=True, budget=PROFILE.budget(6_000_000),

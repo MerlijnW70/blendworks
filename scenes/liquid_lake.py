@@ -43,7 +43,7 @@ EDGE_HEIGHT = 8.0
 EDGE_RADIUS = 15.0
 REEDS = [{"name": "reeds", "element": "sedge", "density": 25.0, "liquid": "shore", "shore": 1.2, "clumping": {"radius": 0.6, "per_clump": 12.0}}]
 COVER = {"target": "land", "preset": "meadow", "populations": REEDS}
-RINGS = ((TILE, range(3, 6), 101, 4.0), (3.0 * TILE, range(0, 3), 91, 10.0), (9.0 * TILE, range(-1, 2), 55, 40.0))
+RING = (TILE, range(3, 6), 101, 4.0)
 HANDLER = None
 LOG = []
 
@@ -75,13 +75,11 @@ def tile(name, size, index, resolution, skirt, form="none"):
 
 
 def terrain():
-    """Rolling land around the lake in a broad valley, hills to the horizon: a 300 m tile at full detail inside three rings
-    of coarser tiles out to 4 km (with the horizon option one ring, out to 450 m, and distant land beyond). Each ring's tiles are three times the size of the last, so with the shift of 1350 m every
-    ring stays centred on the land; skirts close the small steps where a coarse tile meets a finer one."""
+    """Rolling land around the lake in a broad valley: a 300 m tile at full detail inside one ring of tiles out to 450 m,
+    with distant land beyond; skirts close the small steps where the tiles meet."""
     cmd("material_procedural", name="ground", grass_ground={"density": 0.75, "dryness": 0.2})
     tile("land", TILE, (4, 4), LAND_RESOLUTION, None, form="worn")
-    rings = RINGS[:1] if to_the_horizon.enabled() else RINGS
-    for size, indices, resolution, skirt in rings:
+    for size, indices, resolution, skirt in (RING,):
         centre = (indices.start + indices.stop - 1) // 2
         for i in indices:
             for j in indices:
@@ -223,11 +221,10 @@ def build():
     eye = numpy.array(bpy.data.objects["eye"].location)
     cmd("atmosphere")
     tiles = [obj.name for obj in bpy.data.objects if obj.type == "MESH" and (obj.name == "land" or obj.name.startswith("ground_"))]
-    horizon = None
-    if to_the_horizon.enabled():
-        mist = {"radius": 2500.0, "fade": 6.0, "valley_width": 250.0}
-        horizon = to_the_horizon.surround(cmd, tiles, "eye", water=["lake", "river"], species=("birch", "pine", "oak"), mist=mist, fields=True)
-    grown = lake_woodland.grow(cmd, tiles, eye, mouth, report["centre"], "DistantForest" if horizon and "forest" in horizon else None)
+    mist = {"radius": 2500.0, "fade": 6.0, "valley_width": 250.0}
+    horizon = to_the_horizon.surround(cmd, tiles, "eye", water=["lake", "river"], species=("birch", "pine", "oak"), mist=mist, fields=True,
+                                      covered=[name for name in tiles if name != "land"])
+    grown = lake_woodland.grow(cmd, tiles, eye, mouth, report["centre"])
     obstacles = placed.get("objects") or [placed["name"]]
     inner, outer = meadow_tiles()
     fields = cmd("meadow_fields", targets=inner, seed=5, shade=obstacles, obstacles=obstacles)
@@ -235,7 +232,7 @@ def build():
         cmd("meadow_fields", targets=outer, seed=5, paths="none")
     shots += [shore_camera(report, placed), edge_camera(eye, mouth), meadow_camera(report)]
     cover = cmd("ground_cover", target="land", preset="meadow", cameras=shots, near=COVER_NEAR, view_only=True, budget=BUDGET, obstacles=obstacles, seed=5, populations=REEDS)
-    horizon = dict(horizon or {}, woodland=lake_woodland.summary(grown))
+    horizon = dict(horizon, woodland=lake_woodland.summary(grown))
     cmd("save_blend", path="liquid-lake.blend")
     meadow = {"fields": {key: fields[key] for key in ("moisture", "soil", "disturbance", "shade", "grazing", "paths", "path_length")},
               "cover": {entry["name"]: entry["count"] for entry in cover["populations"]}, "structure": cover.get("structure")}

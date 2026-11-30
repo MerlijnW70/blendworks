@@ -2,7 +2,7 @@
 and light that renders and cameras probe."""
 
 from ...core import hooks, world as world_state
-from . import atmosphere_haze, cloud_forms, sky_world, weather_objects, weather_wet, weather_wind
+from . import atmosphere_haze, cloud_forms, sky_world, weather_objects, weather_wet, weather_wind, wind_gusts
 
 
 def weather_owned(obj):
@@ -32,6 +32,7 @@ class CloudRendering:
 
 
 world_state.register("weather", weather_wind.weather)
+world_state.register("gusts", wind_gusts.gust_field)
 hooks.EXPORT_SKIPS.add(10, atmosphere_haze.is_domain)
 hooks.SKY_OBJECTS.add(10, weather_owned)
 hooks.WET_MATERIALS.add(10, weather_wet.apply_shore)

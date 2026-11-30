@@ -12,6 +12,12 @@ def water_depth(points, site, values):
     return Water(liquids).signed_depth(points, site.reach) if liquids else None
 
 
+def water_distance(points, site, values):
+    if "water_reach" not in site.memo:
+        site.memo["water_reach"] = liquid_world.Shoreline(liquid_objects(site.scene))
+    return site.memo["water_reach"].distance(points)
+
+
 class Liquids:
     def bodies(self, scene):
         return liquid_world.liquid_objects(scene)
@@ -30,5 +36,6 @@ class Liquids:
 
 
 ground.provide("water_depth", "liquids", water_depth)
+ground.provide("water_distance", "liquids", water_distance)
 world_state.register("liquids", Liquids())
 hooks.LIQUID_RENDERING.add(10, liquid_render.configure)

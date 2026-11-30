@@ -37,7 +37,7 @@ square metre (wrack lines of lowland rivers, Gurnell et al. 2008). Gravel lies w
 import math
 
 from .meadow_fields import CURRENT_SPAN, STREAM_DEPTH_SPAN, WATER_HEIGHT_SPAN, WATER_REACH_SPAN
-from ...core.ground import SEDIMENT_CLASSES, grain_field
+from ..terrain.grain_scale import SEDIMENT_CLASSES, grain_field
 
 SOFT = 0.1
 BELT_RANGE = (1.0, 60.0)

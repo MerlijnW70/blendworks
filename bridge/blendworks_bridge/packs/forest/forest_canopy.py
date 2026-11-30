@@ -8,7 +8,7 @@ from ...core.ground import GROUND_MATERIAL
 from ...core.mesh_points import write_point_attribute
 from ...core.util import rounded
 
-LIFT_ATTRIBUTE = "dl_canopy_lift"
+LIFT_ATTRIBUTE = GROUND_MATERIAL.lift_attribute
 
 
 def canopy_surface(land, points, eye, share, far, band, height, atlases, gain, crown):

@@ -10,6 +10,9 @@ SLOPE_QUANTILES = (0.1, 0.5, 0.9)
 LEAST_BAND_CELLS = 2.0
 
 
+BAND_EDGE = 1.0 - 1e-9
+
+
 def plane_residual(heights, valid):
     rows, columns = numpy.indices(heights.shape, dtype=numpy.float64)
     design = numpy.stack([columns[valid], rows[valid], numpy.ones(int(valid.sum()))], axis=1)
@@ -43,7 +46,7 @@ def band_variances(residual, valid, spacing, wavelengths):
         wavelength = 1.0 / numpy.hypot(kx, ky)
     variances = []
     for centre in wavelengths:
-        inside = (wavelength < centre * math.sqrt(2.0)) & (wavelength >= centre / math.sqrt(2.0))
+        inside = (wavelength < centre * math.sqrt(2.0) * BAND_EDGE) & (wavelength >= centre / math.sqrt(2.0) * BAND_EDGE)
         variances.append(float(spectrum[inside].sum()))
     return numpy.array(variances)
 

@@ -10,6 +10,7 @@ from . import liquid_spectrum
 DETAIL_SIZE = 8.0
 DETAIL_RESOLUTION = 512
 MESH_WAVES_PER_CELL = 4.0
+COX_MUNK = {"calm": 0.003, "per_metre_per_second": 0.00512, "source": "Cox and Munk 1954: clean sea surface mean square slope 0.003 + 0.00512 U"}
 
 
 def mesh_cutoff(cell):
@@ -56,3 +57,23 @@ def slope_statistics(tile, direction):
     along = tile.slope_x * math.sin(heading) + tile.slope_y * math.cos(heading)
     across = tile.slope_x * math.cos(heading) - tile.slope_y * math.sin(heading)
     return float(numpy.mean(along * along)), float(numpy.mean(across * across))
+
+
+def slope_variance(speed):
+    return COX_MUNK["calm"] + COX_MUNK["per_metre_per_second"] * numpy.maximum(speed, 0.0)
+
+
+def gust_roughness(name, tile, speed):
+    local = numpy.maximum(speed * (1.0 + tile["intensity"] * tile["pattern"]), 0.0)
+    gain = numpy.sqrt(slope_variance(local) / slope_variance(speed)).astype(numpy.float32)
+    image = bpy.data.images.get(name)
+    if image is not None:
+        bpy.data.images.remove(image)
+    n = gain.shape[0]
+    image = bpy.data.images.new(name, n, n, alpha=False, float_buffer=True)
+    image.colorspace_settings.name = "Non-Color"
+    pixels = numpy.ones((n, n, 4), dtype=numpy.float32)
+    pixels[:, :, :3] = gain[:, :, None]
+    image.pixels.foreach_set(pixels.ravel())
+    image.pack()
+    return {"image": image, "size": tile["size"], "offset": [float(v) for v in tile["offset"]], "range": [round(float(gain.min()), 4), round(float(gain.max()), 4)]}

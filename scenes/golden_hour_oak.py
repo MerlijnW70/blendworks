@@ -18,6 +18,9 @@ import scene_kit
 import scene_profile
 
 PROFILE = scene_profile.load("golden-hour-oak")
+
+import to_the_horizon
+
 SIZE = 160.0
 WEAR = {"material": "granite", "edge": 20.0, "breaks": 2, "break_depth": 0.4, "chips": 5, "chip_depth": 0.08, "weathering": 0.06, "passes": 1, "noise": 0.005, "noise_scale": 0.25}
 
@@ -61,6 +64,7 @@ def main():
         lens=[24.0, 50.0], distance=[15.0, 45.0], cover=cover)
     cmd("compose_camera", name="wide", subject=oak, ground=["hill"], must_see=["horizon"], sun="backlit", eye_height=[1.5, 2.5], lens=[24.0, 35.0],
         distance=[50.0, 110.0], cover=cover, active=False)
+    to_the_horizon.living_land(cmd, ["hill"], "DistantLand", "eye", species=("oak", "maple", "birch"), seed=21, view_only=False)
     cmd("ground_cover", target="hill", preset="meadow", cameras=["eye", "wide"], near=16.0, view_only=True, budget=PROFILE.budget(6_000_000),
         obstacles=["oak_bark", *boulders], trees=["oak_bark"], seed=5, wind=True)
     cmd("save_blend", path="golden-hour-oak.blend")

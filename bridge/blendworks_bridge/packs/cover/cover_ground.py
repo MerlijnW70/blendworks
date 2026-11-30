@@ -20,7 +20,7 @@ grass and straw are the canopy reflectance of cited green and dry leaves (leaf_o
 away matches the blades near the camera."""
 from . import cover_presets, leaf_optics, meadow_rules, riparian
 from ...core.errors import BAD_ARGS, BridgeError, bad_args
-from ...core.ground import SEDIMENT_CLASSES, grain_field
+from ..terrain.grain_scale import SEDIMENT_CLASSES, grain_field
 from .meadow_fields import FIELDS, PREFIX, PRESENCE, SEDIMENT_BAND
 from ...core.nodes import Graph, find_socket
 

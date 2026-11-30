@@ -37,15 +37,16 @@ def card_mesh(name, trees, frames, variants):
     uvs = numpy.zeros((4, count, 4, 2))
     weights = numpy.zeros((4, count))
     columns = frames * variants
-    for index in range(count):
-        variant = int(trees["variant"][index])
-        direction = trees["view"][index]
-        corners[index] = impostors.card_corners(trees["pivot"][index], trees["turn"][index], direction, trees["half"][index])
-        for slot, (column, row, weight) in enumerate(impostors.blend_frames(frames, direction)):
+    if count:
+        variant = numpy.asarray(trees["variant"], dtype=int)
+        views = numpy.asarray(trees["view"], dtype=numpy.float64).reshape(-1, 3)
+        corners[:] = impostors.card_corners_many(numpy.asarray(trees["pivot"], dtype=numpy.float64).reshape(-1, 3), numpy.asarray(trees["turn"], dtype=numpy.float64),
+                                                 views, numpy.asarray(trees["half"], dtype=numpy.float64))
+        for slot, (column, row, weight) in enumerate(impostors.blend_frames_many(frames, views)):
             u0, u1 = (variant * frames + column) / columns, (variant * frames + column + 1) / columns
             v0, v1 = row / frames, (row + 1) / frames
-            uvs[slot, index] = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]
-            weights[slot, index] = weight
+            uvs[slot] = numpy.stack([numpy.column_stack([u0, v0]), numpy.column_stack([u1, v0]), numpy.column_stack([u1, v1]), numpy.column_stack([u0, v1])], axis=1)
+            weights[slot] = weight
     mesh = bpy.data.meshes.new(name)
     mesh.vertices.add(count * 4)
     mesh.vertices.foreach_set("co", corners.astype(numpy.float32).ravel())

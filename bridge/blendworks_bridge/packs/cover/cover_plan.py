@@ -5,7 +5,9 @@ import math
 import numpy
 from mathutils import Vector
 
+from ...core import world as world_state
 from .cover_kinds import BLADE_KINDS
+from .cover_wind import lean_in_wind
 from .cover_lod import density_for_cover, drawn_share
 from .cover_masks import expensive_masks, obstacle_set, population_masks, view_mask
 from .cover_sampling import clumped_candidates, expected_count, surface_triangles, uniform_candidates
@@ -248,6 +250,9 @@ def place_population(surface, draw, population, index, view, factor, seed, eleme
     matrices = numpy.zeros((count, 4, 4), dtype=numpy.float32)
     if context.get("stones") and population["element"] in BLADE_KINDS:
         rotations = lean_on_stones(rotations.copy(), candidates.points, population, context)
+    gusts = gusts_over(context["scene"]) if context.get("scene") is not None and population["element"] in BLADE_KINDS else None
+    if gusts is not None:
+        rotations, _ = lean_in_wind(rotations, candidates.points, gusts, rotation_about)
     matrices[:, :3, :3] = rotations * numpy.stack([scales * widen, scales * widen, scales * height], axis=1)[:, None, :]
     matrices[:, :3, 3] = positions
     matrices[:, 3, 3] = 1.0
@@ -289,3 +294,8 @@ def plan_cover(surface, tree, populations, view, budget, seed, context, elements
     placed = [place_population(surface, draw, population, index, view, factor, seed, elements[population["name"]], context) for index, (draw, population) in enumerate(zip(draws, populations))]
     reports = [population_report(population, draw, item, view, factor, surface.area) for population, draw, item in zip(populations, draws, placed)]
     return placed, reports, factor, start
+
+
+def gusts_over(scene):
+    found = world_state.PROVIDERS.get("gusts")
+    return None if found is None else found(scene)

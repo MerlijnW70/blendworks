@@ -7,14 +7,14 @@ import bpy
 import numpy
 from mathutils import Matrix, Vector
 
-from .. import forest_cards, forest_grove, forest_inplace, forest_place, impostors
-from ..forest_canopy import LIFT_ATTRIBUTE, canopy_surface
+from .. import forest_cards, forest_grove, forest_inplace, forest_layout, forest_place, impostors, land_trees
+from ..forest_canopy import canopy_surface
 from ...render.camera_reach import raise_all
 from ...modelling.instance_nodes import points_object
 from ....core.errors import bad_args
-from ....core.ground import GROUND_MATERIAL
+from ....core.ground import LAND_COVER_RECORD
 from ....core.limits import FRACTION, MAX_COORDINATE, MAX_SEED, QUARTER_TURN
-from ..limits_forest import (LEAST_IMPOSTOR_PIXELS, MAX_FOREST_BAND, MAX_FOREST_TREES, MAX_FOREST_VARIANTS, MAX_IMPOSTOR_FRAMES,
+from ..limits_forest import (DISTANT_BARK_TRIANGLES, LEAST_IMPOSTOR_PIXELS, MAX_FOREST_BAND, MAX_FOREST_TREES, MAX_FOREST_VARIANTS, MAX_IMPOSTOR_FRAMES,
                              MAX_IMPOSTOR_PIXELS, MAX_PROTOCOL_SPECIES)
 from ....core.registry import COMMANDS, command
 from ....core.schema import CREATES, EXISTS, array, boolean, integer, length, names, number, ref, string, validate
@@ -27,7 +27,6 @@ DEFAULT_NAME = "DistantForest"
 TRANSPARENT_BOUNCES = 256
 GROWN_POINTS = 6000
 LEAST_POINTS = 200
-EMBED = 0.15
 FIELD_PROPERTY = "blendworks_distant_forest"
 
 
@@ -53,19 +52,18 @@ def plan_forest(args, state):
     {
         "name": ref(string("Name of the forest's group; its parts get suffixes.", default=DEFAULT_NAME), "object", CREATES),
         "land": ref(string("The distant_land object the forest grows on."), "object", EXISTS),
+        "ground": ref(names("Other ground meshes with land cover the trees grow on too, such as the terrain tiles between the scene and the distant land."), "object", EXISTS),
         "species": array({"type": "string", "enum": list(TREE_NAMES)}, "Tree species to grow, each a variant or more.", 1, MAX_PROTOCOL_SPECIES, ["pine", "oak", "birch"]),
         "variants": integer("Trees grown per species.", 1, MAX_FOREST_VARIANTS, 1),
         "sources": ref(names("Existing tree meshes (trunk base at the origin, leaves joined) to use instead of growing species.", max_items=MAX_FOREST_VARIANTS), "object"),
         "tree_detail": number("Share of a full tree's attraction points the grown trees use; distant trees need few.", None, FRACTION, 0.25, exclusive_minimum=0.0),
-        "cover": number("Share of the dry land the forest covers, as far as the rules allow.", 0.0, FRACTION, 0.4),
         "max_slope": number("Steepest ground in degrees that carries forest.", 0.0, QUARTER_TURN, 32.0),
         "height_range": array({"type": "number", "minimum": -MAX_COORDINATE, "maximum": MAX_COORDINATE}, "Lowest and highest ground height in metres that carries forest.", 2, 2),
-        "water_margin": length("Metres of open shore kept between water and forest.", 25.0),
-        "patch_size": length("Wavelength in metres of the patches of forest and open land.", 1500.0),
+        "water_margin": length("Metres of open shore kept between water and the trees; bankside trees grow past it.", 2.0),
         "spacing": length("Distance between trees in metres. Default: from the crown width."),
         "camera": ref(string("Camera the forest is built for. Default: the active camera."), "object", EXISTS),
-        "near": length("Trees closer than this many metres to the camera are real trees.", 250.0),
-        "far": length("Trees out to this many metres are impostor cards; beyond, the canopy surface.", 3000.0),
+        "near": length("Trees closer than this many metres to the camera are real trees. Default: where a tree stands 48 px tall in the render."),
+        "far": length("Trees out to this many metres are impostor cards; beyond, the canopy surface. Default: where a tree stands 3 px tall."),
         "band": number("Share of each switch distance over which trees dither from one form to the next.", 0.0, MAX_FOREST_BAND, 0.2),
         "frames": integer("Impostor views per side of the hemi-octahedral atlas.", 1, MAX_IMPOSTOR_FRAMES, 8),
         "frame_pixels": integer("Pixels per side of each impostor view.", LEAST_IMPOSTOR_PIXELS, MAX_IMPOSTOR_PIXELS, 96),
@@ -91,8 +89,12 @@ def distant_forest(ctx, args):
     camera = get_object(args["camera"]) if "camera" in args else ctx.scene.camera
     if camera is None or camera.type != "CAMERA":
         raise bad_args("the forest is built for a camera: give camera or add one")
-    if args["near"] >= args["far"]:
+    if "near" in args and "far" in args and args["near"] >= args["far"]:
         raise bad_args("near must be below far")
+    if not isinstance(land.get(LAND_COVER_RECORD), str):
+        raise bad_args(f"{land.name} has no land cover; give it land cover with land_cover first")
+    record = json.loads(land[LAND_COVER_RECORD])
+    site = land_trees.ground_site(ctx.scene, ctx.depsgraph(), record["ground"], record.get("camera"), record["seed"])
     trees_collection = hidden_collection(ctx, name + "_trees")
     variants = grown_variants(ctx, args, trees_collection) if "sources" not in args else copied_sources(args, trees_collection)
     spheres = [impostors.bounds_sphere([obj]) for obj in variants]
@@ -110,9 +112,16 @@ def distant_forest(ctx, args):
     tree, points, faces = forest_place.land_tree(land)
     eye = numpy.array(camera.matrix_world.translation)
     widths = [crown_radius(obj) for obj in variants]
-    spacing = args.get("spacing", 1.6 * float(numpy.mean(widths)))
-    share, covered, threshold = forest_share(land, points, faces, args)
-    placed = place_trees(ctx, args, camera, tree, faces, share, spacing, spheres, points)
+    spacing = args.get("spacing", land_trees.forest_spacing(1.6 * float(numpy.mean(widths))))
+    args = dict(args, **forest_layout.screen_switches(ctx.scene, camera, spheres, args))
+    allowed, share, covered = forest_layout.forest_share(land, points, faces, args, site)
+    extra = [get_object(item) for item in dict.fromkeys(args.get("ground", [])) if item != land.name]
+    if extra:
+        tree, ground_points, ground_faces = forest_place.land_tree(land, *extra)
+        allowed = numpy.concatenate([allowed] + [forest_layout.ground_allowed(obj, args) for obj in extra])
+    else:
+        ground_points, ground_faces = points, faces
+    placed = forest_layout.place_trees(ctx, args, camera, tree, ground_faces, allowed, spacing, spheres, ground_points, site)
     toward = switch_direction(placed, eye, tree, camera, args["near"])
     grove = forest_grove.Grove(ctx.scene, bake_collections, spheres, args["frames"], spacing, sun_direction(ctx.scene), args["seed"])
     calibration = grove.run(material, toward)
@@ -127,8 +136,8 @@ def distant_forest(ctx, args):
     near = near_trees(ctx, name, placed, spheres, trees_collection, group)
     cards, shadows = card_object(ctx, name, placed, spheres, args["frames"], len(variants), material, group, eye)
     ctx.scene.cycles.transparent_max_bounces = max(ctx.scene.cycles.transparent_max_bounces, TRANSPARENT_BOUNCES)
-    group[FIELD_PROPERTY] = json.dumps({"land": land.name, "near": args["near"], "far": far, "band": args["band"], "seed": args["seed"], "patch_size": args["patch_size"],
-                                   "threshold": threshold, "species": [] if "sources" in args else list(args["species"]), "spacing": spacing})
+    group[FIELD_PROPERTY] = json.dumps({"land": land.name, "near": args["near"], "far": far, "band": args["band"], "seed": args["seed"],
+                                   "land_cover": record, "species": [] if "sources" in args else list(args["species"]), "spacing": spacing})
     ctx.view_layer.update()
     clipped = raise_all(ctx.scene, ctx.view_layer)
     return {
@@ -138,7 +147,7 @@ def distant_forest(ctx, args):
         "shadow_cards": shadows.name if shadows is not None else None,
         "variants": [obj.name for obj in variants],
         "counts": {"near": near_count, "cards": int((placed["kind"] == 1).sum()), "canopy_candidates": int((placed["kind"] == 2).sum())},
-        "cover": {"asked": args["cover"], "covered": rounded(covered, 4)},
+        "cover": {"forest_share": rounded(covered, 4), "roles": placed["roles"]},
         "spacing": rounded(spacing, 3),
         "switches": {"near": args["near"], "far": rounded(far, 3), "asked_far": args["far"], "band": args["band"]},
         "impostor": {"frames": args["frames"], "frame_pixels": args["frame_pixels"], "colour": colour_image.name,
@@ -176,7 +185,7 @@ def grown_variants(ctx, args, collection):
             if TREE_PRESETS[species].get("method") == "colonization":
                 growth["points"] = points
             call(ctx, "grow_tree", growth)
-            bark = call(ctx, "tree_mesh", {"name": skeleton})["name"]
+            bark = call(ctx, "tree_mesh", {"name": skeleton, "lod": DISTANT_BARK_TRIANGLES.plain()})["name"]
             leaves = call(ctx, "tree_leaves", {"name": bark, "leaves_name": f"{skeleton}_leaves", "seed": seed, "detail": "low", "realize": True})["name"]
             call(ctx, "join", {"names": [bark, leaves], "target": bark})
             obj = bpy.data.objects[bark]
@@ -273,51 +282,6 @@ def calibration_direction(tree, camera, near):
     return toward / numpy.linalg.norm(toward)
 
 
-def forest_share(land, points, faces, args):
-    mesh = land.data
-    normals = numpy.empty(len(mesh.vertices) * 3, dtype=numpy.float32)
-    mesh.vertex_normals.foreach_get("vector", normals)
-    water = numpy.zeros(len(mesh.vertices), dtype=numpy.float32)
-    if mesh.attributes.get(GROUND_MATERIAL.water_attribute) is not None:
-        mesh.attributes[GROUND_MATERIAL.water_attribute].data.foreach_get("value", water)
-    lift = numpy.zeros(len(mesh.vertices), dtype=numpy.float32)
-    if mesh.attributes.get(LIFT_ATTRIBUTE) is not None:
-        mesh.attributes[LIFT_ATTRIBUTE].data.foreach_get("value", lift)
-    ground = points.copy()
-    ground[:, 2] -= lift
-    areas = forest_place.vertex_areas(points[:, :2], faces)
-    return forest_place.forest_share(ground, normals.reshape(-1, 3).astype(numpy.float64), water.astype(numpy.float64), areas, args, args["patch_size"])
-
-
-def place_trees(ctx, args, camera, tree, faces, share, spacing, spheres, points):
-    eye = numpy.array(camera.matrix_world.translation)
-    forward = -numpy.array(camera.matrix_world.to_3x3().col[2])[:2]
-    forward = forward / numpy.linalg.norm(forward) if numpy.linalg.norm(forward) > 1e-6 else None
-    data = camera.data
-    half = math.atan(max(data.sensor_width, data.sensor_height) / (2.0 * data.lens)) if data.type == "PERSP" else math.pi
-    reach = args["far"] * (1.0 + args["band"])
-    xy, cells = forest_place.candidates(eye, forward, half, reach, spacing, args["seed"], args["view_only"])
-    heights, forest = forest_place.ground_hits(tree, faces, share, xy, float(points[:, 2].max()) + 1000.0)
-    chance = forest_place.cell_random(cells, args["seed"], 3)
-    keep = ~numpy.isnan(heights) & (chance < forest)
-    xy, cells, heights = xy[keep], cells[keep], heights[keep]
-    base = numpy.column_stack([xy, heights - EMBED])
-    distance = numpy.linalg.norm(base - eye, axis=1)
-    keys = numpy.column_stack([forest_place.cell_random(cells, args["seed"], 4), forest_place.cell_random(cells, args["seed"], 5)])
-    far = args["far"]
-    order = numpy.sort(distance)
-    if len(order) > args["budget"]:
-        far = min(far, float(order[args["budget"] - 1]) / (1.0 + args["band"]))
-    kind = forest_place.classes(distance, keys, args["near"], far, args["band"])
-    if (kind < 2).sum() > args["budget"]:
-        kind[numpy.argsort(distance)[args["budget"]:]] = 2
-    count = len(spheres)
-    variant = numpy.minimum((forest_place.cell_random(cells, args["seed"], 6) * count).astype(int), count - 1)
-    scale = 0.8 + 0.4 * forest_place.cell_random(cells, args["seed"], 7)
-    turn = 2.0 * math.pi * forest_place.cell_random(cells, args["seed"], 8)
-    return {"base": base, "kind": kind, "variant": variant, "scale": scale, "turn": turn, "key": keys[:, 0], "far": far}
-
-
 def near_trees(ctx, name, placed, spheres, collection, group):
     chosen = placed["kind"] == 0
     if not chosen.any():
@@ -356,18 +320,13 @@ def sun_direction(scene):
 
 
 def card_set(ctx, name, placed, chosen, spheres, frames, variants, material, group, viewer):
-    trees = {"pivot": [], "turn": [], "view": [], "half": [], "variant": []}
-    for index in chosen.tolist():
-        centre, radius, _ = spheres[placed["variant"][index]]
-        scale, turn = placed["scale"][index], placed["turn"][index]
-        cos, sin = math.cos(turn), math.sin(turn)
-        offset = numpy.array([cos * centre[0] - sin * centre[1], sin * centre[0] + cos * centre[1], centre[2]]) * scale
-        pivot = placed["base"][index] + offset
-        trees["pivot"].append(pivot)
-        trees["turn"].append(turn)
-        trees["view"].append(impostors.local_view(pivot, turn, viewer(pivot)))
-        trees["half"].append(radius * impostors.CELL_MARGIN * scale)
-        trees["variant"].append(int(placed["variant"][index]))
+    variant = numpy.asarray(placed["variant"])[chosen].astype(int)
+    centres = numpy.array([spheres[index][0] for index in range(len(spheres))], dtype=numpy.float64).reshape(-1, 3)[variant]
+    radii = numpy.array([spheres[index][1] for index in range(len(spheres))], dtype=numpy.float64)[variant]
+    scale, turn = numpy.asarray(placed["scale"])[chosen], numpy.asarray(placed["turn"])[chosen]
+    pivots = placed["base"][chosen] + impostors.spin_many(centres, turn) * scale[:, None]
+    trees = {"pivot": pivots, "turn": turn, "view": impostors.local_views(pivots, turn, viewer(pivots)),
+             "half": radii * impostors.CELL_MARGIN * scale, "variant": variant}
     mesh = forest_cards.card_mesh(name, trees, frames, variants)
     mesh.materials.append(material)
     obj = bpy.data.objects.new(name, mesh)

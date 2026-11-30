@@ -1,7 +1,4 @@
-"""Where distant forest grows, and how each tree is drawn. The land's vertices get a forest share from rules (slope,
-height, distance to water) and a seeded patch noise whose threshold is set so that forest covers the stated share of
-the land. Trees stand on a jittered grid inside the camera's view; each is a real tree near the camera, an impostor card
-farther out and part of the canopy surface beyond. A tree's own random number dithers it across each switch band."""
+"""Where distant trees may grow and how each is drawn: rules of slope, height and water, a jittered grid in the camera's view, and real trees, cards or canopy by distance."""
 import math
 
 import numpy
@@ -10,7 +7,6 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 from ...core.portable_math import smoothstep
-from ...core.noise_stack import octave_value
 
 PATCH_STREAM = 23
 JITTER_STREAM = 29
@@ -18,8 +14,6 @@ SLOPE_EDGE = 6.0
 HEIGHT_EDGE = 20.0
 VIEW_MARGIN = math.radians(8.0)
 DOWN = Vector((0.0, 0.0, -1.0))
-COVER_STEPS = 24
-PATCH_EDGE = 0.08
 
 
 def vertex_areas(xy, faces):
@@ -29,13 +23,6 @@ def vertex_areas(xy, faces):
     for corner in range(3):
         numpy.add.at(weights, faces[:, corner], area / 3.0)
     return weights
-
-
-def patch_noise(xy, wavelength, seed):
-    points = numpy.column_stack([xy, numpy.zeros(len(xy))])
-    first = octave_value("perlin", "fbm", 1.0, points, wavelength, 1.0, seed * 1009 + PATCH_STREAM, 0)
-    second = octave_value("perlin", "fbm", 1.0, points, wavelength / 2.3, 1.0, seed * 1009 + PATCH_STREAM, 1)
-    return first + 0.45 * second
 
 
 def rules(points, normals, water, args):
@@ -57,38 +44,26 @@ def rules(points, normals, water, args):
     return allowed
 
 
-def forest_share(points, normals, water, areas, args, wavelength):
-    """Forest share per land vertex, the share of dry land it covers and the patch threshold, found by bisection so that
-    the forest's area over the dry land equals the stated cover, as far as the rules allow."""
-    allowed = rules(points, normals, water, args)
-    noise = patch_noise(points[:, :2], wavelength, args["seed"])
-    dry = areas * (water < 0.5)
-    total = max(float(dry.sum()), 1e-9)
-    low, high = float(noise.min()) - 1.0, float(noise.max()) + 1.0
-
-    def covered(threshold):
-        share = allowed * smoothstep(threshold + PATCH_EDGE, threshold - PATCH_EDGE, noise)
-        return share, float((share * dry).sum()) / total
-
-    for _ in range(COVER_STEPS):
-        middle = 0.5 * (low + high)
-        if covered(middle)[1] < args["cover"]:
-            low = middle
-        else:
-            high = middle
-    share, cover = covered(high)
-    return share, cover, high
-
-
-def land_tree(obj):
+def mesh_points(obj):
     mesh = obj.data
     mesh.calc_loop_triangles()
     local = numpy.empty(len(mesh.vertices) * 3, dtype=numpy.float32)
     mesh.vertices.foreach_get("co", local)
-    points = local.reshape(-1, 3).astype(numpy.float64) + numpy.array(obj.matrix_world.translation)
+    matrix = numpy.array(obj.matrix_world)
+    points = local.reshape(-1, 3).astype(numpy.float64) @ matrix[:3, :3].T + matrix[:3, 3]
     faces = numpy.empty(len(mesh.loop_triangles) * 3, dtype=numpy.int64)
     mesh.loop_triangles.foreach_get("vertices", faces)
-    faces = faces.reshape(-1, 3)
+    return points, faces.reshape(-1, 3)
+
+
+def land_tree(*objects):
+    found_points, found_faces, offset = [], [], 0
+    for obj in objects:
+        points, faces = mesh_points(obj)
+        found_points.append(points)
+        found_faces.append(faces + offset)
+        offset += len(points)
+    points, faces = numpy.concatenate(found_points), numpy.concatenate(found_faces)
     return BVHTree.FromPolygons([Vector(p) for p in points.tolist()], faces.tolist()), points, faces
 
 

@@ -1,12 +1,15 @@
 """Liquid objects in the scene, wind and storm state."""
 
 
+import os
+
 import bpy
 import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
-from ...core import hooks, world as world_state
+from ...core import hooks, kernel_loader, world as world_state
 from ...core.mesh_points import signature, vertex_points, write_point_attribute
 
 LIQUID_PROPERTY = "blendworks_liquid"
@@ -137,6 +140,34 @@ class Water:
             if nearest[0] is not None:
                 result[index] = -min(nearest[3], reach)
         return result
+
+
+class Shoreline:
+    def __init__(self, objects):
+        corners, faces = top_triangles(objects)
+        self.centres = numpy.ascontiguousarray(corners[faces].mean(axis=1)[:, :2] if len(faces) else numpy.zeros((0, 2)))
+        self.empty = not len(self.centres)
+
+    def distance(self, points):
+        xy = numpy.ascontiguousarray(numpy.asarray(points, dtype=numpy.float64)[:, :2])
+        if self.empty:
+            return numpy.full(len(xy), numpy.inf)
+        native = kernel_loader.core()
+        if native is None and kernel_loader.required():
+            native = kernel_loader.require()
+        if native is None or not len(xy):
+            return nearest_reference(self.centres, xy)
+        out = numpy.zeros(len(xy))
+        native.call("bw_nearest_distances", max(1, min(4, os.cpu_count() or 1)), kernel_loader.describe(self.centres), kernel_loader.describe(xy), kernel_loader.describe(out))
+        return out
+
+
+def nearest_reference(samples, xy):
+    tree = KDTree(len(samples))
+    for index, (x, y) in enumerate(samples.tolist()):
+        tree.insert((x, y, 0.0), index)
+    tree.balance()
+    return numpy.array([tree.find((x, y, 0.0))[2] for x, y in xy.tolist()], dtype=numpy.float64)
 
 
 def wetness(depth, width):

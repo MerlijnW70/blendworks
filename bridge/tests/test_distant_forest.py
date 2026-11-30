@@ -10,7 +10,7 @@ import bpy
 import numpy as np
 
 from blendworks_bridge.packs.render import exr_read
-from blendworks_bridge.packs.forest import forest_canopy, forest_cards, forest_grove, forest_inplace, forest_place, impostors
+from blendworks_bridge.packs.forest import forest_canopy, forest_cards, forest_grove, forest_inplace, forest_place, impostors, land_trees
 from final_helpers import EXACT
 from land_helpers import region
 
@@ -18,7 +18,7 @@ IOU = 0.7
 IOU_ANYWHERE = 0.6
 LUMINANCE_STEP = 0.1
 COVER_TOLERANCE = 0.03
-FOREST = {"species": ["oak"], "tree_detail": 0.3, "frames": 6, "frame_pixels": 64, "cover": 1.0, "max_slope": 89.0, "patch_size": 400.0}
+FOREST = {"species": ["oak"], "tree_detail": 0.3, "frames": 6, "frame_pixels": 64, "max_slope": 89.0}
 LUMINANCE = np.array([0.2126, 0.7152, 0.0722])
 
 
@@ -27,6 +27,7 @@ def scene(bridge):
     bridge.ok("sky", sun={"elevation": 35.0, "azimuth": 160.0})
     bridge.ok("add_camera", name="Cam", location=[0.0, 80.0, 25.0], target=[0.0, 400.0, 0.0], lens=35.0)
     bridge.ok("distant_land", terrain=["land"], detail=24, behind=1.0)
+    bridge.ok("land_cover", targets=["DistantLand"], ground=["land", "DistantLand"], camera="Cam")
 
 
 def frame(bridge, path):
@@ -76,24 +77,30 @@ def test_no_luminance_step_where_trees_turn_into_cards(bridge):
     assert lift is not None
 
 
-def test_forest_follows_its_rules_and_cover(bridge):
+def test_forest_follows_its_rules_and_the_land_cover(bridge):
     points = np.array([[x, 0.0, z] for x in range(10) for z in (0.0, 50.0)], dtype=float)
     normals = np.tile([0.0, 0.0, 1.0], (len(points), 1))
     normals[0] = [math.sin(math.radians(50.0)), 0.0, math.cos(math.radians(50.0))]
     water = np.zeros(len(points))
     water[2] = 1.0
-    args = {"max_slope": 30.0, "height_range": [-10.0, 20.0], "water_margin": 0.0, "seed": 1, "cover": 1.0}
+    args = {"max_slope": 30.0, "height_range": [-10.0, 20.0], "water_margin": 0.0, "seed": 1}
     allowed = forest_place.rules(points, normals, water, args)
     assert allowed[0] == 0.0 and allowed[2] == 0.0
     assert np.all(allowed[1::2] == 0.0)
     assert allowed[4] == 1.0
-    rng = np.random.default_rng(3)
-    many = np.column_stack([rng.uniform(0, 5000, 4000), rng.uniform(0, 5000, 4000), np.zeros(4000)])
-    flat = np.tile([0.0, 0.0, 1.0], (4000, 1))
-    for cover in (0.2, 0.5):
-        share, covered, _ = forest_place.forest_share(many, flat, np.zeros(4000), np.ones(4000), dict(args, cover=cover, height_range=[-1.0, 1.0]), 800.0)
-        assert abs(covered - cover) < COVER_TOLERANCE, (cover, covered)
-        assert abs(share.mean() - cover) < COVER_TOLERANCE
+    scene(bridge)
+    result = bridge.ok("distant_forest", land="DistantLand", near=150.0, far=1500.0, **FOREST)
+    roles = result["cover"]["roles"]
+    assert roles.get("forest", 0) > 0 and sum(roles.values()) == sum(result["counts"].values()), (roles, result["counts"])
+    land = bpy.data.objects["DistantLand"]
+    codes = np.zeros(len(land.data.vertices))
+    land.data.attributes["land_cover"].data.foreach_get("value", codes)
+    share = float((codes == land_trees.LAND_COVER_CLASSES.index("forest")).mean())
+    assert abs(result["cover"]["forest_share"] - share) < 0.15, (result["cover"], share)
+    bare = dict(FOREST)
+    land_record = land.pop("blendworks_land_cover")
+    bridge.refuse("distant_forest", "bad_args", name="Bare", land="DistantLand", **bare)
+    land["blendworks_land_cover"] = land_record
 
 
 def test_forest_budget_and_same_seed(bridge):

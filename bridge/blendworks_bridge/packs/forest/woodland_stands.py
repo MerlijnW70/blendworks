@@ -115,7 +115,7 @@ def footprints_of(args, site):
         elif kind == "forest" and "field" in stand:
             raster, field_species, settings = field_footprint(stand, index, seed, args, site)
             chosen = stand.get("species", field_species or args["species"])
-            found.append((raster, chosen, shrubs, {"from": index, "field": stand["field"], "field_share": round(raster.inside_share, 4), "patch_size": settings["patch_size"]}))
+            found.append((raster, chosen, shrubs, {"from": index, "field": stand["field"], "field_share": round(raster.inside_share, 4)}))
         elif kind == "forest":
             need(stand, index, ("outline",))
             found.append((Polygon(kind, stand["outline"], seed, args["rim_wander"], args["rim_wavelength"]), species, shrubs, {"from": index}))

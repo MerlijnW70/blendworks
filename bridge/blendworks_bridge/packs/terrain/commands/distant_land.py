@@ -10,6 +10,7 @@ from .. import land_material, land_stats
 from ....core.edge_order import canonical_edges
 from ....core.errors import bad_args
 from ..land_border import BorderCorrection
+from ..land_erosion import ErodedRelief
 from ..land_field import STYLES, LandField, earth_drop
 from ....core.portable_math import smoothstep
 from ...render.camera_reach import raise_all
@@ -65,7 +66,7 @@ def plan_distant_land(args, state):
         "camera": ref(string("Camera whose view gets the full detail. Default: the active camera; without one every side does."), "object", EXISTS),
         "material": ref(string("Material the ground continues. Default: the region's first material."), "material", EXISTS),
         "rock_color": color("Colour of steep ground far out, linear RGB.", list(land_material.DEFAULT_ROCK), allow_alpha=False),
-        "variation": number("Broad variation of the ground's tone far out: 0 none, 0.3 strong.", 0.0, FRACTION, 0.18),
+        "variation": number("Broad variation of the ground's tone far out: 0 none, 0.3 strong.", 0.0, FRACTION, 0.0),
     },
     plan=plan_distant_land,
     slow=True,
@@ -93,7 +94,8 @@ def distant_land(ctx, args):
     detail = fit_budget(rect, sides, args, view)
     rings = RingMesh(rect, sides, args["distance"], detail, view, args["behind"])
     radius = args["earth_radius"] if args["curvature"] else None
-    surface = LandSurface(region, rect, field, stats["mean"], radius)
+    relief = ErodedRelief(field, rect.centre, args["distance"], rect.distance)
+    surface = LandSurface(region, rect, field, stats["mean"], radius, relief)
     reaches = (fine_reach, min(BROADEST_REACH, max(1.5 * size, 2.0 * fine_reach)), fine_reach)
     z, water, correction = surface.heights(rings, reaches, size / 8.0)
     obj = build_object(ctx, args, region, rings, z, water, reaches[0])
@@ -121,6 +123,7 @@ def distant_land(ctx, args):
         "border": border_error(region, obj, rings),
         "statistics": {"region": brief(stats), "land": brief(land), "comparison": {k: rounded(v, 4) for k, v in land_stats.compare(stats, land).items()}},
         "field": field.describe(),
+        "erosion": {"cell": rounded(relief.cell, 3), "reach": rounded(relief.half, 3), "mean_change": rounded(relief.change, 4)},
         "correction": correction,
         "curvature": curvature_report(radius, args["distance"], size),
         "height_range": [rounded(float(z.min()), 3), rounded(float(z.max()), 3)],
@@ -195,12 +198,12 @@ def chosen_material(args, region):
 
 
 class LandSurface:
-    def __init__(self, region, rect, field, mean, radius):
-        self.region, self.rect, self.field, self.mean, self.radius = region, rect, field, mean, radius
+    def __init__(self, region, rect, field, mean, radius, relief):
+        self.region, self.rect, self.field, self.mean, self.radius, self.relief = region, rect, field, mean, radius, relief
 
     def synthesized(self, xy, spacing):
         heights, water = self.field.evaluate(xy, spacing, self.rect.distance(xy))
-        return self.mean + heights - earth_drop(xy, self.rect.centre, self.radius), water
+        return self.mean + heights + self.relief.at(xy) - earth_drop(xy, self.rect.centre, self.radius), water
 
     def heights(self, rings, reaches, smooth_length):
         border = rings.xy[: rings.border_count]

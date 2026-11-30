@@ -17,3 +17,9 @@ MAX_FOREST_BAND = limit("forest_band", 0.5, "", PHYSICAL,
                         "A switch band of half its distance each way already spans a factor of three in distance.")
 MAX_PROTOCOL_SPECIES = limit("forest_species", 6, "species", PROTOCOL,
                              "Blendworks grows six tree species: oak, birch, pine, willow, maple and olive.")
+CARD_PIXELS = limit("forest_card_pixels", 48, "px", PHYSICAL,
+                    "A tree under about 48 px tall shows no branch an impostor card loses, so it turns into a card there.")
+CANOPY_PIXELS = limit("forest_canopy_pixels", 3, "px", PHYSICAL,
+                      "A tree under 3 px tall is one blur of crown, which the canopy surface draws.")
+DISTANT_BARK_TRIANGLES = limit("distant_bark_triangles", 6000, "triangles", PHYSICAL,
+                               "A distant forest's tree is at most a few hundred pixels tall; 6000 bark triangles keep its branches within a pixel.")

@@ -35,7 +35,8 @@ from .meadow_grid import curvature, height_grid, relative_height, slope_tangent,
 from .meadow_inputs import canopy_shadow, caster_points, footprint, incidence, sun_direction, terrain_shadow, water_measures
 from .cover_kernels import nearest_distances
 from .meadow_paths import path_distance, path_network
-from ...core.ground import FINEST_GRAIN, SEDIMENT_CLASSES, Site, grain_field, grain_of_field, sample as ground_sample
+from ...core.ground import Site, sample as ground_sample
+from ..terrain.grain_scale import FINEST_GRAIN, SEDIMENT_CLASSES, grain_field, grain_of_field
 from ...core.noise_stack import stack_value
 
 FIELDS = ("moisture", "soil", "disturbance", "shade", "grazing", "water_height", "water_reach", "grain", "current", "stream_depth", "offshore", "offshore_share")

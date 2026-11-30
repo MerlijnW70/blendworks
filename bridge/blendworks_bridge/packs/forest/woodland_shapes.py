@@ -6,12 +6,12 @@ edge zones of a stand are functions of that one number. A seeded noise moves eve
 by up to rim_wander metres over rim_wavelength, so no edge runs straight."""
 import math
 
+import bpy
 import numpy
 from mathutils.kdtree import KDTree
 
-from .forest_place import PATCH_EDGE, patch_noise
+from .land_trees import cover_at, forest_class, ground_site
 from ...core.grid_steps import FOUR
-from ...core.portable_math import smoothstep
 from ...core.noise_stack import octave_value
 
 RIM_STREAM = 41
@@ -172,10 +172,9 @@ def distance_grid(inside, cells):
 
 
 def forest_field(settings):
-    """The forest share of a distant forest's rules and patch noise at plan points, the field the far forest grows
-    from, so a near stand takes the same patches and runs on across the border into the far trees."""
+    record = settings["land_cover"]
+    site = ground_site(bpy.context.scene, bpy.context.evaluated_depsgraph_get(), record["ground"], record.get("camera"), record["seed"])
+
     def share_of(xy):
-        noise = patch_noise(xy, settings["patch_size"], settings["seed"])
-        threshold = settings["threshold"]
-        return smoothstep(threshold + PATCH_EDGE, threshold - PATCH_EDGE, noise)
+        return forest_class(cover_at(site, xy)[0])
     return share_of

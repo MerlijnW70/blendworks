@@ -220,29 +220,9 @@ def packed_image(name, pixels, data):
     return image
 
 
-def blend_frames(frames, direction):
-    """The four frames around a view direction and their bilinear weights over the atlas grid."""
-    u, v = encode(direction)
-    grid_x = float(numpy.clip((u + 1.0) / 2.0 * frames - 0.5, 0.0, frames - 1.0))
-    grid_y = float(numpy.clip((v + 1.0) / 2.0 * frames - 0.5, 0.0, frames - 1.0))
-    column, row = min(int(grid_x), max(frames - 2, 0)), min(int(grid_y), max(frames - 2, 0))
-    fx, fy = grid_x - column, grid_y - row
-    right, up = min(column + 1, frames - 1), min(row + 1, frames - 1)
-    return [(column, row, (1.0 - fx) * (1.0 - fy)), (right, row, fx * (1.0 - fy)), (column, up, (1.0 - fx) * fy), (right, up, fx * fy)]
-
-
 def spin(turn):
     cos, sin = math.cos(turn), math.sin(turn)
     return numpy.array([[cos, -sin, 0.0], [sin, cos, 0.0], [0.0, 0.0, 1.0]])
-
-
-def card_corners(pivot, turn, direction, half):
-    """Corners of a card centred on the crown's pivot, facing the viewer: the image axes of the view direction (in the
-    tree's frame) turned by the tree's rotation about z, half a cell wide each way."""
-    right, up, _ = view_axes(direction)
-    right, up = spin(turn) @ right, spin(turn) @ up
-    pivot = numpy.asarray(pivot)
-    return [pivot - right * half - up * half, pivot + right * half - up * half, pivot + right * half + up * half, pivot - right * half + up * half]
 
 
 def local_view(pivot, turn, eye):
@@ -251,3 +231,41 @@ def local_view(pivot, turn, eye):
     toward[2] = max(toward[2], 0.0)
     length = numpy.linalg.norm(toward)
     return toward / length if length > 1e-9 else numpy.array([0.0, 0.0, 1.0])
+
+
+def view_axes_many(directions):
+    toward = numpy.asarray(directions, dtype=numpy.float64)
+    up = numpy.array([0.0, 0.0, 1.0]) - toward[:, 2:3] * toward
+    flat = numpy.linalg.norm(up, axis=1) < 1e-6
+    up[flat] = numpy.array([0.0, 1.0, 0.0]) - toward[flat, 1:2] * toward[flat]
+    up = up / numpy.linalg.norm(up, axis=1, keepdims=True)
+    return numpy.cross(up, toward), up
+
+
+def spin_many(vectors, turns):
+    cos, sin = numpy.cos(turns), numpy.sin(turns)
+    return numpy.column_stack([cos * vectors[:, 0] - sin * vectors[:, 1], sin * vectors[:, 0] + cos * vectors[:, 1], vectors[:, 2]])
+
+
+def card_corners_many(pivots, turns, directions, halves):
+    right, up = view_axes_many(directions)
+    right, up = spin_many(right, turns) * halves[:, None], spin_many(up, turns) * halves[:, None]
+    return numpy.stack([pivots - right - up, pivots + right - up, pivots + right + up, pivots - right + up], axis=1)
+
+
+def local_views(pivots, turns, eyes):
+    toward = spin_many(numpy.asarray(eyes, dtype=numpy.float64) - numpy.asarray(pivots, dtype=numpy.float64), -numpy.asarray(turns))
+    toward[:, 2] = numpy.maximum(toward[:, 2], 0.0)
+    length = numpy.linalg.norm(toward, axis=1, keepdims=True)
+    return numpy.where(length > 1e-9, toward / numpy.maximum(length, 1e-12), numpy.array([0.0, 0.0, 1.0]))
+
+
+def blend_frames_many(frames, directions):
+    u, v = encode(directions)
+    grid_x = numpy.clip((u + 1.0) / 2.0 * frames - 0.5, 0.0, frames - 1.0)
+    grid_y = numpy.clip((v + 1.0) / 2.0 * frames - 0.5, 0.0, frames - 1.0)
+    column = numpy.minimum(grid_x.astype(int), max(frames - 2, 0))
+    row = numpy.minimum(grid_y.astype(int), max(frames - 2, 0))
+    fx, fy = grid_x - column, grid_y - row
+    right, up = numpy.minimum(column + 1, frames - 1), numpy.minimum(row + 1, frames - 1)
+    return [(column, row, (1.0 - fx) * (1.0 - fy)), (right, row, fx * (1.0 - fy)), (column, up, (1.0 - fx) * fy), (right, up, fx * fy)]

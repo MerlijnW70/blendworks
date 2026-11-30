@@ -11,12 +11,16 @@ FIELDS = {
     "water_depth": "liquids",
     "sediment_grain": "terrain",
     "current": "terrain",
+    "slope": "terrain",
+    "aspect": "terrain",
+    "wetness": "terrain",
+    "soil_depth": "terrain",
+    "water_distance": "liquids",
+    "land_cover": "cover",
 }
+LAND_COVER_RECORD = "blendworks_land_cover"
 MASK_MODES = ("avoid", "shore", "ignore")
 WATERLINE_EDGE = 0.15
-FINEST_GRAIN = 0.004
-COARSEST_GRAIN = 256.0
-SEDIMENT_CLASSES = {"mud": (FINEST_GRAIN, 0.0625), "sand": (0.0625, 2.0), "gravel": (2.0, 64.0), "cobble": (64.0, COARSEST_GRAIN)}
 
 
 @dataclass(frozen=True)
@@ -26,9 +30,10 @@ class GroundMaterial:
     source_property: str
     forest_attribute: str
     water_attribute: str
+    lift_attribute: str
 
 
-GROUND_MATERIAL = GroundMaterial("dl_surface", "dl_base", "blendworks_continues", "dl_forest", "dl_water")
+GROUND_MATERIAL = GroundMaterial("dl_surface", "dl_base", "blendworks_continues", "dl_forest", "dl_water", "dl_canopy_lift")
 
 
 @dataclass(frozen=True)
@@ -135,12 +140,3 @@ def mask(corners, surface, triangle, weights, mode, shore, edge=WATERLINE_EDGE, 
     if corners is None or mode == "ignore":
         return numpy.ones(len(triangle))
     return band(-surface.interpolate(corners, triangle, weights), mode, shore, edge, depth)
-
-
-def grain_field(millimetres):
-    phi = -numpy.log2(numpy.asarray(millimetres, dtype=float))
-    return numpy.clip((8.0 - phi) / 16.0, 0.0, 1.0)
-
-
-def grain_of_field(values):
-    return 2.0 ** (numpy.asarray(values, dtype=float) * 16.0 - 8.0)

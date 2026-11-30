@@ -95,6 +95,19 @@ def shadow_clear(graph, surface):
     return graph.mix_shader(path.outputs["Is Shadow Ray"], surface, transparent.outputs[0])
 
 
+def gust_gain(graph, gusts, amplitude):
+    image = graph.node("ShaderNodeTexImage", "lq_gusts")
+    image.image = gusts["image"]
+    image.interpolation = "Linear"
+    image.extension = "REPEAT"
+    geometry = graph.node("ShaderNodeNewGeometry")
+    x, y, _ = graph.separate(geometry.outputs["Position"])
+    shift_x, shift_y = gusts["offset"]
+    coords = graph.combine(graph.mul(graph.add(x, -shift_x), 1.0 / gusts["size"]), graph.mul(graph.add(y, -shift_y), 1.0 / gusts["size"]), 0.0)
+    graph.feed(image.inputs["Vector"], coords)
+    return graph.mul(image.outputs["Color"], amplitude)
+
+
 def ripple_normal(graph, ripples):
     if ripples is None:
         return None
@@ -114,6 +127,8 @@ def ripple_normal(graph, ripples):
     bump = graph.node("ShaderNodeBump", "lq_bump")
     bump.inputs["Strength"].default_value = 1.0
     bump.inputs["Distance"].default_value = ripples.get("amplitude", 1.0)
+    if ripples.get("gusts") is not None:
+        graph.feed(bump.inputs["Distance"], gust_gain(graph, ripples["gusts"], ripples.get("amplitude", 1.0)))
     graph.feed(bump.inputs["Height"], image.outputs["Color"])
     return bump.outputs["Normal"]
 

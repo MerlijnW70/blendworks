@@ -16,6 +16,7 @@ commands = [
   "ground_cover",
   "ground_cover_export",
   "ground_element",
+  "land_cover",
   "meadow_fields",
 ]
 

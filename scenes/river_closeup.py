@@ -19,6 +19,9 @@ from blendworks_bridge.core import Handler
 import scene_profile
 
 PROFILE = scene_profile.load("river-closeup")
+
+import to_the_horizon
+
 OUT = PROFILE.out
 TIME = os.environ.get("BLENDWORKS_TIME", "morning")
 EYE = [1.2, 2.0]
@@ -60,6 +63,7 @@ def main():
     cmd("meadow_fields", targets=["land"], seed=5, shade=rocks, obstacles=rocks)
     cmd("compose_camera", name="eye", point=subject, radius=3.0, ground=["land"], must_see=["water"], horizon="above", anchors=rocks, eye_height=EYE, lens=[18.0, 35.0],
         distance=[4.0, 30.0], cover={"target": "land", "preset": "meadow"})
+    to_the_horizon.living_land(cmd, ["land"], "DistantLand", "eye", species=("willow", "oak", "birch"), seed=11)
     cmd("ground_cover", target="land", preset="meadow", camera="eye", near=8.0, view_only=True, budget=PROFILE.budget(3_000_000), obstacles=rocks, seed=5)
     cmd("save_blend", path=f"river-{TIME}.blend")
     cmd("render_final", **PROFILE.shot(f"river-{TIME}.png", "eye"))

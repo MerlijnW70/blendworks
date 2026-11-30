@@ -18,7 +18,7 @@ import math
 import numpy
 
 from ...core import world as world_state
-from ...core.ground import COARSEST_GRAIN, FINEST_GRAIN, SEDIMENT_CLASSES
+from .grain_scale import COARSEST_GRAIN, FINEST_GRAIN, SEDIMENT_CLASSES
 
 WATER_DENSITY = 1000.0
 GRAIN_DENSITY = 2650.0

@@ -6,6 +6,7 @@ import bpy
 import numpy
 
 from .. import liquid_bodies, liquid_grid, liquid_mesh, liquid_ocean, liquid_presets, liquid_ripples, liquid_river, liquid_shader, liquid_spectrum, liquid_world
+from ....core import world as world_state
 from ....core.errors import bad_args
 from ...modelling.ground_surface import Ground
 from ....core.kit_limits import MAX_PATH_POINTS
@@ -109,6 +110,9 @@ def liquid_body(ctx, args):
     ripple_state = state if kind != "river" else report.pop("ripple_state")
     uv_scale = (report.get("width", 1.0), RIVER_STRETCH) if kind == "river" else (1.0, 1.0)
     ripple, tile = liquid_ripples.ripples(f"{name}_ripples", ripple_state, 0.0 if kind == "river" else wind["direction"], cell, args["seed"], coordinates, uv_scale)
+    gusts = gusts_over(ctx.scene) if ripple is not None and kind != "river" else None
+    if gusts is not None:
+        ripple["gusts"] = liquid_ripples.gust_roughness(f"{name}_gusts", gusts.tile(), wind["speed"])
     foam = {"attribute": "lq_foam"} if "lq_foam" in scalars and float(numpy.max(scalars["lq_foam"])) > 0.0 else None
     material = liquid_shader.build(name, entry, ripple if entry["mode"] == "clear" else None, foam)
     mesh = liquid_mesh.build_mesh(name, points, triangles, uvs, top=top, scalars=scalars, vectors=vectors)
@@ -123,6 +127,8 @@ def liquid_body(ctx, args):
     if tile is not None:
         upwind, crosswind = liquid_ripples.slope_statistics(tile, wind["direction"] if kind != "river" else 0.0)
         sea["ripple_slopes"] = {"along": round(upwind, 6), "across": round(crosswind, 6)}
+    if gusts is not None:
+        sea["gusts"] = {"intensity": round(gusts.intensity, 4), "ripple_gain": ripple["gusts"]["range"]}
     result = {
         "name": body.name,
         "kind": kind,
@@ -258,3 +264,8 @@ def river(ctx, args, ground, ground_objects, wind, entry):
         "bottom": float(numpy.nanmin(numpy.where(wet, heights, numpy.inf))) - max(0.1 * depth, 0.05),
     }
     return points, triangles, uvs, {"lq_depth": depth_here, "lq_speed": speed, "lq_foam": foam}, {"lq_flow": flow}, state, cell, report
+
+
+def gusts_over(scene):
+    found = world_state.PROVIDERS.get("gusts")
+    return None if found is None else found(scene)

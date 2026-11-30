@@ -32,6 +32,9 @@ const SMALL = {
   BLENDWORKS_CLOUD_FORM: "sheet",
   BLENDWORKS_LATHE_SEGMENTS: "24",
   BLENDWORKS_DEVICE: "cpu",
+  BLENDWORKS_HORIZON_TREES: "0.05",
+  BLENDWORKS_HORIZON_DETAIL: "24",
+  BLENDWORKS_HORIZON_FRAMES: "4",
 };
 
 function run(script: string, name: string): { out: string; summary: Summary } {
@@ -44,7 +47,7 @@ describe("the liquid scene examples", workBudget(900_000), () => {
   it("builds the lake scene by commands only: a river into a lake with stones at the water line, cover, woodland stands with a forest edge, hills and fair cumulus", () => {
     const { out, summary } = run("scenes/liquid_lake.py", "liquid-lake-example");
     const used = new Set(summary.commands.map((entry) => entry.cmd));
-    for (const command of ["heightfield", "noise_displace", "weather", "liquid_body", "shore_stones", "woodland", "meadow_fields", "ground_cover", "atmosphere", "render_final"]) expect(used.has(command), command).toBe(true);
+    for (const command of ["heightfield", "noise_displace", "weather", "liquid_body", "shore_stones", "woodland", "meadow_fields", "ground_cover", "atmosphere", "render_final", "distant_land", "land_cover", "distant_forest"]) expect(used.has(command), command).toBe(true);
     for (const command of ["set_world_hdri", "library_apply", "import", "run_python"]) expect(used.has(command), command).toBe(false);
     expect(summary.lake!.area).toBeGreaterThan(1000);
     expect(summary.lake!.max_depth).toBeGreaterThan(1);

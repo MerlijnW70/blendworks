@@ -66,7 +66,8 @@ def valley():
     cmd("add_camera", name="eye", location=[0.0, -2700.0, z + 6.0], target=[0.0, 4000.0, z + 120.0], lens=30.0)
     cmd("weather", preset="fair_cumulus", time_of_day="morning", form="sheet", seed=3, haze=False)
     land = cmd("distant_land", terrain=["floor"], style="ranges", range_height=1600.0, camera="eye", detail=LAND_DETAIL, seed=7)
-    forest = cmd("distant_forest", land=land["name"], species=["pine", "birch"], tree_detail=TREES, cover=0.55, max_slope=38.0, seed=7, frames=FRAMES, frame_pixels=FRAME_PIXELS)
+    cmd("land_cover", targets=[land["name"]], ground=["floor", land["name"]], camera="eye", seed=7)
+    forest = cmd("distant_forest", land=land["name"], species=["pine", "birch"], tree_detail=TREES, max_slope=38.0, seed=7, frames=FRAMES, frame_pixels=FRAME_PIXELS)
     mist = cmd("valley_mist", ground=["floor", land["name"]], radius=4000.0, fade=10.0, valley_width=400.0)
     haze = cmd("atmosphere", height_falloff=1500.0, method="depth")
     return {"land": land, "forest": forest, "mist": mist, "haze": haze}
@@ -94,7 +95,8 @@ def hill():
     cmd("add_camera", name="eye", location=[x, y, z + 3.0], target=[x + 3000.0 * math.cos(heading), y + 3000.0 * math.sin(heading), z - 330.0], lens=28.0)
     cmd("weather", preset="fair_cumulus", time_of_day="afternoon", form="sheet", seed=5, haze=False)
     land = cmd("distant_land", terrain=["hill"], style="rolling", camera="eye", detail=LAND_DETAIL, seed=3)
-    forest = cmd("distant_forest", land=land["name"], species=["oak", "maple", "birch"], tree_detail=TREES, cover=0.4, seed=3, frames=FRAMES, frame_pixels=FRAME_PIXELS)
+    cmd("land_cover", targets=[land["name"]], ground=["hill", land["name"]], camera="eye", seed=3)
+    forest = cmd("distant_forest", land=land["name"], species=["oak", "maple", "birch"], tree_detail=TREES, seed=3, frames=FRAMES, frame_pixels=FRAME_PIXELS)
     haze = cmd("atmosphere", height_falloff=1500.0, method="depth")
     return {"land": land, "forest": forest, "haze": haze}
 
