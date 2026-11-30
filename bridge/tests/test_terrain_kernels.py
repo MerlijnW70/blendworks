@@ -8,7 +8,7 @@ from harness import run
 import numpy
 from terrain_helpers import LAKE_FIELDS, ORDER_FIELDS, grid_cases, core_ready, same_bits, same_fields
 
-from blendworks_bridge import terrain_kernels as kernels
+from blendworks_bridge.packs.terrain import terrain_kernels as kernels
 
 THREADS = 3
 

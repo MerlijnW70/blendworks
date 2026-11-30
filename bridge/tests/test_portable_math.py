@@ -8,7 +8,7 @@ import numpy
 
 from harness import run
 
-from blendworks_bridge.portable_math import acos
+from blendworks_bridge.core.portable_math import acos
 
 PINNED = {
     0.5: "0x1.0c152382d7366p+0",

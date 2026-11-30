@@ -20,7 +20,7 @@ def main():
     sys.path.insert(0, os.path.join(checkout, "bridge"))
     sys.path.insert(0, os.path.join(checkout, "scenes"))
     import bpy
-    from blendworks_bridge import Handler
+    from blendworks_bridge.core import Handler
 
     os.makedirs(out, exist_ok=True)
     original = Handler.handle

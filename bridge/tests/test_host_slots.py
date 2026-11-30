@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import run
 
-from blendworks_bridge import device, host_locks, host_processes, host_queue, host_slots
+from blendworks_bridge.core import device, host_locks, host_processes, host_queue, host_slots
 
 STUB_GPU = [{"backend": "OPTIX", "devices": ["Stub GPU"], "usable": True, "reason": ""}]
 

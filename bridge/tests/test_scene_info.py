@@ -10,7 +10,7 @@ import bpy
 
 from harness import close, run
 
-from blendworks_bridge.util import bounds_of, evaluated_points
+from blendworks_bridge.core.util import bounds_of, evaluated_points
 
 COUNT = 1500
 

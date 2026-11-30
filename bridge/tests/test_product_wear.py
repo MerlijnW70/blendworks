@@ -11,7 +11,7 @@ import numpy
 from harness import run
 from texture_stats import gradient_share
 
-from blendworks_bridge.product_wear import DEFAULT_DUST
+from blendworks_bridge.packs.products.product_wear import DEFAULT_DUST
 
 SIZE = 256
 FLAT = 0.99

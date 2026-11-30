@@ -3,7 +3,7 @@ import time
 
 import numpy
 import scene
-from blendworks_bridge import blendfile
+from blendworks_bridge.core import blendfile
 
 SMALL = dict(scene.SIZES["check"], land_resolution=61, rings=(), rocks=20, budget=2000, river_trials=1)
 

@@ -14,7 +14,7 @@ from drainage import drainage
 from erode_helpers import TILE, attribute_values, interior_max_slope, make_tile, surface_heights
 from judge_shells import mesh_topology
 
-from blendworks_bridge.erosion_droplets import Droplets
+from blendworks_bridge.packs.terrain.erosion_droplets import Droplets
 
 RES = TILE["resolution"]
 SPACING = TILE["size"][0] / (RES - 1)

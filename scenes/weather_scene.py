@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "bridge"))
 import bpy
 import numpy
 
-from blendworks_bridge import Handler
+from blendworks_bridge.core import Handler
 
 sys.path.insert(0, HERE)
 import to_the_horizon

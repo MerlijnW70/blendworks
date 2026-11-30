@@ -9,7 +9,7 @@ import bpy
 
 from harness import run
 
-from blendworks_bridge import interior_exterior
+from blendworks_bridge.packs.interiors import interior_exterior
 
 PLAN = [{"name": "Den", "plan": [[0.0, 0.0], [4.0, 0.0], [4.0, 3.0], [0.0, 3.0]]}]
 

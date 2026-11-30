@@ -9,7 +9,7 @@ import bpy
 import numpy
 
 from harness import run
-from blendworks_bridge.edge_order import canonical_edges, canonical_order
+from blendworks_bridge.core.edge_order import canonical_edges, canonical_order
 
 GRID = 40
 

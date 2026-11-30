@@ -7,14 +7,14 @@ from harness import run
 
 import numpy
 
-from blendworks_bridge import cover_kernels as kernels
-from blendworks_bridge import terrain_core
+from blendworks_bridge.packs.vegetation import cover_kernels as kernels
+from blendworks_bridge.packs.terrain import kernel_loader
 
 THREADS = (1, 4)
 
 
 def core_loaded():
-    assert terrain_core.core() is not None, "the native core is not loaded; build it with npm run build:native"
+    assert kernel_loader.core() is not None, "the native kernel library is not loaded; build it with npm run build:kernels"
 
 
 def points(rng, count, scale=40.0):

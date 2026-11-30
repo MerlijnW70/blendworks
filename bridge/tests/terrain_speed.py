@@ -4,8 +4,8 @@ from pathlib import Path
 
 import numpy
 
-from blendworks_bridge import terrain_kernels as kernels
-from blendworks_bridge.terrain_grid import EDGE_SOUTH
+from blendworks_bridge.packs.terrain import terrain_kernels as kernels
+from blendworks_bridge.packs.terrain.terrain_grid import EDGE_SOUTH
 
 CALIBRATION = Path(__file__).resolve().parents[2] / "bench" / "terrain-kernels" / "speed-calibration.json"
 SLOWDOWN_FACTOR = 4.0

@@ -9,9 +9,9 @@ import bpy
 import numpy
 from mathutils import Vector
 
-from blendworks_bridge.tree_crown import render_alpha, setup_scene
-from blendworks_bridge.tree_species import FOLIAGE, LEAF_MATERIALS, SPECIES_NAMES, foliage_settings
-from blendworks_bridge.tree_sprays import SprayStyle, make_leaves
+from blendworks_bridge.packs.vegetation.tree_crown import render_alpha, setup_scene
+from blendworks_bridge.packs.vegetation.tree_species import FOLIAGE, LEAF_MATERIALS, SPECIES_NAMES, foliage_settings
+from blendworks_bridge.packs.vegetation.tree_sprays import SprayStyle, make_leaves
 
 SIZE = 96
 SHAPE_VALUES = (1.0 / 6.0, 0.5, 5.0 / 6.0)

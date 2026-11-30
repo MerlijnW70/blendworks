@@ -1,0 +1,14 @@
+id = "sky"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = [
+  "render",
+]
+commands = [
+  "atmosphere",
+  "clouds",
+  "sky",
+  "valley_mist",
+  "weather",
+]

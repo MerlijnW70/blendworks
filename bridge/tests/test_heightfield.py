@@ -12,7 +12,7 @@ import bpy
 import numpy
 from judge_shells import mesh_topology
 
-from blendworks_bridge.noise_stack import stack_field
+from blendworks_bridge.core.noise_stack import stack_field
 from noise_helpers import grid_plane, world_points
 
 FIELD = {"seed": 7, "scale": 40.0, "octaves": 5, "hurst": 0.7, "mode": "ridged", "ridge_offset": 0.9, "warp": 6.0, "warp_octaves": 2}

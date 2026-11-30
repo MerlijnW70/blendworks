@@ -8,12 +8,12 @@ import bpy
 from harness import close, run
 from texture_helpers import graph_signature, linked_from, principled, world_state
 
-from blendworks_bridge.commands import procedural as procedural_command
-from blendworks_bridge.nodes import find_socket
-from blendworks_bridge.presets import PRESETS
-from blendworks_bridge.product_catalog import PRODUCT_NAMES
-from blendworks_bridge import leaf_optics
-from blendworks_bridge.procedural import surface_principled
+from blendworks_bridge.packs.materials.commands import procedural as procedural_command
+from blendworks_bridge.core.nodes import find_socket
+from blendworks_bridge.packs.materials.presets import PRESETS
+from blendworks_bridge.packs.products.product_catalog import PRODUCT_NAMES
+from blendworks_bridge.packs.vegetation import leaf_optics
+from blendworks_bridge.packs.materials.procedural import surface_principled
 
 SIZE = 16
 BLUE = [0.05, 0.1, 0.6]

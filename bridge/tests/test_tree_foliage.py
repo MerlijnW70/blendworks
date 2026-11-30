@@ -9,10 +9,10 @@ from harness import run
 import bpy
 import numpy
 
-from blendworks_bridge.kit_limits import MAX_INSTANCES
-from blendworks_bridge.tree_foliage import ATTRIBUTES
-from blendworks_bridge.tree_skeleton import from_property
-from blendworks_bridge.tree_species import FOLIAGE_DEFAULTS
+from blendworks_bridge.core.kit_limits import MAX_INSTANCES
+from blendworks_bridge.packs.vegetation.tree_foliage import ATTRIBUTES
+from blendworks_bridge.packs.vegetation.tree_skeleton import from_property
+from blendworks_bridge.packs.vegetation.tree_species import FOLIAGE_DEFAULTS
 from crown_helpers import crown_instances
 from tree_mesh_helpers import SMALL
 
@@ -161,9 +161,9 @@ def test_instanced_clusters_share_their_prototypes(bridge):
 def test_foliage_over_the_vertex_cap_is_refused_from_the_counts_before_anything_is_built(bridge):
     import tracemalloc
 
-    from blendworks_bridge.limits import MAX_MESH_VERTICES
-    from blendworks_bridge.tree_sprays import SprayStyle, build_sprays, vertex_bound
-    from blendworks_bridge.errors import BridgeError
+    from blendworks_bridge.core.limits import MAX_MESH_VERTICES
+    from blendworks_bridge.packs.vegetation.tree_sprays import SprayStyle, build_sprays, vertex_bound
+    from blendworks_bridge.core.errors import BridgeError
 
     grow(bridge)
     huge = {"leaves": [80, 80], "forks": [8, 8], "spacing": 0.05}
@@ -192,7 +192,7 @@ def test_thin_shoots_beyond_the_last_orders_carry_clusters_when_a_bearing_radius
 
 
 def test_reach_keeps_clusters_to_the_last_metres_of_each_shoot(bridge):
-    from blendworks_bridge.tree_leaves import shoot_chains
+    from blendworks_bridge.packs.vegetation.tree_leaves import shoot_chains
 
     grow(bridge)
     skeleton = from_property(bpy.data.objects["Grown"])

@@ -97,13 +97,13 @@ describe("the check workflow", () => {
     expect(BLENDER_LINUX.url).toContain(`blender-${BLENDER_LINUX.version}-linux-x64`);
   });
 
-  it("builds the native core with the pinned toolchain of the release workflow, cached", () => {
-    const release = workflowOf(readFileSync(join(REPO, ".github", "workflows", "native-cores.yml"), "utf8"));
+  it("builds the native kernels with the pinned toolchain of the release workflow, cached", () => {
+    const release = workflowOf(readFileSync(join(REPO, ".github", "workflows", "kernels.yml"), "utf8"));
     expect(workflow.env["RUST_VERSION"]).toBe(release.env["RUST_VERSION"]);
     for (const name of ["unit", "shard", "smoke"]) {
       const steps = stepsOf(workflow.jobs[name] as Record<string, Yaml>);
       expect(steps.some((step) => step.run?.includes('rustup toolchain install "$RUST_VERSION"') === true)).toBe(true);
-      const cache = steps.find((step) => step.uses?.startsWith("actions/cache@") === true && step.with?.["path"]?.includes("native/target") === true);
+      const cache = steps.find((step) => step.uses?.startsWith("actions/cache@") === true && step.with?.["path"]?.includes("kernels/target") === true);
       expect(cache?.with?.["key"]).toContain("${{ env.RUST_VERSION }}");
     }
   });

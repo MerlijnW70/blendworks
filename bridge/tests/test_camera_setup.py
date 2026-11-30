@@ -10,7 +10,7 @@ import numpy as np
 from final_helpers import EXACT, camera_on_y, card, edge_sharpness, emissive, linear, png_linear, split_card
 from harness import close, run
 
-from blendworks_bridge import camera_exposure
+from blendworks_bridge.packs.render import camera_exposure
 
 NEAR = 2.0
 FAR = 8.0

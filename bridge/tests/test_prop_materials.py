@@ -11,7 +11,7 @@ from mathutils import Matrix
 
 from harness import run
 
-from blendworks_bridge.prop_build import WEAR_ATTRIBUTE
+from blendworks_bridge.packs.products.prop_build import WEAR_ATTRIBUTE
 from prop_helpers import build
 
 

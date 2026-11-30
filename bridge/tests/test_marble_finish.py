@@ -9,7 +9,7 @@ import numpy
 
 from harness import run
 
-from blendworks_bridge.presets import PRESETS
+from blendworks_bridge.packs.materials.presets import PRESETS
 
 VIEW_DISTANCE = 1.0
 VIEW_FIELD_DEGREES = 40.0

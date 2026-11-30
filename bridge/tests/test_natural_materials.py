@@ -7,7 +7,7 @@ import bpy
 import numpy
 
 from harness import close, run
-from blendworks_bridge import leaf_optics
+from blendworks_bridge.packs.vegetation import leaf_optics
 from natural_stats import baked_pixels, hard_edge_share, luminance_of, to_linear, variation
 from texture_helpers import linked_from, principled, world_state
 

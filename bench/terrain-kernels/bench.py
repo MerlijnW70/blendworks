@@ -9,9 +9,9 @@ sys.path.insert(0, BRIDGE)
 
 import numpy
 
-from blendworks_bridge import terrain_core
-from blendworks_bridge import terrain_kernels as kernels
-from blendworks_bridge.terrain_grid import EDGE_SOUTH
+from blendworks_bridge.packs.terrain import kernel_loader
+from blendworks_bridge.packs.terrain import terrain_kernels as kernels
+from blendworks_bridge.packs.terrain.terrain_grid import EDGE_SOUTH
 
 DOMAIN = 61440.0
 UPLIFT = 2e-3
@@ -120,7 +120,7 @@ def rows(single, multi):
 def main():
     arguments = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     output, size, repeats = arguments[0], int(arguments[1]), int(arguments[2])
-    terrain_core.require()
+    kernel_loader.require()
     started = time.perf_counter()
     heights = terrain(size)
     built = time.perf_counter() - started

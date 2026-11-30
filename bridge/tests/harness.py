@@ -10,8 +10,8 @@ if BRIDGE not in sys.path:
 
 import bpy
 
-from blendworks_bridge import Handler
-from blendworks_bridge.commands.scene import reset_scene
+from blendworks_bridge.core import Handler
+from blendworks_bridge.core.commands.scene import reset_scene
 
 
 CI_VARIABLE = "BLENDWORKS_CI"

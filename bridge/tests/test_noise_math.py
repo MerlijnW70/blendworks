@@ -9,8 +9,8 @@ from harness import run
 
 import numpy
 
-from blendworks_bridge.noise import GRADIENTS, PERLIN_BOUND, basis_value, feature_points, lattice_hash, perlin, perlin_raw, worley_distances
-from blendworks_bridge.noise_stack import octave_point, stack_field, stack_value, warp_field
+from blendworks_bridge.packs.modelling.noise import GRADIENTS, PERLIN_BOUND, basis_value, feature_points, lattice_hash, perlin, perlin_raw, worley_distances
+from blendworks_bridge.core.noise_stack import octave_point, stack_field, stack_value, warp_field
 
 BASE = {"seed": 1, "basis": "perlin", "scale": 4.0, "octaves": 1, "lacunarity": 2.0, "hurst": 0.7, "mode": "fbm", "ridge_offset": 1.0, "warp": 0.0, "warp_octaves": 2}
 

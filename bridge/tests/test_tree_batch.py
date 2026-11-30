@@ -9,8 +9,8 @@ import bpy
 
 from harness import run
 from scene_digest import material_digest, scene_digest
-from blendworks_bridge import workers
-from blendworks_bridge.commands.scene import reset_scene
+from blendworks_bridge.core import workers
+from blendworks_bridge.core.commands.scene import reset_scene
 
 TREES = [
     {"grow": {"name": "oak", "preset": "oak", "seed": 3, "points": 300, "height": 5.0, "limit": 0}, "mesh": {}, "leaves": {"seed": 3, "detail": "low"}},

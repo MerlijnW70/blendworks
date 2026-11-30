@@ -11,7 +11,7 @@ from io_scene_gltf2.io.com.path import uri_to_path
 from autosave_helpers import write_gltf
 from harness import close, run
 
-from blendworks_bridge.commands.files import gltf_uri_path
+from blendworks_bridge.core.commands.files import gltf_uri_path
 
 OUTSIDE_PATHS = ["../escape.glb", "sub/../../escape.glb", "/tmp/escape.glb"]
 if os.name == "nt":

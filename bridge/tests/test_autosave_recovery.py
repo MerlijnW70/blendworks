@@ -9,8 +9,8 @@ from autosave_helpers import commands, entries, files, folder, meta, relative, s
 from fingerprint import differences, fingerprint
 from harness import Bridge, run
 
-from blendworks_bridge import autosave as autosave_module
-from blendworks_bridge.commands.scene import reset_scene
+from blendworks_bridge.core import autosave as autosave_module
+from blendworks_bridge.core.commands.scene import reset_scene
 
 
 class Crash(BaseException):

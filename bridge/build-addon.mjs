@@ -1,6 +1,6 @@
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkDist, DIST_DIR, releaseMode } from "../scripts/lib/native-dist.js";
+import { checkDist, DIST_DIR, releaseMode } from "../scripts/lib/kernels-dist.js";
 import { checkedBlender } from "../scripts/lib/blender-check.js";
 import { runBlender } from "../scripts/lib/run.js";
 

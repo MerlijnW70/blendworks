@@ -49,14 +49,19 @@ def emit(event):
     sys.stdout.flush()
 
 
-def bridge_module(module):
-    path = getattr(module, "__file__", None)
+def inside_bridge(path):
     if not isinstance(path, str):
         return False
     try:
         return os.path.commonpath([os.path.abspath(path), BRIDGE]) == BRIDGE
     except ValueError:
         return False
+
+
+def bridge_module(module):
+    path = getattr(module, "__file__", None)
+    folders = list(getattr(module, "__path__", None) or []) if path is None else []
+    return inside_bridge(path) or any(inside_bridge(folder) for folder in folders)
 
 
 def numpy_settings():

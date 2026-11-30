@@ -10,7 +10,7 @@ from mathutils import Vector
 from harness import close, run
 from rig_helpers import bone_world, distance
 
-from blendworks_bridge.posing import bend_direction
+from blendworks_bridge.packs.animation.posing import bend_direction
 
 IK_TOLERANCE = 1e-3
 LEG = [

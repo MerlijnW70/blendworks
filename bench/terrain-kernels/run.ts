@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkedBlender } from "../../scripts/lib/blender-check.js";
-import { buildNative } from "../../scripts/lib/native-build.js";
+import { buildNative } from "../../scripts/lib/kernels-build.js";
 import { cacheRoot, ensureCacheRoot, repoRoot } from "../../scripts/lib/paths.js";
 import { runBlender } from "../../scripts/lib/run.js";
 import { benchTable, type BenchResult } from "./table.js";

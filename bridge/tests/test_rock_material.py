@@ -9,7 +9,9 @@ import numpy as np
 from harness import run
 from rock_render_helpers import LUMINANCE, mineral_statistics, ortho_camera, render_passes
 
-from blendworks_bridge import liquid_world, rock_lithology, weather_wet
+from blendworks_bridge.packs.liquids import liquid_world
+from blendworks_bridge.packs.terrain import rock_lithology
+from blendworks_bridge.packs.sky import weather_wet
 
 GRANITE = {"grain_mm": (1.0, 5.0), "colour_index": (0.05, 0.2), "contrast": (3.0, 100.0)}
 LITHOLOGY_LUMINANCE = {"sandstone": (0.15, 0.45), "limestone": (0.3, 0.55), "basalt": (0.03, 0.1)}

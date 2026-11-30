@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy
 
-from blendworks_bridge import cover_kernels as kernels
+from blendworks_bridge.packs.vegetation import cover_kernels as kernels
 
 CALIBRATION = Path(__file__).resolve().parents[2] / "bench" / "cover" / "speed-calibration.json"
 SLOWDOWN_FACTOR = 4.0

@@ -12,25 +12,25 @@ from harness import run
 import numpy
 from terrain_helpers import core_ready, grid_cases, raises, same_bits
 
-from blendworks_bridge import terrain_core
-from blendworks_bridge import terrain_kernels as kernels
-from blendworks_bridge.terrain_grid import TerrainGrid
+from blendworks_bridge.packs.terrain import kernel_loader
+from blendworks_bridge.packs.terrain import terrain_kernels as kernels
+from blendworks_bridge.packs.terrain.terrain_grid import TerrainGrid
 
 
 @contextlib.contextmanager
 def fresh_state(**environment):
-    saved_state = dict(terrain_core.STATE)
-    saved_marker = dict(terrain_core.MARKER)
+    saved_state = dict(kernel_loader.STATE)
+    saved_marker = dict(kernel_loader.MARKER)
     saved_environment = {key: os.environ.get(key) for key in environment}
-    terrain_core.STATE.clear()
-    terrain_core.MARKER["path"] = Path(missing_library())
+    kernel_loader.STATE.clear()
+    kernel_loader.MARKER["path"] = Path(missing_library())
     os.environ.update(environment)
     try:
         yield
     finally:
-        terrain_core.STATE.clear()
-        terrain_core.STATE.update(saved_state)
-        terrain_core.MARKER.update(saved_marker)
+        kernel_loader.STATE.clear()
+        kernel_loader.STATE.update(saved_state)
+        kernel_loader.MARKER.update(saved_marker)
         for key, value in saved_environment.items():
             if value is None:
                 os.environ.pop(key, None)
@@ -39,25 +39,27 @@ def fresh_state(**environment):
 
 
 def missing_library():
-    return os.path.join(tempfile.mkdtemp(), "absent", terrain_core.library_name())
+    return os.path.join(tempfile.mkdtemp(), "absent", kernel_loader.library_name())
 
 
-def test_the_library_is_looked_up_where_npm_run_build_puts_it(bridge):
-    expected = Path(__file__).resolve().parents[2] / "native" / "target" / "release" / terrain_core.library_name()
-    assert terrain_core.default_path() == expected
-    assert terrain_core.library_name("win32") == "blendworks_core.dll" and terrain_core.library_name("linux") == "libblendworks_core.so"
-    assert terrain_core.configured_path({"BLENDWORKS_NATIVE_LIB": "/x/core.so"}) == Path("/x/core.so")
+def test_the_library_is_looked_up_where_npm_run_build_puts_it_or_where_either_variable_name_says(bridge):
+    expected = Path(__file__).resolve().parents[2] / "kernels" / "target" / "release" / kernel_loader.library_name()
+    assert kernel_loader.default_path() == expected
+    assert kernel_loader.library_name("win32") == "blendworks_kernels.dll" and kernel_loader.library_name("linux") == "libblendworks_kernels.so"
+    assert kernel_loader.configured_path({"BLENDWORKS_KERNELS_LIB": "/x/core.so"}) == Path("/x/core.so")
+    assert kernel_loader.configured_path({"BLENDWORKS_NATIVE_LIB": "/x/old.so"}) == Path("/x/old.so")
+    assert kernel_loader.configured_path({"BLENDWORKS_KERNELS_LIB": "/x/new.so", "BLENDWORKS_NATIVE_LIB": "/x/old.so"}) == Path("/x/new.so")
 
 
 def test_a_missing_core_falls_back_to_the_python_reference_with_one_stated_reason(bridge):
     missing = missing_library()
     errors = io.StringIO()
     heights, spacing, edges = grid_cases()["pits"]
-    with fresh_state(BLENDWORKS_NATIVE_LIB=missing, BLENDWORKS_NATIVE="off"), contextlib.redirect_stderr(errors):
-        assert terrain_core.core() is None and terrain_core.core() is None
+    with fresh_state(BLENDWORKS_KERNELS_LIB=missing, BLENDWORKS_KERNELS="off"), contextlib.redirect_stderr(errors):
+        assert kernel_loader.core() is None and kernel_loader.core() is None
         receivers, _ = kernels.d8(heights, spacing, edges)
         filled, _ = kernels.priority_flood(heights, True, edges)
-        status = terrain_core.status()
+        status = kernel_loader.status()
     lines = [line for line in errors.getvalue().splitlines() if line.startswith("blendworks:")]
     assert len(lines) == 1, errors.getvalue()
     assert missing in lines[0] and "Python reference" in lines[0] and "npm run build" in lines[0]
@@ -67,32 +69,32 @@ def test_a_missing_core_falls_back_to_the_python_reference_with_one_stated_reaso
 
 
 def test_a_file_that_is_not_a_library_is_reported_with_its_cause(bridge):
-    broken = Path(tempfile.mkdtemp()) / terrain_core.library_name()
+    broken = Path(tempfile.mkdtemp()) / kernel_loader.library_name()
     broken.write_bytes(b"this is not a shared library")
-    found, reason = terrain_core.load(broken)
+    found, reason = kernel_loader.load(broken)
     assert found is None and str(broken) in reason and "failed to load" in reason
 
 
 def test_where_the_core_is_required_a_missing_core_is_an_error_not_a_fallback(bridge):
     heights = numpy.arange(12.0).reshape(3, 4)
-    with fresh_state(BLENDWORKS_NATIVE_LIB=missing_library(), BLENDWORKS_NATIVE="require"), contextlib.redirect_stderr(io.StringIO()):
-        assert terrain_core.required()
+    with fresh_state(BLENDWORKS_KERNELS_LIB=missing_library(), BLENDWORKS_KERNELS="require"), contextlib.redirect_stderr(io.StringIO()):
+        assert kernel_loader.required()
         error = raises(kernels.d8, heights)
-        assert isinstance(error, terrain_core.CoreMissing) and "required" in str(error)
+        assert isinstance(error, kernel_loader.CoreMissing) and "required" in str(error)
         kernels.d8(heights, engine="python")
-    with fresh_state(BLENDWORKS_NATIVE_LIB=missing_library(), BLENDWORKS_NATIVE="off"), contextlib.redirect_stderr(io.StringIO()):
-        assert not terrain_core.required()
-        assert isinstance(raises(kernels.d8, heights, engine="core"), terrain_core.CoreMissing)
-    assert terrain_core.required({"BLENDWORKS_NATIVE": "require"}, Path(missing_library()))
-    assert not terrain_core.required({}, Path(missing_library()))
+    with fresh_state(BLENDWORKS_KERNELS_LIB=missing_library(), BLENDWORKS_KERNELS="off"), contextlib.redirect_stderr(io.StringIO()):
+        assert not kernel_loader.required()
+        assert isinstance(raises(kernels.d8, heights, engine="core"), kernel_loader.CoreMissing)
+    assert kernel_loader.required({"BLENDWORKS_KERNELS": "require"}, Path(missing_library()))
+    assert not kernel_loader.required({}, Path(missing_library()))
 
 
 def test_the_image_marker_makes_the_core_mandatory_and_it_loads(bridge):
-    if terrain_core.REQUIRED_MARKER.is_file():
-        assert terrain_core.required()
-        assert terrain_core.core() is not None, f"the judge image requires the native core: {terrain_core.STATE.get('reason')}"
+    if kernel_loader.REQUIRED_MARKER.is_file():
+        assert kernel_loader.required()
+        assert kernel_loader.core() is not None, f"the judge image requires the native kernel library: {kernel_loader.STATE.get('reason')}"
     else:
-        print(f"skip: {terrain_core.REQUIRED_MARKER} exists only in the judge image")
+        print(f"skip: {kernel_loader.REQUIRED_MARKER} exists only in the judge image")
     assert kernels.chosen_core("python") is None
     assert isinstance(raises(kernels.chosen_core, "fast"), ValueError)
 
@@ -100,16 +102,16 @@ def test_the_image_marker_makes_the_core_mandatory_and_it_loads(bridge):
 def test_the_core_reads_and_writes_the_callers_numpy_buffers_in_place(bridge):
     if not core_ready():
         return
-    found = terrain_core.core()
+    found = kernel_loader.core()
     heights = numpy.ascontiguousarray(grid_cases()["random"][0])
     grid = TerrainGrid.of(heights)
     receivers = numpy.full(grid.count, -7, dtype=numpy.int32)
-    described = terrain_core.describe(receivers)
+    described = kernel_loader.describe(receivers)
     assert described.data == receivers.ctypes.data and described.len == receivers.size
-    found.call("bw_d8", terrain_core.grid_spec(grid), 2, terrain_core.describe(heights), described, terrain_core.I64(0))
+    found.call("bw_d8", kernel_loader.grid_spec(grid), 2, kernel_loader.describe(heights), described, kernel_loader.I64(0))
     same_bits(receivers, kernels.d8(heights, engine="python")[0])
     strided = numpy.zeros(grid.count * 2, dtype=numpy.int32)[::2]
-    error = raises(found.call, "bw_d8", terrain_core.grid_spec(grid), 2, terrain_core.describe(heights), terrain_core.describe(strided), terrain_core.I64(0))
+    error = raises(found.call, "bw_d8", kernel_loader.grid_spec(grid), 2, kernel_loader.describe(heights), kernel_loader.describe(strided), kernel_loader.I64(0))
     assert "C-contiguous" in str(error) and not strided.any()
 
 

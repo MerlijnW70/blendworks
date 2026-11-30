@@ -13,7 +13,7 @@ ARGS = sys.argv[sys.argv.index("--") + 1:]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 
-from blendworks_bridge import Handler
+from blendworks_bridge.core import Handler
 
 EXAMPLE, OUT, PLANS = ARGS[0], ARGS[1], ARGS[2]
 SKIPPED = ("validate", "describe")

@@ -194,7 +194,7 @@ def test_the_add_on_ships_the_level_core_beside_the_bridge(bridge):
     from build_addon import addon_files
 
     shipped = {name for name, _ in addon_files()}
-    assert "blendworks_bridge/commands/lods.py" in shipped
+    assert "blendworks_bridge/packs/modelling/commands/lods.py" in shipped
     for module in ("package_levels", "package_decimate", "package_locks", "package_error", "package_surface", "package_plan"):
         assert f"package/{module}.py" in shipped, module
 

@@ -5,10 +5,10 @@ import socket
 import threading
 import time
 
-from .blendworks_bridge.errors import BridgeError
+from .blendworks_bridge.core.errors import BridgeError
 from .channel import HELLO_MAX_BYTES, HELLO_SECONDS
-from .blendworks_bridge.handler import encode, error_reply
-from .blendworks_bridge.transport import TOO_LONG, quit_reply, read_request, too_long_reply
+from .blendworks_bridge.core.handler import encode, error_reply
+from .blendworks_bridge.core.transport import TOO_LONG, quit_reply, read_request, too_long_reply
 
 WAIT_STEP = 0.25
 

@@ -9,7 +9,7 @@ import numpy
 from harness import close, run
 from rig_helpers import evaluated_world, weights_of
 
-from blendworks_bridge.weights import limited, normalized
+from blendworks_bridge.packs.animation.weights import limited, normalized
 
 CHAIN = [
     {"name": "Low", "head": [0.0, 0.0, 0.0], "tail": [0.0, 0.0, 0.4]},

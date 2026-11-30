@@ -9,8 +9,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "bridge"))
 
-from blendworks_bridge import Handler
-from blendworks_bridge.prop_standards import TYPES
+from blendworks_bridge.core import Handler
+from blendworks_bridge.packs.products.prop_standards import TYPES
 
 
 def main():

@@ -14,8 +14,8 @@ from mathutils.bvhtree import BVHTree
 
 from harness import run
 
-from blendworks_bridge.prop_standards import PHILLIPS_SHAFTS, SLOTTED_TIPS, STEEL_DENSITY
-from blendworks_bridge.prop_tools_more import CLEARANCE
+from blendworks_bridge.packs.products.prop_standards import PHILLIPS_SHAFTS, SLOTTED_TIPS, STEEL_DENSITY
+from blendworks_bridge.packs.products.prop_tools_more import CLEARANCE
 from prop_helpers import assert_sound, build
 
 CASES = [("tool/hammer", None), ("tool/hammer", 4), ("tool/screwdriver", None), ("tool/screwdriver", 9), ("tool/wrench", None), ("tool/wrench", 3)]

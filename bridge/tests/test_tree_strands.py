@@ -9,9 +9,9 @@ from harness import run
 import bpy
 import numpy
 
-from blendworks_bridge.tree_strands import IRREGULAR, hanging_strands
+from blendworks_bridge.packs.vegetation.tree_strands import IRREGULAR, hanging_strands
 from tree_helpers import plain, tree_of
-from blendworks_bridge.tree_skeleton import PROPERTY, from_property
+from blendworks_bridge.packs.vegetation.tree_skeleton import PROPERTY, from_property
 
 COMB = dict(length_variation=[0.0], down_angle_variation=[0.0], rotate_variation=[0.0], spacing_variation=[0.0], child_probability=[1.0, 1.0, 0.0], sway={"strength": 0.0}, hem={"variation": 0.0, "rise": 0.0}, kink_probability=0.0)
 

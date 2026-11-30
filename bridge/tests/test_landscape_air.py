@@ -9,7 +9,8 @@ from harness import run
 import bpy
 import numpy as np
 
-from blendworks_bridge import atmosphere_haze, exr_read, sky_world
+from blendworks_bridge.packs.sky import atmosphere_haze, sky_world
+from blendworks_bridge.core import exr_read
 from final_helpers import EXACT, card, emissive
 from land_helpers import region
 

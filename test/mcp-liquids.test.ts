@@ -9,7 +9,7 @@ const PATH_200 = `/${"w".repeat(199)}`;
 const TOOLS = ["blender_liquid_body", "blender_liquid_fill", "blender_material_liquid", "blender_shore_stones"];
 
 function presetNames(): string[] {
-  const source = readFileSync("bridge/blendworks_bridge/liquid_presets.py", "utf8");
+  const source = readFileSync("bridge/blendworks_bridge/packs/liquids/liquid_presets.py", "utf8");
   const start = source.indexOf("PRESETS = {");
   const body = source.slice(start, source.indexOf("\n}\n", start));
   const classes = [...source.matchAll(/^ {4}"([a-z_]+)": \{"pfund_mm"/gm)].map((match) => `honey_${match[1]!}`);
@@ -39,7 +39,7 @@ describe("liquids in the MCP server and the docs", () => {
   it("cites a listed source for every preset", () => {
     const listed = JSON.parse(readFileSync("data/sources/liquids.json", "utf8")) as { tables: { rows: string[][] }[] };
     const cited = new Set(listed.tables.flatMap((table) => table.rows.map((row) => row[0]!.replaceAll("`", ""))));
-    const keys = [...readFileSync("bridge/blendworks_bridge/liquid_presets.py", "utf8").matchAll(/"sources": \[([^\]]*)\]/g)].flatMap((match) => [...match[1]!.matchAll(/"([a-z0-9_]+)"/g)].map((key) => key[1]!));
+    const keys = [...readFileSync("bridge/blendworks_bridge/packs/liquids/liquid_presets.py", "utf8").matchAll(/"sources": \[([^\]]*)\]/g)].flatMap((match) => [...match[1]!.matchAll(/"([a-z0-9_]+)"/g)].map((key) => key[1]!));
     expect(keys.length).toBeGreaterThan(30);
     for (const key of keys) expect(cited.has(key), key).toBe(true);
   });

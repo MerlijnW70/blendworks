@@ -10,9 +10,9 @@ import numpy as np
 from harness import run
 from sky_helpers import FAST, luminance
 
-from blendworks_bridge import exr_read
+from blendworks_bridge.core import exr_read
 
-from blendworks_bridge import cloud_shell, cloud_volume
+from blendworks_bridge.packs.sky import cloud_shell, cloud_volume
 
 LAYER = {"genus": "cumulus", "coverage": 0.25, "base": 1300.0, "thickness": 750.0, "seed": 2}
 COLUMNS = 360

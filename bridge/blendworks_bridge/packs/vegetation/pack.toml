@@ -1,0 +1,23 @@
+id = "vegetation"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = [
+  "materials",
+  "modelling",
+  "render",
+]
+commands = [
+  "distant_forest",
+  "ground_cover",
+  "ground_cover_export",
+  "ground_element",
+  "grow_tree",
+  "grow_trees",
+  "lsystem",
+  "meadow_fields",
+  "tree_leaves",
+  "tree_mesh",
+  "tree_skeleton",
+  "woodland",
+]

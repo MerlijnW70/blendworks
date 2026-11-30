@@ -8,8 +8,8 @@ import numpy
 from mathutils.kdtree import KDTree
 
 from harness import run
-from blendworks_bridge.cover_nodes import TRANSFORM
-from blendworks_bridge.limits_woodland import WOODLAND_INSTANCE_BYTES, WOODLAND_TRIANGLE_BYTES
+from blendworks_bridge.packs.vegetation.cover_nodes import TRANSFORM
+from blendworks_bridge.packs.vegetation.limits_woodland import WOODLAND_INSTANCE_BYTES, WOODLAND_TRIANGLE_BYTES
 
 STANDS = [
     {"kind": "copse", "centre": [-20.0, 10.0], "radius": 14.0},

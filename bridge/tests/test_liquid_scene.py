@@ -11,7 +11,7 @@ from harness import run
 from liquid_helpers import attribute, cup, dimple, mesh_points, ortho
 from sky_helpers import LUMINANCE, luminance, render
 
-from blendworks_bridge import liquid_light, liquid_render, liquid_world
+from blendworks_bridge.packs.liquids import liquid_light, liquid_render, liquid_world
 
 GREY = [0.5, 0.5, 0.5]
 
@@ -67,7 +67,7 @@ def test_shore_rocks_keep_to_the_water_line_and_stand_wet_in_the_shallows(bridge
 def test_ground_under_water_loses_the_wet_gloss_and_takes_a_silt_film(bridge):
     """Wet ground above the water line glints like a puddle; the same ground under half a metre of water does not (water
     hides a wet surface's gloss) and turns towards the colour of wet silt."""
-    from blendworks_bridge import weather_wet
+    from blendworks_bridge.packs.sky import weather_wet
 
     bridge.ok("add_primitive", type="plane", name="Bed", size=2.0)
     grey_ground(bridge, "Bed")
@@ -212,7 +212,7 @@ def test_render_final_renders_liquids_without_fireflies(bridge):
 
 
 def read(bridge, path):
-    from blendworks_bridge import exr_read
+    from blendworks_bridge.core import exr_read
 
     pixels = exr_read.read_exr(os.path.join(bridge.workspace, path)).stack("", "RGB")
     return np.asarray(pixels, dtype=np.float64) @ LUMINANCE

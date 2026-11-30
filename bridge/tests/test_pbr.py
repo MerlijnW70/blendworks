@@ -8,7 +8,7 @@ import bpy
 from harness import close, run
 from texture_helpers import glb_image_bytes, glb_parts, graph_signature, linked_from, principled, upstream_image, world_state, write_image
 
-from blendworks_bridge.commands import pbr as pbr_command
+from blendworks_bridge.packs.materials.commands import pbr as pbr_command
 
 MAPS = {
     "base_color": ("base.png", (0.8, 0.4, 0.2, 1.0)),

@@ -8,10 +8,10 @@ from harness import run
 import bpy
 import numpy
 
-from blendworks_bridge import leaf_optics
-from blendworks_bridge.cover_far import far_look
-from blendworks_bridge.cover_far_shading import FAR_COLOUR, FAR_MIX
-from blendworks_bridge.cover_populations import resolved_populations
+from blendworks_bridge.packs.vegetation import leaf_optics
+from blendworks_bridge.packs.vegetation.cover_far import far_look
+from blendworks_bridge.packs.vegetation.cover_far_shading import FAR_COLOUR, FAR_MIX
+from blendworks_bridge.packs.vegetation.cover_populations import resolved_populations
 from cover_helpers import attribute_of, make_plane, points_of
 from land_helpers import region
 from seam_helpers import contrast, frame, seam_bands, seam_scene, seam_verdict

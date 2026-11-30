@@ -78,7 +78,7 @@ def line_coverage(bridge, name, **arguments):
     """Share of each pixel a wireframe's lines cover. Beside the wireframe, the same view renders in clay (no lines) and in
     clay of the line colour (all line), with the same samples, so the share is exact per pixel whatever the light, the
     specular sheen or the noise."""
-    from blendworks_bridge import view_materials
+    from blendworks_bridge.packs.materials import view_materials
 
     wire, result = render(bridge, name, shading="wireframe", **arguments)
     surface = {key: value for key, value in arguments.items() if not key.startswith("wire_")}

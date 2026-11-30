@@ -9,8 +9,9 @@ import numpy as np
 from harness import run
 from rock_helpers import jointed_block
 
-from blendworks_bridge import abrasion, rock_joints, rock_rounding, rock_shape, rock_uv, stone_shape
-from blendworks_bridge.commands.uv import uv_report
+from blendworks_bridge.packs.modelling import abrasion
+from blendworks_bridge.packs.terrain import rock_joints, rock_rounding, rock_shape, rock_uv, stone_shape
+from blendworks_bridge.packs.materials.commands.uv import uv_report
 
 POLES = 4000
 MEAN_DEVIATION = (9.0, 13.0)
@@ -41,7 +42,7 @@ def test_weathering_rounds_every_edge_to_its_radius_and_keeps_faces_planar(bridg
     most of the area stays flat on the block's faces; and its UV islands cover at least MIN_COVERAGE of the texture
     square at an even texel density. Proven by growing the eroded block back by twice the radius (the offsets then miss)
     and by packing without scaling the islands (coverage falls)."""
-    from blendworks_bridge.fragments import solid_from_object
+    from blendworks_bridge.packs.modelling.fragments import solid_from_object
 
     jointed_block(bridge)
     obj = bpy.data.objects["Block"]
@@ -83,7 +84,7 @@ def test_fracture_boulders_hold_their_class_ranges_and_a_pillow_fails(bridge):
     its edge sharpness range, so it fails the class. A sphere reads DENSE_SHARE. Proven by measuring the edge sharpness over
     all directions (DENSE_SHARE 1: every shape then reads 1 and the pillow passes)."""
     bridge.ok("material_procedural", name="Granite", stone={"lithology": "granite"})
-    from blendworks_bridge.handler import Context
+    from blendworks_bridge.core.handler import Context
     context = Context(bridge.handler, None)
     stone, _, shape = stone_shape.build_stone(context, "Talus", 0.1, 7, "Granite")
     assert rock_shape.in_ranges(shape, "talus"), shape

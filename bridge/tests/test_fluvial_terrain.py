@@ -8,7 +8,7 @@ from harness import run
 
 import bpy
 import numpy
-from blendworks_bridge.limits_fluvial import MAX_FLUVIAL_SIDE
+from blendworks_bridge.packs.terrain.limits_fluvial import MAX_FLUVIAL_SIDE
 
 SMALL = {"size": 15.36, "cell": 120.0, "tiles": 2}
 

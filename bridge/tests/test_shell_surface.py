@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 
 from harness import run
-from blendworks_bridge.profiles import rounded_rectangle
+from blendworks_bridge.packs.modelling.profiles import rounded_rectangle
 from shell_helpers import build
 
 SHAPE = dict(W=1.6, D=0.5, T=1.0, turns=6.0, steps=48, size=0.1)

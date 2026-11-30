@@ -1,0 +1,10 @@
+id = "liquids"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = []
+commands = [
+  "liquid_body",
+  "liquid_fill",
+  "material_liquid",
+]

@@ -78,7 +78,7 @@ def assert_follows_the_ring(errors, what):
 
 
 def test_the_default_direction_is_circumferential_and_documented(bridge):
-    from blendworks_bridge.presets import PRESETS
+    from blendworks_bridge.packs.materials.presets import PRESETS
 
     properties = PRESETS["brass"].properties
     assert properties["scratch_direction"]["default"] == "around_z"

@@ -15,8 +15,10 @@ from mathutils.bvhtree import BVHTree
 
 from harness import run
 
-from blendworks_bridge import camera_exposure, interior_daylight, interior_trace, sky_sun
-from blendworks_bridge.liquid_light import scene_unit
+from blendworks_bridge.packs.render import camera_exposure
+from blendworks_bridge.packs.interiors import interior_daylight, interior_trace
+from blendworks_bridge.packs.sky import sky_sun
+from blendworks_bridge.packs.liquids.liquid_light import scene_unit
 
 PLANS = [{"name": "Living", "plan": [[0.0, 0.0], [5.0, 0.0], [5.0, 4.0], [0.0, 4.0]]},
          {"name": "Hall", "plan": [[5.0, 0.0], [7.0, 0.0], [7.0, 4.0], [5.0, 4.0]]}]

@@ -9,7 +9,7 @@ from harness import run
 
 import numpy
 
-from blendworks_bridge import fluvial_fields, fluvial_measure, fluvial_model, fluvial_spinup
+from blendworks_bridge.packs.terrain import fluvial_fields, fluvial_measure, fluvial_model, fluvial_spinup
 
 UPLIFT = 1e-3
 K = 2e-5

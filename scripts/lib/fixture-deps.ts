@@ -61,7 +61,7 @@ export function dependencyFiles(declared: string[], base: string = repoRoot): st
   const visit = (path: string): void => {
     if (statSync(join(base, path)).isDirectory()) {
       for (const entry of readdirSync(join(base, path), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-        if ((entry.isDirectory() && entry.name !== "__pycache__") || entry.name.endsWith(".py")) visit(`${path}/${entry.name}`);
+        if ((entry.isDirectory() && entry.name !== "__pycache__") || entry.name.endsWith(".py") || entry.name === "pack.toml") visit(`${path}/${entry.name}`);
       }
     } else out.push(path);
   };

@@ -11,7 +11,7 @@ from mathutils import Vector
 from harness import run
 from liquid_helpers import attribute, dimple, mesh_points
 
-from blendworks_bridge import liquid_spectrum
+from blendworks_bridge.packs.liquids import liquid_spectrum
 
 GRAVITY = 9.81
 
@@ -167,7 +167,7 @@ def valley_into_pond(name, length=120.0, cells=160):
 
 def top_hits(name, points):
     """World z of the named liquid's top surface straight above each point, NaN where it has none."""
-    from blendworks_bridge import liquid_world
+    from blendworks_bridge.packs.liquids import liquid_world
 
     water = liquid_world.Water([bpy.data.objects[name]])
     found = np.full(len(points), np.nan)
@@ -212,7 +212,7 @@ def test_a_river_runs_on_without_a_gap_into_the_lake_and_tucks_under_its_surface
 def test_a_river_into_a_part_filled_hollow_ends_in_its_lake(bridge):
     """A lake below the spill level of its hollow is an outlet of its own: water running into the hollow reaches the lake
     instead of wandering across the filled flat towards the hollow's spill point."""
-    from blendworks_bridge import liquid_grid, liquid_river
+    from blendworks_bridge.packs.liquids import liquid_grid, liquid_river
 
     grid = liquid_grid.Grid.covering((-60.0, -60.0), (60.0, 60.0), 1.0)
     x, y = grid.node_points()

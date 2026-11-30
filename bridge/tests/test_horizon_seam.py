@@ -9,7 +9,7 @@ import bpy
 import numpy
 from mathutils import Vector
 
-from blendworks_bridge.limits_land import BORDER_TOLERANCE, SLOPE_TOLERANCE
+from blendworks_bridge.packs.terrain.limits_land import BORDER_TOLERANCE, SLOPE_TOLERANCE
 from land_helpers import REGION, heights, region, surface, vertices
 from seam_helpers import frame, seam_bands, seam_verdict
 

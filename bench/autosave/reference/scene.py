@@ -15,7 +15,7 @@ import bpy
 import numpy
 
 import measures
-from blendworks_bridge import Handler
+from blendworks_bridge.core import Handler
 
 SIZES = {
     "full": {

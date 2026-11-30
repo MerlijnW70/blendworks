@@ -13,7 +13,11 @@ from mathutils import Vector
 from final_helpers import EXACT
 from harness import run
 
-from blendworks_bridge import atmosphere_haze, cover_presets, exr_read, ground_form, meadow_rules, render_outputs, riparian, sediment, stone_contact
+from blendworks_bridge.packs.sky import atmosphere_haze
+from blendworks_bridge.packs.vegetation import cover_presets, meadow_rules, riparian
+from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.terrain import ground_form, sediment, stone_contact
+from blendworks_bridge.packs.render import render_outputs
 
 DRY_MEADOW = {"short_grass": 10823, "tall_grass": 404, "sedges": 23, "daisies": 14, "buttercups": 207, "knapweed": 17, "ragged_robin": 18,
               "thatch": 3186, "pebbles": 68, "moss": 0, "molehills": 1}

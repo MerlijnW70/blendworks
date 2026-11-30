@@ -6,9 +6,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import run
 
-from blendworks_bridge.prop_standards import NECK_FINISHES, SOURCES, STOOL_HEIGHTS, TYPES, ranges_of
-from blendworks_bridge.prop_threads import finish_sizes
-from blendworks_bridge.prop_variants import resolve
+from blendworks_bridge.packs.products.prop_standards import NECK_FINISHES, SOURCES, STOOL_HEIGHTS, TYPES, ranges_of
+from blendworks_bridge.packs.products.prop_threads import finish_sizes
+from blendworks_bridge.packs.products.prop_variants import resolve
 
 SEEDS = range(12)
 CITED = {

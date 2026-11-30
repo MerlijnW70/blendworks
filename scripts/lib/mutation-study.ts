@@ -21,8 +21,8 @@ export const STRATA: [string, RegExp][] = [
   ["MCP server", /^src\/mcp\/.*\.ts$/],
   ["judge", /^src\/judge\/.*\.ts$/],
   ["packaging", /^src\/package\/.*\.ts$/],
-  ["bridge commands", /^bridge\/blendworks_bridge\/commands\/\w+\.py$/],
-  ["bridge modules", /^bridge\/blendworks_bridge\/\w+\.py$/],
+  ["bridge commands", /^bridge\/blendworks_bridge\/(core|packs\/\w+)\/commands\/\w+\.py$/],
+  ["bridge modules", /^bridge\/blendworks_bridge\/(core|packs\/\w+)\/\w+\.py$/],
   ["judge scripts", /^bridge\/judge\/\w+\.py$/],
   ["package scripts", /^bridge\/package\/\w+\.py$/],
 ];

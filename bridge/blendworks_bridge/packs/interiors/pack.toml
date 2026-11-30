@@ -1,0 +1,20 @@
+id = "interiors"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = [
+  "materials",
+  "modelling",
+  "render",
+]
+commands = [
+  "daylight",
+  "door",
+  "floor_finish",
+  "room",
+  "stairs",
+  "surroundings",
+  "trim",
+  "wall_finish",
+  "window",
+]

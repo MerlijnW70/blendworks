@@ -9,7 +9,7 @@ import numpy
 from harness import run
 from cloth_helpers import drape, face_centres, points_of, signed_distances, table
 
-from blendworks_bridge import cloth_finish
+from blendworks_bridge.packs.textiles import cloth_finish
 
 
 def test_a_drape_rests_on_the_box_without_passing_through_it(bridge):

@@ -44,14 +44,14 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
-      - name: Restore the pinned Rust toolchain and native build
+      - name: Restore the pinned Rust toolchain and kernels build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: |
             ~/.rustup/toolchains
             ~/.rustup/update-hashes
-            native/target
-          key: rust-${{ env.RUST_VERSION }}-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml', 'native/src/**') }}
+            kernels/target
+          key: rust-${{ env.RUST_VERSION }}-${{ hashFiles('kernels/Cargo.lock', 'kernels/Cargo.toml', 'kernels/src/**') }}
       - name: Pin the Rust toolchain
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal
@@ -90,14 +90,14 @@ jobs:
           key: blender-${{ env.BLENDER_VERSION }}-linux-x64
       - name: Install Blender, sha256 checked
         run: npm run ci:blender -- blender-install
-      - name: Restore the pinned Rust toolchain and native build
+      - name: Restore the pinned Rust toolchain and kernels build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: |
             ~/.rustup/toolchains
             ~/.rustup/update-hashes
-            native/target
-          key: rust-${{ env.RUST_VERSION }}-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml', 'native/src/**') }}
+            kernels/target
+          key: rust-${{ env.RUST_VERSION }}-${{ hashFiles('kernels/Cargo.lock', 'kernels/Cargo.toml', 'kernels/src/**') }}
       - name: Pin the Rust toolchain
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal
@@ -150,14 +150,14 @@ jobs:
           key: blender-${{ env.BLENDER_VERSION }}-linux-x64
       - name: Install Blender, sha256 checked
         run: npm run ci:blender -- blender-install
-      - name: Restore the pinned Rust toolchain and native build
+      - name: Restore the pinned Rust toolchain and kernels build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: |
             ~/.rustup/toolchains
             ~/.rustup/update-hashes
-            native/target
-          key: rust-${{ env.RUST_VERSION }}-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml', 'native/src/**') }}
+            kernels/target
+          key: rust-${{ env.RUST_VERSION }}-${{ hashFiles('kernels/Cargo.lock', 'kernels/Cargo.toml', 'kernels/src/**') }}
       - name: Pin the Rust toolchain
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal

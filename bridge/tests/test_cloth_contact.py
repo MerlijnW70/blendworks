@@ -10,7 +10,7 @@ from mathutils.bvhtree import BVHTree
 
 from harness import run
 
-from blendworks_bridge import cloth_parts
+from blendworks_bridge.packs.textiles import cloth_parts
 
 TOLERANCE = 0.002
 EDGE_STEP = 0.005

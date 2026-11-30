@@ -3,11 +3,11 @@ import math
 import bpy
 import numpy
 
-from blendworks_bridge.commands import load
-from blendworks_bridge.registry import COMMANDS
-from blendworks_bridge.schema import validate
-from blendworks_bridge.tree_plan import grow
-from blendworks_bridge.tree_skeleton import PROPERTY
+from blendworks_bridge.core.commands import load
+from blendworks_bridge.core.registry import COMMANDS
+from blendworks_bridge.core.schema import validate
+from blendworks_bridge.packs.vegetation.tree_plan import grow
+from blendworks_bridge.packs.vegetation.tree_skeleton import PROPERTY
 
 
 class Tree:

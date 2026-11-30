@@ -7,7 +7,7 @@ import bpy
 
 from harness import close, run
 
-from blendworks_bridge.bones import mirrored_name
+from blendworks_bridge.packs.animation.bones import mirrored_name
 
 ARM = [
     {"name": "UpperArm.L", "head": [0.2, 0.0, 1.4], "tail": [0.5, 0.05, 1.3], "roll": 30.0},

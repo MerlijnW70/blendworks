@@ -7,8 +7,8 @@ import bpy
 
 from harness import close, run, snapshot
 
-from blendworks_bridge.commands import uv_pack as uv_pack_command
-from blendworks_bridge.commands.uv import GRID, triangle_cells
+from blendworks_bridge.packs.materials.commands import uv_pack as uv_pack_command
+from blendworks_bridge.packs.materials.commands.uv import GRID, triangle_cells
 
 
 def uv_coordinates(name):

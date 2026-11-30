@@ -11,9 +11,10 @@ import numpy as np
 from final_helpers import EXACT, Recorded, camera_on_y, card, emissive, linear, noisy_wall
 from harness import close, run, snapshot
 
-from blendworks_bridge import exr_read, render_outputs
-from blendworks_bridge.commands import render_final
-from blendworks_bridge.registry import COMMANDS
+from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.render import render_outputs
+from blendworks_bridge.packs.render.commands import render_final
+from blendworks_bridge.core.registry import COMMANDS
 
 PASS_FILES = ("depth", "normal", "albedo", "objects")
 

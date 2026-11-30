@@ -8,7 +8,7 @@ import bpy
 
 from harness import run
 
-from blendworks_bridge import limits
+from blendworks_bridge.core import limits
 
 REPLY_BYTES = 2 * 1024 * 1024
 

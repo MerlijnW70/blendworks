@@ -8,7 +8,7 @@ sys.path.insert(0, BRIDGE)
 
 import numpy
 
-from blendworks_bridge import fluvial_presets, fluvial_run, terrain_core
+from blendworks_bridge.packs.terrain import fluvial_presets, fluvial_run, kernel_loader
 
 SIDE = 2048
 CELL = 30.0
@@ -22,7 +22,7 @@ COLUMNS = ("seconds", "trunk_order", "hack_exponent", "hack_decades", "undrained
 def main():
     arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     output = arguments[0] if arguments else os.path.join(os.path.dirname(os.path.abspath(__file__)), "bench.json")
-    terrain_core.require()
+    kernel_loader.require()
     rows = {}
     for name, overrides in CASES.items():
         settings = fluvial_presets.preset(name.split(",")[0])

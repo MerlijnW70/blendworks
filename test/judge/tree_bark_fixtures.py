@@ -15,7 +15,7 @@ from mathutils import Matrix, Vector
 
 import grow_trees
 import tree_meshes
-from blendworks_bridge import Handler
+from blendworks_bridge.core import Handler
 
 
 def arguments():

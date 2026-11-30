@@ -46,7 +46,7 @@ def main():
     repeats = int(given[3]) if len(given) > 3 else 3
     sys.path.insert(0, os.path.join(checkout, "bridge"))
     import bpy
-    from blendworks_bridge import Handler
+    from blendworks_bridge.core import Handler
 
     with open(os.path.join(folder, "calls.json"), encoding="utf-8") as handle:
         calls = json.load(handle)

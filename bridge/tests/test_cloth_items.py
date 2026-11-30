@@ -9,7 +9,7 @@ import numpy
 from harness import run
 from cloth_helpers import points_of, signed_distances
 
-from blendworks_bridge import cloth_finish, cloth_hanging, cloth_items
+from blendworks_bridge.packs.textiles import cloth_finish, cloth_hanging, cloth_items
 
 COARSE = 0.04
 

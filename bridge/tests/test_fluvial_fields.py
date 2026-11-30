@@ -9,8 +9,8 @@ from harness import run
 
 import numpy
 
-from blendworks_bridge import fluvial_fields, fluvial_measure, fluvial_model, fluvial_presets, fluvial_spinup
-from blendworks_bridge.terrain_grid import EDGE_NORTH, EDGE_SOUTH
+from blendworks_bridge.packs.terrain import fluvial_fields, fluvial_measure, fluvial_model, fluvial_presets, fluvial_spinup
+from blendworks_bridge.packs.terrain.terrain_grid import EDGE_NORTH, EDGE_SOUTH
 
 SHAPE = (65, 81)
 SPACING = (100.0, 100.0)
@@ -79,7 +79,7 @@ def test_coarse_levels_raise_the_diffusivity_to_space_valleys_by_cells(bridge):
 
 def test_strahler_orders_a_known_tree(bridge):
     """0 is the outlet; 1 and 2 join at 3 (order 2); 4 and 5 join at 6 (order 2); 3 and 6 join at 7 (order 3); 8 joins 7 alone."""
-    from blendworks_bridge import terrain_kernels as kernels
+    from blendworks_bridge.packs.terrain import terrain_kernels as kernels
 
     receivers = -numpy.ones(12, dtype=numpy.int32)
     links = {1: 3, 2: 3, 3: 7, 4: 6, 5: 6, 6: 7, 8: 7, 7: 0}
@@ -126,7 +126,7 @@ def test_the_main_receiver_takes_the_larger_share(bridge):
 
 
 def test_hillslope_length_and_drainage_density_on_a_known_tree(bridge):
-    from blendworks_bridge import terrain_kernels as kernels
+    from blendworks_bridge.packs.terrain import terrain_kernels as kernels
 
     receivers = -numpy.ones(12, dtype=numpy.int32)
     receivers[[1, 2, 3, 5, 6, 7, 9, 10, 11]] = [0, 1, 2, 1, 2, 3, 5, 6, 7]

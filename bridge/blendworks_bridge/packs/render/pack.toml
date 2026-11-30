@@ -1,0 +1,16 @@
+id = "render"
+version = "1.0.0"
+layer = "foundation"
+core = ">=1,<2"
+requires = []
+commands = [
+  "add_camera",
+  "add_light",
+  "camera_setup",
+  "compose_camera",
+  "look_at",
+  "render_final",
+  "render_preview",
+  "set_world",
+  "set_world_hdri",
+]

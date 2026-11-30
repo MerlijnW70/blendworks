@@ -9,8 +9,9 @@ from harness import run
 import bpy
 import numpy as np
 
-from blendworks_bridge import exr_read, mist_depth, valley_mist
-from blendworks_bridge.atmosphere_haze import extinction
+from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.sky import mist_depth, valley_mist
+from blendworks_bridge.packs.sky.atmosphere_haze import extinction
 from final_helpers import EXACT
 
 SIDE = 2000.0

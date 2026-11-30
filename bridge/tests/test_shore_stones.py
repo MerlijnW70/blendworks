@@ -10,8 +10,9 @@ import numpy as np
 from harness import run
 from liquid_helpers import dimple, mesh_points
 
-from blendworks_bridge import liquid_world, stone_plan, stone_shape
-from blendworks_bridge.handler import Context
+from blendworks_bridge.packs.liquids import liquid_world
+from blendworks_bridge.packs.terrain import stone_plan, stone_shape
+from blendworks_bridge.core.handler import Context
 
 RADIUS, CURVATURE, SIZE = 3.0, 6.0, 40.0
 SHORE, SHALLOWS = 2.0, 0.3

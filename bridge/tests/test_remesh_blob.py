@@ -8,7 +8,7 @@ from harness import close, run
 import bpy
 import numpy
 from rock_helpers import report, mesh_of
-from blendworks_bridge.commands.remesh import shell_count
+from blendworks_bridge.packs.modelling.commands.remesh import shell_count
 
 
 def cube_with_hole(bridge):

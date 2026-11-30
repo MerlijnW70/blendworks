@@ -9,9 +9,9 @@ import numpy as np
 from harness import run
 from rock_helpers import jointed_block
 
-from blendworks_bridge import stone_shape
-from blendworks_bridge.fragments import solid_from_object
-from blendworks_bridge.handler import Context
+from blendworks_bridge.packs.terrain import stone_shape
+from blendworks_bridge.packs.modelling.fragments import solid_from_object
+from blendworks_bridge.core.handler import Context
 
 RADIUS = 0.08
 SHARE_SPREAD = 0.2

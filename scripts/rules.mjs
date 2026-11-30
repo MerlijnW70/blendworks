@@ -25,7 +25,7 @@ const SIZED = [
   { dir: "src", files: /\.(ts|py|mjs)$/ },
   { dir: "bridge", files: /\.(ts|py|mjs)$/ },
   { dir: "test", files: /\.(ts|py|mjs)$/ },
-  { dir: "native", files: /\.rs$/ },
+  { dir: "kernels", files: /\.rs$/ },
   { dir: "scripts", files: /\.(ts|py|mjs|js|cjs|sh)$/ },
   { dir: "scenes", files: /\.(ts|py|mjs|js)$/ },
   { dir: "bench", files: /\.(ts|py|mjs|js|cjs|rs|sh)$/ },

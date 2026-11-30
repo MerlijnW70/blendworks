@@ -9,10 +9,11 @@ import bpy
 
 from harness import run
 
-from blendworks_bridge import limit_base, limits, limits_parts, limits_parts_more, plan
-from blendworks_bridge.commands import validate as validate_command
-from blendworks_bridge.registry import COMMANDS
-from blendworks_bridge.schema import bounds
+from blendworks_bridge.core import limit_base, limits, plan
+from blendworks_bridge.packs.products import limits_parts, limits_parts_more
+from blendworks_bridge.core.commands import validate as validate_command
+from blendworks_bridge.core.registry import COMMANDS
+from blendworks_bridge.core.schema import bounds
 
 MACHINE_DEPENDENT = ("scene_memory", "cover_instances", "leaf_clusters")
 FAR = 150_000.0

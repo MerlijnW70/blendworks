@@ -1,7 +1,7 @@
 import numpy
 
-from blendworks_bridge.grid_steps import ROW_MAJOR as NEIGHBOURS
-from blendworks_bridge.liquid_grid import priority_filled
+from blendworks_bridge.core.grid_steps import ROW_MAJOR as NEIGHBOURS
+from blendworks_bridge.packs.liquids.liquid_grid import priority_filled
 
 FILL_RISE = 1e-6
 

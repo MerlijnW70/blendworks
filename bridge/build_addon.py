@@ -8,14 +8,14 @@ BRIDGE = os.path.dirname(os.path.abspath(__file__))
 ADDON = os.path.join(BRIDGE, "addon")
 PACKAGE = os.path.join(BRIDGE, "blendworks_bridge")
 LOD_CORE = os.path.join(BRIDGE, "package")
-NATIVE_DIST = os.path.join(os.path.dirname(BRIDGE), "native", "dist")
+NATIVE_DIST = os.path.join(os.path.dirname(BRIDGE), "kernels", "dist")
 BINARY_SUFFIXES = (".dll", ".so", ".dylib")
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
 
 
 def addon_files():
     files = []
-    for folder, prefix in ((ADDON, ""), (PACKAGE, "blendworks_bridge/"), (LOD_CORE, "package/"), (NATIVE_DIST, "blendworks_bridge/native/")):
+    for folder, prefix in ((ADDON, ""), (PACKAGE, "blendworks_bridge/"), (LOD_CORE, "package/"), (NATIVE_DIST, "blendworks_bridge/kernels/")):
         if not os.path.isdir(folder):
             continue
         for root, directories, names in os.walk(folder):

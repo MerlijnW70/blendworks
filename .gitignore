@@ -10,4 +10,4 @@ logs/
 coverage/
 .sota/
 .nyc_output/
-native/dist/
+kernels/dist/

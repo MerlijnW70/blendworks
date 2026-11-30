@@ -65,7 +65,7 @@ def meadow_plane(bridge, name, size):
 
 def tiled_material(name, period):
     """A control: noise on a coordinate that wraps every period metres, so it repeats."""
-    from blendworks_bridge.nodes import Graph
+    from blendworks_bridge.core.nodes import Graph
 
     material = bpy.data.materials.new(name)
     material.use_nodes = True

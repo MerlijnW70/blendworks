@@ -10,7 +10,7 @@ import bpy
 from harness import run, snapshot
 from kit_helpers import is_closed_manifold
 
-from blendworks_bridge import engraving
+from blendworks_bridge.packs.modelling import engraving
 
 TOP = 0.363
 CUTS = 30

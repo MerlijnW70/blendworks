@@ -9,7 +9,7 @@ const PATH_200 = `/${"w".repeat(199)}`;
 const TOOLS = ["blender_ground_element", "blender_ground_cover", "blender_ground_cover_export"];
 
 function presetNames(): string[] {
-  const source = readFileSync("bridge/blendworks_bridge/cover_presets.py", "utf8");
+  const source = readFileSync("bridge/blendworks_bridge/packs/vegetation/cover_presets.py", "utf8");
   const table = /PRESET_POPULATIONS = \{([^}]*)\}/.exec(source)?.[1] ?? "";
   return [...table.matchAll(/"([a-z_]+)":/g)].map((match) => match[1]!);
 }

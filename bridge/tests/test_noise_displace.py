@@ -9,7 +9,7 @@ from harness import close, run
 import bpy
 import numpy
 
-from blendworks_bridge.noise_stack import stack_field
+from blendworks_bridge.core.noise_stack import stack_field
 from noise_helpers import grid_plane, world_points
 
 AMPLITUDE = 0.4

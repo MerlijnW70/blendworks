@@ -9,10 +9,10 @@ import bpy
 
 from harness import close, run
 
-from blendworks_bridge.commands.placement import PHYLLOTAXIS
-from blendworks_bridge.phyllotaxis import GOLDEN_DEGREES, curve_value, phyllotaxis_layout
-from blendworks_bridge.schema import validate
-from blendworks_bridge.util import get_mesh_object
+from blendworks_bridge.packs.modelling.commands.placement import PHYLLOTAXIS
+from blendworks_bridge.packs.modelling.phyllotaxis import GOLDEN_DEGREES, curve_value, phyllotaxis_layout
+from blendworks_bridge.core.schema import validate
+from blendworks_bridge.core.util import get_mesh_object
 
 GOLDEN_EXACT = 360.0 * (1.0 - 2.0 / (1.0 + math.sqrt(5.0)))
 

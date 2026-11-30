@@ -12,7 +12,7 @@ from harness import run
 from texture_helpers import world_state
 from texture_stats import gradient_share, vein_statistics
 
-from blendworks_bridge.presets import PRESETS
+from blendworks_bridge.packs.materials.presets import PRESETS
 
 SIZE = 512
 BAND_SIZE = 1024

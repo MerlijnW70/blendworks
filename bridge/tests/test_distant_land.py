@@ -8,8 +8,8 @@ from harness import run
 import bpy
 import numpy
 
-from blendworks_bridge import land_stats
-from blendworks_bridge.limits_land import BORDER_TOLERANCE, LAND_TRIANGLE_BYTES, MAX_LAND_MEMORY
+from blendworks_bridge.packs.terrain import land_stats
+from blendworks_bridge.packs.terrain.limits_land import BORDER_TOLERANCE, LAND_TRIANGLE_BYTES, MAX_LAND_MEMORY
 from land_helpers import REGION, attribute_at, boundary_edges, drop, grid, heights, region, surface, vertices
 
 FAST = {"detail": 16, "behind": 1.0}

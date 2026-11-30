@@ -10,7 +10,7 @@ from mathutils import Vector
 from harness import close, run
 from kit_helpers import is_closed_manifold, open_edge_count, regular_polygon_area, settled_snapshot, uv_is_clean, vertices, volume
 
-from blendworks_bridge.sweeping import transport_frames
+from blendworks_bridge.packs.modelling.sweeping import transport_frames
 
 RECTANGLE = {"preset": "rectangle", "width": 0.2, "height": 0.1}
 

@@ -12,15 +12,15 @@
     "bridge",
     "!bridge/tests",
     "!bridge/**/__pycache__",
-    "native/dist"
+    "kernels/dist"
   ],
   "scripts": {
-    "build": "tsx scripts/build-native.mjs && tsc -p tsconfig.build.json",
-    "build:native": "tsx scripts/build-native.mjs",
-    "native:stage": "tsx scripts/native-dist.mjs stage",
-    "native:manifest": "tsx scripts/native-dist.mjs manifest",
-    "native:verify": "tsx scripts/native-dist.mjs verify",
-    "prepack": "tsx scripts/native-dist.mjs verify",
+    "build": "tsx scripts/build-kernels.mjs && tsc -p tsconfig.build.json",
+    "build:kernels": "tsx scripts/build-kernels.mjs",
+    "kernels:stage": "tsx scripts/kernels-dist.mjs stage",
+    "kernels:manifest": "tsx scripts/kernels-dist.mjs manifest",
+    "kernels:verify": "tsx scripts/kernels-dist.mjs verify",
+    "prepack": "tsx scripts/kernels-dist.mjs verify",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:bridge": "tsx scripts/bridge-tests.mjs",

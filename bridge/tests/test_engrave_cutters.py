@@ -11,10 +11,10 @@ import numpy
 from harness import run
 from kit_helpers import is_closed_manifold
 
-from blendworks_bridge.cutters import add_solid
-from blendworks_bridge.meshdata import MeshData
-from blendworks_bridge.surfaces import CylinderSurface, PlaneSurface, RingSurface, curve_surface
-from blendworks_bridge.textlayout import min_edge, text_shapes
+from blendworks_bridge.packs.modelling.cutters import add_solid
+from blendworks_bridge.core.meshdata import MeshData
+from blendworks_bridge.packs.modelling.surfaces import CylinderSurface, PlaneSurface, RingSurface, curve_surface
+from blendworks_bridge.packs.modelling.textlayout import min_edge, text_shapes
 
 ZERO_AREA = 1e-12
 SLIVER_ASPECT = 1000.0

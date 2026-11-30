@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "bridge"))
 sys.path.insert(0, HERE)
 
-from blendworks_bridge import Handler
+from blendworks_bridge.core import Handler
 
 import scene_kit
 

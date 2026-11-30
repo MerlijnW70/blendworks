@@ -13,7 +13,8 @@ from fingerprint import differences, fingerprint
 from harness import run
 from view_helpers import QUICK, line_coverage, line_profile, look_down, quad_grid, render, saturation, white_world
 
-from blendworks_bridge import render_outputs, view_materials, wire_edges
+from blendworks_bridge.packs.render import render_outputs
+from blendworks_bridge.packs.materials import view_materials, wire_edges
 
 LINE_TOLERANCE = 0.25
 EMPTY = 0.1

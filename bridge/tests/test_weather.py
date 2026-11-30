@@ -9,7 +9,7 @@ import numpy as np
 from harness import close, run
 from sky_helpers import ground, luminance, ortho_down, render
 
-from blendworks_bridge import weather_continuum
+from blendworks_bridge.packs.sky import weather_continuum
 
 STORMS = (0.0, 0.25, 0.5, 0.75, 1.0)
 TOP = 128

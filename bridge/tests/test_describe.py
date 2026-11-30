@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import Bridge, run
 
-from blendworks_bridge.registry import COMMANDS
+from blendworks_bridge.core.registry import COMMANDS
 
 DESIGN_COMMANDS = {
     "describe", "validate", "scene_info", "new_scene", "select", "delete",
@@ -125,7 +125,7 @@ def test_metadata_lives_with_each_command_declaration(bridge):
 
 
 def test_no_override_table_remains_in_the_policy(bridge):
-    folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "blendworks_bridge")
+    folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "blendworks_bridge", "core")
     with open(os.path.join(folder, "policy.py"), encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
     for node in tree.body:

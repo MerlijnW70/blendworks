@@ -6,7 +6,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 import numpy as np
 
-from blendworks_bridge import exr_read, render_outputs
+from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.render import render_outputs
 
 CPU = {"device": "cpu"}
 EXACT = {"denoise": False, "noise_threshold": 0.0, "time_limit": 600.0, "preview": False, "device": "cpu"}

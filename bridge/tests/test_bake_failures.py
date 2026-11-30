@@ -10,9 +10,10 @@ import bpy
 from harness import run
 from texture_helpers import graph_signature, world_state
 
-from blendworks_bridge import baking, device
-from blendworks_bridge.commands import bake as bake_command
-from blendworks_bridge.errors import BridgeError
+from blendworks_bridge.packs.materials import baking
+from blendworks_bridge.core import device
+from blendworks_bridge.packs.materials.commands import bake as bake_command
+from blendworks_bridge.core.errors import BridgeError
 
 SIZE = 16
 

@@ -10,7 +10,7 @@ import bpy
 from autosave_helpers import write_png
 from harness import run
 
-from blendworks_bridge.commands.blend_paths import external_map
+from blendworks_bridge.core.commands.blend_paths import external_map
 
 
 def outside_folder():

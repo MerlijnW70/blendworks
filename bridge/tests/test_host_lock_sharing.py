@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import run
 
-from blendworks_bridge import host_locks, host_touch
+from blendworks_bridge.core import host_locks, host_touch
 
 HOLDER = "import sys, time\nhandle = open(sys.argv[1])\nprint('open', flush=True)\ntime.sleep(float(sys.argv[2]))\nhandle.close()\n"
 

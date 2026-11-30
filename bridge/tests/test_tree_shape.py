@@ -8,8 +8,8 @@ from harness import run
 
 import numpy
 
-from blendworks_bridge.tree_presets import PRESETS
-from blendworks_bridge.tree_skeleton import check_tree
+from blendworks_bridge.packs.vegetation.tree_presets import PRESETS
+from blendworks_bridge.packs.vegetation.tree_skeleton import check_tree
 from tree_helpers import tree_of
 from tree_shape_helpers import angle_between, grown_tree, segment, stem_starts
 

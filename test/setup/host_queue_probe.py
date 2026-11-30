@@ -7,7 +7,7 @@ import time
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "bridge"))
 
-from blendworks_bridge import Handler, device
+from blendworks_bridge.core import Handler, device
 
 STUB_GPU = [{"backend": "OPTIX", "devices": ["Stub GPU"], "usable": True, "reason": ""}]
 

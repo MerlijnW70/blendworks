@@ -32,7 +32,8 @@ describe("what each fixture script depends on", () => {
     const files = (name: string) => dependencyFiles(declaredDependencies(join(repoRoot, "test", "judge", `${name}.py`)));
     expect(files("visual_fixtures")).toEqual(["bridge/judge/judge_font.py"]);
     expect(files("rocks_fixtures").every((file) => file.startsWith("bridge/blendworks_bridge/"))).toBe(true);
-    expect(files("rocks_fixtures")).toContain("bridge/blendworks_bridge/__init__.py");
+    expect(files("rocks_fixtures")).toContain("bridge/blendworks_bridge/core/__init__.py");
+    expect(files("rocks_fixtures")).toContain("bridge/blendworks_bridge/packs/terrain/pack.toml");
     for (const name of ["fixtures", "colour_fixtures", "integrity_fixtures", "natural_fixtures", "package_fixtures", "rig_fixtures", "texture_fixtures"]) expect(files(name), name).toEqual([]);
   });
 
@@ -40,8 +41,8 @@ describe("what each fixture script depends on", () => {
     const { base, write } = project();
     write("bridge/judge/judge_a.py", "import judge_b\n");
     write("bridge/judge/judge_b.py", "x = 1\n");
-    write("bridge/blendworks_bridge/__init__.py", "x = 1\n");
-    const script = write("test/judge/one_fixtures.py", "import os\nimport bpy\nfrom judge_a import thing\nfrom blendworks_bridge.commands import abrade\n");
+    write("bridge/blendworks_bridge/core/__init__.py", "x = 1\n");
+    const script = write("test/judge/one_fixtures.py", "import os\nimport bpy\nfrom judge_a import thing\nfrom blendworks_bridge.packs.modelling.commands import abrade\n");
     expect(importedProjectFiles(script, base)).toEqual(["bridge/blendworks_bridge", "bridge/judge/judge_a.py", "bridge/judge/judge_b.py"]);
   });
 
@@ -49,13 +50,13 @@ describe("what each fixture script depends on", () => {
     const { base, write } = project();
     write("bridge/judge/judge_font.py", "x = 1\n");
     write("bridge/judge/judge_other.py", "x = 1\n");
-    write("bridge/blendworks_bridge/__init__.py", "x = 1\n");
-    const forgetful = write("test/judge/a_fixtures.py", 'FIXTURE_DEPS = ()\nfrom judge_font import draw\nfrom blendworks_bridge import Handler\n');
+    write("bridge/blendworks_bridge/core/__init__.py", "x = 1\n");
+    const forgetful = write("test/judge/a_fixtures.py", 'FIXTURE_DEPS = ()\nfrom judge_font import draw\nfrom blendworks_bridge.core import Handler\n');
     expect(uncoveredImports(forgetful, base)).toEqual(["bridge/blendworks_bridge", "bridge/judge/judge_font.py"]);
     expect(declarationAdvice(forgetful, base)).toEqual([`test/judge/a_fixtures.py imports bridge/blendworks_bridge, bridge/judge/judge_font.py but its cache key does not cover it: make its first line  FIXTURE_DEPS = ("bridge/blendworks_bridge", "bridge/judge/judge_font.py")`]);
     const partial = write("test/judge/b_fixtures.py", 'FIXTURE_DEPS = ("bridge/judge/judge_other.py",)\nfrom judge_font import draw\n');
     expect(uncoveredImports(partial, base)).toEqual(["bridge/judge/judge_font.py"]);
-    const complete = write("test/judge/c_fixtures.py", 'FIXTURE_DEPS = ("bridge/judge/judge_font.py", "bridge/blendworks_bridge")\nfrom judge_font import draw\nfrom blendworks_bridge import Handler\n');
+    const complete = write("test/judge/c_fixtures.py", 'FIXTURE_DEPS = ("bridge/judge/judge_font.py", "bridge/blendworks_bridge")\nfrom judge_font import draw\nfrom blendworks_bridge.core import Handler\n');
     expect(uncoveredImports(complete, base)).toEqual([]);
   });
 });
@@ -63,13 +64,13 @@ describe("what each fixture script depends on", () => {
 describe("the fixture cache key", () => {
   it("hashes the declared files and nothing else: a bridge edit leaves the key of a script that does not import the bridge alone", () => {
     const { base, write } = project();
-    write("bridge/blendworks_bridge/commands/abrade.py", "x = 1\n");
+    write("bridge/blendworks_bridge/packs/modelling/commands/abrade.py", "x = 1\n");
     const judge = write("bridge/judge/judge_font.py", "x = 1\n");
     const plain = write("test/judge/plain_fixtures.py", "FIXTURE_DEPS = ()\nprint(1)\n");
     const bridged = write("test/judge/bridged_fixtures.py", 'FIXTURE_DEPS = ("bridge/blendworks_bridge",)\nprint(1)\n');
     const fonted = write("test/judge/fonted_fixtures.py", 'FIXTURE_DEPS = ("bridge/judge/judge_font.py",)\nprint(1)\n');
     const before = [plain, bridged, fonted].map((script) => fixtureKey(script, "5.2", base));
-    write("bridge/blendworks_bridge/commands/abrade.py", "x = 2\n");
+    write("bridge/blendworks_bridge/packs/modelling/commands/abrade.py", "x = 2\n");
     const afterBridge = [plain, bridged, fonted].map((script) => fixtureKey(script, "5.2", base));
     expect(afterBridge[0]).toBe(before[0]);
     expect(afterBridge[1]).not.toBe(before[1]);

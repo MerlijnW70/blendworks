@@ -52,7 +52,7 @@ const DECORATOR = /^@command\(\s*"([a-z0-9_]+)",\s*("(?:[^"\\\n]|\\.)*")?([\s\S]
 
 export function declaredCommands(root: string = repoRoot): Declared[] {
   const folder = join(root, "bridge", "blendworks_bridge");
-  const files = [folder, join(folder, "commands")].flatMap((directory) => readdirSync(directory).filter((name) => name.endsWith(".py")).map((name) => join(directory, name)));
+  const files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".py")).sort().map((name) => join(folder, name));
   return files.flatMap((file) =>
     [...readFileSync(file, "utf8").replace(/\r\n/g, "\n").matchAll(DECORATOR)].map((match) => ({
       name: match[1] ?? "",

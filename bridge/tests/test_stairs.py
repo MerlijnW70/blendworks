@@ -9,7 +9,7 @@ import bpy
 
 from harness import run
 
-from blendworks_bridge import building_standards, stair_rules
+from blendworks_bridge.packs.interiors import building_standards, stair_rules
 
 
 def test_rise_and_going_satisfy_the_rule(bridge):

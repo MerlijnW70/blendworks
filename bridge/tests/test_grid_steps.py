@@ -11,8 +11,10 @@ from harness import run
 import numpy
 from drainage import drainage
 
-from blendworks_bridge import grid_steps, liquid_grid, terrain_flow, terrain_grid
-from blendworks_bridge.grid_steps import CLOCKWISE, EIGHT, FOUR, ROW_MAJOR
+from blendworks_bridge.core import grid_steps
+from blendworks_bridge.packs.liquids import liquid_grid
+from blendworks_bridge.packs.terrain import terrain_flow, terrain_grid
+from blendworks_bridge.core.grid_steps import CLOCKWISE, EIGHT, FOUR, ROW_MAJOR
 
 BRIDGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OFFSET_TUPLE = re.compile(r"\(\(-?[01], -?[01]\)(, \(-?[01], -?[01]\)){3,}\)")

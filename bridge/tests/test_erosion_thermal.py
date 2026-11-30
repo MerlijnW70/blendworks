@@ -8,7 +8,7 @@ from harness import close, run
 import numpy
 from terrain_helpers import core_ready
 
-from blendworks_bridge import erosion_thermal, terrain_kernels
+from blendworks_bridge.packs.terrain import erosion_thermal, terrain_kernels
 
 SPACING = (1.5, 0.75)
 TALUS = 33.0

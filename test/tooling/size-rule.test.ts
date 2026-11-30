@@ -24,11 +24,11 @@ function runRules(files: Record<string, string>) {
 }
 
 describe("the 400-line limit covers every tree of code", () => {
-  it("fails a 401-line Rust file in the native core and passes one of 400", () => {
-    const failed = runRules({ "native/src/long.rs": lines(401, "pub fn f() {}") });
+  it("fails a 401-line Rust file in the native kernels and passes one of 400", () => {
+    const failed = runRules({ "kernels/src/long.rs": lines(401, "pub fn f() {}") });
     expect(failed.code).toBe(1);
-    expect(failed.output).toContain("native/src/long.rs: 401 lines, at most 400");
-    expect(runRules({ "native/src/long.rs": lines(400, "pub fn f() {}") }).code).toBe(0);
+    expect(failed.output).toContain("kernels/src/long.rs: 401 lines, at most 400");
+    expect(runRules({ "kernels/src/long.rs": lines(400, "pub fn f() {}") }).code).toBe(0);
   });
 
   it("fails long scripts, examples and benchmarks, as it does sources and tests", () => {
@@ -47,8 +47,8 @@ describe("the 400-line limit covers every tree of code", () => {
     }
   });
 
-  it("leaves data files and the native build folder alone", () => {
-    const passed = runRules({ "bench/data/cases.json": lines(401, "1,"), "templates/long.json": lines(401, "1,"), "native/target/release/build/out.rs": lines(401, "pub fn f() {}") });
+  it("leaves data files and the kernels build folder alone", () => {
+    const passed = runRules({ "bench/data/cases.json": lines(401, "1,"), "templates/long.json": lines(401, "1,"), "kernels/target/release/build/out.rs": lines(401, "pub fn f() {}") });
     expect(passed.output).toContain("rules ok");
     expect(passed.code).toBe(0);
   });

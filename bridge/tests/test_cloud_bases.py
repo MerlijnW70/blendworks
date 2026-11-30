@@ -9,7 +9,7 @@ import numpy as np
 from harness import run
 from sky_helpers import luminance, render
 
-from blendworks_bridge import cloud_base, cloud_field, cloud_layers, sky_nodes
+from blendworks_bridge.packs.sky import cloud_base, cloud_field, cloud_layers, sky_nodes
 
 LAYER = {"genus": "cumulus", "coverage": 0.3, "base": 1200.0, "thickness": 600.0, "cell": 600.0, "seed": 4}
 LEAST_CLOUDS = 12

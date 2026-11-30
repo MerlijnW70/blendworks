@@ -10,9 +10,9 @@ from natural_stats import baked_pixels
 import bpy
 import numpy
 
-from blendworks_bridge import leaf_optics
-from blendworks_bridge.tree_presets import SHRUBS, SPECIES
-from blendworks_bridge.tree_species import BARK_MATERIALS, FOLIAGE, LEAF_MATERIALS, SPECIES_NAMES, SPECIES_PROPERTY
+from blendworks_bridge.packs.vegetation import leaf_optics
+from blendworks_bridge.packs.vegetation.tree_presets import SHRUBS, SPECIES
+from blendworks_bridge.packs.vegetation.tree_species import BARK_MATERIALS, FOLIAGE, LEAF_MATERIALS, SPECIES_NAMES, SPECIES_PROPERTY
 
 SMALL = {"oak": {"points": 900}, "maple": {"points": 700}, "olive": {"points": 700}, "birch": {"branches": [10, 8, 3]}, "pine": {"branches": [12, 8, 3]}, "willow": {"branches": [6, 16, 2]},
          "hazel": {"points": 600}, "hawthorn": {"points": 600}, "elder": {"points": 600}, "sallow": {"points": 600}}

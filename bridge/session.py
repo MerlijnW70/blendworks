@@ -25,7 +25,7 @@ def read_in_background(reader):
     import queue
     import threading
 
-    from blendworks_bridge.transport import read_request
+    from blendworks_bridge.core.transport import read_request
 
     lines = queue.Queue()
 
@@ -52,7 +52,7 @@ def next_request(handler, lines):
 
 
 def serve(handler, protocol, reader):
-    from blendworks_bridge.transport import TOO_LONG, quit_reply, too_long_reply
+    from blendworks_bridge.core.transport import TOO_LONG, quit_reply, too_long_reply
 
     def send(text):
         protocol.write(text + "\n")
@@ -79,8 +79,8 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
     import bpy
-    from blendworks_bridge import Handler
-    from blendworks_bridge.commands.scene import reset_scene
+    from blendworks_bridge.core import Handler
+    from blendworks_bridge.core.commands.scene import reset_scene
 
     handler = Handler(arguments.workspace, allow_python=arguments.allow_python, desktop=False, queue="none")
     reset_scene(bpy.context.scene)

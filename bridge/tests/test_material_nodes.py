@@ -12,8 +12,8 @@ from harness import close, run
 from texture_helpers import glb_parts, principled, world_state
 from texture_stats import luminance
 
-from blendworks_bridge.graph_catalog import BY_IDNAME, KINDS
-from blendworks_bridge.limits import MAX_GRAPH_NODES
+from blendworks_bridge.core.graph_catalog import BY_IDNAME, KINDS
+from blendworks_bridge.core.limits import MAX_GRAPH_NODES
 
 SIZE = 256
 LIGHT = [0.5, 0.3, 0.12]

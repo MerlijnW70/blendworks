@@ -9,7 +9,8 @@ import numpy as np
 from final_helpers import EXACT
 from harness import run
 
-from blendworks_bridge import exr_read, ground_form, ground_relief
+from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.terrain import ground_form, ground_relief
 
 CLASS_RANGES = {"turf": (0.008, 0.03), "gravel": (0.01, 0.04), "mud": (0.001, 0.008)}
 FAR_AT_MOST = 1e-4

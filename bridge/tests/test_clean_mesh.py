@@ -10,9 +10,9 @@ import bpy
 from harness import close, run
 from kit_helpers import is_closed_manifold, volume
 
-from blendworks_bridge.cleaning import flip_into, repair_slivers, sliver_faces
-from blendworks_bridge.slivers import Limits, flip_better
-from blendworks_bridge.topology import manifold_report
+from blendworks_bridge.packs.modelling.cleaning import flip_into, repair_slivers, sliver_faces
+from blendworks_bridge.packs.modelling.slivers import Limits, flip_better
+from blendworks_bridge.core.topology import manifold_report
 
 DEGENERATE_AREA = 1e-12
 CUBE = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]

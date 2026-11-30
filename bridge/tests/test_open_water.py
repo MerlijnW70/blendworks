@@ -10,7 +10,7 @@ import numpy as np
 
 from harness import run
 
-from blendworks_bridge import cover_presets, riparian
+from blendworks_bridge.packs.vegetation import cover_presets, riparian
 
 POND_RADIUS = 20.0
 WIDE_RADIUS = 30.0

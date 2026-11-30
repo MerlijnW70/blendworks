@@ -8,8 +8,8 @@ import bpy
 import numpy
 
 from harness import run
-from blendworks_bridge.blendfile import content_digest, image_digest
-from blendworks_bridge.exporting import keeps_lossy_source
+from blendworks_bridge.core.blendfile import content_digest, image_digest
+from blendworks_bridge.core.exporting import keeps_lossy_source
 
 TREE = {"grow": {"name": "oak", "preset": "oak", "seed": 3, "points": 200, "height": 4.0, "limit": 0}, "mesh": {}, "leaves": {"seed": 3, "detail": "low"}}
 STANDS = [{"kind": "copse", "centre": [0.0, 0.0], "radius": 9.0}]

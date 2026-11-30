@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import run
 
-from blendworks_bridge import fabric_data
+from blendworks_bridge.packs.textiles import fabric_data
 
 
 def test_every_fabric_drapes_inside_its_measured_range(bridge):
@@ -38,7 +38,8 @@ def test_the_drape_coefficient_follows_bending_length(bridge):
 def test_every_fabric_value_names_a_source(bridge):
     """The measured values carry their sources as data: each mechanical and optical field of every fabric maps to a
     listed reference."""
-    from blendworks_bridge import cloth_hanging, cloth_window, material_fabric
+    from blendworks_bridge.packs.textiles import cloth_hanging, cloth_window
+    from blendworks_bridge.packs.materials import material_fabric
     assert cloth_window.SOURCE in fabric_data.SOURCES
     assert set(material_fabric.LOOKS) == set(fabric_data.FABRICS)
     for name, look in material_fabric.LOOKS.items():

@@ -120,7 +120,8 @@ def test_build_contains_the_add_on_and_the_shared_handler(bridge):
     with zipfile.ZipFile(output) as archive:
         names = set(archive.namelist())
         manifest = archive.read("blender_manifest.toml").decode("utf-8")
-    for required in ("__init__.py", "server.py", "blendworks_bridge/handler.py", "blendworks_bridge/commands/render.py"):
+    for required in ("__init__.py", "server.py", "blendworks_bridge/core/handler.py", "blendworks_bridge/core/commands/__init__.py", "blendworks_bridge/packs/render/commands/render.py",
+                     "blendworks_bridge/packs/render/pack.toml"):
         assert required in names, required
     assert not any("__pycache__" in name or name.startswith("tests/") for name in names)
     assert 'id = "blendworks"' in manifest and 'type = "add-on"' in manifest

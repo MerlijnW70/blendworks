@@ -19,14 +19,14 @@ export type Source = { files: string[]; read: (file: string) => string | undefin
 
 const TEXT = /\.(ts|mts|mjs|js|cjs|py|json|md|toml|txt|sh|awk|ya?ml|cfg|ini)$/;
 const SCRIPT = /\.(ts|mts|mjs|js|cjs)$/;
-const COMMAND_PACKAGE = "bridge/blendworks_bridge/commands/";
-const HUB = `${COMMAND_PACKAGE}__init__.py`;
+const COMMAND_MODULE = /^bridge\/blendworks_bridge\/(core|packs\/[^/]+)\/commands\/[^/]+\.py$/;
+const HUB = "bridge/blendworks_bridge/core/commands/__init__.py";
 const PYTHON_ROOTS = ["bridge", "bridge/judge", "bridge/package", "bridge/tests"];
 const ITERATES_COMMANDS = /for\s+\w+(?:\s*,\s*\w+)?\s+in\s+[^:\n]*(?:COMMANDS|registry\.names\(\))|(?:sorted|set|list)\(COMMANDS\)|\bMODULES\b/;
 const RUNS_ANY = /\.run\(|\.handle\(|\b(?:ok|call|refuse)\(\s*[a-z_]\w*\s*[,)]/;
 const DISPATCH = "bridge/blendworks_bridge/";
 const CATALOGUE = 20;
-const DISPATCH_CORE = [`${DISPATCH}handler.py`, `${DISPATCH}registry.py`, HUB];
+const DISPATCH_CORE = [`${DISPATCH}core/handler.py`, `${DISPATCH}core/registry.py`, HUB];
 const STRING = /"""([\s\S]*?)"""|'''([\s\S]*?)'''|"((?:\\.|[^"\\\n])*)"|'((?:\\.|[^'\\\n])*)'|`((?:\\.|[^`\\])*)`/g;
 const PYTHON_STRING = /"""([\s\S]*?)"""|'''([\s\S]*?)'''|"((?:\\.|[^"\\\n])*)"|'((?:\\.|[^'\\\n])*)'/g;
 const CODE = /\.(ts|mts|mjs|js|cjs|py|sh|awk)$/;
@@ -260,7 +260,7 @@ function searchRoots(file: string, text: string, index: Index): string[] {
 
 export function commandNames(files: string[], read: (file: string) => string | undefined): Map<string, string> {
   const out = new Map<string, string>();
-  for (const file of files.filter((name) => name.startsWith(COMMAND_PACKAGE) && name.endsWith(".py"))) {
+  for (const file of files.filter((name) => COMMAND_MODULE.test(name))) {
     for (const match of (read(file) ?? "").matchAll(/@command\(\s*["']([A-Za-z0-9_]+)["']/g)) out.set(match[1] ?? "", file);
   }
   return out;
@@ -280,10 +280,8 @@ function commandUses(text: string, commands: Map<string, string>, python: boolea
   return [...out];
 }
 
-export function hubModules(read: (file: string) => string | undefined, index: { fileSet: Set<string> }): string[] {
-  const text = read(HUB) ?? "";
-  const block = /MODULES\s*=\s*\(([^)]*)\)/.exec(text)?.[1] ?? "";
-  return stringLiterals(block, true).map((name) => `${COMMAND_PACKAGE}${name}.py`).filter((file) => index.fileSet.has(file));
+export function hubModules(index: { fileSet: Set<string> }): string[] {
+  return [...index.fileSet].filter((file) => COMMAND_MODULE.test(file) && file !== HUB).sort();
 }
 
 export function buildGraph(source: Source = repoSource()): Graph {
@@ -313,7 +311,7 @@ export function buildGraph(source: Source = repoSource()): Graph {
     }
     if (ITERATES_COMMANDS.test(text) && RUNS_ANY.test(text) && !file.startsWith(DISPATCH)) for (const target of commandModules) link(file, target, "every command");
   }
-  const hub = new Map<string, Map<string, Edge>>([[HUB, new Map(hubModules(source.read, index).map((file) => [file, "loads" as Edge]))]]);
+  const hub = new Map<string, Map<string, Edge>>([[HUB, new Map(hubModules(index).map((file) => [file, "loads" as Edge]))]]);
   const crates = nativeCrates(source);
   for (const file of source.files) {
     const text = CODE.test(file) && !crates.files.has(file) ? source.read(file) : undefined;

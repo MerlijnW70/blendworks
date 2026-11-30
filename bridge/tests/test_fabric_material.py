@@ -8,7 +8,7 @@ import numpy
 
 from harness import run
 
-from blendworks_bridge import material_fabric_age
+from blendworks_bridge.packs.materials import material_fabric_age
 
 SIZE = 512
 SPAN = 0.02

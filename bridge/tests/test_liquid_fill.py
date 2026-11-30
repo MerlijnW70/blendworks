@@ -13,8 +13,8 @@ from harness import run
 from liquid_helpers import cup, mesh_points, ortho, top_faces
 from sky_helpers import luminance, render
 
-from blendworks_bridge import liquid_presets
-from blendworks_bridge.liquid_mesh import mesh_volume, object_arrays
+from blendworks_bridge.packs.liquids import liquid_presets
+from blendworks_bridge.packs.liquids.liquid_mesh import mesh_volume, object_arrays
 
 RADIUS = 0.04
 

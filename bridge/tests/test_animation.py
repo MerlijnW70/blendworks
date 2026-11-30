@@ -10,9 +10,9 @@ from mathutils import Vector
 from harness import close, run
 from rig_helpers import bone_world, chest, distance, dominant_vertices, evaluated_world, fox, hero
 
-from blendworks_bridge.clips import CLIP_NAME
-from blendworks_bridge.gaits import STANCE
-from blendworks_bridge.motion_presets import PRESETS
+from blendworks_bridge.packs.animation.clips import CLIP_NAME
+from blendworks_bridge.packs.animation.gaits import STANCE
+from blendworks_bridge.packs.animation.motion_presets import PRESETS
 
 CONTACT_BAND = 0.004
 PLANT_DRIFT = 0.002

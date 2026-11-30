@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "bridge"))
 
 import numpy
 
-from blendworks_bridge import Handler
+from blendworks_bridge.core import Handler
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = os.path.abspath(ARGS[0] if ARGS else os.path.join(os.getcwd(), "horizon-views"))

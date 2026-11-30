@@ -2,8 +2,8 @@
 import bpy
 import numpy
 
-from blendworks_bridge.prop_checks import CONTACT, PENETRATION, RADIUS_SLACK
-from blendworks_bridge.prop_standards import TYPES
+from blendworks_bridge.packs.products.prop_checks import CONTACT, PENETRATION, RADIUS_SLACK
+from blendworks_bridge.packs.products.prop_standards import TYPES
 
 TEXEL_SPREAD = 1.05
 

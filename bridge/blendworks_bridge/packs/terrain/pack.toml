@@ -1,0 +1,16 @@
+id = "terrain"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = [
+  "materials",
+  "modelling",
+  "render",
+]
+commands = [
+  "distant_land",
+  "erode",
+  "fluvial_terrain",
+  "heightfield",
+  "shore_stones",
+]

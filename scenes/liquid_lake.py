@@ -10,8 +10,8 @@ sys.path.insert(0, HERE)
 import bpy
 import numpy
 
-from blendworks_bridge import Handler
-from blendworks_bridge.limits import MAX_COVER_INSTANCES
+from blendworks_bridge.core import Handler
+from blendworks_bridge.core.limits import MAX_COVER_INSTANCES
 
 import scene_profile
 
@@ -202,7 +202,7 @@ def meadow_tiles():
 
 def water_line_distances(placed):
     """How far rock vertices lie from the water: positive above the water line, negative under it."""
-    from blendworks_bridge import liquid_world
+    from blendworks_bridge.packs.liquids import liquid_world
 
     water = liquid_world.Water(liquid_world.liquid_objects(bpy.context.scene))
     return -water.signed_depth(rock_points(placed), 100.0)

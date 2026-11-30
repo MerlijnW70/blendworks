@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "bridge"))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "scenes"))
 
 import character_models
-from blendworks_bridge import Handler
+from blendworks_bridge.core import Handler
 
 HANDLER = None
 

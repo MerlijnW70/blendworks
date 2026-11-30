@@ -10,7 +10,7 @@ import bpy
 
 from harness import run
 
-from blendworks_bridge import floor_patterns, room_plan
+from blendworks_bridge.packs.interiors import floor_patterns, room_plan
 
 PLANS = [{"name": "Living", "plan": [[0.0, 0.0], [5.0, 0.0], [5.0, 4.0], [0.0, 4.0]]},
          {"name": "Hall", "plan": [[5.0, 0.0], [7.0, 0.0], [7.0, 4.0], [5.0, 4.0]]}]

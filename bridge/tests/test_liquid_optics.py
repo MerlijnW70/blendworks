@@ -11,7 +11,7 @@ from harness import run
 from liquid_helpers import dark_world, edge_position, emitter, ortho, tank
 from sky_helpers import render
 
-from blendworks_bridge import liquid_presets, liquid_shader
+from blendworks_bridge.packs.liquids import liquid_presets, liquid_shader
 
 HALF = 0.04
 VIEW = 40.0

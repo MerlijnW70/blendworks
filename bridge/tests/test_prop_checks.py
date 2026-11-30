@@ -8,9 +8,9 @@ import bpy
 
 from harness import run
 
-from blendworks_bridge.prop_build import Plan
-from blendworks_bridge.prop_checks import CONTACT, PENETRATION, inspect
-from blendworks_bridge.prop_shapes import board, rounded_rect
+from blendworks_bridge.packs.products.prop_build import Plan
+from blendworks_bridge.packs.products.prop_checks import CONTACT, PENETRATION, inspect
+from blendworks_bridge.packs.products.prop_shapes import board, rounded_rect
 from prop_helpers import build, joint_faults
 
 

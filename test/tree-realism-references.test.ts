@@ -7,7 +7,7 @@ type Stat = { trees: number; mean: number; std: number };
 type Calibration = { summary: { fill: Stat; foliage_fill: Stat }; trees: { asset: string; license: string; url: string; fill: number; foliage_fill: number }[] };
 
 function fillBand(name = "FILL_BAND"): [number, number] {
-  const source = readFileSync("bridge/blendworks_bridge/tree_crown.py", "utf8");
+  const source = readFileSync("bridge/blendworks_bridge/packs/vegetation/tree_crown.py", "utf8");
   const found = new RegExp(`^${name} = \\(([\\d.]+), ([\\d.]+)\\)$`, "m").exec(source);
   if (found === null) throw new Error(`tree_crown.py has no ${name} = (low, high) line`);
   return [Number(found[1]), Number(found[2])];

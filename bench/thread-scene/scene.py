@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "bridge"))
 sys.path.insert(0, os.path.join(HERE, ".."))
 
-from blendworks_bridge import Handler  # noqa: E402
+from blendworks_bridge.core import Handler  # noqa: E402
 from scene_digest import scene_digest  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]

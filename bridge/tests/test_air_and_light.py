@@ -13,8 +13,9 @@ import numpy as np
 from final_helpers import EXACT
 from harness import close, run
 
-from blendworks_bridge import exr_read, sky_measure, valley_mist, weather_continuum
-from blendworks_bridge.atmosphere_haze import extinction
+from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.sky import sky_measure, valley_mist, weather_continuum
+from blendworks_bridge.packs.sky.atmosphere_haze import extinction
 
 CLEAR_RANGE = (20_000.0, 50_000.0)
 ASHRAE_C = (0.058, 0.136)

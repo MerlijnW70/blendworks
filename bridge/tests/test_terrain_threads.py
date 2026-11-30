@@ -8,7 +8,7 @@ from harness import run
 import numpy
 from terrain_helpers import LAKE_FIELDS, ORDER_FIELDS, digest, core_ready, ridge_terrain, same_bits
 
-from blendworks_bridge import terrain_kernels as kernels
+from blendworks_bridge.packs.terrain import terrain_kernels as kernels
 
 THREAD_COUNTS = (1, 2, 4, 7)
 SPACING = (2.0, 2.5)

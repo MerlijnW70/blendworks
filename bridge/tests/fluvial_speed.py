@@ -2,7 +2,7 @@ import json
 import time
 from pathlib import Path
 
-from blendworks_bridge import fluvial_presets, fluvial_run, fluvial_spinup
+from blendworks_bridge.packs.terrain import fluvial_presets, fluvial_run, fluvial_spinup
 from terrain_speed import REPEATS, SLOWDOWN_FACTOR, calibration_seconds
 
 CALIBRATION = Path(__file__).resolve().parents[2] / "bench" / "fluvial" / "speed-calibration.json"

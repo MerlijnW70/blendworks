@@ -9,9 +9,9 @@ import bpy
 from autosave_helpers import commands, entries, files, folder, meta, relative, saving, snapshots, touch_later, write_gltf, write_png
 from harness import Bridge, run
 
-from blendworks_bridge import autosave as autosave_module
-from blendworks_bridge import blendfile, limits
-from blendworks_bridge.autosave import interval_from_environment
+from blendworks_bridge.core import autosave as autosave_module
+from blendworks_bridge.core import blendfile, limits
+from blendworks_bridge.core.autosave import interval_from_environment
 
 
 def test_the_first_change_of_a_session_starts_the_journal_from_a_snapshot(bridge):

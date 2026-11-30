@@ -6,7 +6,7 @@ import sys
 import bpy
 from bpy.props import BoolProperty, IntProperty, StringProperty
 
-from .blendworks_bridge import Handler
+from .blendworks_bridge.core import Handler
 from .channel import Gate, remove_token, write_token
 from .server import BridgeServer
 

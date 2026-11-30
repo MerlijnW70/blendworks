@@ -2,20 +2,20 @@ import hashlib
 
 import numpy
 
-from blendworks_bridge import terrain_core
-from blendworks_bridge import terrain_kernels as kernels
-from blendworks_bridge.terrain_grid import EDGE_ALL, EDGE_EAST, EDGE_NODATA, EDGE_SOUTH, EDGE_WEST
+from blendworks_bridge.packs.terrain import kernel_loader
+from blendworks_bridge.packs.terrain import terrain_kernels as kernels
+from blendworks_bridge.packs.terrain.terrain_grid import EDGE_ALL, EDGE_EAST, EDGE_NODATA, EDGE_SOUTH, EDGE_WEST
 
 ORDER_FIELDS = ("order", "level_start", "donor_start", "donors")
 LAKE_FIELDS = ("receivers", "basin", "lake", "water", "spill", "spill_to", "basins", "lakes")
 
 
 def core_ready():
-    if terrain_core.core() is not None:
+    if kernel_loader.core() is not None:
         return True
-    reason = terrain_core.STATE.get("reason")
-    assert not terrain_core.required(), f"the native core is required here and did not load: {reason}"
-    print(f"skip: the native core is not loaded ({reason}), so there is nothing to compare with the Python reference")
+    reason = kernel_loader.STATE.get("reason")
+    assert not kernel_loader.required(), f"the native kernel library is required here and did not load: {reason}"
+    print(f"skip: the native kernel library is not loaded ({reason}), so there is nothing to compare with the Python reference")
     return False
 
 

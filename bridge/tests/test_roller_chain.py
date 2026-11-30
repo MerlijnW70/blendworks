@@ -9,7 +9,7 @@ import bpy
 from harness import close, run
 from kit_helpers import is_closed_manifold, settled_snapshot, vertices
 
-from blendworks_bridge import chain
+from blendworks_bridge.packs.modelling import chain
 
 PITCH = 0.0127
 FRAME = [[0.0, 0.0, 0.0], [0.2, 0.0, 0.0], [0.2, 0.1, 0.0], [0.0, 0.1, 0.0]]

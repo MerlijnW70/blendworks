@@ -7,8 +7,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from autosave_helpers import commands, entries, folder, journal_lines, meta, saving, write_gltf, write_png
 from harness import run
 
-from blendworks_bridge.journal import JournalFile, ReadRecorder, RecordingWorkspace, read_journal
-from blendworks_bridge.workspace import Workspace
+from blendworks_bridge.core.journal import JournalFile, ReadRecorder, RecordingWorkspace, read_journal
+from blendworks_bridge.core.workspace import Workspace
 
 
 def sha256(path):

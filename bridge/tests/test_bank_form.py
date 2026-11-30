@@ -11,7 +11,8 @@ from mathutils import Vector
 
 from harness import run
 
-from blendworks_bridge import bank_form, ground_form, liquid_river, liquid_world
+from blendworks_bridge.packs.terrain import bank_form, ground_form
+from blendworks_bridge.packs.liquids import liquid_river, liquid_world
 
 WIDTH, DEPTH = 4.0, 0.6
 OUTER_OVER_INNER = 3.0
@@ -120,7 +121,7 @@ def worn_grid(seed=3, size=24.0, resolution=161, height=3.0, scale=12.0):
     axis = np.arange(resolution) * (size / steps)
     columns, rows = np.meshgrid(axis, axis)
     columns, rows = columns.ravel(), rows.ravel()
-    from blendworks_bridge.terrain import surface_heights
+    from blendworks_bridge.packs.terrain.terrain import surface_heights
 
     params = {"seed": seed, "basis": "perlin", "scale": scale, "octaves": 4, "lacunarity": 2.0, "hurst": 0.7, "mode": "fbm", "ridge_offset": 1.0, "warp": 0.0, "warp_octaves": 1}
     flat = surface_heights(columns, rows, params, height, 0.0) + 0.25 * columns
@@ -203,7 +204,8 @@ def test_worn_ground_keeps_the_lake_and_its_shore_dry_of_relief(bridge):
         points = np.array([list(obj.matrix_world @ v.co) for v in mesh.vertices])
         depth = water.signed_depth(points, 5.0)
         assert (depth <= COVER_TOLERANCE).all(), (obj.name, int((depth > 1e-3).sum()), len(depth), float(depth.max()))
-    from blendworks_bridge import ground_relief, nodes
+    from blendworks_bridge.packs.terrain import ground_relief
+    from blendworks_bridge.core import nodes
 
     material = bpy.data.materials["Grass"]
     graph = nodes.Graph(material.node_tree)

@@ -2,9 +2,9 @@ import math
 
 import bpy
 
-from blendworks_bridge.registry import COMMANDS
-from blendworks_bridge.schema import validate
-from blendworks_bridge.shell import build_spiral
+from blendworks_bridge.core.registry import COMMANDS
+from blendworks_bridge.core.schema import validate
+from blendworks_bridge.packs.modelling.shell import build_spiral
 
 
 def spiral_for(**kwargs):

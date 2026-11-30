@@ -1,0 +1,21 @@
+id = "materials"
+version = "1.0.0"
+layer = "foundation"
+core = ">=1,<2"
+requires = []
+commands = [
+  "add_material",
+  "assign_material",
+  "bake",
+  "displace_noise",
+  "material_info",
+  "material_layer",
+  "material_nodes",
+  "material_pbr",
+  "material_procedural",
+  "uv_info",
+  "uv_pack",
+  "uv_smart_project",
+  "uv_unwrap",
+  "vertex_colors",
+]

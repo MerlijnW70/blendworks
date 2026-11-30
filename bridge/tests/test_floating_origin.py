@@ -10,7 +10,8 @@ from mathutils import Matrix, Vector
 
 from harness import run
 
-from blendworks_bridge import exr_read, floating_origin, floating_shaders, limits
+from blendworks_bridge.core import exr_read, limits
+from blendworks_bridge.packs.render import floating_origin, floating_shaders
 
 FAR = 150_000.0
 DETAIL = 0.001

@@ -8,7 +8,7 @@ sys.path.insert(0, HERE)
 
 from harness import run
 
-from blendworks_bridge import fluvial_presets, fluvial_run
+from blendworks_bridge.packs.terrain import fluvial_presets, fluvial_run
 
 SIDE = 1024
 CELL = 61410.0 / (SIDE - 1)

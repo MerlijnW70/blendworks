@@ -16,7 +16,7 @@ import numpy
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "bridge"))
 
-from blendworks_bridge import Handler
+from blendworks_bridge.core import Handler
 
 BINS = 16
 GRID = 8

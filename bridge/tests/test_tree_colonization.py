@@ -7,8 +7,8 @@ from harness import run
 
 import numpy
 
-from blendworks_bridge.tree_colonize import SHOOT, Colonization, Group, Nodes
-from blendworks_bridge.tree_shapes import RevolutionEnvelope
+from blendworks_bridge.packs.vegetation.tree_colonize import SHOOT, Colonization, Group, Nodes
+from blendworks_bridge.packs.vegetation.tree_shapes import RevolutionEnvelope
 from tree_helpers import distances_to, grow_core, mean_direction, tree_of
 
 SLACK = 1e-9

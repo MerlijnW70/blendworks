@@ -11,7 +11,8 @@ import numpy as np
 from final_helpers import EXACT, Recorded, camera_on_y, channels, halves_contrast, linear, split_card
 from harness import close, run, snapshot
 
-from blendworks_bridge import atmosphere_haze, render_outputs
+from blendworks_bridge.packs.sky import atmosphere_haze
+from blendworks_bridge.packs.render import render_outputs
 
 VISIBILITY = 60.0
 SIGMA = -math.log(0.02) / VISIBILITY

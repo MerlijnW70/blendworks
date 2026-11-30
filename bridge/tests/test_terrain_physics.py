@@ -9,8 +9,8 @@ from harness import run
 import numpy
 from terrain_helpers import grid_cases, core_ready, ridge_terrain, stream_power_run
 
-from blendworks_bridge import terrain_kernels as kernels
-from blendworks_bridge.terrain_grid import EDGE_SOUTH, TerrainGrid
+from blendworks_bridge.packs.terrain import terrain_kernels as kernels
+from blendworks_bridge.packs.terrain.terrain_grid import EDGE_SOUTH, TerrainGrid
 
 SLOPE_AREA_TOLERANCE = 1e-6
 UPLIFT = 1e-3

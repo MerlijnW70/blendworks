@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 import numpy
 
-from blendworks_bridge import exr_read
+from blendworks_bridge.core import exr_read
 
 LUMINANCE = numpy.array([0.2126, 0.7152, 0.0722])
 DARK_SHARE = 0.35

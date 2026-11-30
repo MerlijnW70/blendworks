@@ -2,7 +2,7 @@
 import bpy
 import numpy
 
-from blendworks_bridge import cloth_parts
+from blendworks_bridge.packs.textiles import cloth_parts
 
 
 def points_of(name):

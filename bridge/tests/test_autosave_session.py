@@ -9,10 +9,10 @@ import bpy
 
 from harness import Bridge, run
 
-from blendworks_bridge import Handler
-from blendworks_bridge import autosave_session
-from blendworks_bridge.autosave_session import OWNER, SESSION_VARIABLE, session_identity
-from blendworks_bridge.errors import BridgeError
+from blendworks_bridge.core import Handler
+from blendworks_bridge.core import autosave_session
+from blendworks_bridge.core.autosave_session import OWNER, SESSION_VARIABLE, session_identity
+from blendworks_bridge.core.errors import BridgeError
 
 
 class Session(Bridge):

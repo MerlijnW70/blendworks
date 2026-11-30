@@ -36,11 +36,11 @@ function glbDocument(path: string): { materials: GlbMaterial[]; images: unknown[
   return JSON.parse(data.subarray(20, 20 + length).toString("utf8")) as { materials: GlbMaterial[]; images: unknown[] };
 }
 
-const MAX_BAKE_SECONDS = Number(/MAX_BAKE_SECONDS = ([\d.]+)/.exec(readFileSync(join("bridge", "blendworks_bridge", "limits.py"), "utf8"))?.[1]);
+const MAX_BAKE_SECONDS = Number(/MAX_BAKE_SECONDS = ([\d.]+)/.exec(readFileSync(join("bridge", "blendworks_bridge", "core", "limits.py"), "utf8"))?.[1]);
 
 describe("texture tool limits and hints", () => {
   it("gives bake more time than its own cap", () => {
-    const declaration = readFileSync(join("bridge", "blendworks_bridge", "commands", "bake.py"), "utf8");
+    const declaration = readFileSync(join("bridge", "blendworks_bridge", "packs", "materials", "commands", "bake.py"), "utf8");
     const bakeTimeout = Number(/^    timeout=(\d+),$/m.exec(declaration)?.[1]);
     expect(MAX_BAKE_SECONDS).toBe(600);
     expect(bakeTimeout).toBeGreaterThanOrEqual(MAX_BAKE_SECONDS + 30);

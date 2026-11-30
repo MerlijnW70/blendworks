@@ -11,7 +11,7 @@ import numpy as np
 from harness import run
 from liquid_helpers import attribute, dimple, mesh_points
 
-from blendworks_bridge import liquid_world
+from blendworks_bridge.packs.liquids import liquid_world
 
 SHORE_BAND = 0.3
 WIDE_BAND = 2.0

@@ -53,6 +53,6 @@ def scene_digest():
 
 
 def material_digest():
-    from blendworks_bridge.blendfile import content_digest
+    from blendworks_bridge.core.blendfile import content_digest
 
     return {material.name: content_digest(material) for material in sorted(bpy.data.materials, key=lambda item: item.name)}

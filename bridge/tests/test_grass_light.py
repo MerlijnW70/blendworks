@@ -13,8 +13,11 @@ import numpy as np
 from final_helpers import EXACT
 from harness import close, run
 
-from blendworks_bridge import cover_blades, cover_ground, cover_kinds, cover_presets, exr_read, leaf_optics, meadow_rules, natural, sky_world
-from blendworks_bridge.nodes import Graph
+from blendworks_bridge.packs.vegetation import cover_blades, cover_ground, cover_kinds, cover_presets, leaf_optics, meadow_rules
+from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.materials import natural
+from blendworks_bridge.packs.sky import sky_world
+from blendworks_bridge.core.nodes import Graph
 
 QUICK = dict(EXACT, width=160, height=120, samples=24)
 LUMINANCE = np.array([0.2126, 0.7152, 0.0722])

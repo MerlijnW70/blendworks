@@ -12,7 +12,7 @@ import numpy
 
 from harness import run
 
-from blendworks_bridge import floor_materials, interior_masks
+from blendworks_bridge.packs.interiors import floor_materials, interior_masks
 
 LUMA = numpy.array([0.2126, 0.7152, 0.0722])
 ALBEDO_FLOOR = 0.3

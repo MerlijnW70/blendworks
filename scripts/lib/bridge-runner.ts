@@ -7,7 +7,7 @@ import { knownDurations } from "./durations.js";
 import { fileLimitMs, isExempt } from "./file-limits.js";
 import { fileNeedMb, knownPeaks } from "./memory.js";
 import { cacheRoot, ensureCacheRoot, repoRoot } from "./paths.js";
-import { buildNative, nativeRequired, nativeVerdict } from "./native-build.js";
+import { buildNative, nativeRequired, nativeVerdict } from "./kernels-build.js";
 import { announceFile } from "./progress.js";
 import { runBlender, type RunOptions, type RunResult } from "./run.js";
 import { currentStage, recordTiming } from "./timings.js";

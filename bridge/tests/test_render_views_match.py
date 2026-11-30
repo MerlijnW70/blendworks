@@ -11,7 +11,7 @@ import numpy as np
 from harness import run
 from view_helpers import QUICK, channels, render, white_world
 
-from blendworks_bridge.commands import render_final
+from blendworks_bridge.packs.render.commands import render_final
 
 SIZE = 96
 NORMALS_MEAN_TOLERANCE = 0.01

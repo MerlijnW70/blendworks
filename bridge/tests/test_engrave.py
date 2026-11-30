@@ -10,9 +10,9 @@ import bpy
 from harness import close, run
 from kit_helpers import is_closed_manifold, volume
 
-from blendworks_bridge.glyph_data import GLYPHS
-from blendworks_bridge.glyphs import CAP_HEIGHT, CHARACTERS, PLANETS, SYMBOL_SCALE, ZODIAC
-from blendworks_bridge.outlines import signed_area
+from blendworks_bridge.packs.modelling.glyph_data import GLYPHS
+from blendworks_bridge.packs.modelling.glyphs import CAP_HEIGHT, CHARACTERS, PLANETS, SYMBOL_SCALE, ZODIAC
+from blendworks_bridge.packs.modelling.outlines import signed_area
 
 DEGENERATE_AREA = 1e-12
 RADIUS, INNER, HEIGHT = 0.1, 0.09, 0.02
@@ -230,7 +230,7 @@ def test_engraving_keeps_the_material_slots_and_gives_the_new_faces_the_material
 
 
 def test_the_layout_options_move_the_text(bridge):
-    from blendworks_bridge.textlayout import text_shapes
+    from blendworks_bridge.packs.modelling.textlayout import text_shapes
 
     class Context:
         scene = bpy.context.scene
@@ -280,8 +280,8 @@ def test_engrave_refuses_what_does_not_fit(bridge):
 
 
 def test_an_engraving_that_fails_after_the_cut_is_rolled_back(bridge):
-    from blendworks_bridge import engraving as engrave_command
-    from blendworks_bridge.errors import failed
+    from blendworks_bridge.packs.modelling import engraving as engrave_command
+    from blendworks_bridge.core.errors import failed
 
     plate(bridge)
     before = volume("Plate")

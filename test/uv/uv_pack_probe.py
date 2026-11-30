@@ -9,9 +9,9 @@ arguments = sys.argv[sys.argv.index("--") + 1 :]
 repo, out_path = arguments[0], arguments[1]
 sys.path.insert(0, os.path.join(repo, "bridge"))
 
-from blendworks_bridge import Handler
-from blendworks_bridge import texel
-from blendworks_bridge.uv_islands import UVGraph
+from blendworks_bridge.core import Handler
+from blendworks_bridge.packs.materials import texel
+from blendworks_bridge.packs.materials.uv_islands import UVGraph
 
 import bpy
 import numpy

@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import run
 
-from blendworks_bridge import liquid_presets
+from blendworks_bridge.packs.liquids import liquid_presets
 
 NOTE_10 = "USDA AMS, United States Standards for Grades of Extracted Honey (1985), table 1: the colour designations by the Pfund grader reading (mm) and by the optical density at 560 nm of a 3.15 cm layer (the upper limit of each class)."
 USDA = (

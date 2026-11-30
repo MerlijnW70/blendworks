@@ -10,8 +10,8 @@ from mathutils import Vector
 
 from harness import run
 
-from blendworks_bridge import building_standards
-from blendworks_bridge.commands.room import STANDARD_KEYS
+from blendworks_bridge.packs.interiors import building_standards
+from blendworks_bridge.packs.interiors.commands.room import STANDARD_KEYS
 
 PLANS = [{"name": "Living", "plan": [[0.0, 0.0], [5.0, 0.0], [5.0, 4.0], [0.0, 4.0]]},
          {"name": "Hall", "plan": [[5.0, 0.0], [7.0, 0.0], [7.0, 4.0], [5.0, 4.0]]}]

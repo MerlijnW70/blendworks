@@ -8,7 +8,7 @@ import bpy
 from harness import close, run
 from rig_helpers import accessor_floats, evaluated_world, gltf, hero
 
-from blendworks_bridge.commands.shape_keys import MAX_SHAPE_KEYS
+from blendworks_bridge.packs.animation.commands.shape_keys import MAX_SHAPE_KEYS
 
 MAX_INFLUENCES = 4
 

@@ -9,7 +9,7 @@ import numpy as np
 from harness import close, run
 from sky_helpers import angle_between, fisheye_directions, fisheye_up, lamp_direction, luminance, render
 
-from blendworks_bridge import sky_sun
+from blendworks_bridge.packs.sky import sky_sun
 
 FISHEYE = 128
 DIRECTION_TOLERANCE = 2.5

@@ -1,36 +1,43 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { repoRoot } from "./paths.js";
 
-export const LAYERS_PATH = "scripts/boundary-layers.json";
 export const BASELINE_PATH = "test/fixtures/boundary-baseline.json";
 export const BRIDGE_FOLDER = "bridge/blendworks_bridge";
+export const PACKS_FOLDER = `${BRIDGE_FOLDER}/packs`;
 export const UPDATE_COMMAND = "npx tsx scripts/boundaries.mjs --update";
 export const KINDS = ["core", "foundation", "domain"] as const;
 
 export type Kind = (typeof KINDS)[number];
-export type Layer = { id: string; kind: Kind; blurb: string; match: string[] };
-export type Module = { id: string; stem: string; path: string; lines: number; imports: string[] };
+export type Layer = { id: string; kind: Kind | undefined };
+export type Module = { id: string; layer: string | undefined; path: string; lines: number; imports: string[] };
 export type Violation = { importer: string; imported: string; rule: string };
 export type CoreBudget = { modules: number; lines: number };
 export type Baseline = { violations: Violation[]; coreBudget: CoreBudget };
 export type Found = { level: number; module: string; names: string[] };
 export type Scan = { violations: Violation[]; pairs: Map<string, number>; rules: Map<string, number> };
 
-function readJson<T>(root: string, path: string): T {
-  return JSON.parse(readFileSync(join(root, path), "utf8")) as T;
-}
+const MANIFEST_LAYER = /^layer\s*=\s*"([^"]*)"\s*$/m;
 
 export function readLayers(root: string = repoRoot): Layer[] {
-  return readJson<{ layers: Layer[] }>(root, LAYERS_PATH).layers;
+  const folder = join(root, PACKS_FOLDER);
+  const packs = existsSync(folder) ? readdirSync(folder).filter((name) => statSync(join(folder, name)).isDirectory() && name !== "__pycache__").sort() : [];
+  return [
+    { id: "core", kind: "core" },
+    ...packs.map((id): Layer => {
+      const manifest = join(folder, id, "pack.toml");
+      const kind = existsSync(manifest) ? MANIFEST_LAYER.exec(readFileSync(manifest, "utf8"))?.[1] : undefined;
+      return { id, kind: kind === "foundation" || kind === "domain" ? kind : undefined };
+    }),
+  ];
 }
 
 export function readBaseline(root: string = repoRoot): Baseline | undefined {
-  return existsSync(join(root, BASELINE_PATH)) ? readJson<Baseline>(root, BASELINE_PATH) : undefined;
+  return existsSync(join(root, BASELINE_PATH)) ? (JSON.parse(readFileSync(join(root, BASELINE_PATH), "utf8")) as Baseline) : undefined;
 }
 
 const TRIPLE_QUOTED = /("""[\s\S]*?"""|'{3}[\s\S]*?'{3})/g;
-const RELATIVE_IMPORT = /^[ \t]*from[ \t]+(\.+)([A-Za-z0-9_]*)[A-Za-z0-9_.]*[ \t]+import[ \t]+(\([^)]*\)|[^\n]*)/gm;
+const RELATIVE_IMPORT = /^[ \t]*from[ \t]+(\.+)([A-Za-z0-9_.]*)[ \t]+import[ \t]+(\([^)]*\)|[^\n]*)/gm;
 
 export function relativeImports(source: string): Found[] {
   const code = source.replace(/\r\n/g, "\n").replace(TRIPLE_QUOTED, '""');
@@ -41,45 +48,60 @@ export function relativeImports(source: string): Found[] {
   });
 }
 
-export function resolveImport(found: Found, importer: string, known: Set<string>): string[] {
-  const inCommands = importer.startsWith("commands/");
-  if (found.level > 2 || (found.level === 2 && !inCommands)) throw new Error(`${importer}: a relative import leaves the bridge package`);
-  const intoCommands = inCommands ? found.level === 1 : found.module === "commands";
-  const folder = intoCommands ? "commands/" : "";
-  const enters = !inCommands && found.module === "commands";
-  const candidates = found.module !== "" && !enters ? [`${folder}${found.module}`] : found.names.map((name) => `${folder}${name}`);
-  return candidates.filter((id) => known.has(id));
+function asModule(parts: string[], known: Set<string>): string | undefined {
+  const id = parts.join("/");
+  if (id !== "" && known.has(id)) return id;
+  const init = [...parts, "__init__"].join("/");
+  return known.has(init) ? init : undefined;
 }
 
-function pythonFiles(root: string, folder: string, prefix: string): string[] {
+export function resolveImport(found: Found, importer: string, known: Set<string>): string[] {
+  const folder = importer.split("/").slice(0, -1);
+  if (found.level - 1 > folder.length) throw new Error(`${importer}: a relative import leaves the bridge package`);
+  const base = [...folder.slice(0, folder.length - (found.level - 1)), ...(found.module === "" ? [] : found.module.split("."))];
+  const target = asModule(base, known);
+  if (target !== undefined && !target.endsWith("__init__")) return [target];
+  const named = found.names.map((name) => asModule([...base, name], known));
+  return named.map((id) => id ?? target).filter((id): id is string => id !== undefined);
+}
+
+function pythonFiles(root: string, folder: string): string[] {
   const full = join(root, BRIDGE_FOLDER, folder);
-  return existsSync(full) ? readdirSync(full).filter((name) => name.endsWith(".py")).sort().map((name) => `${prefix}${name.replace(/\.py$/, "")}`) : [];
+  if (!existsSync(full)) return [];
+  return readdirSync(full).sort().flatMap((name) => {
+    const relative = folder === "" ? name : `${folder}/${name}`;
+    if (name === "__pycache__") return [];
+    if (statSync(join(full, name)).isDirectory()) return pythonFiles(root, relative);
+    return name.endsWith(".py") ? [relative.replace(/\.py$/, "")] : [];
+  });
+}
+
+export function layerOfPath(id: string): string | undefined {
+  const parts = id.split("/");
+  if (parts[0] === "core" && parts.length > 1) return "core";
+  if (parts[0] === "packs" && parts.length > 2) return parts[1];
+  return undefined;
 }
 
 export function bridgeModules(root: string = repoRoot): Module[] {
-  const ids = [...pythonFiles(root, "", ""), ...pythonFiles(root, "commands", "commands/")];
+  const ids = pythonFiles(root, "");
   const known = new Set(ids);
   return ids.map((id) => {
     const text = readFileSync(join(root, BRIDGE_FOLDER, `${id}.py`), "utf8");
     const imports = relativeImports(text).flatMap((found) => resolveImport(found, id, known));
     const lines = text.replace(/\r\n/g, "\n").split("\n").length;
-    return { id, stem: id.replace(/^commands\//, ""), path: `${BRIDGE_FOLDER}/${id}.py`, lines, imports: [...new Set(imports)].filter((target) => target !== id) };
+    return { id, layer: layerOfPath(id), path: `${BRIDGE_FOLDER}/${id}.py`, lines, imports: [...new Set(imports)].filter((target) => target !== id) };
   });
 }
 
-export function layersOf(module: Module, layers: Layer[]): Layer[] {
-  return layers.filter((layer) => layer.match.some((pattern) => new RegExp(pattern).test(`py:${module.stem}`)));
+export function layerOf(module: Module, layers: Layer[]): Layer | undefined {
+  return layers.find((layer) => layer.id === module.layer);
 }
 
 export function layerProblems(modules: Module[], layers: Layer[]): string[] {
   const problems: string[] = [];
-  for (const layer of layers) if (!KINDS.includes(layer.kind)) problems.push(`layer ${layer.id}: kind must be one of ${KINDS.join(", ")}`);
-  if (new Set(layers.map((layer) => layer.id)).size !== layers.length) problems.push("two layers share an id");
-  for (const module of modules) {
-    const found = layersOf(module, layers);
-    if (found.length === 0) problems.push(`${module.path}: matches no layer rule in ${LAYERS_PATH}`);
-    if (found.length > 1) problems.push(`${module.path}: matches several layers (${found.map((layer) => layer.id).join(", ")})`);
-  }
+  for (const layer of layers) if (layer.kind === undefined) problems.push(`${PACKS_FOLDER}/${layer.id}/pack.toml: missing, or its layer is not foundation or domain`);
+  for (const module of modules) if (module.layer === undefined) problems.push(`${module.path}: sits outside core/ and packs/<id>/; every bridge module lives in the folder of its layer`);
   return problems;
 }
 
@@ -97,7 +119,7 @@ function bump(counts: Map<string, number>, key: string): void {
 }
 
 export function scan(modules: Module[], layers: Layer[]): Scan {
-  const layerById = new Map(modules.map((module) => [module.id, layersOf(module, layers)[0]] as const));
+  const layerById = new Map(modules.map((module) => [module.id, layerOf(module, layers)] as const));
   const result: Scan = { violations: [], pairs: new Map(), rules: new Map() };
   for (const module of modules) {
     const from = layerById.get(module.id);
@@ -127,7 +149,7 @@ export function fixedViolations(found: Violation[], baseline: Violation[]): stri
 }
 
 export function coreSize(modules: Module[], layers: Layer[]): CoreBudget {
-  const core = modules.filter((module) => layersOf(module, layers)[0]?.kind === "core");
+  const core = modules.filter((module) => layerOf(module, layers)?.kind === "core");
   return { modules: core.length, lines: core.reduce((total, module) => total + module.lines, 0) };
 }
 

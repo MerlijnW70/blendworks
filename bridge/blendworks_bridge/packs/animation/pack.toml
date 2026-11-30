@@ -1,0 +1,23 @@
+id = "animation"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = []
+commands = [
+  "animation_preset",
+  "armature_create",
+  "bone_add",
+  "bone_constraint",
+  "bone_edit",
+  "bone_mirror",
+  "clip_edit",
+  "clip_info",
+  "clip_keys",
+  "clip_pose",
+  "ik_chain",
+  "rig_info",
+  "rig_template",
+  "shape_key_add",
+  "skin_bind",
+  "vertex_group",
+]

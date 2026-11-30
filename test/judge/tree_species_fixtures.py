@@ -11,8 +11,8 @@ import bpy
 import numpy
 from mathutils import Matrix
 
-from blendworks_bridge import Handler
-from blendworks_bridge.tree_skeleton import PROPERTY, plain
+from blendworks_bridge.core import Handler
+from blendworks_bridge.packs.vegetation.tree_skeleton import PROPERTY, plain
 
 SPECIES = ("oak", "birch", "pine", "willow", "maple", "olive")
 SPACING = 16.0

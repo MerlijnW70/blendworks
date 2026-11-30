@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import run
 
 from lsystem_helpers import FIG_1_24_A, FIG_1_24_D, FIG_1_27, PARAMETRIC_1_7, text, turtle, words
-from blendworks_bridge.lsystem_presets import PRESETS
+from blendworks_bridge.packs.vegetation.lsystem_presets import PRESETS
 
 P = "F[+F]F[-F]F"
 FIG_1_24_A_N2 = f"{P}[+{P}]{P}[-{P}]{P}"
