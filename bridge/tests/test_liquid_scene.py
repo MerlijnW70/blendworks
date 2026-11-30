@@ -11,7 +11,8 @@ from harness import run
 from liquid_helpers import attribute, cup, dimple, mesh_points, ortho
 from sky_helpers import LUMINANCE, luminance, render
 
-from blendworks_bridge.packs.liquids import liquid_light, liquid_render, liquid_world
+from blendworks_bridge.core import hooks
+from blendworks_bridge.packs.liquids import liquid_light, liquid_world
 
 GREY = [0.5, 0.5, 0.5]
 
@@ -199,12 +200,12 @@ def test_render_final_renders_liquids_without_fireflies(bridge):
     assert result["liquids"]["caustics"] is False and "Water" in result["liquids"]["objects"]
     assert bpy.context.scene.cycles.caustics_refractive is True
     tamed = fireflies(read(bridge, "glass.exr"))
-    original = liquid_render.configure
-    liquid_render.configure = lambda scope, scene: None
+    original = list(hooks.LIQUID_RENDERING.entries)
+    hooks.LIQUID_RENDERING.entries[:] = []
     try:
         bridge.ok("render_final", path="raw.exr", denoise=False, noise_threshold=0.0, **settings)
     finally:
-        liquid_render.configure = original
+        hooks.LIQUID_RENDERING.entries[:] = original
     raw = fireflies(read(bridge, "raw.exr"))
     assert raw > 2 * max(tamed, 1), (raw, tamed)
     bridge.ok("render_final", path="final.exr", **settings)

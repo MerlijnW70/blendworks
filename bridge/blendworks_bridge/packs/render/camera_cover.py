@@ -19,8 +19,8 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-from ..vegetation import cover_masks, cover_populations, cover_structure, meadow_fields, meadow_rules
-from ..liquids import liquid_world
+from . import scene_probes
+from ...core import world as world_state
 from ...core.errors import bad_args
 from ...core.ground import band as water_band
 
@@ -36,36 +36,23 @@ def layers(target, spec, depsgraph, scene):
     length times the cosine of their lean), tapered, the extinction
     coefficient per metre at the ground and the plants per square metre at each vertex of target, and how far its
     tallest plants lean out sideways."""
-    resolved = {"density_scale": 1.0, "seed": 0, **spec}
-    populations, _ = cover_populations.resolved_populations(resolved)
-    points = liquid_world.vertex_points(target, depsgraph)
-    fields = None
-    if any(meadow_rules.uses_fields(population) for population in populations):
-        values, _, _ = meadow_fields.fields_for(target, scene, depsgraph, cover_structure.settings_of(resolved))
-        fields = {name: numpy.asarray(values[name], dtype=float) for name in meadow_fields.FIELDS}
-    depth = liquid_world.target_depth(target, depsgraph, LIQUID_REACH)
+    points, standing = scene_probes.occluders(target, spec, depsgraph, scene)
+    depth = water_depth(target, depsgraph)
     found = []
-    for population in populations:
-        params = population["params"]
-        if "height" not in params:
-            continue
-        if "blades" in params:
-            width, tapered = params["blades"] * params["width"], True
-        elif "stem_width" in params:
-            width, tapered = params["stem_width"] + params.get("leaves", 0) * params.get("leaf_width", 0.0), False
-        else:
-            continue
-        density = numpy.full(len(points), float(population["density"]))
-        if fields is not None and meadow_rules.uses_fields(population):
-            density *= numpy.clip(meadow_rules.effect(population, fields, "density"), 0.0, 1.0)
-        if "noise" in population:
-            density *= cover_masks.noise_mask(points, population["noise"])
+    for entry in standing:
+        density = entry["density"]
         if depth is not None:
-            density *= water_band(-depth, population["liquid"], population["shore"])
-        angle = math.radians(min(float(params.get("lean", 0.0)), 90.0))
-        low, high = float(params["height"][0]) * math.cos(angle), float(params["height"][1]) * math.cos(angle)
-        found.append(((low, max(high, 1e-3)), tapered, density * width * VERTICAL_G, density, float(params["height"][1]) * math.sin(angle)))
+            density *= water_band(-depth, entry["liquid"], entry["shore"])
+        found.append((entry["heights"], entry["tapered"], density * entry["width"] * VERTICAL_G, density, entry["lean"]))
     return points, found
+
+
+def water_depth(target, depsgraph):
+    try:
+        liquids = world_state.liquids()
+    except world_state.WorldError:
+        return None
+    return liquids.depth_at(target, depsgraph, LIQUID_REACH)
 
 
 def profile(above, heights, tapered):

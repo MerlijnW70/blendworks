@@ -12,6 +12,9 @@ from crown_helpers import grow
 from rig_helpers import hero
 
 from blendworks_bridge.core import exporting, hooks
+from blendworks_bridge.packs.liquids import liquid_world
+from blendworks_bridge.packs.render import scene_probes
+from blendworks_bridge.packs.render.render_outputs import SettingsScope
 from blendworks_bridge.packs.sky.atmosphere_haze import DOMAIN_FLAG
 from blendworks_bridge.packs.vegetation.tree_skeleton import PROPERTY
 
@@ -40,7 +43,8 @@ def test_every_hook_is_filled_by_the_packs_that_need_it_in_a_fixed_order(bridge)
     assert owners == {
         "export_companions": ["animation"], "export_skips": ["sky"], "export_preparations": ["animation", "vegetation"], "glb_arguments": ["vegetation"],
         "glb_finish": ["animation", "materials", "vegetation"], "new_scene": ["render"], "scene_reset": ["render"], "before_command": ["render"],
-        "after_command": ["render"], "material_details": ["materials"],
+        "after_command": ["render"], "material_details": ["materials"], "sky_objects": ["sky"], "wet_materials": ["sky"], "weather_removal": ["sky"],
+        "atmosphere": ["sky"], "cloud_rendering": ["sky"], "illuminant": ["sky"], "liquid_rendering": ["liquids"], "occluders": ["vegetation"],
     }
     assert [contribution.__module__.split(".")[2] for contribution in hooks.GLB_FINISH.contributions()] == ["vegetation", "materials", "animation"]
     assert [contribution.__module__.split(".")[2] for contribution in hooks.EXPORT_PREPARATIONS.contributions()] == ["animation", "vegetation"]
@@ -114,6 +118,49 @@ def test_scene_info_carries_material_details_only_while_the_materials_pack_is_th
     assert bridge.ok("scene_info", detail="full")["material_details"][0]["name"] == "Paint"
     with without("materials"):
         assert bridge.ok("scene_info", detail="full")["material_details"] == [{}]
+
+
+def test_haze_light_and_weather_probes_come_from_the_sky_pack_and_fall_back_to_none_without_it(bridge):
+    bridge.ok("add_primitive", type="cube", name="Hill", size=20.0)
+    bridge.ok("sky", sun={"elevation": 40.0, "azimuth": 150.0})
+    bridge.ok("atmosphere")
+    scene = bpy.context.scene
+    assert scene_probes.atmosphere().stored(scene)["method"] and scene_probes.illuminant(scene)["rgb"]
+    with without("sky"):
+        assert scene_probes.atmosphere().stored(scene) is None and scene_probes.illuminant(scene) is None
+        assert scene_probes.clouds().report(scene) is None and scene_probes.remove_weather(scene) == []
+        with scene_probes.clouds().final_form(scene) as form:
+            assert form.active is False
+
+
+def test_sky_objects_and_wet_materials_reach_the_liquids_only_while_the_sky_pack_is_there(bridge):
+    bpy.data.materials.new("Stone")
+    assert any(hook(bpy.data.materials["Stone"], liquid_world.WET_ATTRIBUTE, liquid_world.DEPTH_ATTRIBUTE) is not None for hook in hooks.WET_MATERIALS.contributions())
+    bridge.ok("add_primitive", type="cube", name="Box")
+    with without("sky"):
+        assert hooks.WET_MATERIALS.contributions() == [] and hooks.SKY_OBJECTS.contributions() == []
+        assert not any(owned(bpy.data.objects["Box"]) for owned in hooks.SKY_OBJECTS.contributions())
+
+
+def test_liquid_render_settings_and_cover_occluders_follow_their_packs(bridge):
+    scope = SettingsScope()
+    try:
+        assert scene_probes.configure_liquids(scope, bpy.context.scene) is None
+        assert contributed_by(hooks.LIQUID_RENDERING, "liquids") and contributed_by(hooks.OCCLUDERS, "vegetation")
+        with without("liquids"):
+            assert hooks.LIQUID_RENDERING.contributions() == []
+        bridge.ok("add_primitive", type="plane", name="Meadow", size=4.0)
+        points, standing = scene_probes.occluders(bpy.data.objects["Meadow"], {"preset": "meadow"}, bpy.context.evaluated_depsgraph_get(), bpy.context.scene)
+        assert len(points) == 4 and standing
+        with without("vegetation"):
+            try:
+                scene_probes.occluders(bpy.data.objects["Meadow"], {"preset": "meadow"}, bpy.context.evaluated_depsgraph_get(), bpy.context.scene)
+            except Exception as error:
+                assert "needs the pack that grows ground cover" in str(error)
+            else:
+                raise AssertionError("occluders were predicted with no pack that grows ground cover")
+    finally:
+        scope.restore()
 
 
 run(globals())

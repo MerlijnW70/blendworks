@@ -1,18 +1,15 @@
 """Final cloud forms: volume switches and the cloud report."""
 
-import json
 
 from mathutils import Vector
 
-from ..render import camera_reach, world_background
+from ..render import camera_reach
 from . import cloud_sheet, weather_objects
+from ...core import world as world_state
 
 
 def stored(scene):
-    world = scene.world
-    if world is None or world.get(world_background.CLOUDS_PROPERTY) is None:
-        return None
-    return json.loads(world[world_background.CLOUDS_PROPERTY])
+    return world_state.read(scene.world).clouds
 
 
 def switches(scene):

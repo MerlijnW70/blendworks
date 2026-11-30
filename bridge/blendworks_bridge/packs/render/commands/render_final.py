@@ -6,11 +6,8 @@ import tempfile
 
 import bpy
 
-from ...sky import atmosphere_haze, cloud_forms, sky_world
-from .. import camera_exposure, camera_reach, render_outputs, render_view
+from .. import camera_exposure, camera_reach, exr_read, render_outputs, render_view, scene_probes
 from ....core import device
-from .. import exr_read
-from ...liquids import liquid_render
 from ...terrain import ground_relief, rock_relief
 from ...materials import view_materials
 from ....core.errors import bad_args
@@ -122,7 +119,7 @@ def render_final(ctx, args):
         args = dict(args, denoise=False)
     passes = list(dict.fromkeys(args.get("passes", [])))
     outputs = output_paths(ctx.workspace, args, passes)
-    haze = atmosphere_haze.stored(scene)
+    haze = scene_probes.atmosphere().stored(scene)
     depth_haze = haze is not None and haze["method"] == "depth"
     surface_passes = haze is not None and not depth_haze and bool(passes)
     choice = device.choose_device(device.requested_mode(args.get("device")))
@@ -131,7 +128,7 @@ def render_final(ctx, args):
     camera_state = scene.get(camera_exposure.STATE_PROPERTY)
     try:
         configure(scope, scene, ctx.view_layer, camera, args)
-        liquids = liquid_render.configure(scope, scene)
+        liquids = scene_probes.configure_liquids(scope, scene)
         photograph = camera_settings(scope, scene)
         needed = [] if surface_passes else passes + (["depth"] if depth_haze and "depth" not in passes else [])
         taken = [name for name in outputs.values() if os.path.exists(name)]
@@ -140,17 +137,17 @@ def render_final(ctx, args):
 
         def work():
             if photograph["auto"]:
-                with atmosphere_haze.VolumeHidden(scene, haze if depth_haze else None):
+                with scene_probes.atmosphere().hidden(scene, haze if depth_haze else None):
                     photograph["exposure"] = meter_frame(scene, ctx.view_layer, camera, folder, haze if depth_haze else None, args["transparent"])
-            with atmosphere_haze.VolumeHidden(scene, haze if depth_haze else None), counter:
+            with scene_probes.atmosphere().hidden(scene, haze if depth_haze else None), counter:
                 main = render_outputs.render_layers(scene, ctx.view_layer, folder, needed, counting=True)
             if not surface_passes:
                 return main, main
-            with atmosphere_haze.VolumeHidden(scene, haze), render_outputs.SurfacePasses(scene, args["samples"]):
+            with scene_probes.atmosphere().hidden(scene, haze), render_outputs.SurfacePasses(scene, args["samples"]):
                 return main, render_outputs.render_layers(scene, ctx.view_layer, folder, passes, "surface.exr")
 
         with render_view.RenderView(scene, ctx.view_layer, shading, camera, args["wire_width"], args["wire_triangles"]) as view:
-            with cloud_forms.FinalForm(scene) as cloud_form, camera_reach.ClipCovers(scene, ctx.view_layer, camera) as clip:
+            with scene_probes.clouds().final_form(scene) as cloud_form, camera_reach.ClipCovers(scene, ctx.view_layer, camera) as clip:
                 with rock_relief.RenderDetail(scene, ctx.view_layer, camera, shading == "shaded") as detail, ground_relief.RenderDetail(scene, camera, shading == "shaded") as ground:
                     (layers_path, passes_path), choice = render_outputs.on_device(scene, choice, args.get("device"), work, args.get("gpu_wait"))
             result = write_outputs(ctx, scene, camera, args, outputs, passes, haze, (layers_path, passes_path), folder, counter.most)
@@ -176,7 +173,7 @@ def render_final(ctx, args):
     result["deterministic"], result["nondeterministic_because"] = determinism(choice, result["time_budget"])
     result["camera"] = camera_report(camera)
     result["atmosphere"] = None if haze is None else {"method": haze["method"], "visibility": haze["visibility"]}
-    result["clouds"] = cloud_forms.cloud_report(scene)
+    result["clouds"] = scene_probes.clouds().report(scene)
     result["liquids"] = liquids
     if result["clouds"] is not None and cloud_form.active:
         result["clouds"]["rendered_as"] = cloud_form.report()
@@ -188,7 +185,7 @@ def camera_settings(scope, scene):
     scope.keep(scene.view_settings, *VIEW_FIELDS)
     auto = camera_exposure.exposure_is_auto(scene)
     colour = camera_exposure.apply_camera_colour(scene)
-    white = camera_exposure.apply_white_balance(scene, sky_world.illuminant(scene))
+    white = camera_exposure.apply_white_balance(scene, scene_probes.illuminant(scene))
     if auto:
         scope.keep(scene.render, "use_persistent_data")
         scene.render.use_persistent_data = True

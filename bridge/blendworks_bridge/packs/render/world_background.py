@@ -1,14 +1,12 @@
 """World background surface: reads, describes and replaces it."""
 
-import json
 
 import bpy
 
-from ..sky import weather_objects
+from . import scene_probes
 from ...core.errors import failed
+from ...core import world as world_state
 
-SKY_PROPERTY = "blendworks_sky"
-CLOUDS_PROPERTY = "blendworks_clouds"
 DEFAULT_COLOR = (0.050876, 0.050876, 0.050876)
 DEFAULT_NAME = "World"
 
@@ -37,8 +35,9 @@ def surface_kind(world):
     """What drives the background: none, colour, image, sky, sky_clouds or nodes."""
     if world is None:
         return "none"
-    if world.get(SKY_PROPERTY) is not None:
-        return "sky_clouds" if world.get(CLOUDS_PROPERTY) is not None else "sky"
+    state = world_state.read(world)
+    if state.sky is not None:
+        return "sky_clouds" if state.clouds is not None else "sky"
     tree = world.node_tree
     if tree is None:
         return "colour"
@@ -62,11 +61,11 @@ def describe(world):
     if kind == "image":
         images = [node.image.name for node in world.node_tree.nodes if node.type in ("TEX_ENVIRONMENT", "TEX_IMAGE") and node.image is not None]
         entry["images"] = sorted(images)
-    if kind in ("sky", "sky_clouds") and world.get(SKY_PROPERTY) is not None:
-        settings = json.loads(world[SKY_PROPERTY])
-        entry["sun"] = {"elevation": settings.get("elevation"), "azimuth": settings.get("azimuth")}
+    state = world_state.read(world)
+    if kind in ("sky", "sky_clouds") and state.sky is not None:
+        entry["sun"] = {"elevation": state.sky.get("elevation"), "azimuth": state.sky.get("azimuth")}
     if kind == "sky_clouds":
-        entry["cloud_layers"] = len(json.loads(world[CLOUDS_PROPERTY]).get("layers", []))
+        entry["cloud_layers"] = len(state.clouds.get("layers", []))
     return entry
 
 
@@ -95,9 +94,8 @@ def clear_surface(world):
         output = tree.nodes.new("ShaderNodeOutputWorld")
     output.is_active_output = True
     output.location = (300, 0)
-    for key in (SKY_PROPERTY, CLOUDS_PROPERTY):
-        if key in world:
-            del world[key]
+    if world_state.read(world).sky is not None or world_state.read(world).clouds is not None:
+        world_state.write(world, sky=None, clouds=None)
     world.cycles.sampling_method = "AUTOMATIC"
     return output
 
@@ -106,7 +104,7 @@ def replace(scene, keep_weather=False):
     """Take the world for a new background: report what drove it, clear it, and drop the sky's lamp, clouds and weather."""
     before = describe(scene.world)
     world = own_world(scene)
-    removed = [] if keep_weather else weather_objects.remove_all(scene)
+    removed = [] if keep_weather else scene_probes.remove_weather(scene)
     output = clear_surface(world)
     replaced = {"background": before["kind"], "world": before["world"]}
     for key in ("images", "sun", "cloud_layers"):

@@ -17,7 +17,7 @@ Stones are flagged FLAG so that ground cover grows right up to them, with no cle
 import numpy
 from mathutils.kdtree import KDTree
 
-from ..liquids import liquid_world
+from ...core import mesh_points
 from ...core.ground import Site, sample
 from ...core.nodes import Graph, find_socket
 
@@ -113,8 +113,8 @@ def mark_contact(stones, ground):
         world = local.reshape(-1, 3) @ matrix[:3, :3].T + matrix[:3, 3]
         below = sample(world, ["height"], Site(surface=ground))["height"]
         heights = numpy.where(numpy.isnan(below), 1.0, world[:, 2] - below)
-        liquid_world.write_point_attribute(mesh, CONTACT_ATTRIBUTE, heights)
-        liquid_world.write_point_attribute(mesh, STONE_ATTRIBUTE, part_heights(mesh, world))
+        mesh_points.write_point_attribute(mesh, CONTACT_ATTRIBUTE, heights)
+        mesh_points.write_point_attribute(mesh, STONE_ATTRIBUTE, part_heights(mesh, world))
         obj[FLAG] = True
 
 

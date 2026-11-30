@@ -9,7 +9,7 @@ from .cover_contact import triangle_coverage, vertex_values
 from .cover_far_colour import class_appearance
 from .cover_lod import LEAST_SINE, drawn_share, view_direction, view_sines
 from .cover_masks import view_mask
-from ..liquids.liquid_world import write_point_attribute
+from ...core.mesh_points import write_point_attribute
 
 NEAR_ATTRIBUTE = "cover_near"
 LEAST_DRAWN_WEIGHT = 1e-6

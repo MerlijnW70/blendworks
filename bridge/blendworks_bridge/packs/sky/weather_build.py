@@ -1,17 +1,15 @@
 """Weather assembly: calls the sky, clouds and rain commands for a weather state, and keeps the weather's air for the commands after it."""
 
-import json
 import math
 
 from . import cloud_forms, cloud_layers, sky_measure, sky_world, weather_continuum, weather_lightning, weather_objects, weather_rain, weather_wet
-from ..render import world_background
 from .commands.sky import auto_camera
-from ..liquids.liquid_light import scene_unit
+from ...core.photometry import scene_unit
 from ...core.registry import COMMANDS
 from ...core.schema import validate
+from ...core import world as world_state
 
 EXTRA_KINDS = ("rain_veil", "rain_streaks", "lightning", "flash")
-AIR_PROPERTY = "blendworks_weather_air"
 HAZE_TINT = {"clear": [0.92, 0.96, 1.0], "cloudy": [0.97, 0.98, 1.0]}
 BOLT_DISTANCE = 3000.0
 COOL_TINT = (0.8, 0.88, 1.0)
@@ -33,22 +31,19 @@ def store_air(scene, state, sky_result, cloud_result):
         "cover": cloud_result["cover"] if cloud_result else 0.0,
         "sun": {"elevation": sky_result["sun"]["elevation"], "azimuth": sky_result["sun"]["azimuth"]},
     }
-    scene.world[AIR_PROPERTY] = json.dumps(air, sort_keys=True)
+    world_state.write(scene.world, air=air)
     return air
 
 
 def stored_air(scene):
     """The air of the weather on the scene's world, while its sky stands; a new world or background has none."""
-    world = scene.world
-    if world is None or world.get(world_background.SKY_PROPERTY) is None:
-        return None
-    saved = world.get(AIR_PROPERTY)
-    return json.loads(saved) if isinstance(saved, str) else None
+    state = world_state.read(scene.world)
+    return None if state.sky is None else state.air
 
 
 def forget_air(scene):
-    if scene.world is not None and AIR_PROPERTY in scene.world:
-        del scene.world[AIR_PROPERTY]
+    if scene.world is not None and world_state.read(scene.world).air is not None:
+        world_state.write(scene.world, air=None)
 
 
 def clear_extras(scene):

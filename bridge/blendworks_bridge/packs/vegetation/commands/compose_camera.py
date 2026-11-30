@@ -6,11 +6,11 @@ import bpy
 import numpy
 from mathutils import Matrix, Vector
 
-from .. import camera_compose, camera_reach, camera_rules
-from ..camera_cover import CoverGrid
-from ..camera_sight import Sight, hidden, instance_boxes, see_through
-from ...vegetation.cover_populations import MAX_POPULATIONS, POPULATION
-from ...vegetation.cover_presets import PRESET_POPULATIONS
+from ...render import camera_compose, camera_reach, camera_rules
+from ...render.camera_cover import CoverGrid
+from ...render.camera_sight import Sight, hidden, instance_boxes, see_through
+from ..cover_populations import MAX_POPULATIONS, POPULATION
+from ..cover_presets import PRESET_POPULATIONS
 from ....core.errors import bad_args
 from ....core.limits import FRACTION, LEAST_CAMERA_MILLIMETRES, LEAST_EYE_HEIGHT, MAX_DENSITY_SCALE, MAX_EYE_HEIGHT, MAX_FOCAL_LENGTH, MAX_SEARCH_DISTANCE, MAX_SEED
 from ....core.registry import command

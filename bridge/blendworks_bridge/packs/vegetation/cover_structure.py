@@ -6,7 +6,7 @@ materials the meadow ground."""
 import numpy
 
 from .cover_ground import BLOOM_ATTRIBUTE, BLOOM_SHARE, shade_materials
-from ..liquids.liquid_world import vertex_points, write_point_attribute
+from ...core.mesh_points import vertex_points, write_point_attribute
 from .meadow_drifts import Drifts, drift_species
 from .meadow_fields import Settings, fields_for
 from .meadow_inputs import scene_objects

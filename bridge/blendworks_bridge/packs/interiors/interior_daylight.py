@@ -2,7 +2,6 @@
 plane by casting rays through the openings (glazing passed with its transmittance), plus the internally reflected
 component by the BRE split-flux formula."""
 
-import json
 import math
 import statistics
 
@@ -10,7 +9,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 from . import building_standards, room_plan
-from ..render import world_background
+from ...core import world as world_state
 
 PORTAL_GAP = 0.01
 LUMA = (0.2126, 0.7152, 0.0722)
@@ -83,9 +82,7 @@ def grid(outline, step, margin):
 
 def sky_settings(world):
     """The sky the sky and weather commands stored on the world, or None without one."""
-    if world is None or not isinstance(world.get(world_background.SKY_PROPERTY), str):
-        return None
-    return json.loads(world[world_background.SKY_PROPERTY])
+    return world_state.read(world).sky
 
 
 def luminance(rgb):

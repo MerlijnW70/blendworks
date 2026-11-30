@@ -4,13 +4,12 @@ import math
 
 import numpy
 
+from ...core.photometry import scene_unit
+
 PLANCK = 6.62607015e-34
 LIGHT_SPEED = 2.99792458e8
 BOLTZMANN = 1.380649e-23
 LUMINOUS_EFFICACY = 683.0
-METER_CONSTANT = 12.5
-MID_GREY = 0.18
-REFERENCE_EV = 15.0
 CELSIUS = 273.15
 DRAPER_POINT = 798.0
 FIT_LOW = 900.0
@@ -38,11 +37,6 @@ def blackbody_luminance(temperature):
     lam = numpy.linspace(360.0, 830.0, 941)
     radiance = planck(lam * 1e-9, temperature) * 1e-9
     return float(LUMINOUS_EFFICACY * numpy.trapezoid(photopic(lam) * radiance, lam))
-
-
-def scene_unit():
-    """cd/m2 of one scene-linear unit: exposure 0 stands for EV100 15, metered by ISO 2720 (K = 12.5) as 18 % grey."""
-    return 2.0 ** REFERENCE_EV * METER_CONSTANT / 100.0 / MID_GREY
 
 
 def emission_strength(temperature, emissivity):

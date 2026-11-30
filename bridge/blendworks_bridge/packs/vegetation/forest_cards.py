@@ -13,7 +13,7 @@ from . import impostors
 from ...core.edge_order import canonical_edges
 from ...core.errors import failed
 from ...core.ground import GROUND_MATERIAL
-from ..liquids.liquid_world import write_point_attribute
+from ...core.mesh_points import write_point_attribute
 from ...core.nodes import Graph
 
 TURN_ATTRIBUTE = "dl_turn"

@@ -8,6 +8,7 @@ import numpy as np
 from mathutils import Vector
 
 from ...core.edge_order import canonical_edges
+from ...core import world as world_state
 
 KOSCHMIEDER = -math.log(0.02)
 SCENE_PROPERTY = "blendworks_atmosphere"
@@ -17,8 +18,6 @@ ADD_NODE = "Atmosphere Add"
 MATERIAL_NAME = "Atmosphere"
 VOLUME_NODE = "Atmosphere Scatter"
 SKY_ROWS = 32
-SKY_PROPERTY = "blendworks_sky"
-CLOUDS_PROPERTY = "blendworks_clouds"
 FLAT_RISE = 1e-6
 
 
@@ -171,17 +170,16 @@ def sky_radiance(image):
 
 def sky_airlight(world):
     """Mean radiance of the procedural sky, greyed by its cloud cover, as the sky and clouds commands store it."""
-    settings = json.loads(world[SKY_PROPERTY])
-    colour = np.asarray(settings["sky_mean"], dtype=np.float64)
-    clouds = world.get(CLOUDS_PROPERTY)
-    if isinstance(clouds, str):
+    state = world_state.read(world)
+    colour = np.asarray(state.sky["sky_mean"], dtype=np.float64)
+    if state.clouds is not None:
         from . import sky_world
-        colour = sky_world.clouded(colour, float(json.loads(clouds).get("cover", 0.0)))
+        colour = sky_world.clouded(colour, float(state.clouds.get("cover", 0.0)))
     return [round(float(value), 6) for value in colour]
 
 
 def estimated_airlight(world):
-    if world is not None and isinstance(world.get(SKY_PROPERTY), str):
+    if world_state.read(world).sky is not None:
         return sky_airlight(world)
     background = world_background(world)
     if background is None:

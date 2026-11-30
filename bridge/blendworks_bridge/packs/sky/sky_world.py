@@ -1,14 +1,14 @@
 """Sky world nodes: build, store and place the sun lamp."""
 
-import json
 import math
 
 import bpy
 import numpy
 
-from ..render import camera_exposure, world_background
+from ..render import camera_exposure
 from . import sky_measure, sky_sun, weather_objects
 from ...core.errors import bad_args
+from ...core import world as world_state
 
 MODELS = {"multiple_scattering": "MULTIPLE_SCATTERING", "single_scattering": "SINGLE_SCATTERING"}
 SKY_SCALE = 1.0 / 32.0
@@ -88,13 +88,11 @@ def named_nodes(world):
 
 
 def stored(world):
-    if world is None or world.get(world_background.SKY_PROPERTY) is None:
-        return None
-    return json.loads(world[world_background.SKY_PROPERTY])
+    return world_state.read(world).sky
 
 
 def store(world, settings):
-    world[world_background.SKY_PROPERTY] = json.dumps(settings, sort_keys=True)
+    world_state.write(world, sky=settings)
 
 
 def lamp_rotation(vector):
@@ -152,8 +150,7 @@ def illuminant(scene):
     settings = stored(scene.world)
     if settings is None or "sun_rgb" not in settings:
         return None
-    clouds = scene.world.get(world_background.CLOUDS_PROPERTY)
-    rgb, parts = light_rgb(settings, json.loads(clouds) if clouds else None)
+    rgb, parts = light_rgb(settings, world_state.read(scene.world).clouds)
     return {"rgb": [float(value) for value in rgb], "source": max(parts, key=parts.get), "illuminance": sky_measure.luminance(rgb)}
 
 
@@ -196,15 +193,15 @@ def directional_airlight(world, settings, directions):
     it and the sky itself is left as the sky model made it. A given airlight, a sky without a stored dome or another
     background keep the one colour."""
     constant = numpy.asarray(settings["airlight"], dtype=numpy.float32)
-    if settings.get("airlight_source") != "sky" or world is None or not isinstance(world.get(world_background.SKY_PROPERTY), str):
+    state = world_state.read(world)
+    if settings.get("airlight_source") != "sky" or state.sky is None:
         return constant
-    sky = json.loads(world[world_background.SKY_PROPERTY])
+    sky = state.sky
     if "dome" not in sky:
         return constant
     colour = sky_measure.dome_radiance(sky["dome"], sky["dome_rows"], directions)
-    clouds = world.get(world_background.CLOUDS_PROPERTY)
-    if isinstance(clouds, str):
-        colour = clouded(colour, float(json.loads(clouds).get("cover", 0.0)))
+    if state.clouds is not None:
+        colour = clouded(colour, float(state.clouds.get("cover", 0.0)))
     return colour.astype(numpy.float32)
 
 

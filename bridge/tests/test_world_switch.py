@@ -10,6 +10,8 @@ import numpy as np
 from harness import close, run
 from sky_helpers import fisheye_directions, fisheye_up, render
 
+from blendworks_bridge.core import world as world_state
+
 SIZE = 48
 UNIFORM_SPREAD = 1e-3
 
@@ -107,7 +109,7 @@ def test_new_scene_leaves_a_clean_default_world(bridge):
     assert result["replaced"]["background"] == "sky_clouds"
     world = bpy.context.scene.world
     assert world.name == "World" and len(bpy.data.worlds) == 1
-    assert world.get("blendworks_sky") is None and world.get("blendworks_clouds") is None
+    assert world_state.read(world).sky is None and world_state.read(world).clouds is None
     types = sorted(node.type for node in world.node_tree.nodes)
     assert types == ["BACKGROUND", "OUTPUT_WORLD"], types
     background_node = next(node for node in world.node_tree.nodes if node.type == "BACKGROUND")

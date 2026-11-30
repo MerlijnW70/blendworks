@@ -11,26 +11,6 @@
       "rule": "domain-imports-domain"
     },
     {
-      "importer": "packs/liquids/liquid_world",
-      "imported": "packs/sky/cloud_forms",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/liquids/liquid_world",
-      "imported": "packs/sky/weather_continuum",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/liquids/liquid_world",
-      "imported": "packs/sky/weather_objects",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/liquids/liquid_world",
-      "imported": "packs/sky/weather_wet",
-      "rule": "domain-imports-domain"
-    },
-    {
       "importer": "packs/materials/natural",
       "imported": "packs/vegetation/leaf_optics",
       "rule": "foundation-imports-domain"
@@ -142,11 +122,6 @@
     },
     {
       "importer": "packs/modelling/commands/scatter",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/scatter",
       "imported": "packs/terrain/stone_contact",
       "rule": "foundation-imports-domain"
     },
@@ -156,89 +131,9 @@
       "rule": "foundation-imports-domain"
     },
     {
-      "importer": "packs/render/camera_compose",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/camera_cover",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/camera_cover",
-      "imported": "packs/vegetation/cover_masks",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/camera_cover",
-      "imported": "packs/vegetation/cover_populations",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/camera_cover",
-      "imported": "packs/vegetation/cover_structure",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/camera_cover",
-      "imported": "packs/vegetation/meadow_fields",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/camera_cover",
-      "imported": "packs/vegetation/meadow_rules",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/camera_exposure",
-      "imported": "packs/liquids/liquid_light",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/camera_sight",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/commands/camera_setup",
-      "imported": "packs/sky/sky_world",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/commands/compose_camera",
-      "imported": "packs/vegetation/cover_populations",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/commands/compose_camera",
-      "imported": "packs/vegetation/cover_presets",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/commands/render_final",
-      "imported": "packs/liquids/liquid_render",
-      "rule": "foundation-imports-domain"
-    },
-    {
       "importer": "packs/render/commands/render_final",
       "imported": "packs/materials/view_materials",
       "rule": "foundation-imports-foundation"
-    },
-    {
-      "importer": "packs/render/commands/render_final",
-      "imported": "packs/sky/atmosphere_haze",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/commands/render_final",
-      "imported": "packs/sky/cloud_forms",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/commands/render_final",
-      "imported": "packs/sky/sky_world",
-      "rule": "foundation-imports-domain"
     },
     {
       "importer": "packs/render/commands/render_final",
@@ -251,19 +146,9 @@
       "rule": "foundation-imports-domain"
     },
     {
-      "importer": "packs/render/commands/render",
-      "imported": "packs/sky/atmosphere_haze",
-      "rule": "foundation-imports-domain"
-    },
-    {
       "importer": "packs/render/preview",
       "imported": "packs/materials/view_materials",
       "rule": "foundation-imports-foundation"
-    },
-    {
-      "importer": "packs/render/render_outputs",
-      "imported": "packs/sky/atmosphere_haze",
-      "rule": "foundation-imports-domain"
     },
     {
       "importer": "packs/render/render_view",
@@ -281,11 +166,6 @@
       "rule": "foundation-imports-foundation"
     },
     {
-      "importer": "packs/render/world_background",
-      "imported": "packs/sky/weather_objects",
-      "rule": "foundation-imports-domain"
-    },
-    {
       "importer": "packs/sky/commands/atmosphere",
       "imported": "packs/terrain/ground_level",
       "rule": "domain-imports-domain"
@@ -301,38 +181,8 @@
       "rule": "domain-imports-domain"
     },
     {
-      "importer": "packs/sky/weather_build",
-      "imported": "packs/liquids/liquid_light",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/terrain/commands/distant_land",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/terrain/commands/shore_stones",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
       "importer": "packs/terrain/ground_level",
       "imported": "packs/sky/atmosphere_haze",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/terrain/land_region",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/terrain/sediment",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/terrain/stone_contact",
-      "imported": "packs/liquids/liquid_world",
       "rule": "domain-imports-domain"
     },
     {
@@ -346,16 +196,6 @@
       "rule": "domain-imports-domain"
     },
     {
-      "importer": "packs/vegetation/cover_far_probe",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/cover_far",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
       "importer": "packs/vegetation/cover_kernels",
       "imported": "packs/terrain/terrain_kernels",
       "rule": "domain-imports-domain"
@@ -366,43 +206,13 @@
       "rule": "domain-imports-domain"
     },
     {
-      "importer": "packs/vegetation/cover_structure",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/forest_canopy",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/forest_cards",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/meadow_fields",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
       "importer": "packs/vegetation/meadow_fields",
       "imported": "packs/terrain/ground_form",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/meadow_inputs",
-      "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/woodland_site",
-      "imported": "packs/liquids/liquid_world",
       "rule": "domain-imports-domain"
     }
   ],
   "coreBudget": {
-    "modules": 58,
-    "lines": 8489
+    "modules": 61,
+    "lines": 8649
   }
 }

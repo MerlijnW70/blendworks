@@ -1,6 +1,6 @@
 """Exposure and colour the way a camera makes them.
 
-Units: one scene-linear unit of radiance is liquid_light.scene_unit() cd/m2 (22 755), the value for which Blender's
+Units: one scene-linear unit of radiance is photometry.scene_unit() cd/m2 (22 755), the value for which Blender's
 exposure 0 stands for EV100 15 under the ISO 2720 reflected-light calibration K = 12.5 with 18 % grey; the same factor
 turns irradiance units into lux. The procedural sky agrees: its sun outside the air gives 0.9 times the luminous solar
 constant (Darula, Kittler and Gueymard 2005, 133.3 klx), within a sixth of a stop.
@@ -22,7 +22,7 @@ import math
 import numpy
 
 from ...core.errors import bad_args
-from ..liquids.liquid_light import METER_CONSTANT, MID_GREY, scene_unit
+from ...core.photometry import METER_CONSTANT, MID_GREY, scene_unit
 
 REFERENCE_EV = 15.0
 DEFAULT_VIEW_TRANSFORM = "AgX"

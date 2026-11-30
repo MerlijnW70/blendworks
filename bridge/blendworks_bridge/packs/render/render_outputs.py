@@ -10,7 +10,7 @@ import tempfile
 import bpy
 import numpy as np
 
-from ..sky import atmosphere_haze
+from . import scene_probes
 from ...core import device
 from . import exr_read
 from . import floating_origin
@@ -162,7 +162,7 @@ def beauty_pixels(scene, camera, layers, layer, settings):
     rgba = combined(layers, layer)
     if settings is None:
         return rgba
-    rgb = atmosphere_haze.depth_haze(scene, camera, rgba[..., :3], layers.channel(f"{layer}.Depth.Z"), settings)
+    rgb = scene_probes.atmosphere().depth(scene, camera, rgba[..., :3], layers.channel(f"{layer}.Depth.Z"), settings)
     return np.concatenate([rgb, rgba[..., 3:]], axis=-1)
 
 

@@ -9,6 +9,7 @@ import numpy as np
 from harness import close, run
 from sky_helpers import ground, luminance, ortho_down, render
 
+from blendworks_bridge.core import world as world_state
 from blendworks_bridge.packs.sky import weather_continuum
 
 STORMS = (0.0, 0.25, 0.5, 0.75, 1.0)
@@ -109,7 +110,7 @@ def test_remove_leaves_the_clear_sky(bridge):
     assert "Lightning" in removed["objects"] and removed["clouds"]["removed"]["layers"]
     kinds = {obj.get("blendworks_weather") for obj in bpy.context.scene.objects} - {None}
     assert kinds == {"sun"}, kinds
-    assert bpy.context.scene.world.get("blendworks_sky") is not None
+    assert world_state.read(bpy.context.scene.world).sky is not None
     bridge.refuse("weather", "bad_args", remove=True, preset="clear")
     bridge.refuse("weather", "bad_args", preset="clear", storm=0.5)
 

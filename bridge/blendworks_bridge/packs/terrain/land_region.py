@@ -6,7 +6,7 @@ import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-from ..liquids import liquid_world
+from ...core import world as world_state
 from ...core.errors import bad_args
 
 STAT_CELLS = 160
@@ -94,8 +94,8 @@ class Region:
         self.low = numpy.array(low[:2], dtype=numpy.float64)
         self.high = numpy.array(high[:2], dtype=numpy.float64)
         self.spacing = median_spacing(self.ground.points, self.ground.faces)
-        liquids = [obj for obj in liquid_world.liquid_objects(ctx.scene) if obj.visible_get(view_layer=ctx.view_layer)]
-        self.water = liquid_world.Water(liquids)
+        liquids = [obj for obj in world_state.liquid_bodies(ctx.scene) if obj.visible_get(view_layer=ctx.view_layer)]
+        self.water = world_state.liquids().water(liquids)
         self.water_surface = Surface(liquids, depsgraph) if liquids else None
         self.water_level = water_level
 

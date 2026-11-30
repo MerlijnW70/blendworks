@@ -30,7 +30,7 @@ import math
 
 import numpy
 
-from ..liquids import liquid_world
+from ...core import mesh_points
 from .meadow_grid import curvature, height_grid, relative_height, slope_tangent, wetness_index
 from .meadow_inputs import canopy_shadow, caster_points, footprint, incidence, sun_direction, terrain_shadow, water_measures
 from .cover_kernels import nearest_distances
@@ -271,24 +271,24 @@ def sediment_relief(mesh, values):
     formed = read_attribute(mesh, FORMED_RELIEF, len(mesh.vertices))
     if formed is None:
         formed = relief
-        liquid_world.write_point_attribute(mesh, FORMED_RELIEF, formed)
+        mesh_points.write_point_attribute(mesh, FORMED_RELIEF, formed)
     grain = grain_of_field(values["grain"])
     rough = numpy.where(grain < SEDIMENT_CLASSES["sand"][0], ground_form.ROUGHNESS["mud"],
                         numpy.where(grain < SEDIMENT_CLASSES["gravel"][0], ground_form.ROUGHNESS["soil"], ground_form.ROUGHNESS["gravel"]))
     low, high = (riparian.height(value) for value in SEDIMENT_BAND)
     shore = 1.0 - smoothstep(low, high, values["water_height"])
-    liquid_world.write_point_attribute(mesh, ground_form.RELIEF_ATTRIBUTE, formed * (1.0 - shore) + rough * shore)
+    mesh_points.write_point_attribute(mesh, ground_form.RELIEF_ATTRIBUTE, formed * (1.0 - shore) + rough * shore)
 
 
 def geometry_signature(points):
-    return liquid_world.signature(points, "meadow")
+    return mesh_points.signature(points, "meadow")
 
 
 def write_fields(obj, values, points, lines):
     mesh = obj.data
     for name in FIELDS:
-        liquid_world.write_point_attribute(mesh, PREFIX + name, values[name])
-    liquid_world.write_point_attribute(mesh, PRESENCE, numpy.ones(len(points)))
+        mesh_points.write_point_attribute(mesh, PREFIX + name, values[name])
+    mesh_points.write_point_attribute(mesh, PRESENCE, numpy.ones(len(points)))
     sediment_relief(mesh, values)
     mesh[PATHS_PROPERTY] = json.dumps(lines)
     mesh[SIGNATURE_PROPERTY] = geometry_signature(points)
@@ -321,7 +321,7 @@ def stored_fields(obj, points):
 def compute(targets, scene, depsgraph, settings):
     """The fields at every evaluated vertex of every target, from one terrain grid over all of them, written on each target
     whose modifiers keep its vertex count. Returns {name: values}, the path polylines and a report."""
-    points = {obj.name: liquid_world.vertex_points(obj, depsgraph) for obj in targets}
+    points = {obj.name: mesh_points.vertex_points(obj, depsgraph) for obj in targets}
     union = numpy.concatenate(list(points.values()))
     terrain = Terrain(union, scene, depsgraph, settings)
     result, written, skipped = {}, [], []
@@ -356,7 +356,7 @@ def compute(targets, scene, depsgraph, settings):
 
 def fields_for(obj, scene, depsgraph, settings):
     """The fields of one cover target: those already on it for its current geometry, or computed now."""
-    points = liquid_world.vertex_points(obj, depsgraph)
+    points = mesh_points.vertex_points(obj, depsgraph)
     stored = stored_fields(obj, points)
     if stored is not None:
         values, lines = stored

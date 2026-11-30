@@ -8,7 +8,7 @@ import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-from ..liquids import liquid_world
+from ...core import world as world_state
 
 SKY, GROUND, WATER, SUBJECT, OBJECT = range(5)
 KIND_NAMES = ("sky", "ground", "water", "subject", "object")
@@ -90,8 +90,8 @@ class Sight:
         self.depsgraph = bpy.context.evaluated_depsgraph_get()
         self.ground = set(ground)
         self.subject = set(subject)
-        self.liquids = {obj.name for obj in liquid_world.liquid_objects(scene)}
-        self.water = liquid_world.Water(liquid_world.liquid_objects(scene))
+        self.liquids = {obj.name for obj in world_state.liquid_bodies(scene)}
+        self.water = world_state.liquids().water(world_state.liquid_bodies(scene))
         self.cover = cover
         self.boxes = box_tree(numpy.concatenate(others) if others else numpy.zeros((0, 8, 3)))
         self.subject_boxes = box_tree(numpy.concatenate(parts) if parts else numpy.zeros((0, 8, 3)))

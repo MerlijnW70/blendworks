@@ -1,6 +1,5 @@
 """The clouds command: procedural cloud layers by genus, as sky settings and volume domains."""
 
-import json
 import math
 
 import bpy
@@ -12,6 +11,7 @@ from ....core.limits import (FRACTION, LEAST_EXTINCTION_SCALE, MAX_BRIGHTNESS_SC
                       MAX_LENGTH, MAX_RELIEF, MAX_SEED, MAX_VOLUME_BOUNCES, TURN)
 from ....core.registry import command
 from ....core.schema import array, boolean, color, integer, length, number, obj, point2, string
+from ....core import world as world_state
 
 MAX_LAYERS = MAX_CLOUD_LAYERS
 DEFAULT_BOUNCES = 24
@@ -70,7 +70,7 @@ def remove(scene):
     world = scene.world
     sky = sky_world.stored(world)
     gone = weather_objects.remove(scene, KINDS)
-    if sky is not None and world.get(world_background.CLOUDS_PROPERTY) is not None:
+    if sky is not None and world_state.read(world).clouds is not None:
         rebuild_clear(scene, sky)
         return {"objects": gone, "layers": True}
     return {"objects": gone, "layers": False}
@@ -119,7 +119,7 @@ def build(ctx, args):
         "objects": objects,
         "args": {key: value for key, value in args.items() if key != "remove"},
     }
-    world[world_background.CLOUDS_PROPERTY] = json.dumps(settings, sort_keys=True)
+    world_state.write(world, clouds=settings)
     sky_world.store(world, {key: value for key, value in sky.items() if key != "overcast_air"})
     report = {key: value for key, value in settings.items() if key != "args"}
     report["cameras"] = raise_clip(scene, objects) if volumes else {}

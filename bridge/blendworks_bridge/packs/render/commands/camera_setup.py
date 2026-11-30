@@ -4,8 +4,7 @@ import math
 
 from mathutils import Vector
 
-from .. import camera_exposure, camera_reach
-from ...sky import sky_world
+from .. import camera_exposure, camera_reach, scene_probes
 from ....core.errors import bad_args
 from ....core.limits import (HALF_TURN, LEAST_APERTURE_RATIO, LEAST_CAMERA_MILLIMETRES, LEAST_DISPLAY_GAMMA,
                       LEAST_EXPOSURE_VALUE, LEAST_F_NUMBER, LEAST_ISO, LEAST_SHUTTER, MAX_APERTURE_BLADES,
@@ -199,7 +198,7 @@ def record_modes(scene, args):
         camera_exposure.set_explicit(scene, colour=True)
     if "white_balance" in args:
         camera_exposure.set_explicit(scene, white_balance={"mode": args["white_balance"]})
-        report["white_balance"] = camera_exposure.apply_white_balance(scene, sky_world.illuminant(scene))
+        report["white_balance"] = camera_exposure.apply_white_balance(scene, scene_probes.illuminant(scene))
     entry = camera_exposure.state(scene)["exposure"]
     report["exposure_mode"] = {key: entry.get(key) for key in ("mode", "metering", "compensation") if key in entry}
     return report

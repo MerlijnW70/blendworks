@@ -9,9 +9,8 @@ import tempfile
 import bpy
 from mathutils import Vector
 
-from ...sky import atmosphere_haze
 from ....core import device, limits
-from .. import floating_origin, render_outputs
+from .. import floating_origin, render_outputs, scene_probes
 from ....core.errors import bad_args, failed
 from ..render_view import UNDENOISED_VIEWS
 from ..preview import DIRECTIONS, SHADINGS, Shading, aim, frame_width
@@ -80,10 +79,10 @@ def render_preview(ctx, args):
     quality = scene.render.image_settings.quality
     folder = tempfile.mkdtemp(prefix="blendworks-render-")
     report = {}
-    haze = atmosphere_haze.stored(scene)
+    haze = scene_probes.atmosphere().stored(scene)
     try:
         with PreviewRig(scene) as rig, Shading(scene, ctx.view_layer, args["shading"]) as shading, PreviewHaze(scene, haze, args["shading"]) as preview_haze:
-            domain = atmosphere_haze.domain_object(haze) if haze is not None else None
+            domain = scene_probes.atmosphere().domain(haze) if haze is not None else None
             subjects = [obj for obj in scene.objects if not obj.name.startswith(TEMPORARY_PREFIX) and obj != domain]
             if not any(obj.type == "LIGHT" and obj.visible_get(view_layer=ctx.view_layer) for obj in subjects):
                 rig.add_studio_lights()
@@ -123,7 +122,7 @@ class PreviewHaze:
             self.mode = "hidden"
         else:
             self.mode = "depth haze" if settings["preview"] == "depth" else "volume"
-        self.hidden = atmosphere_haze.VolumeHidden(scene, settings) if self.mode in ("hidden", "depth haze") else None
+        self.hidden = scene_probes.atmosphere().hidden(scene, settings) if self.mode in ("hidden", "depth haze") else None
 
     def __enter__(self):
         if self.hidden is not None:

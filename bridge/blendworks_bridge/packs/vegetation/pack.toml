@@ -10,6 +10,7 @@ requires = [
 limits = ["limits_meadow", "limits_woodland"]
 hooks = ["contributions"]
 commands = [
+  "compose_camera",
   "distant_forest",
   "ground_cover",
   "ground_cover_export",

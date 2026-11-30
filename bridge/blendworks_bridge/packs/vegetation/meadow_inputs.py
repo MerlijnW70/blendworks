@@ -8,7 +8,7 @@ import bpy
 import numpy
 from mathutils import Vector
 
-from ..liquids import liquid_world
+from ...core import world as world_state
 from .meadow_grid import gaussian, raster_mean
 
 OVERHEAD = (0.0, 0.0, 1.0)
@@ -38,14 +38,14 @@ def sun_direction(scene):
 def water_measures(grid, scene):
     """Per cell: under water or not, the distance in metres to the nearest water surface and the height above it, from the
     scene's liquids. Without liquids every cell is dry and WATER_REACH from water."""
-    liquids = liquid_world.liquid_objects(scene)
+    liquids = world_state.liquid_bodies(scene)
     shape = grid.shape
     distance = numpy.full(shape, WATER_REACH)
     above = numpy.full(shape, WATER_REACH)
     wet = numpy.zeros(shape, dtype=bool)
     if not liquids:
         return wet, distance, above
-    water = liquid_world.Water(liquids)
+    water = world_state.liquids().water(liquids)
     if water.empty:
         return wet, distance, above
     xs, ys = grid.centres()

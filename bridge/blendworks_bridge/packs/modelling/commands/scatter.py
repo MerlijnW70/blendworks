@@ -4,7 +4,7 @@ import bpy
 import numpy
 from mathutils import Matrix
 
-from ...liquids import liquid_world
+from ....core import world as world_state
 from ...terrain import stone_contact
 from ..copies import linked_copies, realized_copy
 from ....core.errors import bad_args
@@ -235,4 +235,4 @@ def wet_copies(ctx, result, width):
     if not result.get("realized"):
         return {"objects": [], "skipped": "linked copies share one mesh; give realize true to wet them"}
     names = result.get("objects") or [result["name"]]
-    return liquid_world.wet_shores(ctx, width, names)
+    return world_state.liquids().wet_shores(ctx, width, names)

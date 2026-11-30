@@ -16,7 +16,7 @@ from ...render.camera_reach import raise_all
 from ..land_region import Region, region_material, uv_affine
 from ..land_rings import Rect, RingMesh, estimate_triangles
 from ..land_seam import seam_normals, slope_error
-from ...liquids.liquid_world import write_point_attribute
+from ....core.mesh_points import write_point_attribute
 from ....core.limits import FRACTION, MAX_COORDINATE, MAX_LENGTH, MAX_SEED
 from ..limits_land import (BORDER_TOLERANCE, DEFAULT_LAND_TRIANGLES, EARTH_RADIUS, LAND_TRIANGLE_BYTES, LEAST_LAND_DETAIL,
                            LEAST_BEHIND, LEAST_LAND_DISTANCE, LEAST_PLANET_RADIUS, MAX_BEHIND, MAX_LAND_DETAIL, MAX_LAND_TRIANGLES,

@@ -5,7 +5,7 @@ import numpy
 from . import forest_cards
 from ...core.portable_math import smoothstep
 from ...core.ground import GROUND_MATERIAL
-from ..liquids.liquid_world import write_point_attribute
+from ...core.mesh_points import write_point_attribute
 from ...core.util import rounded
 
 LIFT_ATTRIBUTE = "dl_canopy_lift"

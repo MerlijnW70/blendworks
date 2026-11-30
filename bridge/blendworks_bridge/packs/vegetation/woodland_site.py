@@ -9,7 +9,7 @@ import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-from ..liquids import liquid_world
+from ...core import world as world_state
 from ...core.portable_math import smoothstep
 
 DOWN = Vector((0.0, 0.0, -1.0))
@@ -48,7 +48,7 @@ class Site:
         self.top = float(points[:, 2].max()) + 100.0
         self.low = points[:, :2].min(axis=0)
         self.high = points[:, :2].max(axis=0)
-        self.water = liquid_world.Water(liquid_world.liquid_objects(scene))
+        self.water = world_state.liquids().water(world_state.liquid_bodies(scene))
         self.max_slope = max_slope
         self.cache = {}
 

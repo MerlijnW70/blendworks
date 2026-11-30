@@ -3,7 +3,7 @@
 import bpy
 import numpy
 
-from ...liquids import liquid_world
+from ....core import world as world_state
 from .. import sediment, stone_contact, stone_plan, stone_shape
 from ...modelling.copies import realized_copy
 from ....core.errors import bad_args
@@ -101,7 +101,7 @@ def shore_stones(ctx, args):
     corners = corner_depth(target, surface, depsgraph, args["shore_width"])
     if corners is None:
         raise bad_args("shore_stones needs water from liquid_body or liquid_fill in the scene")
-    water = liquid_world.Water(liquid_world.liquid_objects(ctx.scene))
+    water = world_state.liquids().water(world_state.liquid_bodies(ctx.scene))
     ground = Ground([target], depsgraph)
     rng = numpy.random.default_rng([args["seed"], 0x570F])
     layout = stone_plan.plan(surface, ground, water, corners, args, classes, rng)
@@ -135,7 +135,7 @@ def shore_stones(ctx, args):
     result["embedded"] = embedded
     result["shapes"] = [{key: (round(value, 4) if isinstance(value, float) else value) for key, value in shape.items() if key != "axes"} for shape in histories]
     if args["shore_wet"] > 0.0:
-        result["wet"] = liquid_world.wet_shores(ctx, args["shore_wet"], [item.name for item in objects])
+        result["wet"] = world_state.liquids().wet_shores(ctx, args["shore_wet"], [item.name for item in objects])
     return result
 
 

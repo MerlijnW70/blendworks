@@ -17,7 +17,7 @@ import math
 
 import numpy
 
-from ..liquids import liquid_world
+from ...core import world as world_state
 from ...core.ground import COARSEST_GRAIN, FINEST_GRAIN, SEDIMENT_CLASSES
 
 WATER_DENSITY = 1000.0
@@ -53,7 +53,7 @@ class Flow:
         from mathutils.kdtree import KDTree
 
         points, speeds, depths, deepest, flows = [], [], [], [], []
-        for obj in liquid_world.liquid_objects(scene):
+        for obj in world_state.liquid_bodies(scene):
             mesh = obj.data
             count = len(mesh.vertices)
             if not count:

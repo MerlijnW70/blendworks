@@ -10,7 +10,7 @@ import numpy
 from mathutils import Vector
 
 from . import camera_frame, camera_rules
-from ..liquids import liquid_world
+from ...core import world as world_state
 from .camera_frame import Frame
 from .camera_sight import GROUND, KIND_NAMES, OBJECT, SKY, WATER
 from ...core.errors import failed
@@ -119,7 +119,7 @@ def toward_sun(scene):
 
 def water_lines(scene):
     """The outlines of the water surfaces: their boundary edges, as two-point lines."""
-    corners, faces = liquid_world.top_triangles(liquid_world.liquid_objects(scene))
+    corners, faces = world_state.liquids().surfaces(world_state.liquid_bodies(scene))
     if not len(faces):
         return numpy.zeros((0, 2, 3))
     edges = numpy.sort(numpy.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1)

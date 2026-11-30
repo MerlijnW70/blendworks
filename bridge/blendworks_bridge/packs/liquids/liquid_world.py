@@ -1,14 +1,13 @@
 """Liquid objects in the scene, wind and storm state."""
 
-import hashlib
-import math
 
 import bpy
 import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-from ..sky import cloud_forms, weather_continuum, weather_objects, weather_wet
+from ...core import hooks, world as world_state
+from ...core.mesh_points import signature, vertex_points, write_point_attribute
 
 LIQUID_PROPERTY = "blendworks_liquid"
 TOP_ATTRIBUTE = "lq_top"
@@ -24,44 +23,17 @@ UP = Vector((0.0, 0.0, 1.0))
 REACH = 50.0
 STILL_AIR = 2.0
 STILL_DIRECTION = 90.0
-WIND_BY_STORM = ((0.0, 2.0), (0.18, 3.5), (0.32, 5.0), (0.46, 6.5), (0.6, 7.5), (0.72, 8.5), (0.86, 11.0), (1.0, 14.0))
-
-
-def piecewise(points, value):
-    if value <= points[0][0]:
-        return points[0][1]
-    for (left, low), (right, high) in zip(points, points[1:]):
-        if value <= right:
-            return low + (value - left) / (right - left) * (high - low)
-    return points[-1][1]
-
-
-def storm_of(layers):
-    """The storm value of the continuum whose cloud layers are closest to the stored ones (weather keeps no other trace)."""
-    stored = {layer["genus"]: layer["coverage"] for layer in layers}
-    best, chosen = math.inf, 0.0
-    for step in range(201):
-        storm = step / 200.0
-        expected = {layer["genus"]: layer.get("coverage", 1.0) for layer in weather_continuum.state(storm, 0)["layers"]}
-        error = sum((stored.get(genus, 0.0) - expected.get(genus, 0.0)) ** 2 for genus in set(stored) | set(expected))
-        if error < best - 1e-12:
-            best, chosen = error, storm
-    return chosen, best
 
 
 def scene_wind(scene, given=None):
     """Wind at the water: the call's own, else the weather's: the drift of the lowest cloud layer and a speed from its storm value."""
     given = given or {}
-    clouds = cloud_forms.stored(scene)
-    if clouds is None or not clouds.get("layers"):
+    weather = world_state.weather(scene)
+    if weather is None:
         source = "still air (no weather)"
         speed, direction = STILL_AIR, STILL_DIRECTION
     else:
-        layers = clouds["layers"]
-        lowest = min(layers, key=lambda layer: layer["base"])
-        storm, error = storm_of(layers)
-        speed, direction = piecewise(WIND_BY_STORM, storm), lowest["wind_direction"]
-        source = f"weather: storm {round(storm, 3)} (layer match error {round(error, 6)}), drift of the {lowest['genus']} layer"
+        speed, direction, source = weather.wind_speed, weather.wind_direction, weather.source
     if "speed" in given:
         speed = given["speed"]
     if "direction" in given:
@@ -77,16 +49,6 @@ def liquid_objects(scene):
 
 def is_liquid(obj):
     return obj.get(LIQUID_PROPERTY) is not None
-
-
-def vertex_points(obj, depsgraph=None):
-    """World-space vertices of obj: of its evaluated mesh (modifiers, shape keys) when a depsgraph is given."""
-    mesh = obj.evaluated_get(depsgraph).data if depsgraph is not None else obj.data
-    points = numpy.zeros(len(mesh.vertices) * 3)
-    mesh.vertices.foreach_get("co", points)
-    points = points.reshape(-1, 3)
-    matrix = numpy.array(obj.matrix_world)
-    return points @ matrix[:3, :3].T + matrix[:3, 3]
 
 
 def top_triangles(objects):
@@ -110,14 +72,6 @@ def top_triangles(objects):
     if not corners:
         return numpy.zeros((0, 3)), numpy.zeros((0, 3), dtype=numpy.int64)
     return numpy.concatenate(corners), numpy.concatenate(faces).astype(numpy.int64)
-
-
-def signature(points, extra=""):
-    """A digest of positions (to float32) and a string, to tell whether geometry changed since it was measured."""
-    digest = hashlib.blake2b(digest_size=16)
-    digest.update(numpy.ascontiguousarray(points, dtype=numpy.float32).tobytes())
-    digest.update(extra.encode())
-    return digest.hexdigest()
 
 
 class Water:
@@ -190,14 +144,6 @@ def wetness(depth, width):
     return numpy.where(depth >= 0.0, 1.0, (1.0 - dry) ** 1.5)
 
 
-def write_point_attribute(mesh, name, values):
-    existing = mesh.attributes.get(name)
-    if existing is not None:
-        mesh.attributes.remove(existing)
-    attribute = mesh.attributes.new(name, "FLOAT", "POINT")
-    attribute.data.foreach_set("value", numpy.ascontiguousarray(values, dtype=numpy.float32))
-
-
 def same_topology(obj, depsgraph):
     evaluated = obj.evaluated_get(depsgraph)
     return len(evaluated.data.vertices) == len(obj.data.vertices)
@@ -252,7 +198,7 @@ def shore_candidates(scene, water, width):
         return found
     low, high = water.low - width - 1.0, water.high + width + 1.0
     for obj in scene.objects:
-        if obj.type != "MESH" or is_liquid(obj) or weather_objects.kind_of(obj) is not None or obj.get("blendworks_atmosphere_domain"):
+        if obj.type != "MESH" or is_liquid(obj) or any(owned(obj) for owned in hooks.SKY_OBJECTS.contributions()) or obj.get("blendworks_atmosphere_domain"):
             continue
         if obj.data.attributes.get("gc_transform") is not None:
             continue
@@ -281,7 +227,7 @@ def wet_shores(ctx, width, names=None, body=None):
             continue
         marked.append(obj.name)
         for slot in obj.material_slots:
-            if slot.material is not None and weather_wet.apply_shore(slot.material, WET_ATTRIBUTE, DEPTH_ATTRIBUTE):
+            if slot.material is not None and any(wet(slot.material, WET_ATTRIBUTE, DEPTH_ATTRIBUTE) for wet in hooks.WET_MATERIALS.contributions()):
                 materials.add(slot.material.name)
     return {"objects": marked, "skipped": skipped, "materials": sorted(materials), "width": width}
 
