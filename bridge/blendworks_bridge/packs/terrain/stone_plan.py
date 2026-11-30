@@ -3,10 +3,9 @@
 import math
 
 import numpy
-from mathutils import Vector
 
-from ..liquids import liquid_masks
 from ...core.errors import bad_args
+from ...core.ground import WATERLINE_EDGE, band as water_band, mask as water_mask
 from ..modelling.poisson import thin_to_disks
 from ..modelling.scatter_frames import instance_matrices, instance_rotations
 from ..modelling.scatter_sizes import power_sizes
@@ -17,7 +16,6 @@ FOOTPRINT = 0.85
 CLUSTER_HISTORY = 0.2
 TRANSPORT_JITTER = 0.08
 SNAP_ATTEMPTS = 8
-DOWN = Vector((0.0, 0.0, -1.0))
 SQRT2 = math.sqrt(2.0)
 LOGNORMAL_SPAN = 4.0
 
@@ -57,24 +55,14 @@ def band_sample(surface, corners, args, rng):
     """Random surface points with the shore mask at them: where parents may stand, and the area of the band seen from above (the
     nearest-neighbour index is a measure of the plan, so the plan area is its region)."""
     triangle, weights = surface.pick(rng.uniform(size=BAND_SAMPLES), rng.uniform(size=BAND_SAMPLES), rng.uniform(size=BAND_SAMPLES))
-    shore = liquid_masks.mask(corners, surface, triangle, weights, "shore", args["shore_width"], depth=args["shore_depth"])
+    shore = water_mask(corners, surface, triangle, weights, "shore", args["shore_width"], depth=args["shore_depth"])
     flat = numpy.abs(surface.normals[triangle][:, 2])
     return surface.positions(triangle, weights), shore, surface.area * float(numpy.mean(flat * (shore > 0.0)))
 
 
 def snap(ground, points):
     """The points moved onto the ground straight below the top of it, with its normals; those that miss are marked."""
-    found = numpy.zeros(len(points), dtype=bool)
-    placed = numpy.zeros((len(points), 3))
-    normals = numpy.zeros((len(points), 3))
-    top = ground.high[2] + 1.0
-    for index, (x, y) in enumerate(points[:, :2].tolist()):
-        hit = ground.tree.ray_cast(Vector((x, y, top)), DOWN)
-        if hit[0] is not None:
-            found[index] = True
-            placed[index] = hit[0][:]
-            normals[index] = hit[1][:]
-    return found, placed, normals
+    return ground.cast(points)
 
 
 def plan(surface, ground, water, corners, args, classes, rng):
@@ -99,7 +87,7 @@ def plan(surface, ground, water, corners, args, classes, rng):
     group, points, normals = group[found], points[found], normals[found]
     reach = args["shore_width"] + 2.0
     dry = -water.signed_depth(points, reach)
-    alive = rng.uniform(size=len(points)) < liquid_masks.band(dry, "shore", args["shore_width"], liquid_masks.WATERLINE_EDGE, args["shore_depth"])
+    alive = rng.uniform(size=len(points)) < water_band(dry, "shore", args["shore_width"], WATERLINE_EDGE, args["shore_depth"])
     group, points, normals, dry = group[alive], points[alive], normals[alive], dry[alive]
     if len(points) == 0:
         raise bad_args("no stone fits in the shore band; raise cluster_density or per_cluster")

@@ -11,7 +11,8 @@ import bpy
 import numpy as np
 
 from ..sky import atmosphere_haze
-from ...core import device, exr_read
+from ...core import device
+from . import exr_read
 from . import floating_origin
 from ...core.commands.images import write_image
 from ...core.errors import failed

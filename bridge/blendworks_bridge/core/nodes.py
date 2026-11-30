@@ -37,6 +37,9 @@ class Graph:
             self.set(find_socket(node.inputs, key), value)
         return node
 
+    def attribute(self, name):
+        return self.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=name).outputs["Fac"]
+
     def set(self, socket, value):
         if value is None:
             return

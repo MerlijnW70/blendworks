@@ -12,7 +12,7 @@ from ..forest_canopy import LIFT_ATTRIBUTE, canopy_surface
 from ...render.camera_reach import raise_all
 from ..cover_nodes import points_object
 from ....core.errors import bad_args
-from ...terrain.land_material import WATER_ATTRIBUTE
+from ....core.ground import GROUND_MATERIAL
 from ....core.limits import FRACTION, MAX_COORDINATE, MAX_SEED, QUARTER_TURN
 from ...terrain.limits_land import (LEAST_IMPOSTOR_PIXELS, MAX_FOREST_BAND, MAX_FOREST_TREES, MAX_FOREST_VARIANTS, MAX_IMPOSTOR_FRAMES,
                            MAX_IMPOSTOR_PIXELS, MAX_PROTOCOL_SPECIES)
@@ -278,8 +278,8 @@ def forest_share(land, points, faces, args):
     normals = numpy.empty(len(mesh.vertices) * 3, dtype=numpy.float32)
     mesh.vertex_normals.foreach_get("vector", normals)
     water = numpy.zeros(len(mesh.vertices), dtype=numpy.float32)
-    if mesh.attributes.get(WATER_ATTRIBUTE) is not None:
-        mesh.attributes[WATER_ATTRIBUTE].data.foreach_get("value", water)
+    if mesh.attributes.get(GROUND_MATERIAL.water_attribute) is not None:
+        mesh.attributes[GROUND_MATERIAL.water_attribute].data.foreach_get("value", water)
     lift = numpy.zeros(len(mesh.vertices), dtype=numpy.float32)
     if mesh.attributes.get(LIFT_ATTRIBUTE) is not None:
         mesh.attributes[LIFT_ATTRIBUTE].data.foreach_get("value", lift)

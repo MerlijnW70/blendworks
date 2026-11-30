@@ -31,11 +31,11 @@ import math
 import numpy
 
 from ..liquids import liquid_world
-from ..terrain import sediment
 from .meadow_grid import curvature, height_grid, relative_height, slope_tangent, wetness_index
 from .meadow_inputs import canopy_shadow, caster_points, footprint, incidence, sun_direction, terrain_shadow, water_measures
 from .cover_kernels import nearest_distances
 from .meadow_paths import path_distance, path_network
+from ...core.ground import FINEST_GRAIN, SEDIMENT_CLASSES, Site, grain_field, grain_of_field, sample as ground_sample
 from ...core.noise_stack import stack_value
 
 FIELDS = ("moisture", "soil", "disturbance", "shade", "grazing", "water_height", "water_reach", "grain", "current", "stream_depth", "offshore", "offshore_share")
@@ -107,7 +107,7 @@ class Terrain:
         self.curvature = numpy.clip(curvature(grid, CURVATURE_SMOOTHING) / CURVATURE_SPAN, -1.0, 1.0)
         self.steep = numpy.clip(slope_tangent(grid) / STEEP_TANGENT, 0.0, 1.0)
         self.wet, self.water_distance, self.water_above = water_measures(grid, scene)
-        self.current = sediment.Flow(scene)
+        self.ground = Site(scene=scene)
         self.offshore = offshore_distance(grid, self.wet)
         self.offshore_share = share_of_body(self.offshore, self.wet)
         casters = caster_points(settings.shade, depsgraph, 0.5 * grid.cell)
@@ -183,10 +183,10 @@ class Terrain:
         return {
             "water_height": numpy.clip((elevation - low) / (high - low), 0.0, 1.0),
             "water_reach": numpy.clip(numpy.where(wet, 0.0, distance) / WATER_REACH_SPAN, 0.0, 1.0),
-            "grain": grain_near(self.current, points, elevation, distance),
+            "grain": grain_near(self.ground, points, elevation, distance),
             "offshore": numpy.clip(sample(self.offshore) / WATER_REACH_SPAN, 0.0, 1.0),
             "offshore_share": numpy.clip(sample(self.offshore_share), 0.0, 1.0),
-            **stream_fields(self.current, points, elevation),
+            **stream_fields(self.ground, points, elevation),
             "moisture": moisture,
             "soil": numpy.clip(soil, 0.0, 1.0),
             "disturbance": numpy.clip(disturbance, 0.0, 1.0),
@@ -236,12 +236,12 @@ def share_of_body(offshore, wet):
     return result
 
 
-def stream_fields(current, points, elevation):
+def stream_fields(ground, points, elevation):
     """The local speed of the flow under water and the depth where the water flows."""
     speed = numpy.zeros(len(points))
     wet = numpy.nonzero(elevation < 0.0)[0]
     if len(wet):
-        speed[wet] = current.local_speed(points[wet], elevation[wet])
+        speed[wet] = ground_sample(points[wet], ["current"], ground, {"water_depth": -elevation[wet]})["current"]
     flowing = speed > 0.0
     return {
         "current": numpy.clip(speed / CURRENT_SPAN, 0.0, 1.0),
@@ -249,13 +249,13 @@ def stream_fields(current, points, elevation):
     }
 
 
-def grain_near(current, points, elevation, distance):
+def grain_near(ground, points, elevation, distance):
     """The grain field where the water reaches (within WATER_REACH_SPAN), the finest grain elsewhere."""
-    millimetres = numpy.full(len(points), sediment.FINEST)
+    millimetres = numpy.full(len(points), FINEST_GRAIN)
     near = numpy.nonzero(distance < WATER_REACH_SPAN)[0]
     if len(near):
-        millimetres[near] = current.grain(points[near], elevation[near])
-    return sediment.grain_field(millimetres)
+        millimetres[near] = ground_sample(points[near], ["sediment_grain"], ground, {"water_depth": -elevation[near]})["sediment_grain"]
+    return grain_field(millimetres)
 
 
 def sediment_relief(mesh, values):
@@ -272,9 +272,9 @@ def sediment_relief(mesh, values):
     if formed is None:
         formed = relief
         liquid_world.write_point_attribute(mesh, FORMED_RELIEF, formed)
-    grain = sediment.grain_of_field(values["grain"])
-    rough = numpy.where(grain < sediment.CLASSES["sand"][0], ground_form.ROUGHNESS["mud"],
-                        numpy.where(grain < sediment.CLASSES["gravel"][0], ground_form.ROUGHNESS["soil"], ground_form.ROUGHNESS["gravel"]))
+    grain = grain_of_field(values["grain"])
+    rough = numpy.where(grain < SEDIMENT_CLASSES["sand"][0], ground_form.ROUGHNESS["mud"],
+                        numpy.where(grain < SEDIMENT_CLASSES["gravel"][0], ground_form.ROUGHNESS["soil"], ground_form.ROUGHNESS["gravel"]))
     low, high = (riparian.height(value) for value in SEDIMENT_BAND)
     shore = 1.0 - smoothstep(low, high, values["water_height"])
     liquid_world.write_point_attribute(mesh, ground_form.RELIEF_ATTRIBUTE, formed * (1.0 - shore) + rough * shore)

@@ -19,8 +19,8 @@ half). Green
 grass and straw are the canopy reflectance of cited green and dry leaves (leaf_optics.meadow_colour), so the ground far
 away matches the blades near the camera."""
 from . import cover_presets, leaf_optics, meadow_rules, riparian
-from ..terrain import sediment
 from ...core.errors import BAD_ARGS, BridgeError, bad_args
+from ...core.ground import SEDIMENT_CLASSES, grain_field
 from .meadow_fields import FIELDS, PREFIX, PRESENCE, SEDIMENT_BAND
 from ...core.nodes import Graph, find_socket
 
@@ -102,8 +102,8 @@ def sediment_layer(graph, ground, values):
     shore = graph.math("SUBTRACT", 1.0, smooth(graph, values["water_height"], riparian.height(SEDIMENT_TOP[0]), riparian.height(SEDIMENT_TOP[1])))
     grain = values["grain"]
     colour = list(SEDIMENT["mud"])
-    for name, boundary in (("sand", sediment.CLASSES["sand"][0]), ("gravel", sediment.CLASSES["gravel"][0])):
-        edge = float(sediment.grain_field(boundary))
+    for name, boundary in (("sand", SEDIMENT_CLASSES["sand"][0]), ("gravel", SEDIMENT_CLASSES["gravel"][0])):
+        edge = float(grain_field(boundary))
         colour = graph.mix(smooth(graph, grain, edge - GRAIN_BLEND, edge + GRAIN_BLEND), colour, list(SEDIMENT[name]))
     wet = wet_share(graph, values)
     colour = scaled(graph, colour, graph.math("MULTIPLY_ADD", wet, WET_DARKENING - 1.0, 1.0))

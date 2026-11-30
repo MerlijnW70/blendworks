@@ -7,8 +7,9 @@ import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-from .. import liquid_cavity, liquid_container, liquid_extras, liquid_foam, liquid_grid, liquid_mesh, liquid_presets, liquid_shader
+from .. import liquid_cavity, liquid_container, liquid_extras, liquid_foam, liquid_mesh, liquid_presets, liquid_shader
 from ....core.errors import BridgeError, bad_args
+from ...modelling.ground_surface import Ground
 from ....core.limits import (BASE_NAME_LENGTH, FRACTION, LEAST_CAVITY_VOXELS, LEAST_CONTACT_ANGLE, MAX_BUBBLES,
                       MAX_CAVITY_VOXELS, MAX_CONTACT_ANGLE, MAX_COORDINATE, MAX_DRIPS, MAX_LIQUID_TILT,
                       MAX_LIQUID_VOLUME, MAX_RELIEF, MAX_SEED, MAX_SPILL_AREA, MAX_WALL_GAP, TURN)
@@ -290,12 +291,12 @@ def add_spill(ctx, args, entry, capillary):
     require_free_name(name)
     depsgraph = ctx.depsgraph()
     if "surface" in spill:
-        ground = liquid_grid.Ground([get_mesh_object(spill["surface"])], depsgraph)
+        ground = Ground([get_mesh_object(spill["surface"])], depsgraph)
     else:
         candidates = [item for item in ctx.scene.objects if item.type == "MESH" and item.get("blendworks_liquid") is None]
         if not candidates:
             raise bad_args("there is no surface for the spill to lie on")
-        ground = liquid_grid.Ground(candidates, depsgraph)
+        ground = Ground(candidates, depsgraph)
     angle = spill.get("contact_angle", entry["contact_angle"])
     points, triangles, deposit, report = liquid_extras.spill(spill["point"], spill["area"], args["seed"], capillary, angle, ground.height_at, 1e-4)
     closed_points, closed_faces, top = liquid_mesh.close_sheet(points, triangles, float(points[:, 2].min()) - 1e-3)

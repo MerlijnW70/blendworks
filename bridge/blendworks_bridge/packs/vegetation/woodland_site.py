@@ -10,7 +10,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from ..liquids import liquid_world
-from ..terrain.land_field import smoothstep
+from ...core.portable_math import smoothstep
 
 DOWN = Vector((0.0, 0.0, -1.0))
 WATER_REACH = 80.0

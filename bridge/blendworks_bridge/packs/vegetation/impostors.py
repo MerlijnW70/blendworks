@@ -12,7 +12,7 @@ import bpy
 import numpy
 from mathutils import Matrix, Vector
 
-from ...core import exr_read
+from ..render import exr_read
 from ...core.errors import failed
 from ...core.grid_steps import FOUR
 

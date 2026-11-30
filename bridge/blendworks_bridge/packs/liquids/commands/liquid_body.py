@@ -7,6 +7,7 @@ import numpy
 
 from .. import liquid_bodies, liquid_grid, liquid_mesh, liquid_ocean, liquid_presets, liquid_ripples, liquid_river, liquid_shader, liquid_spectrum, liquid_world
 from ....core.errors import bad_args
+from ...modelling.ground_surface import Ground
 from ....core.kit_limits import MAX_PATH_POINTS
 from ....core.limits import (BASE_NAME_LENGTH, FRACTION, LEAST_MANNING_N, LEAST_WAVE_CELLS, MAX_COORDINATE, MAX_FETCH,
                       MAX_LENGTH, MAX_MANNING_N, MAX_RELIEF, MAX_SEED, MAX_WAVE_CELLS, MAX_WIND_SPEED, PAIR, TURN)
@@ -89,7 +90,7 @@ def liquid_body(ctx, args):
     wind = liquid_world.scene_wind(ctx.scene, args.get("wind"))
     depsgraph = ctx.depsgraph()
     ground_objects = [get_mesh_object(item) for item in args.get("ground", [])]
-    ground = liquid_grid.Ground(ground_objects, depsgraph) if ground_objects else None
+    ground = Ground(ground_objects, depsgraph) if ground_objects else None
     if kind != "ocean" and ground is None:
         raise bad_args(f"a {kind} needs ground")
     if kind == "ocean":
@@ -181,7 +182,7 @@ def ocean(ctx, args, ground, wind, entry):
     if ground is None and args["beach"]:
         beach_ground = add_beach(ctx, args, settings, wind, level)
         report["beach"] = beach_ground.name
-        ground = liquid_grid.Ground([beach_ground], ctx.depsgraph())
+        ground = Ground([beach_ground], ctx.depsgraph())
     elif args["beach"]:
         raise bad_args("beach is for an ocean without ground; the ground already gives the shore")
     points, triangles, uvs, scalars, built = liquid_ocean.build(settings, ground, state, wind, args["seed"])
@@ -229,7 +230,7 @@ def river(ctx, args, ground, ground_objects, wind, entry):
     carved = 0
     if args["carve"]:
         carved = liquid_river.carve(ground_objects, path, width, depth)
-        ground = liquid_grid.Ground(ground_objects, ctx.depsgraph())
+        ground = Ground(ground_objects, ctx.depsgraph())
         heights = grid.sample(ground)
     level, region, wet = liquid_river.region(grid, heights, path, width, args.get("overlap", 0.25 * cell), excluded)
     if not wet.any():

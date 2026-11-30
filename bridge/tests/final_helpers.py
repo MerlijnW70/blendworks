@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 import numpy as np
 
-from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.render import exr_read
 from blendworks_bridge.packs.render import render_outputs
 
 CPU = {"device": "cpu"}

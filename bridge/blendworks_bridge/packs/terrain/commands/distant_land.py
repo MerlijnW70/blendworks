@@ -10,7 +10,8 @@ from .. import land_material, land_stats
 from ....core.edge_order import canonical_edges
 from ....core.errors import bad_args
 from ..land_border import BorderCorrection
-from ..land_field import STYLES, LandField, earth_drop, smoothstep
+from ..land_field import STYLES, LandField, earth_drop
+from ....core.portable_math import smoothstep
 from ...render.camera_reach import raise_all
 from ..land_region import Region, region_material, uv_affine
 from ..land_rings import Rect, RingMesh, estimate_triangles

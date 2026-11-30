@@ -9,7 +9,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-from ..terrain.land_field import smoothstep
+from ...core.portable_math import smoothstep
 from ...core.noise_stack import octave_value
 
 PATCH_STREAM = 23

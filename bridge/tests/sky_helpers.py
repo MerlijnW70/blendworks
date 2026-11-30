@@ -8,7 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.render import exr_read
 
 FAST = {"denoise": False, "noise_threshold": 0.0, "time_limit": 600.0, "preview": False, "device": "cpu"}
 LUMINANCE = np.array([0.2126, 0.7152, 0.0722])

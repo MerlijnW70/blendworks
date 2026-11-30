@@ -8,11 +8,11 @@ import bpy
 import numpy
 from mathutils import Matrix, Vector
 
-from ...core import exr_read
+from ..render import exr_read
 from . import impostors
 from ...core.edge_order import canonical_edges
 from ...core.errors import failed
-from ..terrain.land_material import FOREST_ATTRIBUTE, SURFACE_NODE, attribute
+from ...core.ground import GROUND_MATERIAL
 from ..liquids.liquid_world import write_point_attribute
 from ...core.nodes import Graph
 
@@ -122,7 +122,7 @@ def add_canopy(material, colour, crown):
     """Mix the canopy into the land's ground colour where the canopy share is: the crowns' colour, darker in the gaps of a
     crown-sized cell pattern."""
     tree = material.node_tree
-    principled = tree.nodes.get(SURFACE_NODE)
+    principled = tree.nodes.get(GROUND_MATERIAL.surface_node)
     if principled is None:
         raise failed(f"{material.name} is not a distant land material")
     remove_canopy(material)
@@ -132,7 +132,7 @@ def add_canopy(material, colour, crown):
     cells = graph.voronoi(position, 1.0 / crown).outputs["Distance"]
     gaps = graph.map_range(cells, 0.15, 0.6, 1.0, 0.45)
     shaded = graph.mix(1.0, list(colour), graph.node("ShaderNodeCombineXYZ", {"X": gaps, "Y": gaps, "Z": gaps}).outputs[0], blend="MULTIPLY")
-    mixed = graph.mix(attribute(graph, FOREST_ATTRIBUTE), base, shaded)
+    mixed = graph.mix(graph.attribute(GROUND_MATERIAL.forest_attribute), base, shaded)
     mixed.node.name = CANOPY_NODE
     mixed.node.label = "canopy"
     graph.set(principled.inputs["Base Color"], mixed)
@@ -143,7 +143,7 @@ def remove_canopy(material):
     node = tree.nodes.get(CANOPY_NODE)
     if node is None:
         return False
-    principled = tree.nodes.get(SURFACE_NODE)
+    principled = tree.nodes.get(GROUND_MATERIAL.surface_node)
     source = next((link.from_socket for link in tree.links if link.to_node == node and link.to_socket.identifier.startswith("A")), None)
     if source is not None and principled is not None:
         tree.links.new(source, principled.inputs["Base Color"])

@@ -5,7 +5,7 @@ import numpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
-from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.render import exr_read
 from final_helpers import EXACT
 
 JOIN = 40.0

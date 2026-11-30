@@ -7,7 +7,7 @@ mature trees with ferns and sparse shrubs under it (Dierschke 1974). Each layer'
 towards the open ground instead of stopping at a line of trunks."""
 import numpy
 
-from ..terrain.land_field import smoothstep
+from ...core.portable_math import smoothstep
 
 EDGE_DEFAULTS = {"fringe": 4.0, "mantle": 6.0, "transition": 10.0}
 UNDERSTOREY_SHRUBS = 0.12

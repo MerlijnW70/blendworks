@@ -9,7 +9,7 @@ import tempfile
 import bpy
 import numpy
 
-from ...core import exr_read
+from ..render import exr_read
 from ..render import render_outputs
 from .forest_cards import GAIN_RANGE, LUMINANCE
 

@@ -10,7 +10,7 @@ import numpy as np
 from harness import run
 from sky_helpers import FAST, luminance
 
-from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.render import exr_read
 
 from blendworks_bridge.packs.sky import cloud_shell, cloud_volume
 

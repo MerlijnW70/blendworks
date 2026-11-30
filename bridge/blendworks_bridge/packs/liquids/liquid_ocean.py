@@ -3,11 +3,10 @@
 import math
 
 import numpy
-from mathutils import Vector
 
 from . import liquid_bodies, liquid_spectrum
+from ...core.ground import Site, sample
 from ...core.limits import MAX_WAVE_CELLS
-from .liquid_grid import DOWN
 
 MAX_CELLS = MAX_WAVE_CELLS
 SKIRT_RINGS = 24
@@ -53,13 +52,8 @@ def skirt(points, border, centre, radius, rings):
 def ground_depth(points, level, ground):
     if ground is None:
         return numpy.full(len(points), OPEN_DEPTH)
-    depth = numpy.full(len(points), OPEN_DEPTH)
-    top = ground.high[2] + 1.0
-    for index, (x, y) in enumerate(points[:, :2].tolist()):
-        hit = ground.tree.ray_cast(Vector((x, y, top)), DOWN)[0]
-        if hit is not None:
-            depth[index] = level - hit.z
-    return depth
+    height = sample(points, ["height"], Site(surface=ground))["height"]
+    return numpy.where(numpy.isnan(height), OPEN_DEPTH, level - height)
 
 
 def beach_heights(x, y, level, direction, shore):

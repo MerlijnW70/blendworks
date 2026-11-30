@@ -12,7 +12,7 @@ import numpy
 from final_helpers import EXACT
 from harness import run
 
-from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.render import exr_read
 from blendworks_bridge.packs.products import product_optics
 from product_helpers import bake_swatch
 

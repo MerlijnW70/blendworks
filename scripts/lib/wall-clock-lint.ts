@@ -8,6 +8,7 @@ export const WALL_CLOCK_ALLOWED: Record<string, string> = {
   "test/mcp-long-calls.test.ts": "it tells 0.2 s and 150 ms timers from a hang with 3 s and 1 s bounds over fake bridges, without Blender or slots",
   "test/judge/sandbox.test.ts": "the 30 s bound for an 8 s timeout subtracts the time spent waiting for a Blender slot",
   "test/package/native-run.test.ts": "it tells an 800 ms timeout on a Node process from a hang with a 15 s bound, without Blender or slots",
+  "test/tooling/check-stream.test.ts": "the 1500 s bound checks a per-file limit written in scripts/lib/file-limits.ts against the CI file limit; nothing is timed",
 };
 
 const UPPER_BOUND = /\.(toBeLessThan|toBeLessThanOrEqual)\(/;

@@ -9,7 +9,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-from ...core import exr_read
+from ..render import exr_read
 from ...core.errors import failed
 
 DISC_PIXELS = 48

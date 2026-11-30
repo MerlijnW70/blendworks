@@ -5,11 +5,12 @@ import math
 
 import bpy
 
+from ...core.ground import GROUND_MATERIAL
 from ...core.nodes import Graph
 
 FAR_ATTRIBUTE = "dl_far"
-WATER_ATTRIBUTE = "dl_water"
-FOREST_ATTRIBUTE = "dl_forest"
+WATER_ATTRIBUTE = GROUND_MATERIAL.water_attribute
+FOREST_ATTRIBUTE = GROUND_MATERIAL.forest_attribute
 DEFAULT_GROUND = (0.07, 0.1, 0.035)
 DEFAULT_ROCK = (0.16, 0.15, 0.14)
 WATER_COLOR = (0.015, 0.025, 0.03)
@@ -19,9 +20,9 @@ BROAD_WAVELENGTH = 1500.0
 FIELD_WAVELENGTH = 260.0
 ROCK_FROM = math.radians(28.0)
 ROCK_FULL = math.radians(42.0)
-SURFACE_NODE = "dl_surface"
-BASE_NODE = "dl_base"
-SOURCE_PROPERTY = "blendworks_continues"
+SURFACE_NODE = GROUND_MATERIAL.surface_node
+BASE_NODE = GROUND_MATERIAL.base_node
+SOURCE_PROPERTY = GROUND_MATERIAL.source_property
 WATER_MIX = "dl_water_mix"
 
 
@@ -34,10 +35,6 @@ def principled_of(material):
         return output, None
     node = output.inputs["Surface"].links[0].from_node
     return output, node if node.type == "BSDF_PRINCIPLED" else None
-
-
-def attribute(graph, name):
-    return graph.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=name).outputs["Fac"]
 
 
 def ground_material(name, source, rock_color, variation):
@@ -70,7 +67,7 @@ def ground_material(name, source, rock_color, variation):
     marker.name = BASE_NODE
     graph.set(marker.inputs[0], graph.source_of(principled.inputs["Base Color"]))
     base = marker.outputs[0]
-    far = attribute(graph, FAR_ATTRIBUTE)
+    far = graph.attribute(FAR_ATTRIBUTE)
     geometry = graph.node("ShaderNodeNewGeometry")
     broad = graph.noise(geometry.outputs["Position"], 1.0 / BROAD_WAVELENGTH, detail=3.0).outputs["Fac"]
     fields = graph.noise(geometry.outputs["Position"], 1.0 / FIELD_WAVELENGTH, detail=2.0).outputs["Fac"]
@@ -85,7 +82,7 @@ def ground_material(name, source, rock_color, variation):
     water = graph.node("ShaderNodeBsdfPrincipled", {"Base Color": list(WATER_COLOR), "Roughness": WATER_ROUGHNESS, "IOR": WATER_IOR})
     mix = graph.node("ShaderNodeMixShader")
     mix.name = WATER_MIX
-    graph.set(mix.inputs[0], attribute(graph, WATER_ATTRIBUTE))
+    graph.set(mix.inputs[0], graph.attribute(WATER_ATTRIBUTE))
     graph.set(mix.inputs[1], principled.outputs[0])
     graph.set(mix.inputs[2], water.outputs[0])
     graph.set(output.inputs["Surface"], mix.outputs[0])

@@ -3,7 +3,6 @@
 import bpy
 import numpy
 
-from ...liquids import liquid_masks
 from .. import riparian
 from ..cover_contact import contact_shading, write_contact
 from ..cover_far import NEAR_ATTRIBUTE, write_far
@@ -21,6 +20,7 @@ from ..cover_shading import CONTACT_DEFAULT
 from ..cover_structure import PROPERTIES as STRUCTURE_PROPERTIES, Structure, wanted
 from ..meadow_rules import has_effect, ladder_params
 from ....core.errors import bad_args
+from ....core.ground import corner_depth
 from ....core.limits import BASE_NAME_LENGTH, FRACTION, MAX_CONTACT_DARKENING, MAX_COVER_INSTANCES, MAX_DENSITY_SCALE, MAX_MESH_VERTICES, MAX_SEED, MAX_VIEW_CAMERAS, MAX_VIEW_MARGIN
 from ..limits_meadow import MAX_COVER_BUDGET
 from ....core.registry import command
@@ -244,7 +244,7 @@ def ground_cover(ctx, args):
     surface = read_surface(target, depsgraph)
     if surface.area <= 0.0:
         raise bad_args("the target has no surface area to cover")
-    liquid = liquid_masks.corner_depth(target, surface, depsgraph, max([population["shore"] for population in populations if population["liquid"] == "shore"], default=0.0))
+    liquid = corner_depth(target, surface, depsgraph, max([population["shore"] for population in populations if population["liquid"] == "shore"], default=0.0))
     if liquid is None:
         skipped += [population["name"] for population in populations if population["liquid"] == "shore"]
         populations = [population for population in populations if population["liquid"] != "shore"]

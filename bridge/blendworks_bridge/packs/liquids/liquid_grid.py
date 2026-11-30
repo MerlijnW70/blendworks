@@ -4,49 +4,12 @@ import heapq
 import math
 
 import numpy
-from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 
 from ...core.errors import bad_args
+from ...core.ground import Site, sample
 from ...core.grid_steps import EIGHT, FOUR, inside, neighbours, node_coordinates, on_border
 
 MAX_NODES = 1_000_000
-DOWN = Vector((0.0, 0.0, -1.0))
-
-
-def world_triangles(objects, depsgraph):
-    corners, faces = [], []
-    for obj in objects:
-        evaluated = obj.evaluated_get(depsgraph)
-        mesh = evaluated.to_mesh()
-        try:
-            mesh.calc_loop_triangles()
-            matrix = obj.matrix_world
-            offset = len(corners)
-            corners.extend((matrix @ vertex.co)[:] for vertex in mesh.vertices)
-            faces.extend(tuple(offset + index for index in triangle.vertices) for triangle in mesh.loop_triangles)
-        finally:
-            evaluated.to_mesh_clear()
-    if not faces:
-        raise bad_args("the surface has no faces")
-    return numpy.array(corners, dtype=float), faces
-
-
-class Ground:
-    """The surfaces water can rest on, as a BVH of world triangles, sampled straight down."""
-
-    def __init__(self, objects, depsgraph):
-        self.points, self.faces = world_triangles(objects, depsgraph)
-        self.tree = BVHTree.FromPolygons([Vector(point) for point in self.points], self.faces)
-        self.low = self.points.min(axis=0)
-        self.high = self.points.max(axis=0)
-
-    def height_at(self, x, y):
-        hit = self.tree.ray_cast(Vector((x, y, self.high[2] + 1.0)), DOWN)[0]
-        return math.nan if hit is None else hit.z
-
-    def nearest(self, point):
-        return self.tree.find_nearest(Vector(point))
 
 
 class Grid:
@@ -80,11 +43,9 @@ class Grid:
         return x, y
 
     def sample(self, ground):
-        heights = numpy.full((self.rows, self.columns), numpy.nan)
-        for j, y in enumerate(self.ys.tolist()):
-            for i, x in enumerate(self.xs.tolist()):
-                heights[j, i] = ground.height_at(x, y)
-        return heights
+        x, y = self.node_points()
+        points = numpy.column_stack([x.ravel(), y.ravel()])
+        return sample(points, ["height"], Site(surface=ground))["height"].reshape(self.rows, self.columns)
 
 
 def flood(below, seeds):

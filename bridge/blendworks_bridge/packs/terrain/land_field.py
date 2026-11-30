@@ -7,6 +7,7 @@ import numpy
 
 from . import land_stats
 from ...core.noise_stack import octave_value
+from ...core.portable_math import smoothstep
 
 STYLES = ("rolling", "ranges")
 LONG_HURST_CAP = 0.5
@@ -40,11 +41,6 @@ def noise_moments():
         _moments["std"] = float(values.std())
         _moments["ridge_mean"] = float(((1.0 - numpy.abs(values)) ** 2).mean())
     return _moments
-
-
-def smoothstep(edge0, edge1, value):
-    t = numpy.clip((value - edge0) / (edge1 - edge0), 0.0, 1.0)
-    return t * t * (3.0 - 2.0 * t)
 
 
 def lod_fade(wavelength, spacing):

@@ -212,7 +212,7 @@ def test_render_final_renders_liquids_without_fireflies(bridge):
 
 
 def read(bridge, path):
-    from blendworks_bridge.core import exr_read
+    from blendworks_bridge.packs.render import exr_read
 
     pixels = exr_read.read_exr(os.path.join(bridge.workspace, path)).stack("", "RGB")
     return np.asarray(pixels, dtype=np.float64) @ LUMINANCE

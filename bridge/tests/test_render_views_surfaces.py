@@ -9,7 +9,7 @@ import numpy as np
 from harness import run
 from view_helpers import look_down, render, white_world
 
-from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.render import exr_read
 from blendworks_bridge.packs.materials import view_surfaces
 
 CLOUD_RATIO_TOLERANCE = 0.03

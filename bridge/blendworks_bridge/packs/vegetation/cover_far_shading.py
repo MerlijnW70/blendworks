@@ -5,7 +5,7 @@ continues one of them, such as the ground of distant land, so the same cover rea
 
 import bpy
 
-from ..terrain import land_material
+from ...core.ground import GROUND_MATERIAL
 from ...core.errors import BAD_ARGS, BridgeError
 from ...core.nodes import Graph
 from ..materials.procedural import surface_principled
@@ -20,7 +20,7 @@ FAR_READER = "gc_far_attribute"
 
 
 def surface_shader(material):
-    node = material.node_tree.nodes.get(land_material.SURFACE_NODE)
+    node = material.node_tree.nodes.get(GROUND_MATERIAL.surface_node)
     if node is not None and node.type == "BSDF_PRINCIPLED":
         return node
     return surface_principled(material)[1]
@@ -29,7 +29,7 @@ def surface_shader(material):
 def continuing(material):
     """The material and every material that continues it, by the property distant land leaves on its copy."""
     return [material] + [other for other in bpy.data.materials
-                         if other is not material and other.get(land_material.SOURCE_PROPERTY) == material.name]
+                         if other is not material and other.get(GROUND_MATERIAL.source_property) == material.name]
 
 
 def update(tree, look, attribute):
@@ -57,7 +57,7 @@ def apply_far(material, look, attribute):
         return False
     shader = surface_shader(material)
     graph = Graph(tree)
-    marker = tree.nodes.get(land_material.BASE_NODE)
+    marker = tree.nodes.get(GROUND_MATERIAL.base_node)
     colour_socket = marker.inputs[0] if marker is not None else shader.inputs["Base Color"]
     base = graph.source_of(colour_socket)
     reader = graph.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=attribute)

@@ -15,10 +15,10 @@ sand behind, and the stone carries a stain of soil and moss where it meets the g
 The ground is the target mesh itself, deformed vertex by vertex; ground cover placed afterwards grows over the collar.
 Stones are flagged FLAG so that ground cover grows right up to them, with no clearance ring, and leans against them."""
 import numpy
-from mathutils import Vector
 from mathutils.kdtree import KDTree
 
 from ..liquids import liquid_world
+from ...core.ground import Site, sample
 from ...core.nodes import Graph, find_socket
 
 FLAG = "blendworks_stone"
@@ -40,7 +40,6 @@ MOSS_HEIGHT = 0.08
 SOIL_STAIN = (0.06, 0.048, 0.033)
 MOSS = (0.035, 0.07, 0.015)
 MOSS_SHARE = 0.6
-DOWN = Vector((0.0, 0.0, -1.0))
 
 
 def smoothstep(values):
@@ -112,12 +111,8 @@ def mark_contact(stones, ground):
         local = numpy.empty(len(mesh.vertices) * 3)
         mesh.vertices.foreach_get("co", local)
         world = local.reshape(-1, 3) @ matrix[:3, :3].T + matrix[:3, 3]
-        top = ground.high[2] + 1.0
-        heights = numpy.full(len(world), 1.0)
-        for index, (x, y, z) in enumerate(world.tolist()):
-            hit = ground.tree.ray_cast(Vector((x, y, top)), DOWN)[0]
-            if hit is not None:
-                heights[index] = z - hit.z
+        below = sample(world, ["height"], Site(surface=ground))["height"]
+        heights = numpy.where(numpy.isnan(below), 1.0, world[:, 2] - below)
         liquid_world.write_point_attribute(mesh, CONTACT_ATTRIBUTE, heights)
         liquid_world.write_point_attribute(mesh, STONE_ATTRIBUTE, part_heights(mesh, world))
         obj[FLAG] = True

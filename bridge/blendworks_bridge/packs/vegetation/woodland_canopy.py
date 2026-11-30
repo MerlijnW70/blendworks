@@ -8,7 +8,7 @@ import numpy
 from mathutils.kdtree import KDTree
 
 from ..materials.commands.procedural import material_layer
-from ..terrain.land_field import smoothstep
+from ...core.portable_math import smoothstep
 from ...core.registry import COMMANDS
 from ...core.schema import validate
 

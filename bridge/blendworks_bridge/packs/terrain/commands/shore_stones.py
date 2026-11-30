@@ -3,10 +3,12 @@
 import bpy
 import numpy
 
-from ...liquids import liquid_grid, liquid_masks, liquid_world
+from ...liquids import liquid_world
 from .. import sediment, stone_contact, stone_plan, stone_shape
 from ...modelling.copies import realized_copy
 from ....core.errors import bad_args
+from ....core.ground import corner_depth
+from ...modelling.ground_surface import Ground
 from ....core.kit_limits import MAX_INSTANCES
 from ....core.limits import (BASE_NAME_LENGTH, FRACTION, LEAST_STONE_SIZE, MAX_RELIEF, MAX_SEED, MAX_STONE_CLASSES, MAX_STONE_GROUP_DENSITY,
                       MAX_STONE_SIZE, MAX_STONE_VARIANTS, MAX_STONES_PER_GROUP, POWER_EXPONENT, QUARTER_TURN)
@@ -96,11 +98,11 @@ def shore_stones(ctx, args):
         require_free_name(item)
     depsgraph = ctx.depsgraph()
     surface = read_surface(target, depsgraph)
-    corners = liquid_masks.corner_depth(target, surface, depsgraph, args["shore_width"])
+    corners = corner_depth(target, surface, depsgraph, args["shore_width"])
     if corners is None:
         raise bad_args("shore_stones needs water from liquid_body or liquid_fill in the scene")
     water = liquid_world.Water(liquid_world.liquid_objects(ctx.scene))
-    ground = liquid_grid.Ground([target], depsgraph)
+    ground = Ground([target], depsgraph)
     rng = numpy.random.default_rng([args["seed"], 0x570F])
     layout = stone_plan.plan(surface, ground, water, corners, args, classes, rng)
     material = stone_material(ctx, name, args.get("material"))
@@ -146,7 +148,7 @@ def embed(ctx, target, layout, objects, material, depsgraph):
     radii = 0.5 * stone_plan.FOOTPRINT * layout["sizes"]
     moved = stone_contact.deform_ground(target, layout["points"], radii, directions, depsgraph)
     ctx.view_layer.update()
-    ground = liquid_grid.Ground([target], ctx.depsgraph())
+    ground = Ground([target], ctx.depsgraph())
     stone_contact.mark_contact(objects, ground)
     stained = stone_contact.stain_material(bpy.data.materials[material])
     return {"ground_vertices_moved": moved, "stained": stained, "in_water": int(wet.sum())}

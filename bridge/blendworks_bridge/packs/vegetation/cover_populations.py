@@ -6,12 +6,12 @@ from ..modelling.commands.scatter import NOISE
 from .cover_kinds import BLADE_KINDS, ELEMENT, KINDS, LITTER_KINDS, element_params
 from .cover_presets import PRESET_POPULATIONS
 from ...core.errors import bad_args
+from ...core.ground import MASK_MODES
 from ...core.limits import (BASE_NAME_LENGTH, FRACTION, HALF_TURN, HEIGHT_BAND, LEAST_CLUMP_SIZE, LEAST_WIDENING,
                      MAX_ATTRIBUTE_VALUE, MAX_CLUMP_SIZE, MAX_COVER_DENSITY, MAX_DISTANCE_MASKS, MAX_ELEMENT_TRIANGLES,
                      MAX_ELEMENT_VARIANTS, MAX_LENGTH, MAX_POPULATIONS as POPULATION_LIMIT, MAX_RELIEF,
                      MAX_SCALE_FACTOR, MAX_WIDENING, QUARTER_TURN, SMALLEST_COVER_PATCH,
                      SMALLEST_INSTANCE_SCALE)
-from ..liquids.liquid_masks import MODES as LIQUID_MODES
 from .meadow_rules import FIELD_PROPERTIES, check_responses
 from ...core.schema import EXISTS, array, boolean, described, integer, names, number, obj, ref, string, validate
 
@@ -60,7 +60,7 @@ POPULATION = described(
             "hug": number("Keep within this many metres of the obstacles of the call (not inside them), for tufts or litter at the base of rocks and trunks; skipped when no obstacles are given.", 0.0, MAX_LENGTH),
             "under": number("Keep within this many metres of the trees of the call; skipped when no trees are given.", 0.0, MAX_LENGTH),
             "noise": NOISE,
-            "liquid": string("Water from liquid_body or liquid_fill: avoid keeps the population out of it (the default), shore keeps it within shore metres of the water line, ignore grows it anyway.", list(LIQUID_MODES)),
+            "liquid": string("Water from liquid_body or liquid_fill: avoid keeps the population out of it (the default), shore keeps it within shore metres of the water line, ignore grows it anyway.", list(MASK_MODES)),
             "shore": number("shore: width in metres of the band above the water line the population keeps to.", SMALLEST_COVER_PATCH, MAX_LENGTH),
             "scale_range": pair("Smallest and largest uniform scale of an instance.", SMALLEST_INSTANCE_SCALE, MAX_SCALE_FACTOR),
             "color_variation": number("Colour change from instance to instance, 0 to 1, through the gc_tint instance attribute.", 0.0, FRACTION),

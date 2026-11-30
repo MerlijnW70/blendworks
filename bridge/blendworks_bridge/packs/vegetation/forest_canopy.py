@@ -3,8 +3,8 @@ share, and its material takes the crowns' colour there."""
 import numpy
 
 from . import forest_cards
-from ..terrain.land_field import smoothstep
-from ..terrain.land_material import FOREST_ATTRIBUTE
+from ...core.portable_math import smoothstep
+from ...core.ground import GROUND_MATERIAL
 from ..liquids.liquid_world import write_point_attribute
 from ...core.util import rounded
 
@@ -26,7 +26,7 @@ def canopy_surface(land, points, eye, share, far, band, height, atlases, gain, c
     local[:, 2] += lift - previous
     mesh.vertices.foreach_set("co", local.ravel())
     write_point_attribute(mesh, LIFT_ATTRIBUTE, lift)
-    write_point_attribute(mesh, FOREST_ATTRIBUTE, weight)
+    write_point_attribute(mesh, GROUND_MATERIAL.forest_attribute, weight)
     mesh.update()
     colour = crown_colour(atlases) * numpy.asarray(gain)
     forest_cards.add_canopy(land.data.materials[0], colour.tolist(), crown)

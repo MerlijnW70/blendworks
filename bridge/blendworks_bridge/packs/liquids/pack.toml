@@ -3,6 +3,7 @@ version = "1.0.0"
 layer = "domain"
 core = ">=1,<2"
 requires = []
+hooks = ["contributions"]
 commands = [
   "liquid_body",
   "liquid_fill",

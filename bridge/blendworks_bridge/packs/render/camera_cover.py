@@ -20,8 +20,9 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 from ..vegetation import cover_masks, cover_populations, cover_structure, meadow_fields, meadow_rules
-from ..liquids import liquid_masks, liquid_world
+from ..liquids import liquid_world
 from ...core.errors import bad_args
+from ...core.ground import band as water_band
 
 VERTICAL_G = 2.0 / math.pi
 LIQUID_REACH = 3.0
@@ -60,7 +61,7 @@ def layers(target, spec, depsgraph, scene):
         if "noise" in population:
             density *= cover_masks.noise_mask(points, population["noise"])
         if depth is not None:
-            density *= liquid_masks.band(-depth, population["liquid"], population["shore"])
+            density *= water_band(-depth, population["liquid"], population["shore"])
         angle = math.radians(min(float(params.get("lean", 0.0)), 90.0))
         low, high = float(params["height"][0]) * math.cos(angle), float(params["height"][1]) * math.cos(angle)
         found.append(((low, max(high, 1e-3)), tapered, density * width * VERTICAL_G, density, float(params["height"][1]) * math.sin(angle)))

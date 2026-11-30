@@ -142,16 +142,6 @@
     },
     {
       "importer": "packs/modelling/commands/scatter",
-      "imported": "packs/liquids/liquid_grid",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/scatter",
-      "imported": "packs/liquids/liquid_masks",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/modelling/commands/scatter",
       "imported": "packs/liquids/liquid_world",
       "rule": "foundation-imports-domain"
     },
@@ -166,18 +156,8 @@
       "rule": "foundation-imports-domain"
     },
     {
-      "importer": "packs/modelling/scatter_masks",
-      "imported": "packs/liquids/liquid_masks",
-      "rule": "foundation-imports-domain"
-    },
-    {
       "importer": "packs/render/camera_compose",
       "imported": "packs/liquids/liquid_world",
-      "rule": "foundation-imports-domain"
-    },
-    {
-      "importer": "packs/render/camera_cover",
-      "imported": "packs/liquids/liquid_masks",
       "rule": "foundation-imports-domain"
     },
     {
@@ -332,16 +312,6 @@
     },
     {
       "importer": "packs/terrain/commands/shore_stones",
-      "imported": "packs/liquids/liquid_grid",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/terrain/commands/shore_stones",
-      "imported": "packs/liquids/liquid_masks",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/terrain/commands/shore_stones",
       "imported": "packs/liquids/liquid_world",
       "rule": "domain-imports-domain"
     },
@@ -366,18 +336,8 @@
       "rule": "domain-imports-domain"
     },
     {
-      "importer": "packs/terrain/stone_plan",
-      "imported": "packs/liquids/liquid_masks",
-      "rule": "domain-imports-domain"
-    },
-    {
       "importer": "packs/vegetation/commands/distant_forest",
       "imported": "packs/terrain/commands/distant_land",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/commands/distant_forest",
-      "imported": "packs/terrain/land_material",
       "rule": "domain-imports-domain"
     },
     {
@@ -386,18 +346,8 @@
       "rule": "domain-imports-domain"
     },
     {
-      "importer": "packs/vegetation/commands/ground_cover",
-      "imported": "packs/liquids/liquid_masks",
-      "rule": "domain-imports-domain"
-    },
-    {
       "importer": "packs/vegetation/cover_far_probe",
       "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/cover_far_shading",
-      "imported": "packs/terrain/land_material",
       "rule": "domain-imports-domain"
     },
     {
@@ -406,23 +356,8 @@
       "rule": "domain-imports-domain"
     },
     {
-      "importer": "packs/vegetation/cover_ground",
-      "imported": "packs/terrain/sediment",
-      "rule": "domain-imports-domain"
-    },
-    {
       "importer": "packs/vegetation/cover_kernels",
       "imported": "packs/terrain/terrain_kernels",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/cover_masks",
-      "imported": "packs/liquids/liquid_masks",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/cover_populations",
-      "imported": "packs/liquids/liquid_masks",
       "rule": "domain-imports-domain"
     },
     {
@@ -441,28 +376,8 @@
       "rule": "domain-imports-domain"
     },
     {
-      "importer": "packs/vegetation/forest_canopy",
-      "imported": "packs/terrain/land_field",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/forest_canopy",
-      "imported": "packs/terrain/land_material",
-      "rule": "domain-imports-domain"
-    },
-    {
       "importer": "packs/vegetation/forest_cards",
       "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/forest_cards",
-      "imported": "packs/terrain/land_material",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/forest_place",
-      "imported": "packs/terrain/land_field",
       "rule": "domain-imports-domain"
     },
     {
@@ -476,53 +391,18 @@
       "rule": "domain-imports-domain"
     },
     {
-      "importer": "packs/vegetation/meadow_fields",
-      "imported": "packs/terrain/sediment",
-      "rule": "domain-imports-domain"
-    },
-    {
       "importer": "packs/vegetation/meadow_inputs",
       "imported": "packs/liquids/liquid_world",
       "rule": "domain-imports-domain"
     },
     {
-      "importer": "packs/vegetation/riparian",
-      "imported": "packs/terrain/sediment",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/woodland_canopy",
-      "imported": "packs/terrain/land_field",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/woodland_edges",
-      "imported": "packs/terrain/land_field",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/woodland_shapes",
-      "imported": "packs/terrain/land_field",
-      "rule": "domain-imports-domain"
-    },
-    {
       "importer": "packs/vegetation/woodland_site",
       "imported": "packs/liquids/liquid_world",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/woodland_site",
-      "imported": "packs/terrain/land_field",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/woodland_stands",
-      "imported": "packs/terrain/land_field",
       "rule": "domain-imports-domain"
     }
   ],
   "coreBudget": {
     "modules": 58,
-    "lines": 8538
+    "lines": 8489
   }
 }

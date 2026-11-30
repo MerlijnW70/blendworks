@@ -10,6 +10,11 @@ Q = (-2.40339491173441421878e00, 2.02094576023350569471e00, -6.88283971605453293
 HIGH_WORD = numpy.uint64(0xFFFFFFFF00000000)
 
 
+def smoothstep(edge0, edge1, value):
+    t = numpy.clip((value - edge0) / (edge1 - edge0), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
 def ratio(z):
     p = z * (P[0] + z * (P[1] + z * (P[2] + z * (P[3] + z * (P[4] + z * P[5])))))
     q = 1.0 + z * (Q[0] + z * (Q[1] + z * (Q[2] + z * Q[3])))

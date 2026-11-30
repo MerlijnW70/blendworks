@@ -2,8 +2,8 @@
 
 import numpy
 
-from ..liquids import liquid_masks
 from ...core.errors import bad_args
+from ...core.ground import mask as water_mask
 from ...core.noise_stack import stack_bounds, stack_field
 
 MASKS = ("slope", "height", "vertex_group", "noise", "attribute", "liquid", "shore")
@@ -61,9 +61,9 @@ def mask_values(surface, args, masks, triangle, weights, points):
         low, high = args["attribute_range"]
         density *= ramp(surface.interpolate(surface.attribute, triangle, weights), low, high)
     if "liquid" in masks:
-        density *= liquid_masks.mask(surface.liquid, surface, triangle, weights, "avoid", 0.0)
+        density *= water_mask(surface.liquid, surface, triangle, weights, "avoid", 0.0)
     if "shore" in masks:
-        density *= liquid_masks.mask(surface.liquid, surface, triangle, weights, "shore", args["shore_width"], depth=args.get("shore_depth", 0.0))
+        density *= water_mask(surface.liquid, surface, triangle, weights, "shore", args["shore_width"], depth=args.get("shore_depth", 0.0))
     if "noise" in masks:
         noise = args["noise"]
         lowest, highest = stack_bounds(noise)

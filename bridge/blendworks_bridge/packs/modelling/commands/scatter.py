@@ -4,10 +4,12 @@ import bpy
 import numpy
 from mathutils import Matrix
 
-from ...liquids import liquid_grid, liquid_masks, liquid_world
+from ...liquids import liquid_world
 from ...terrain import stone_contact
 from ..copies import linked_copies, realized_copy
 from ....core.errors import bad_args
+from ....core.ground import corner_depth
+from ..ground_surface import Ground
 from ....core.kit_limits import MAX_INSTANCES
 from ....core.limits import (FRACTION, HALF_TURN, HEIGHT_BAND, LISTED_SOURCES, MAX_ATTRIBUTE_VALUE as ATTRIBUTE_VALUE,
                       MAX_RELIEF, MAX_SCALE_FACTOR, MAX_SEED, POWER_EXPONENT, QUARTER_TURN, RELATIVE_WEIGHT)
@@ -171,7 +173,7 @@ def scatter(ctx, args):
         raise bad_args("the target cannot also be a source")
     surface = read_surface(target, ctx.depsgraph(), args.get("attribute") if "attribute" in masks else None, args.get("vertex_group") if "vertex_group" in masks else None)
     if "liquid" in masks or "shore" in masks:
-        surface.liquid = liquid_masks.corner_depth(target, surface, ctx.depsgraph(), args.get("shore_width", 0.0) if "shore" in masks else 0.0)
+        surface.liquid = corner_depth(target, surface, ctx.depsgraph(), args.get("shore_width", 0.0) if "shore" in masks else 0.0)
         if surface.liquid is None:
             raise bad_args("the liquid and shore masks need water from liquid_body or liquid_fill in the scene")
     weights = numpy.array([weight for _, weight in sources])
@@ -216,7 +218,7 @@ def set_in_ground(ctx, target, sources, plan, placed, realized):
     objects = [bpy.data.objects[name] for name in placed if name in bpy.data.objects]
     stained = []
     if realized:
-        ground = liquid_grid.Ground([target], ctx.depsgraph())
+        ground = Ground([target], ctx.depsgraph())
         stone_contact.mark_contact(objects, ground)
         for obj in objects:
             for slot in obj.material_slots:

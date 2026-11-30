@@ -15,7 +15,8 @@ from harness import run
 
 from blendworks_bridge.packs.sky import atmosphere_haze
 from blendworks_bridge.packs.vegetation import cover_presets, meadow_rules, riparian
-from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.render import exr_read
+from blendworks_bridge.core.ground import SEDIMENT_CLASSES, grain_of_field
 from blendworks_bridge.packs.terrain import ground_form, sediment, stone_contact
 from blendworks_bridge.packs.render import render_outputs
 
@@ -76,11 +77,11 @@ def test_sediment_grain_falls_with_slower_flow(bridge):
     bridge.ok("meadow_fields", targets=["Land"], seed=1)
     land = bpy.data.objects["Land"].data
     relief = attribute_values(land, ground_form.RELIEF_ATTRIBUTE)
-    grain = sediment.grain_of_field(attribute_values(land, "meadow_grain"))
+    grain = grain_of_field(attribute_values(land, "meadow_grain"))
     under = attribute_values(land, "meadow_water_height") < riparian.height(-0.1)
     assert under.sum() > 20
-    expected = np.where(grain < sediment.CLASSES["sand"][0], ground_form.ROUGHNESS["mud"],
-                        np.where(grain < sediment.CLASSES["gravel"][0], ground_form.ROUGHNESS["soil"], ground_form.ROUGHNESS["gravel"]))
+    expected = np.where(grain < SEDIMENT_CLASSES["sand"][0], ground_form.ROUGHNESS["mud"],
+                        np.where(grain < SEDIMENT_CLASSES["gravel"][0], ground_form.ROUGHNESS["soil"], ground_form.ROUGHNESS["gravel"]))
     assert np.allclose(relief[under], expected[under], atol=1e-4), (relief[under][:5], expected[under][:5])
 
 

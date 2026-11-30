@@ -8,6 +8,7 @@ requires = [
   "render",
 ]
 limits = ["limits_fluvial", "limits_land"]
+hooks = ["contributions"]
 commands = [
   "distant_land",
   "erode",

@@ -11,7 +11,7 @@ import bpy
 import numpy
 from mathutils import Matrix, Vector
 
-from ...core import exr_read
+from ..render import exr_read
 from . import impostors
 from ...core.edge_order import canonical_edges
 from ...core.errors import failed

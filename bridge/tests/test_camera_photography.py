@@ -13,7 +13,7 @@ from final_helpers import EXACT
 from harness import close, run
 
 from blendworks_bridge.packs.render import camera_exposure
-from blendworks_bridge.core import exr_read
+from blendworks_bridge.packs.render import exr_read
 from blendworks_bridge.packs.sky import sky_world
 
 QUICK = dict(EXACT, width=64, height=48, samples=8)

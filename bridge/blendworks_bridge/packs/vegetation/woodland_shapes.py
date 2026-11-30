@@ -11,7 +11,7 @@ from mathutils.kdtree import KDTree
 
 from .forest_place import PATCH_EDGE, patch_noise
 from ...core.grid_steps import FOUR
-from ..terrain.land_field import smoothstep
+from ...core.portable_math import smoothstep
 from ...core.noise_stack import octave_value
 
 RIM_STREAM = 41

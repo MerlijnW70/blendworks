@@ -18,6 +18,7 @@ import math
 import numpy
 
 from ..liquids import liquid_world
+from ...core.ground import COARSEST_GRAIN, FINEST_GRAIN, SEDIMENT_CLASSES
 
 WATER_DENSITY = 1000.0
 GRAIN_DENSITY = 2650.0
@@ -28,9 +29,6 @@ SPEED_ATTRIBUTE = "lq_speed"
 DEPTH_ATTRIBUTE = "lq_depth"
 FLOW_ATTRIBUTE = "lq_flow"
 OVERBANK_HALVING = 0.15
-FINEST = 0.004
-COARSEST = 256.0
-CLASSES = {"mud": (FINEST, 0.0625), "sand": (0.0625, 2.0), "gravel": (2.0, 64.0), "cobble": (64.0, COARSEST)}
 
 
 def mobile_grain(speed):
@@ -38,20 +36,11 @@ def mobile_grain(speed):
     speed = numpy.asarray(speed, dtype=float)
     stress = WATER_DENSITY * DRAG * speed * speed
     metres = stress / (SHIELDS * (GRAIN_DENSITY - WATER_DENSITY) * GRAVITY)
-    return numpy.clip(metres * 1000.0, FINEST, COARSEST)
-
-
-def grain_field(millimetres):
-    phi = -numpy.log2(numpy.asarray(millimetres, dtype=float))
-    return numpy.clip((8.0 - phi) / 16.0, 0.0, 1.0)
-
-
-def grain_of_field(values):
-    return 2.0 ** (numpy.asarray(values, dtype=float) * 16.0 - 8.0)
+    return numpy.clip(metres * 1000.0, FINEST_GRAIN, COARSEST_GRAIN)
 
 
 def class_of(millimetres):
-    for name, (low, high) in CLASSES.items():
+    for name, (low, high) in SEDIMENT_CLASSES.items():
         if millimetres < high:
             return name
     return "cobble"
@@ -124,10 +113,10 @@ class Flow:
         """Grain diameter in millimetres at ground points with their elevation above the water surface (negative under
         water): the bed keeps what the local flow cannot move; the bank keeps what the flood leaves, finer with height."""
         if self.empty:
-            return numpy.full(len(points), FINEST)
+            return numpy.full(len(points), FINEST_GRAIN)
         result = mobile_grain(self.local_speed(points, elevation))
         above = numpy.maximum(numpy.asarray(elevation, dtype=float), 0.0)
-        return numpy.clip(result * 0.5 ** (above / OVERBANK_HALVING), FINEST, COARSEST)
+        return numpy.clip(result * 0.5 ** (above / OVERBANK_HALVING), FINEST_GRAIN, COARSEST_GRAIN)
 
 
 def read_vectors(mesh, name, count):
