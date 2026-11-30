@@ -1,0 +1,13 @@
+id = "machines"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = [
+  "materials",
+  "modelling",
+]
+limits = ["limits_machines"]
+commands = [
+  "display_stand",
+  "engine",
+]

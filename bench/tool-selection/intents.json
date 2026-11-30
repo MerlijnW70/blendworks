@@ -341,5 +341,9 @@
   {"id":"trim-1","text":"Run skirting boards round the study and add a coving where the walls meet the ceiling","kind":"single","split":"tune","expect":["blender_trim"]},
   {"id":"stairs-1","text":"Build a staircase climbing 2.9 m that turns ninety degrees at a landing","kind":"single","split":"tune","expect":["blender_stairs"]},
   {"id":"daylight-1","text":"Let the afternoon sun into the living room through its windows and expose for the interior","kind":"near-miss","split":"tune","expect":["blender_daylight"],"confusable":"blender_sky"},
-  {"id":"surroundings-1","text":"Put a garden with a hedge and the neighbours' house outside the living room windows","kind":"near-miss","split":"tune","expect":["blender_surroundings"],"confusable":"blender_ground_cover"}
+  {"id":"surroundings-1","text":"Put a garden with a hedge and the neighbours' house outside the living room windows","kind":"near-miss","split":"tune","expect":["blender_surroundings"],"confusable":"blender_ground_cover"},
+  {"id":"engine-1","text":"Model a 2.0 litre four-cylinder petrol motor whose pistons, valves and timing chain really move","kind":"single","split":"tune","expect":["blender_engine"]},
+  {"id":"engine-2","text":"I need a sectioned display motor so visitors can see the crank and the valves inside","kind":"single","split":"tune","expect":["blender_engine"]},
+  {"id":"display_stand-1","text":"Mount the finished model on a museum plinth with a small engraved name plate","kind":"single","split":"tune","expect":["blender_display_stand"]},
+  {"id":"display_stand-2","text":"Give the sculpture a wooden pedestal with brackets so it does not float on the floor","kind":"single","split":"tune","expect":["blender_display_stand"]}
 ]

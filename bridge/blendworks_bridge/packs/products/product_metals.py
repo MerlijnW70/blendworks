@@ -8,7 +8,16 @@ from .product_wear import wear_schema
 from ..materials.scratches import around_axis, scratch_lines
 from ...core.schema import color, string
 
-FINISHES = {"polished": 0.03, "satin": 0.2, "brushed": 0.2, "anodised": 0.2}
+FINISHES = {"polished": 0.03, "satin": 0.2, "brushed": 0.2, "anodised": 0.2, "cast": 0.5}
+SAND_GRAIN = 0.0004
+SAND_FREQUENCY = 1.0 / SAND_GRAIN
+CAST_ROUGHNESS_SPREAD = 0.12
+MOULD_FREQUENCY = 300.0
+MOULD_SHARE = 0.4
+CAST_SKINS = {
+    "iron": {"color": [0.055, 0.052, 0.049], "metallic": 0.35, "roughness": 0.75, "layer": "magnetite and sand scale on grey-iron castings"},
+    "aluminium": {"color": [0.42, 0.42, 0.41], "metallic": 0.8, "roughness": 0.55, "layer": "oxide skin of sand-cast aluminium"},
+}
 GLOSSY_FINISHES = ("polished",)
 BRUSH_ANISOTROPY = 0.75
 BRUSH_WIDTH = 0.3
@@ -23,7 +32,7 @@ def metal_schema():
         "metal": string("Metal whose measured complex index (n, k) sets the reflectance and edge tint: chrome, stainless steel, aluminium, copper or iron.",
                         list(METALS), "stainless"),
         "finish": string("polished: mirror; satin: fine even sheen; brushed: grain along scratch_direction with stretched highlights; "
-                         "anodised: aluminium under a dyed oxide layer.", list(FINISHES), "polished"),
+                         "anodised: aluminium under a dyed oxide layer; cast: as-cast sand texture, grains of 0.4 mm.", list(FINISHES), "polished"),
         "anodise_color": color("anodised: dye colour of the oxide layer, linear RGB.", [0.08, 0.2, 0.6], False),
         **wear_schema(scratches=True),
     }
@@ -58,6 +67,21 @@ def brushed(graph, p, result):
     return result
 
 
+def sand_cast(graph, p, result):
+    position = object_to_world(graph, graph.node("ShaderNodeTexCoord").outputs["Object"])
+    grain = graph.noise(position, SAND_FREQUENCY * p["scale"], detail=2.0, roughness=0.6).outputs["Factor"]
+    mould = graph.noise(position, MOULD_FREQUENCY * p["scale"], detail=3.0, roughness=0.5).outputs["Factor"]
+    surface = graph.math("MULTIPLY_ADD", mould, MOULD_SHARE, graph.math("MULTIPLY", grain, 1.0 - MOULD_SHARE))
+    skin = CAST_SKINS.get(p["metal"])
+    base = skin["roughness"] if skin else result["roughness"]
+    result["roughness"] = graph.math("MULTIPLY_ADD", surface, CAST_ROUGHNESS_SPREAD, base - CAST_ROUGHNESS_SPREAD / 2.0)
+    if skin:
+        result["base_color"] = skin["color"]
+        result["metallic"] = skin["metallic"]
+    result["height"] = surface
+    return result
+
+
 def metal(graph, p):
     if p["finish"] == "anodised" and p["metal"] not in ANODISABLE:
         raise bad_args(f"only {', '.join(ANODISABLE)} is anodised; {p['metal']} takes polished, satin or brushed")
@@ -65,6 +89,8 @@ def metal(graph, p):
     result = channels(optics["base_color"], FINISHES[p["finish"]], 1.0, **{"Specular Tint": optics["specular_tint"]})
     if p["finish"] in ("brushed", "anodised"):
         result = brushed(graph, p, result)
+    if p["finish"] == "cast":
+        result = sand_cast(graph, p, result)
     if p["finish"] == "anodised":
         result["inputs"].update({"Coat Weight": 1.0, "Coat IOR": ANODIC_OXIDE_IOR, "Coat Roughness": ANODIC_COAT_ROUGHNESS, "Coat Tint": p["anodise_color"]})
     glossy = ("roughness",) if p["finish"] in GLOSSY_FINISHES else ()

@@ -35,6 +35,7 @@ DESIGN_COMMANDS = {
     "material_liquid", "liquid_body", "liquid_fill", "shore_stones",
     "cloth_drape", "cloth_item", "drape_test",
     "room", "window", "door", "floor_finish", "wall_finish", "trim", "stairs", "daylight", "surroundings",
+    "engine", "display_stand",
 }
 ASSET_LIBRARY_COMMANDS = {"set_world_hdri"}
 SLOW = {"slow": True, "timeout": 300, "max_timeout": 1800}
@@ -43,7 +44,7 @@ DECLARED_METADATA = {
     "boolean": dict(SLOW, destructive=True, destructive_when="cutter_action is delete"),
     "image_save": {"writes_files": True, "destructive": True, "destructive_when": "the file already exists", "slow": False},
     **{name: SLOW for name in ("decimate", "import", "uv_pack", "set_world_hdri", "apply_modifier", "sweep", "loft", "instances",
-                               "rivet_line", "roller_chain", "prop_family", "displace_noise", "noise_displace", "heightfield", "scatter", "erode", "shell", "grow_tree", "tree_mesh", "tree_leaves", "lsystem", "fracture", "chip", "abrade", "remesh", "blob", "mesh_from_data", "generate_lods", "clean_mesh", "engrave", "skin_bind", "ground_element", "ground_cover", "meadow_fields", "clouds", "weather", "liquid_body", "liquid_fill", "distant_land", "distant_forest", "valley_mist")},
+                               "rivet_line", "roller_chain", "prop_family", "displace_noise", "noise_displace", "heightfield", "scatter", "erode", "shell", "grow_tree", "tree_mesh", "tree_leaves", "lsystem", "fracture", "chip", "abrade", "remesh", "blob", "mesh_from_data", "generate_lods", "clean_mesh", "engrave", "skin_bind", "ground_element", "ground_cover", "meadow_fields", "clouds", "weather", "liquid_body", "liquid_fill", "distant_land", "distant_forest", "valley_mist", "engine", "display_stand")},
     "ground_cover_export": dict(SLOW, writes_files=True, destructive=True, destructive_when="the file already exists"),
     "fluvial_terrain": dict(SLOW, writes_files=True, destructive=True, destructive_when="path names an existing file"),
 }

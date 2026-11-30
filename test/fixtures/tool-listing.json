@@ -5105,6 +5105,67 @@
   }
  },
  {
+  "name": "blender_display_stand",
+  "description": "Build a museum plinth under an object: walnut or lacquered base with a steel trim band, brushed plate, filleted brackets with padded saddles and an engraved plaque. Instead: blender_engrave to engrave text alone.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Name of the stand; parts are named <name>_<part>.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "target": {
+     "type": "string",
+     "description": "Object (with its children) to stand; it is lifted onto the brackets. Its mount_points, mass and rest_on properties are used when set.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "text": {
+     "type": "string",
+     "description": "Text engraved on the front plaque; none leaves the plaque off.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "plaque": {
+     "type": "string",
+     "description": "Plaque metal.",
+     "enum": [
+      "brass",
+      "aluminium"
+     ],
+     "default": "brass"
+    },
+    "base": {
+     "type": "string",
+     "description": "Base: oiled walnut under a satin clearcoat, or black-lacquered hardwood.",
+     "enum": [
+      "walnut",
+      "black"
+     ],
+     "default": "walnut"
+    },
+    "floor": {
+     "type": "number",
+     "description": "World height in metres the plinth stands on; default the target's lowest point.",
+     "minimum": -200000,
+     "maximum": 200000
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "target"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_distant_forest",
   "description": "Forest on distant land from Blendworks' own tree species: real trees near the camera, baked impostor cards farther out, a canopy surface beyond. Instead: blender_grow_tree for single trees near the camera; blender_distant_land for the land the forest grows on.",
   "inputSchema": {
@@ -5667,6 +5728,170 @@
    "required": [
     "name"
    ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_engine",
+  "description": "Build a working piston engine, inline or V, from bore, stroke, rod length, compression and firing order: cited proportions, parts joined as built, posed by crank angle. Instead: blender_gear for one gear; blender_roller_chain for a chain on its own.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Name of the root empty; parts are named <name>_<part>.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "layout": {
+     "type": "string",
+     "description": "inline: one bank; v: two banks at bank_angle.",
+     "enum": [
+      "inline",
+      "v"
+     ],
+     "default": "inline"
+    },
+    "cylinders": {
+     "type": "integer",
+     "description": "Cylinder count: 2 to 8 inline, 6 or 8 in a V.",
+     "minimum": 2,
+     "maximum": 8,
+     "default": 4
+    },
+    "bank_angle": {
+     "type": "number",
+     "description": "V bank angle in degrees; default 90.",
+     "minimum": 45,
+     "maximum": 120
+    },
+    "bore": {
+     "type": "number",
+     "description": "Bore in metres; default from displacement and the cited bore/stroke ratio.",
+     "minimum": 0.04,
+     "maximum": 0.15
+    },
+    "stroke": {
+     "type": "number",
+     "description": "Stroke in metres; default bore over the cited bore/stroke ratio.",
+     "minimum": 0.04,
+     "maximum": 0.15
+    },
+    "displacement": {
+     "type": "number",
+     "description": "Swept volume in litres, used when bore or stroke is not given.",
+     "minimum": 0.3,
+     "maximum": 8
+    },
+    "rod_length": {
+     "type": "number",
+     "description": "Connecting rod centre distance in metres; default the cited rod/crank ratio.",
+     "minimum": 0,
+     "exclusiveMinimum": 0,
+     "maximum": 0.4
+    },
+    "compression_ratio": {
+     "type": "number",
+     "description": "Geometric compression ratio; sets the chamber and piston crown.",
+     "minimum": 6,
+     "maximum": 14
+    },
+    "firing_order": {
+     "type": "array",
+     "description": "Firing order from cylinder 1; sets the crank throws. Default the usual order of the layout.",
+     "minItems": 2,
+     "maxItems": 8,
+     "items": {
+      "type": "integer",
+      "description": "Cylinder number.",
+      "minimum": 1,
+      "maximum": 8
+     }
+    },
+    "valves": {
+     "type": "integer",
+     "description": "Valves per cylinder, 2 or 4, driven by two overhead cams per bank.",
+     "minimum": 2,
+     "maximum": 4,
+     "default": 4
+    },
+    "crank_angle": {
+     "type": "number",
+     "description": "Crank angle in degrees that poses the engine; 0 is cylinder 1 at firing top dead centre.",
+     "minimum": 0,
+     "maximum": 720,
+     "default": 0
+    },
+    "cutaway": {
+     "type": "boolean",
+     "description": "Cut the block, head and covers along a vertical plane through the crank axis, facing -Y, so the moving parts show.",
+     "default": false
+    },
+    "cut_color": {
+     "type": "array",
+     "description": "Colour of the cut faces, linear RGB, as display cutaways paint them.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0.6,
+      0.04,
+      0.02
+     ],
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "materials": {
+     "type": "boolean",
+     "description": "Give every part its product material: cast and machined aluminium, forged steel, cast iron, paint, rubber.",
+     "default": true
+    },
+    "wear": {
+     "type": "number",
+     "description": "Age of the engine, 0 new to 1 old: handling wear, dust in cavities and oil seeping from the gasket joints.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.35
+    },
+    "revolutions": {
+     "type": "integer",
+     "description": "Make a clip of this many crank turns from crank_angle, named <name>_run; 0 makes none.",
+     "minimum": 0,
+     "maximum": 20,
+     "default": 0
+    },
+    "frames_per_turn": {
+     "type": "integer",
+     "description": "Frames per crank turn in the clip.",
+     "minimum": 12,
+     "maximum": 240,
+     "default": 48
+    },
+    "location": {
+     "type": "array",
+     "description": "Where the engine's base centre stands, in metres.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
    "additionalProperties": false
   }
  },
@@ -16430,12 +16655,13 @@
       },
       "finish": {
        "type": "string",
-       "description": "polished: mirror; satin: fine even sheen; brushed: grain along scratch_direction with stretched highlights; anodised: aluminium under a dyed oxide layer.",
+       "description": "polished: mirror; satin: fine even sheen; brushed: grain along scratch_direction with stretched highlights; anodised: aluminium under a dyed oxide layer; cast: as-cast sand texture, grains of 0.4 mm.",
        "enum": [
         "polished",
         "satin",
         "brushed",
-        "anodised"
+        "anodised",
+        "cast"
        ],
        "default": "polished"
       },
@@ -20172,12 +20398,13 @@
       },
       "finish": {
        "type": "string",
-       "description": "polished: mirror; satin: fine even sheen; brushed: grain along scratch_direction with stretched highlights; anodised: aluminium under a dyed oxide layer.",
+       "description": "polished: mirror; satin: fine even sheen; brushed: grain along scratch_direction with stretched highlights; anodised: aluminium under a dyed oxide layer; cast: as-cast sand texture, grains of 0.4 mm.",
        "enum": [
         "polished",
         "satin",
         "brushed",
-        "anodised"
+        "anodised",
+        "cast"
        ],
        "default": "polished"
       },
