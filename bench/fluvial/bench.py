@@ -8,7 +8,8 @@ sys.path.insert(0, BRIDGE)
 
 import numpy
 
-from blendworks_bridge.packs.terrain import fluvial_presets, fluvial_run, kernel_loader
+from blendworks_bridge.packs.terrain import fluvial_presets, fluvial_run
+from blendworks_bridge.core import kernel_loader
 
 SIDE = 2048
 CELL = 30.0

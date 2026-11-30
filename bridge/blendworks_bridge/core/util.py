@@ -30,6 +30,19 @@ def euler_from_degrees(values):
     return Euler([math.radians(value) for value in values], "XYZ")
 
 
+def scene_collections(scene):
+    found = {collection.name: collection for collection in scene.collection.children_recursive}
+    found[scene.collection.name] = scene.collection
+    return found
+
+
+def get_collection(scene, name):
+    collection = scene_collections(scene).get(name)
+    if collection is None:
+        raise not_found(f"no collection named {name} in the scene; collection_create makes one")
+    return collection
+
+
 def get_object(name):
     obj = bpy.data.objects.get(name)
     if obj is None or obj.name not in bpy.context.scene.objects:

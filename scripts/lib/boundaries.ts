@@ -172,6 +172,10 @@ export function report(result: Scan, size: CoreBudget, budget: CoreBudget): stri
   ].join("\n");
 }
 
+export function coreImports(violations: Violation[]): string[] {
+  return violations.filter((violation) => violation.rule.startsWith("core-imports-")).map((violation) => `the core imports a pack: ${violation.importer} -> ${violation.imported}; the core never imports a pack, a pack adds to a core hook instead`);
+}
+
 export type Check = { problems: string[]; stale: string[]; text: string; result: Scan; size: CoreBudget };
 
 export function checkBoundaries(root: string = repoRoot): Check {
@@ -180,7 +184,7 @@ export function checkBoundaries(root: string = repoRoot): Check {
   const result = scan(modules, layers);
   const size = coreSize(modules, layers);
   const baseline = readBaseline(root) ?? { violations: [], coreBudget: size };
-  const problems = [...layerProblems(modules, layers), ...newViolations(result.violations, baseline.violations).map((key) => `new violation: ${key}; remove the import, the baseline never grows`), ...budgetProblems(size, baseline.coreBudget)];
+  const problems = [...layerProblems(modules, layers), ...newViolations(result.violations, baseline.violations).map((key) => `new violation: ${key}; remove the import, the baseline never grows`), ...budgetProblems(size, baseline.coreBudget), ...coreImports(result.violations)];
   const stale = fixedViolations(result.violations, baseline.violations).map((key) => `in the baseline but no longer occurs: ${key}; run ${UPDATE_COMMAND} so the baseline shrinks`);
   return { problems, stale, text: report(result, size, baseline.coreBudget), result, size };
 }

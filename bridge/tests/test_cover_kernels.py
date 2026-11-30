@@ -8,7 +8,7 @@ from harness import run
 import numpy
 
 from blendworks_bridge.packs.vegetation import cover_kernels as kernels
-from blendworks_bridge.packs.terrain import kernel_loader
+from blendworks_bridge.core import kernel_loader
 
 THREADS = (1, 4)
 

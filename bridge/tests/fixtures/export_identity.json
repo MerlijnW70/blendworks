@@ -1,0 +1,134 @@
+{
+ "crown.glb": {
+  "sha256": "a6a4ac9f155689d332f6f4d756b29c4c9d6bf802ea035e8f010e306101ea33b3",
+  "reply": {
+   "format": "glb",
+   "bytes": 315224,
+   "objects": [
+    "Crown"
+   ],
+   "options": {
+    "apply_modifiers": true,
+    "include_hidden": false,
+    "yup": true,
+    "tangents": false,
+    "image_format": "auto",
+    "draco": false
+   }
+  }
+ },
+ "crown.obj": {
+  "sha256": "5955fc99d4ebaec384c5b0a7da6b48f7d0de2fa639d0bc4d10901b0169ebc5c5",
+  "reply": {
+   "format": "obj",
+   "bytes": 20466696,
+   "objects": [
+    "Crown"
+   ],
+   "options": {
+    "apply_modifiers": true,
+    "include_hidden": false,
+    "yup": true
+   },
+   "realized_crowns": [
+    "Crown"
+   ]
+  }
+ },
+ "crown_flat.glb": {
+  "sha256": "e74e9320ecd27b663a8b1607f4517821616f262a37c4c6e5d0cfc19d4288567b",
+  "reply": {
+   "format": "glb",
+   "bytes": 8458016,
+   "objects": [
+    "Crown"
+   ],
+   "options": {
+    "apply_modifiers": true,
+    "include_hidden": false,
+    "yup": true,
+    "tangents": false,
+    "image_format": "auto",
+    "draco": false
+   },
+   "realized_crowns": [
+    "Crown"
+   ]
+  }
+ },
+ "glass.glb": {
+  "sha256": "56819338e137ad538cab8da90a20d9196ffad28993232f24c926419e77f235e3",
+  "reply": {
+   "format": "glb",
+   "bytes": 2324,
+   "objects": [
+    "Solid"
+   ],
+   "options": {
+    "apply_modifiers": true,
+    "include_hidden": false,
+    "yup": true,
+    "tangents": false,
+    "image_format": "auto",
+    "draco": false
+   },
+   "absorbing_materials": [
+    "Bronze"
+   ]
+  }
+ },
+ "skin.glb": {
+  "sha256": "9419b22e5f3454407e89f395695e22e1de81374a3bad0135cf14cb3f69814961",
+  "reply": {
+   "format": "glb",
+   "bytes": 4788,
+   "objects": [
+    "Body",
+    "Rig"
+   ],
+   "options": {
+    "apply_modifiers": true,
+    "include_hidden": false,
+    "yup": true,
+    "tangents": false,
+    "image_format": "auto",
+    "draco": false,
+    "animation": "clips"
+   },
+   "skeletons": [
+    "Body"
+   ],
+   "armatures": [
+    "Rig"
+   ],
+   "baked_constraints": []
+  }
+ },
+ "skin_actions.glb": {
+  "sha256": "9419b22e5f3454407e89f395695e22e1de81374a3bad0135cf14cb3f69814961",
+  "reply": {
+   "format": "glb",
+   "bytes": 4788,
+   "objects": [
+    "Body",
+    "Rig"
+   ],
+   "options": {
+    "apply_modifiers": true,
+    "include_hidden": false,
+    "yup": true,
+    "tangents": false,
+    "image_format": "auto",
+    "draco": false,
+    "animation": "actions"
+   },
+   "skeletons": [
+    "Body"
+   ],
+   "armatures": [
+    "Rig"
+   ],
+   "baked_constraints": []
+  }
+ }
+}

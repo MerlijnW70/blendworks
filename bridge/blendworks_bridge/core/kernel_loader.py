@@ -94,7 +94,7 @@ def library_name(platform=sys.platform):
 
 
 def default_path():
-    return Path(__file__).resolve().parents[4] / "kernels" / "target" / "release" / library_name()
+    return Path(__file__).resolve().parents[3] / "kernels" / "target" / "release" / library_name()
 
 
 def setting(environ, name, old_name):

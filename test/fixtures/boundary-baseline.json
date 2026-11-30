@@ -1,106 +1,6 @@
 {
   "violations": [
     {
-      "importer": "core/commands/files",
-      "imported": "packs/animation/bones",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/commands/files",
-      "imported": "packs/animation/clips",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/commands/files",
-      "imported": "packs/animation/constraint_bake",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/commands/files",
-      "imported": "packs/materials/gltf_optics",
-      "rule": "core-imports-foundation"
-    },
-    {
-      "importer": "core/commands/files",
-      "imported": "packs/modelling/commands/hierarchy",
-      "rule": "core-imports-foundation"
-    },
-    {
-      "importer": "core/commands/files",
-      "imported": "packs/sky/atmosphere_haze",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/commands/scene",
-      "imported": "packs/render/world_background",
-      "rule": "core-imports-foundation"
-    },
-    {
-      "importer": "core/commands/scene",
-      "imported": "packs/terrain/kernel_loader",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/exporting",
-      "imported": "packs/vegetation/tree_instances",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/gltf_extras",
-      "imported": "packs/vegetation/tree_skeleton",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/handler",
-      "imported": "packs/render/floating_origin",
-      "rule": "core-imports-foundation"
-    },
-    {
-      "importer": "core/inspect_scene",
-      "imported": "packs/materials/materials_info",
-      "rule": "core-imports-foundation"
-    },
-    {
-      "importer": "core/limits",
-      "imported": "packs/products/limits_parts",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/limits",
-      "imported": "packs/products/limits_parts_more",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/limits",
-      "imported": "packs/products/limits_props",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/limits",
-      "imported": "packs/terrain/limits_fluvial",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/limits",
-      "imported": "packs/terrain/limits_land",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/limits",
-      "imported": "packs/vegetation/limits_meadow",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/limits",
-      "imported": "packs/vegetation/limits_woodland",
-      "rule": "core-imports-domain"
-    },
-    {
-      "importer": "core/noise_stack",
-      "imported": "packs/modelling/noise",
-      "rule": "core-imports-foundation"
-    },
-    {
       "importer": "packs/liquids/liquid_river",
       "imported": "packs/terrain/bank_form",
       "rule": "domain-imports-domain"
@@ -431,11 +331,6 @@
       "rule": "domain-imports-domain"
     },
     {
-      "importer": "packs/terrain/commands/fluvial_terrain",
-      "imported": "packs/products/limits_parts",
-      "rule": "domain-imports-domain"
-    },
-    {
       "importer": "packs/terrain/commands/shore_stones",
       "imported": "packs/liquids/liquid_grid",
       "rule": "domain-imports-domain"
@@ -513,11 +408,6 @@
     {
       "importer": "packs/vegetation/cover_ground",
       "imported": "packs/terrain/sediment",
-      "rule": "domain-imports-domain"
-    },
-    {
-      "importer": "packs/vegetation/cover_kernels",
-      "imported": "packs/terrain/kernel_loader",
       "rule": "domain-imports-domain"
     },
     {
@@ -632,7 +522,7 @@
     }
   ],
   "coreBudget": {
-    "modules": 52,
-    "lines": 7448
+    "modules": 58,
+    "lines": 8538
   }
 }

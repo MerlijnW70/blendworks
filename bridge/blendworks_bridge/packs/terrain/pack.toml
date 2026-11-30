@@ -7,6 +7,7 @@ requires = [
   "modelling",
   "render",
 ]
+limits = ["limits_fluvial", "limits_land"]
 commands = [
   "distant_land",
   "erode",

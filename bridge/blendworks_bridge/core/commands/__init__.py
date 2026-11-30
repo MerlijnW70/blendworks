@@ -28,7 +28,8 @@ def read_manifest(folder):
 
 
 def manifests(packs=PACKS):
-    found = [read_manifest(os.path.join(packs, name)) for name in sorted(os.listdir(packs)) if os.path.isfile(os.path.join(packs, name, "pack.toml"))]
+    folders = sorted(os.listdir(packs)) if os.path.isdir(packs) else []
+    found = [read_manifest(os.path.join(packs, name)) for name in folders if os.path.isfile(os.path.join(packs, name, "pack.toml"))]
     return sorted(found, key=lambda manifest: (LAYERS.index(manifest["layer"]), manifest["id"]))
 
 
@@ -57,6 +58,8 @@ def registered_by(package):
 def load_pack(manifest, layers):
     package = f"{BRIDGE}.packs.{manifest['id']}"
     problems = manifest_problems(manifest, layers)
+    for name in manifest.get("limits", []) + manifest.get("hooks", []):
+        importlib.import_module(f"{package}.{name}")
     for name in module_names(os.path.join(PACKS, manifest["id"], "commands")):
         importlib.import_module(f"{package}.commands.{name}")
     registered, listed = registered_by(package), set(manifest["commands"])
@@ -66,10 +69,11 @@ def load_pack(manifest, layers):
         raise ValueError(f"pack {manifest['id']}: " + "; ".join(problems))
 
 
-def alias_old_paths():
+def alias_old_paths(loaded):
     with open(OLD_PATHS, encoding="utf-8") as handle:
         for old, new in json.load(handle).items():
-            sys.modules[f"{BRIDGE}.{old}"] = importlib.import_module(f"{BRIDGE}.{new}")
+            if new.split(".")[0] == "core" or new.split(".")[1] in loaded:
+                sys.modules[f"{BRIDGE}.{old}"] = importlib.import_module(f"{BRIDGE}.{new}")
 
 
 def load():
@@ -79,4 +83,4 @@ def load():
     layers = {manifest["id"]: manifest["layer"] for manifest in found}
     for manifest in found:
         load_pack(manifest, layers)
-    alias_old_paths()
+    alias_old_paths(layers)

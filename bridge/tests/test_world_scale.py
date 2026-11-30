@@ -10,7 +10,8 @@ import bpy
 from harness import run
 
 from blendworks_bridge.core import limit_base, limits, plan
-from blendworks_bridge.packs.products import limits_parts, limits_parts_more
+from blendworks_bridge.core import limits_parts, limits_parts_more
+from blendworks_bridge.packs.vegetation import limits_meadow
 from blendworks_bridge.core.commands import validate as validate_command
 from blendworks_bridge.core.registry import COMMANDS
 from blendworks_bridge.core.schema import bounds
@@ -31,7 +32,7 @@ def test_landscape_values_that_were_refused_are_accepted(bridge):
     bridge.ok("erode", name="wide", mode="thermal", iterations=1, timeout_seconds=600)
     bridge.ok("noise_displace", name="wide", amplitude=1_500.0, scale=20_000.0, seed=1)
     budget = COMMANDS["ground_cover"].schema["properties"]["budget"]
-    assert budget["maximum"] == limits.MAX_COVER_BUDGET and budget["x-limits"]["maximum"] == "cover_budget"
+    assert budget["maximum"] == limits_meadow.MAX_COVER_BUDGET and budget["x-limits"]["maximum"] == "cover_budget"
 
 
 def test_old_world_edge_is_now_inside_and_the_new_one_still_refuses(bridge):

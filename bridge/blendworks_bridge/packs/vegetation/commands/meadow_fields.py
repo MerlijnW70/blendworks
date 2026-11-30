@@ -2,7 +2,8 @@
 from ..cover_ground import shade_materials
 from ..cover_structure import PATH_MODES
 from ....core.errors import bad_args
-from ....core.limits import LEAST_PATH_POINTS, MAX_SEED, MOST_PATH_POINTS
+from ....core.limits import LEAST_PATH_POINTS, MAX_SEED
+from ..limits_meadow import MOST_PATH_POINTS
 from ..meadow_fields import Settings, compute
 from ..meadow_inputs import scene_objects
 from ....core.registry import command

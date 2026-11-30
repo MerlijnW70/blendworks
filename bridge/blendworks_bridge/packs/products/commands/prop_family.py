@@ -2,7 +2,8 @@
 
 from mathutils import Matrix, Vector
 
-from ....core.limits import MAX_SEED, PROP_DIMENSION
+from ....core.limits import MAX_SEED
+from ..limits_props import PROP_DIMENSION
 from ..prop_build import build
 from ..prop_checks import inspect
 from ..prop_families import PLANNERS

@@ -2,27 +2,14 @@
 
 import bpy
 
-from ....core.errors import bad_args, not_found
+from ....core.errors import bad_args
 from ....core.limits import MAX_SCALE_FACTOR
 from ....core.registry import command
 from ....core.schema import CREATES, EXISTS, boolean, length, names, ref, string, vector3
-from ....core.util import get_object, get_objects, link_object, place, require_free_name, vec
+from ....core.util import get_collection, get_object, get_objects, link_object, place, require_free_name, vec
 
 DISPLAYS = ("plain_axes", "arrows", "single_arrow", "circle", "cube", "sphere", "cone")
 MAX_COLLECTIONS = 1_000
-
-
-def scene_collections(scene):
-    found = {collection.name: collection for collection in scene.collection.children_recursive}
-    found[scene.collection.name] = scene.collection
-    return found
-
-
-def get_collection(scene, name):
-    collection = scene_collections(scene).get(name)
-    if collection is None:
-        raise not_found(f"no collection named {name} in the scene; collection_create makes one")
-    return collection
 
 
 def move_to(obj, collection):

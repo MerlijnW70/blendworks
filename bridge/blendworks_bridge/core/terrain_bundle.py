@@ -24,7 +24,7 @@ def platform_key(system=None, machine=None):
 
 def bundled_roots():
     here = Path(__file__).resolve()
-    return [here.parents[2] / "kernels", here.parents[4] / "kernels" / "dist"]
+    return [here.parents[1] / "kernels", here.parents[3] / "kernels" / "dist"]
 
 
 def digest(data):

@@ -86,7 +86,7 @@ describe("the native terrain kernels", () => {
   it("exports only kernels the terrain core binds", () => {
     const exported = [...readFileSync(join(NATIVE_DIR, "src", "ffi", "entries.rs"), "utf8").matchAll(/pub extern "C" fn (bw_\w+)/g)].map((match) => match[1]!);
     expect(exported.length).toBeGreaterThanOrEqual(9);
-    const loader = readFileSync(join(repoRoot, "bridge", "blendworks_bridge", "packs", "terrain", "kernel_loader.py"), "utf8");
+    const loader = readFileSync(join(repoRoot, "bridge", "blendworks_bridge", "core", "kernel_loader.py"), "utf8");
     for (const name of exported) expect(loader, name).toContain(name);
   });
 

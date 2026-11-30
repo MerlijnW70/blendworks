@@ -12,7 +12,7 @@ from harness import run
 import numpy
 from terrain_helpers import core_ready, grid_cases, raises, same_bits
 
-from blendworks_bridge.packs.terrain import kernel_loader
+from blendworks_bridge.core import kernel_loader
 from blendworks_bridge.packs.terrain import terrain_kernels as kernels
 from blendworks_bridge.packs.terrain.terrain_grid import TerrainGrid
 

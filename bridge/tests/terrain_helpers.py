@@ -2,7 +2,7 @@ import hashlib
 
 import numpy
 
-from blendworks_bridge.packs.terrain import kernel_loader
+from blendworks_bridge.core import kernel_loader
 from blendworks_bridge.packs.terrain import terrain_kernels as kernels
 from blendworks_bridge.packs.terrain.terrain_grid import EDGE_ALL, EDGE_EAST, EDGE_NODATA, EDGE_SOUTH, EDGE_WEST
 

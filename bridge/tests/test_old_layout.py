@@ -14,7 +14,7 @@ from harness import Bridge, run
 
 from blendworks_bridge.core import commands, handler
 from blendworks_bridge.core.workspace import Workspace
-from blendworks_bridge.packs.terrain import kernel_loader
+from blendworks_bridge.core import kernel_loader
 from blendworks_bridge.packs.terrain.commands import erode
 
 FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "autosave_flat_layout")

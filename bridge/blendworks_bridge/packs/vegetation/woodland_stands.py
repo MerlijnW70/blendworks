@@ -11,7 +11,8 @@ import numpy
 from .commands.distant_forest import FIELD_PROPERTY
 from ...core.errors import bad_args
 from ..terrain.land_field import smoothstep
-from ...core.limits import FEWEST_SIDES, MAX_COORDINATE, MAX_COPSES, MAX_CURVE_POINTS, MAX_SEED, PAIR
+from ...core.limits import FEWEST_SIDES, MAX_COORDINATE, MAX_CURVE_POINTS, MAX_SEED, PAIR
+from .limits_woodland import MAX_COPSES
 from ...core.schema import EXISTS, array, boolean, integer, length, obj, ref, string
 from .tree_species import SHRUB_NAMES, TREE_NAMES
 from ...core.util import get_object

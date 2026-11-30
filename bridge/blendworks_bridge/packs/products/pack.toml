@@ -6,6 +6,7 @@ requires = [
   "materials",
   "modelling",
 ]
+limits = ["limits_props"]
 commands = [
   "prop_family",
 ]

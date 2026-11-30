@@ -6,7 +6,7 @@ import math
 
 import numpy
 
-from ..terrain import kernel_loader
+from ...core import kernel_loader
 from ...core.grid_steps import ROW_MAJOR
 from ..terrain.terrain_kernels import chosen_core, threads_of
 

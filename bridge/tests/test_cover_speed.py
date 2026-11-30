@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import run
 
-from blendworks_bridge.packs.terrain import kernel_loader
+from blendworks_bridge.core import kernel_loader
 from cover_speed import measured_ratios, recorded_ratios, slowed
 
 

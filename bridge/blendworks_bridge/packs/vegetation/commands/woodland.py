@@ -6,10 +6,8 @@ import numpy
 
 from .. import woodland_build as build
 from ....core.errors import bad_args
-from ....core.limits import (FRACTION, LEAST_LIOCOURT_Q, MAX_DENSITY_FACTOR, MAX_EDGE_ZONE, MAX_LIOCOURT_Q, MAX_RIM_WANDER,
-                      MAX_SEED, MAX_STANDS, MAX_UNDERSTOREY_VARIANTS, MAX_WOODLAND_MEMORY, MAX_WOODLAND_PLANTS,
-                      MAX_WOODLAND_TRIANGLES, MAX_WOODLAND_VARIANTS, QUARTER_TURN, WOODLAND_INSTANCE_BYTES,
-                      WOODLAND_TRIANGLE_BYTES)
+from ....core.limits import FRACTION, MAX_SEED, QUARTER_TURN
+from ..limits_woodland import LEAST_LIOCOURT_Q, MAX_DENSITY_FACTOR, MAX_EDGE_ZONE, MAX_LIOCOURT_Q, MAX_RIM_WANDER, MAX_STANDS, MAX_UNDERSTOREY_VARIANTS, MAX_WOODLAND_MEMORY, MAX_WOODLAND_PLANTS, MAX_WOODLAND_TRIANGLES, MAX_WOODLAND_VARIANTS, WOODLAND_INSTANCE_BYTES, WOODLAND_TRIANGLE_BYTES
 from ..limits_woodland import DEFAULT_WOODLAND_MEMORY, DEFAULT_WOODLAND_PLANTS, DEFAULT_WOODLAND_TRIANGLES
 from ....core.registry import command
 from ....core.schema import CREATES, EXISTS, array, boolean, described, integer, length, names, number, obj, ref, string

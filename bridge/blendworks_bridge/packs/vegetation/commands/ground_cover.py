@@ -21,8 +21,8 @@ from ..cover_shading import CONTACT_DEFAULT
 from ..cover_structure import PROPERTIES as STRUCTURE_PROPERTIES, Structure, wanted
 from ..meadow_rules import has_effect, ladder_params
 from ....core.errors import bad_args
-from ....core.limits import (BASE_NAME_LENGTH, FRACTION, MAX_CONTACT_DARKENING, MAX_COVER_BUDGET, MAX_COVER_INSTANCES, MAX_DENSITY_SCALE, MAX_MESH_VERTICES,
-                      MAX_SEED, MAX_VIEW_CAMERAS, MAX_VIEW_MARGIN)
+from ....core.limits import BASE_NAME_LENGTH, FRACTION, MAX_CONTACT_DARKENING, MAX_COVER_INSTANCES, MAX_DENSITY_SCALE, MAX_MESH_VERTICES, MAX_SEED, MAX_VIEW_CAMERAS, MAX_VIEW_MARGIN
+from ..limits_meadow import MAX_COVER_BUDGET
 from ....core.registry import command
 from ...modelling.scatter_surface import read_surface
 from ....core.schema import CREATES, EXISTS, array, boolean, described, integer, length, names, number, point3, ref, string

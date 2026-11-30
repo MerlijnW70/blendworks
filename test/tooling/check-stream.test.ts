@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runBridgeFile } from "../../scripts/lib/bridge-runner.js";
 import { fullPhases } from "../../scripts/lib/checks.js";
-import { DEFAULT_FILE_LIMIT_S, DEFAULT_HEARTBEAT_S, EXEMPT_FILES, fileLimitMs, heartbeatMs } from "../../scripts/lib/file-limits.js";
+import { DEFAULT_FILE_LIMIT_S, DEFAULT_HEARTBEAT_S, EXEMPT_FILES, fileLimitMs, heartbeatMs, STATED_LIMITS_S, statedLimitMs } from "../../scripts/lib/file-limits.js";
 import { npmStep, runPhases, type Step } from "../../scripts/lib/pipeline.js";
 import { waitStarted } from "../../scripts/lib/locks.js";
 import { announceFile, LineSplitter, PROGRESS_MARK, PROGRESS_VARIABLE, Progress, WaitLog } from "../../scripts/lib/progress.js";
@@ -303,6 +303,16 @@ ${begin}
       expect(existsSync(join(repoRoot, file)), file).toBe(true);
       expect(reason.trim().length, file).toBeGreaterThan(10);
     }
+  });
+
+  it("gives each stated per-file limit a real file that uses it, a reason and a bound under the CI file limit", () => {
+    for (const [file, { seconds, reason }] of Object.entries(STATED_LIMITS_S)) {
+      expect(readFileSync(join(repoRoot, file), "utf8"), file).toContain(`statedLimitMs("${file}")`);
+      expect(reason.trim().length, file).toBeGreaterThan(10);
+      expect(statedLimitMs(file)).toBe(seconds * 1000);
+      expect(seconds, file).toBeLessThan(1500);
+    }
+    expect(() => statedLimitMs("test/none.test.ts")).toThrow(/no stated limit/);
   });
 
   it("hands the bridge process the configured limit", async () => {

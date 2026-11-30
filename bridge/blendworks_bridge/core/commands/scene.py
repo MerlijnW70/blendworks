@@ -3,8 +3,8 @@
 import bpy
 
 from .. import limits
-from ...packs.terrain import kernel_loader
-from ...packs.render import world_background
+from .. import kernel_loader
+from .. import hooks
 from ..inspect_scene import DETAILS, scene_report
 from ..registry import command
 from ..schema import integer, names, ref, string
@@ -77,9 +77,11 @@ def scene_info(ctx, args):
     plan=lambda args, state: state.clear(),
 )
 def new_scene(ctx, args):
-    replaced = world_background.describe(ctx.scene.world)
+    notes = {}
+    for describe in hooks.NEW_SCENE.contributions():
+        notes.update(describe(ctx.scene))
     removed = reset_scene(ctx.scene)
-    return {"removed_objects": removed, "world": ctx.scene.world.name, "replaced": {"background": replaced["kind"], "world": replaced["world"]}}
+    return {"removed_objects": removed, "world": ctx.scene.world.name, **notes}
 
 
 def reset_scene(scene):
@@ -88,7 +90,8 @@ def reset_scene(scene):
     bpy.data.batch_remove(objects)
     for collection in list(scene.collection.children_recursive):
         bpy.data.collections.remove(collection)
-    world_background.reset_default(scene)
+    for reset in hooks.SCENE_RESET.contributions():
+        reset(scene)
     purge_unused()
     scene.view_settings.exposure = 0.0
     scene.camera = None

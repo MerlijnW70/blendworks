@@ -8,6 +8,16 @@ export const EXEMPT_FILES: Record<string, string> = {
   "test/judge/equivalence.test.ts": "it judges every stored fixture, so its work grows with the fixture count; each judge run has its own work budget (CASE_WORK_MS), which stops a hung run within five minutes",
 };
 
+export const STATED_LIMITS_S: Record<string, { seconds: number; reason: string }> = {
+  "test/prop-families.test.ts": { seconds: 1200, reason: "exports and checks 11 prop families; about 850 s on CI runners" },
+};
+
+export function statedLimitMs(file: string): number {
+  const stated = STATED_LIMITS_S[file];
+  if (stated === undefined) throw new Error(`${file} has no stated limit in STATED_LIMITS_S`);
+  return stated.seconds * 1000;
+}
+
 function seconds(name: string, fallback: number, env: NodeJS.ProcessEnv): number {
   const value = Number(env[name]);
   return Number.isFinite(value) && value > 0 ? value : fallback;

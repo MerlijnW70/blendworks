@@ -5,10 +5,10 @@ import contextlib
 import bpy
 import numpy
 
+from . import hooks
 from .errors import bad_args
 from .limits import MAX_DRACO_LEVEL, MAX_JPEG_QUALITY
 from .schema import boolean, integer, string
-from ..packs.vegetation.tree_instances import crown_modifier, crowns_realized
 
 IMAGE_FORMATS = ("auto", "png", "jpeg")
 ANIMATION_MODES = ("clips", "actions", "none")
@@ -159,21 +159,6 @@ def shown(objects, view_layer, active):
             obj.hide_viewport = disabled
 
 
-def crowns(objects):
-    return [obj for obj in objects if crown_modifier(obj) is not None]
-
-
-def keeps_instances(file_format, args, objects):
-    return file_format == "glb" and args.get("instances", True) and args["apply_modifiers"] and bool(crowns(objects))
-
-
-@contextlib.contextmanager
-def realized_crowns(file_format, args, objects):
-    """Instanced crowns stay instances where the glb keeps them, and are realized for the export everywhere else."""
-    with crowns_realized([] if keeps_instances(file_format, args, objects) else objects) as names:
-        yield names
-
-
 def has_tracks(objects):
     for obj in objects:
         for owner in (obj, obj.data.shape_keys if obj.type == "MESH" else None):
@@ -227,8 +212,8 @@ def glb_arguments(path, args, tangents, objects=()):
         arguments["export_image_quality"] = quality
     if args.get("draco", False):
         arguments["export_draco_mesh_compression_level"] = args.get("draco_level", DEFAULT_DRACO_LEVEL)
-    if keeps_instances("glb", args, objects):
-        arguments.update({"export_gn_mesh": True, "export_gpu_instances": True})
+    for extra in hooks.GLB_ARGUMENTS.contributions():
+        arguments.update(extra(args, objects))
     arguments.update(animation_arguments(args, objects))
     return arguments
 

@@ -4,7 +4,7 @@ import time
 
 import numpy
 
-from .. import kernel_loader
+from ....core import kernel_loader
 from ..erosion_droplets import hydraulic_erode
 from ..erosion_thermal import max_slope_degrees, thermal_erode
 from ....core.errors import bad_args

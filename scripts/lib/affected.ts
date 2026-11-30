@@ -13,7 +13,7 @@ export const SHARED: [RegExp, string][] = [
   [/^bridge\/tests\/(harness|shared|fingerprint)\.py$/, "the bridge test harness"],
   [/^scripts\/(check|check-affected|check-fast|check-watch|bridge-tests|rules|mutation-study)\.mjs$/, "the runner"],
   [/^scripts\/(durations|memory)\.json$/, "the runner's records"],
-  [/^scripts\/lib\/(affected|affected-check|blender-check|bridge-runner|bridge-shared|checks|ci-check|dep-graph|durations|entry-cache|file-limits|fixture-deps|fixtures|heartbeat|locks|memory|memory-meter|pass-list|paths|pipeline|progress|python-shape|run|shard|slot-wait|slots|timings|wall-clock-lint)\.ts$/, "the runner"],
+  [/^scripts\/lib\/(affected|affected-check|blender-check|bridge-runner|bridge-shared|checks|ci-check|dep-graph|pack-hub|durations|entry-cache|file-limits|fixture-deps|fixtures|heartbeat|locks|memory|memory-meter|pass-list|paths|pipeline|progress|python-shape|run|shard|slot-wait|slots|timings|wall-clock-lint)\.ts$/, "the runner"],
   [/^src\/blender\.ts$/, "the runner (Blender lookup, slots and threads)"],
   [/^bridge\/blendworks_bridge\/(core\/(handler|registry|schema|limit_base|kit_limits|__init__|commands\/__init__)|(core|packs\/\w+)\/limits\w*)\.py$/, "the bridge handler, registry, schema and limits"],
   [/^bridge\/blendworks_bridge\/packs\/\w+\/pack\.toml$/, "a pack manifest"],

@@ -102,6 +102,17 @@ describe("the layers keep to their import rules", () => {
     expect(check.problems).toContainEqual(expect.stringContaining("new violation: core/commands/handler -> packs/terrain/terrain (core-imports-domain)"));
   });
 
+  it("fails on any import of a pack by the core, even one the baseline lists", () => {
+    const files = { ...FILES, "core/util.py": `${FILES["core/util.py"]}\nfrom ..packs.terrain.terrain import ground\n` };
+    const listed: Baseline = { coreBudget: { modules: 3, lines: 14 }, violations: [...TODAY.violations, { importer: "core/util", imported: "packs/terrain/terrain", rule: "core-imports-domain" }] };
+    const check = checkBoundaries(tree(files, listed));
+    expect(check.problems).toEqual(["the core imports a pack: core/util -> packs/terrain/terrain; the core never imports a pack, a pack adds to a core hook instead"]);
+  });
+
+  it("finds no import of a pack anywhere in the real core", () => {
+    expect(checkBoundaries().result.violations.filter((violation) => violation.importer.startsWith("core/"))).toEqual([]);
+  });
+
   it("fails when a baseline entry no longer occurs, so the baseline only shrinks", () => {
     const fixed = { ...FILES, "packs/vegetation/tree.py": '"""Tree."""\n' };
     const check = checkBoundaries(tree(fixed, TODAY));

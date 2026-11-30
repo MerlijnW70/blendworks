@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { posix } from "node:path";
 import { FIXTURE_SCRIPT } from "./fixtures.js";
+import { COMMAND_MODULE, HUB, hubModules } from "./pack-hub.js";
 import { repoRoot } from "./paths.js";
 
 export type Edge = "import" | "path" | "command" | "every command" | "loads" | "fixture" | "native library";
@@ -19,8 +20,6 @@ export type Source = { files: string[]; read: (file: string) => string | undefin
 
 const TEXT = /\.(ts|mts|mjs|js|cjs|py|json|md|toml|txt|sh|awk|ya?ml|cfg|ini)$/;
 const SCRIPT = /\.(ts|mts|mjs|js|cjs)$/;
-const COMMAND_MODULE = /^bridge\/blendworks_bridge\/(core|packs\/[^/]+)\/commands\/[^/]+\.py$/;
-const HUB = "bridge/blendworks_bridge/core/commands/__init__.py";
 const PYTHON_ROOTS = ["bridge", "bridge/judge", "bridge/package", "bridge/tests"];
 const ITERATES_COMMANDS = /for\s+\w+(?:\s*,\s*\w+)?\s+in\s+[^:\n]*(?:COMMANDS|registry\.names\(\))|(?:sorted|set|list)\(COMMANDS\)|\bMODULES\b/;
 const RUNS_ANY = /\.run\(|\.handle\(|\b(?:ok|call|refuse)\(\s*[a-z_]\w*\s*[,)]/;
@@ -280,10 +279,6 @@ function commandUses(text: string, commands: Map<string, string>, python: boolea
   return [...out];
 }
 
-export function hubModules(index: { fileSet: Set<string> }): string[] {
-  return [...index.fileSet].filter((file) => COMMAND_MODULE.test(file) && file !== HUB).sort();
-}
-
 export function buildGraph(source: Source = repoSource()): Graph {
   const index = new Index(source.files);
   const commands = commandNames(source.files, source.read);
@@ -311,7 +306,7 @@ export function buildGraph(source: Source = repoSource()): Graph {
     }
     if (ITERATES_COMMANDS.test(text) && RUNS_ANY.test(text) && !file.startsWith(DISPATCH)) for (const target of commandModules) link(file, target, "every command");
   }
-  const hub = new Map<string, Map<string, Edge>>([[HUB, new Map(hubModules(index).map((file) => [file, "loads" as Edge]))]]);
+  const hub = new Map<string, Map<string, Edge>>([[HUB, new Map(hubModules(index, source.read).map((file) => [file, "loads" as Edge]))]]);
   const crates = nativeCrates(source);
   for (const file of source.files) {
     const text = CODE.test(file) && !crates.files.has(file) ? source.read(file) : undefined;

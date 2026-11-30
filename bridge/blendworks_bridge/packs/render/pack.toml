@@ -3,6 +3,7 @@ version = "1.0.0"
 layer = "foundation"
 core = ">=1,<2"
 requires = []
+hooks = ["contributions"]
 commands = [
   "add_camera",
   "add_light",

@@ -7,7 +7,7 @@ import time
 import bpy
 
 from . import commands
-from ..packs.render import floating_origin
+from . import hooks
 from . import host_slots
 from .autosave import FOLDER, Autosave, interval_from_environment, journaled
 from .autosave_session import WorkspaceSession, session_identity
@@ -120,10 +120,11 @@ class Handler:
         txn = self.transaction(command)
         try:
             context = Context(self, txn, workspace)
-            floating_origin.begin()
+            for begin in hooks.BEFORE_COMMAND.contributions():
+                begin()
             result = command.run(context, cleaned)
-            if command.policy.renders and isinstance(result, dict) and floating_origin.report():
-                result["camera_relative"] = floating_origin.report()
+            for finish in hooks.AFTER_COMMAND.contributions():
+                finish(command, result)
             json.dumps(result, allow_nan=False)
         except BridgeError:
             txn.rollback()

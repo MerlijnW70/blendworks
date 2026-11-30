@@ -1,5 +1,6 @@
 """The export, save_blend, load_blend and import commands: scene files in the workspace."""
 
+import contextlib
 import json
 import os
 import struct
@@ -7,26 +8,20 @@ from urllib.parse import unquote
 
 import bpy
 
-from ...packs.sky import atmosphere_haze
+from .. import hooks
 from ..blendfile import open_blend, save_atomically
 from ..edge_order import canonical_edges
 from ..errors import bad_args, failed, forbidden
-from ..gltf_extras import add_skeleton_extras
-from ...packs.materials.gltf_optics import add_absorption
-from ...packs.animation.bones import deforming_armatures
-from ...packs.animation.clips import unmuted_tracks
-from ...packs.animation.constraint_bake import baked_constraints
-from ..exporting import check_options, dropped_shape_keys, forced_png, option_fields, realized_crowns, resolved_tangents, run_exporter, shown, triangulated
+from ..exporting import check_options, dropped_shape_keys, forced_png, option_fields, resolved_tangents, run_exporter, shown, triangulated
 from ..operators import only_selected, operator_context
 from ..limits import PATH_LENGTH
 from ..policy import REPLACES_FILE
 from ..registry import command
 from ..schema import EXISTS, boolean, names, ref, string
-from ..util import GEOMETRY_TYPES, get_objects
+from ..util import GEOMETRY_TYPES, get_collection, get_objects
 from ..workspace import IMPORT_EXTENSIONS
 from .blend_paths import blank_missing_images, confine_external_files, existing_blocks
 from .checkpoints import DISCARD, ensure_may_replace, opened, plan_replaced_scene
-from ...packs.modelling.commands.hierarchy import get_collection
 
 GLB_MAGIC = b"glTF"
 GLB_HEADER_BYTES = 12
@@ -70,10 +65,11 @@ def export(ctx, args):
         objects = with_ancestor_empties(objects, ctx.scene)
     tangents = resolved_tangents(args, objects) if file_format == "glb" else None
     active = objects[0]
-    clips = file_format == "glb" and args.get("animation", "clips") == "clips"
-    bake = clips and args.get("bake_constraints", True)
+    kept = {}
     with shown(objects, ctx.view_layer, args["include_hidden"]), forced_png(objects, args.get("image_format") == "png"), triangulated(objects, bool(tangents)):
-        with baked_constraints(objects, bake) as baked, unmuted_tracks(objects, clips), only_selected(ctx.view_layer, active, objects), realized_crowns(file_format, args, objects) as realized:
+        with contextlib.ExitStack() as stack:
+            notes = [stack.enter_context(prepare(objects, file_format, args, kept)) for prepare in hooks.EXPORT_PREPARATIONS.contributions()]
+            stack.enter_context(only_selected(ctx.view_layer, active, objects))
             with bpy.context.temp_override(**operator_context(active, objects)):
                 run_exporter(file_format, path, args, tangents, objects)
     if not os.path.isfile(path):
@@ -85,21 +81,12 @@ def export(ctx, args):
         "objects": sorted(obj.name for obj in objects),
         "options": {name: args[name] for name in ("apply_modifiers", "include_hidden", "yup")},
     }
-    if realized:
-        result["realized_crowns"] = realized
+    for note in notes:
+        result.update(note)
     if file_format == "glb":
-        skeletons = add_skeleton_extras(path, objects)
-        if skeletons:
-            result["skeletons"] = skeletons
-        absorbing = add_absorption(path, objects)
-        if absorbing:
-            result["absorbing_materials"] = absorbing
         result["options"].update({"tangents": tangents, "image_format": args.get("image_format", "auto"), "draco": args.get("draco", False)})
-        rigs = sorted(obj.name for obj in objects if obj.type == "ARMATURE")
-        if rigs:
-            result["armatures"] = rigs
-            result["options"]["animation"] = args.get("animation", "clips")
-            result["baked_constraints"] = baked
+        for finish in hooks.GLB_FINISH.contributions():
+            finish(result, path, objects, args, kept)
         dropped = dropped_shape_keys(objects, args["apply_modifiers"])
         if dropped:
             result["warnings"] = [f"{name} has shape keys and modifiers; apply_modifiers drops its shape keys from the glb" for name in dropped]
@@ -109,9 +96,10 @@ def export(ctx, args):
 def with_rigs(objects, scene):
     chosen = list(objects)
     for obj in objects:
-        for rig in deforming_armatures(obj):
-            if rig not in chosen and rig.name in scene.objects:
-                chosen.append(rig)
+        for companions in hooks.EXPORT_COMPANIONS.contributions():
+            for rig in companions(obj):
+                if rig not in chosen and rig.name in scene.objects:
+                    chosen.append(rig)
     return chosen
 
 
@@ -130,7 +118,7 @@ def chosen_objects(ctx, args):
             for obj in pool
             if obj.name in ctx.scene.objects
             and obj.type in GEOMETRY_TYPES
-            and not atmosphere_haze.is_domain(obj)
+            and not any(skip(obj) for skip in hooks.EXPORT_SKIPS.contributions())
             and (args["include_hidden"] or obj.visible_get(view_layer=ctx.view_layer))
         ]
     objects = [obj for obj in objects if obj.type in EXPORTABLE_TYPES]

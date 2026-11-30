@@ -6,7 +6,7 @@ import json
 import bpy
 
 from .limits import MAX_LISTED_NAMES
-from ..packs.materials.materials_info import material_summary
+from . import hooks
 from .util import bounds_dict, object_summary, scene_bounds, triangle_count, vec
 
 DETAILS = ("summary", "objects", "full")
@@ -22,6 +22,13 @@ class Listing:
             return ordered
         self.notes.append(f"{label} lists {MAX_LISTED_NAMES} of {len(ordered)}; {hint}")
         return ordered[:MAX_LISTED_NAMES]
+
+
+def material_details(material):
+    details = {}
+    for describe in hooks.MATERIAL_DETAILS.contributions():
+        details.update(describe(material))
+    return details
 
 
 def totals(scene):
@@ -119,7 +126,7 @@ def scene_report(ctx, detail, pattern, limit, offset, checkpoints):
         if detail == "full":
             objects = [full_entry(entry, obj) for entry, obj in zip(objects, chosen)]
             used = {slot.material for obj in chosen for slot in obj.material_slots if slot.material is not None}
-            report["material_details"] = [material_summary(material) for material in sorted(used, key=lambda m: m.name)]
+            report["material_details"] = [material_details(material) for material in sorted(used, key=lambda m: m.name)]
         report["objects"] = objects
         report["page"] = page
     used_names = {slot.material.name for obj in scene.objects for slot in obj.material_slots if slot.material is not None}

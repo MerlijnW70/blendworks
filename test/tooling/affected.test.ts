@@ -20,7 +20,8 @@ const FILES: Record<string, string> = {
   [`${CORE}/handler.py`]: "from . import commands\n\n\nclass Handler:\n    def __init__(self):\n        commands.load()\n",
   [`${CORE}/registry.py`]: "COMMANDS = {}\n\n\ndef command(name):\n    def register(run):\n        COMMANDS[name] = run\n        return run\n    return register\n",
   [`${CORE}/commands/__init__.py`]: 'import importlib\nimport os\n\n\ndef load():\n    for name in sorted(os.listdir(PACKS)):\n        importlib.import_module(f"{BRIDGE}.packs.{name}.commands")\n',
-  [`${PACK}/pack.toml`]: 'id = "stage"\ncommands = ["add_light", "set_sky", "set_stage"]\n',
+  [`${PACK}/pack.toml`]: 'id = "stage"\nhooks = ["stage_hooks"]\ncommands = ["add_light", "set_sky", "set_stage"]\n',
+  [`${PACK}/stage_hooks.py`]: 'from ....core import hooks\n\n\ndef dim(command, result):\n    return result\n\n\nhooks.AFTER_COMMAND.add(10, dim)\n',
   [`${PACK}/glow.py`]: "def strength(value):\n    return value * 2\n\n\ndef label(text):\n    return text.upper()\n",
   [`${PACK}/commands/lights.py`]: 'from .. import glow\nfrom ....core.registry import command\n\nTITLE = glow.label("lights")\n\n\n@command("add_light")\ndef add_light(args):\n    return glow.strength(args["energy"])\n',
   [`${PACK}/commands/sky.py`]: 'from ....core.registry import command\n\n\n@command("set_sky")\ndef set_sky(args):\n    return args\n',
@@ -67,6 +68,11 @@ describe("the tests check:affected selects", () => {
 
   it("follows a bridge module that runs another command by name through the registry", () => {
     expect(selected([modified(`${PACK}/glow.py`, 2)])).toContain("bridge/tests/test_stage.py");
+  });
+
+  it("treats the modules a pack manifest registers as loaded with every command, so a change there reaches every bridge test", () => {
+    const selection = selectAffected([modified(`${PACK}/stage_hooks.py`, 5)], repo());
+    expect(selection.bridge).toEqual(expect.arrayContaining(["bridge/tests/test_lights.py", "bridge/tests/test_sky.py", "bridge/tests/test_stage.py"]));
   });
 
   it("maps a change to native code to the tests whose modules load its library, as a call-time change", () => {

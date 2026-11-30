@@ -1,6 +1,6 @@
 """Named limits of the shape, terrain, tree, scatter and liquid tools (commands a to l)."""
-from ...core.limit_base import BLENDER, MEMORY, PHYSICAL, PROTOCOL, TIME, limit
-from ...core.limits import MAX_MESH_FROM_DATA_FACES, MAX_MESH_VERTICES
+from .limit_base import BLENDER, MEMORY, PHYSICAL, PROTOCOL, TIME, limit
+from .limits import MAX_MESH_FROM_DATA_FACES, MAX_MESH_VERTICES
 
 PATH_LENGTH = limit("path_length", 1_024, "characters", PROTOCOL,
                     "A file path in a request, relative to the workspace; 1024 characters hold any folder depth a "

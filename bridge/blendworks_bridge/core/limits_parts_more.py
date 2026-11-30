@@ -1,5 +1,5 @@
 """Named limits of the material, mesh, render, rig and weather tools (commands m to z)."""
-from ...core.limit_base import BLENDER, MEMORY, PHYSICAL, PROTOCOL, TIME, limit
+from .limit_base import BLENDER, MEMORY, PHYSICAL, PROTOCOL, TIME, limit
 
 WINDING = limit("winding", 36_000.0, "deg", PHYSICAL,
                 "An angle that may wind round, such as a screw, a twist along a path, a helix start or a dial's range: "

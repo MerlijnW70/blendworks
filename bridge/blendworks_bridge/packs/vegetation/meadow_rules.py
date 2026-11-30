@@ -4,7 +4,8 @@ How a ground-cover population follows the meadow fields: responses that thin it,
 from green to straw and pick riper elements, each a linear ramp over one field; and the drifts flowers grow in."""
 import numpy
 
-from ...core.limits import ELLENBERG_HIGHEST, ELLENBERG_LOWEST, FRACTION, MAX_LENGTH, MOST_RESPONSES, SMALLEST_COVER_PATCH, TALLEST_RESPONSE
+from ...core.limits import FRACTION, MAX_LENGTH, SMALLEST_COVER_PATCH
+from .limits_meadow import ELLENBERG_HIGHEST, ELLENBERG_LOWEST, MOST_RESPONSES, TALLEST_RESPONSE
 from .meadow_fields import FIELDS, PATH_REACH, TREAD_HALF_WIDTH, VERGE_HALF_WIDTH, smoothstep
 from .meadow_paths import path_distance, path_samples
 from ...core.schema import array, described, number, obj, string

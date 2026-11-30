@@ -4,7 +4,8 @@ import os
 
 import numpy
 
-from . import kernel_loader, terrain_diffusion, terrain_flood, terrain_flow, terrain_incision, terrain_lakes, terrain_order, terrain_thermal, terrain_threshold, terrain_dinf
+from ...core import kernel_loader
+from . import terrain_diffusion, terrain_flood, terrain_flow, terrain_incision, terrain_lakes, terrain_order, terrain_thermal, terrain_threshold, terrain_dinf
 from .terrain_grid import EDGE_ALL, TerrainGrid
 from .terrain_lakes import Lakes
 from .terrain_order import Ordering

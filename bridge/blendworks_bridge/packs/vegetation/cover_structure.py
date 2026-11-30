@@ -11,7 +11,8 @@ from .meadow_drifts import Drifts, drift_species
 from .meadow_fields import Settings, fields_for
 from .meadow_inputs import scene_objects
 from .meadow_rules import FieldSampler, uses_fields
-from ...core.limits import LEAST_PATH_POINTS, MOST_PATH_POINTS
+from ...core.limits import LEAST_PATH_POINTS
+from .limits_meadow import MOST_PATH_POINTS
 from ...core.schema import EXISTS, names, points3, ref, string
 
 MODES = ("auto", "on", "off")

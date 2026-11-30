@@ -5,6 +5,7 @@ core = ">=1,<2"
 requires = [
   "materials",
 ]
+limits = ["limits_textiles"]
 commands = [
   "cloth_drape",
   "cloth_item",

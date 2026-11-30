@@ -11,7 +11,7 @@ from ..limits_fluvial import (LEAST_AREA_EXPONENT, LEAST_FLUVIAL_CELL, LEAST_FLU
                               MAX_FLUVIAL_TILES, MAX_HILLSLOPE_GRADIENT, MAX_LITHOLOGY_BANDS, MAX_LITHOLOGY_FACTOR, MAX_UPLIFT_RATE)
 from ..limits_land import LEAST_LAND_DISTANCE
 from ....core.limits import MAX_LENGTH
-from ...products.limits_parts import PATH_LENGTH
+from ....core.limits_parts import PATH_LENGTH
 from ....core.errors import bad_args
 from ....core.registry import COMMANDS, command
 from ....core.schema import CREATES, array, boolean, integer, number, ref, string, validate

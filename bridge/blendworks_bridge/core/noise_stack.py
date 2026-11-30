@@ -3,7 +3,7 @@
 import numpy
 
 from .limits import FRACTION, LACUNARITY, MAX_LENGTH, MAX_SEED, OCTAVES, SMALLEST_LACUNARITY
-from ..packs.modelling.noise import BASES, basis_value
+from .noise import BASES, basis_value
 from .schema import integer, length, number, string
 
 MODES = ("fbm", "ridged", "billow")

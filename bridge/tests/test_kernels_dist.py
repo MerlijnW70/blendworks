@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import run
 
-from blendworks_bridge.packs.terrain import terrain_bundle, kernel_loader
+from blendworks_bridge.core import terrain_bundle, kernel_loader
 from erode_helpers import make_tile
 
 KEY = terrain_bundle.platform_key()

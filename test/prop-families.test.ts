@@ -7,12 +7,13 @@ import { judge } from "../src/judge/run.js";
 import { freshDir } from "./judge/helpers.js";
 import { useBlenderSlot } from "./setup/slot.js";
 import { workBudget } from "./setup/work-clock.js";
+import { statedLimitMs } from "../scripts/lib/file-limits.js";
 
 useBlenderSlot();
 
 type Written = Record<string, { asset: string; spec: string; parts: number; triangles: number }>;
 
-describe("the prop families", workBudget(900_000), () => {
+describe("the prop families", workBudget(statedLimitMs("test/prop-families.test.ts")), () => {
   it("export every family to .glb that passes the asset checker against the spec the family generates", async () => {
     const out = freshDir("prop-families");
     execFileSync(blenderPath(), ["--background", "--factory-startup", "--python-exit-code", "1", "--python", "test/fixtures/props/prop_assets.py", "--", out, "1"], {

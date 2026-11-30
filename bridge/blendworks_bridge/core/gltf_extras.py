@@ -5,7 +5,6 @@ import os
 import struct
 
 from .errors import failed
-from ..packs.vegetation.tree_skeleton import PROPERTY, plain
 
 GLB_MAGIC = 0x46546C67
 JSON_CHUNK = 0x4E4F534A
@@ -13,8 +12,8 @@ HEADER = struct.Struct("<III")
 CHUNK = struct.Struct("<II")
 
 
-def skeleton_extras(objects):
-    return {obj.name: plain(obj[PROPERTY]) for obj in objects if PROPERTY in obj.keys()}
+def skeleton_extras(objects, key, value_of):
+    return {obj.name: value_of(obj[key]) for obj in objects if key in obj.keys()}
 
 
 def read_glb(path):
@@ -43,8 +42,8 @@ def write_glb(path, document, rest):
     os.replace(partial, path)
 
 
-def add_skeleton_extras(path, objects):
-    extras = skeleton_extras(objects)
+def add_skeleton_extras(path, objects, key, value_of):
+    extras = skeleton_extras(objects, key, value_of)
     if not extras:
         return []
     document, rest = read_glb(path)
@@ -52,7 +51,7 @@ def add_skeleton_extras(path, objects):
     for node in document.get("nodes", []):
         name = node.get("name")
         if name in extras:
-            node.setdefault("extras", {})[PROPERTY] = extras[name]
+            node.setdefault("extras", {})[key] = extras[name]
             written.append(name)
     missing = sorted(set(extras) - set(written))
     if missing:

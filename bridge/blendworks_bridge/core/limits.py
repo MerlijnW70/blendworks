@@ -197,6 +197,7 @@ LEAST_EYE_HEIGHT = limit("least_eye_height", 0.05, "m", PHYSICAL,
 MAX_EYE_HEIGHT = limit("eye_height", 500.0, "m", PHYSICAL,
                        "A camera above the ground it stands on: from a low view in the grass to a tower, a high bank or a "
                        "drone; 500 m is the most an aircraft camera usually flies over the ground it shows.")
+LEAST_PATH_POINTS = limit("meadow_path_points_min", 2, "points", PHYSICAL, "A path joins at least two points.")
 MAX_SEARCH_DISTANCE = limit("search_distance", 2_000.0, "m", TIME,
                             "compose_camera tests stands on a grid of about 3 000 points over the ring it searches; past 2 km "
                             "from the subject each step of that grid is wider than a stand's surroundings stay alike.",
@@ -209,8 +210,6 @@ def _gather(*modules):
         globals().update({name: value for name, value in vars(module).items() if name.isupper()})
 
 
-from ..packs.terrain import limits_fluvial, limits_land
-from ..packs.vegetation import limits_meadow, limits_woodland
-from ..packs.products import limits_parts, limits_parts_more, limits_props
+from . import limits_parts, limits_parts_more
 
-_gather(limits_parts, limits_parts_more, limits_land, limits_meadow, limits_woodland, limits_fluvial, limits_props)
+_gather(limits_parts, limits_parts_more)
