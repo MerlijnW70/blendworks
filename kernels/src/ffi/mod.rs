@@ -9,6 +9,7 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
 mod cover_entries;
+mod scene_entries;
 mod entries;
 pub mod views;
 
@@ -21,7 +22,7 @@ use crate::error::{KernelError, KernelResult, PANIC};
 use crate::grid::Grid;
 use crate::team::{check_threads, panic_text};
 
-pub const ABI_VERSION: u32 = 4;
+pub const ABI_VERSION: u32 = 5;
 pub const KIND_F64: u32 = 1;
 pub const KIND_I32: u32 = 3;
 

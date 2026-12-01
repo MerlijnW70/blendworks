@@ -3183,7 +3183,8 @@
      "enum": [
       "centre_weighted",
       "average",
-      "spot"
+      "spot",
+      "matrix"
      ]
     },
     "exposure_compensation": {
@@ -3191,6 +3192,23 @@
      "description": "Stops added to the metered exposure, as a camera's exposure compensation; turns metering on.",
      "minimum": -32,
      "maximum": 32
+    },
+    "lens_profile": {
+     "type": "string",
+     "description": "Lens profile the camera carries: ideal (no vignetting, no distortion), natural (cos^4 natural vignetting and depth of field) or compact_zoom (also the measured Brown-Conrady distortion of a compact zoom). It turns on what the profile asks for.",
+     "enum": [
+      "ideal",
+      "natural",
+      "compact_zoom"
+     ]
+    },
+    "natural_vignetting": {
+     "type": "boolean",
+     "description": "Darken the frame towards its corners by the cos^4 law of the real field angle."
+    },
+    "distortion": {
+     "type": "boolean",
+     "description": "Distort the frame by the lens profile's Brown-Conrady coefficients."
     },
     "white_balance": {
      "type": "string",
@@ -4523,7 +4541,7 @@
     },
     "lens": {
      "type": "array",
-     "description": "Shortest and longest focal length in millimetres (36 mm sensor).",
+     "description": "Shortest and longest focal length in millimetres, on the sensor of the camera being moved (36 mm for a new one).",
      "minItems": 2,
      "maxItems": 2,
      "default": [

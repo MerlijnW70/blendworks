@@ -4,7 +4,7 @@ import math
 
 from mathutils import Vector
 
-from .. import camera_exposure, camera_reach, scene_probes
+from .. import camera_device, camera_exposure, camera_lens, camera_reach, scene_probes
 from ....core.errors import bad_args
 from ....core.limits import (HALF_TURN, LEAST_APERTURE_RATIO, LEAST_CAMERA_MILLIMETRES, LEAST_DISPLAY_GAMMA,
                       LEAST_EXPOSURE_VALUE, LEAST_F_NUMBER, LEAST_ISO, LEAST_SHUTTER, MAX_APERTURE_BLADES,
@@ -74,6 +74,13 @@ PHYSICAL["description"] = "Exposure from a real camera: EV100 = log2(N^2 / t) - 
         ),
         "exposure_compensation": number("Stops added to the metered exposure, as a camera's exposure compensation; turns metering on.",
                                         -MAX_EXPOSURE_STOPS, MAX_EXPOSURE_STOPS),
+        "lens_profile": string(
+            "Lens profile the camera carries: ideal (no vignetting, no distortion), natural (cos^4 natural vignetting and depth of field) "
+            "or compact_zoom (also the measured Brown-Conrady distortion of a compact zoom). It turns on what the profile asks for.",
+            list(camera_lens.PROFILES),
+        ),
+        "natural_vignetting": boolean("Darken the frame towards its corners by the cos^4 law of the real field angle."),
+        "distortion": boolean("Distort the frame by the lens profile's Brown-Conrady coefficients."),
         "white_balance": string(
             "auto: neutral under the sky's light (sun, sky or overcast) by its colour temperature; a preset sets the temperature "
             f"({', '.join(f'{name} {kelvin:g} K' for name, kelvin in camera_exposure.WHITE_BALANCE_PRESETS.items())}); off.",
@@ -99,6 +106,7 @@ def camera_setup(ctx, args):
     set_lens(data, args)
     set_far_clip(ctx, camera, args)
     set_depth_of_field(data, args)
+    set_device(data, args)
     exposure = choose_exposure(args, data)
     look = args.get("look")
     if look is None and "view_transform" in args and camera_exposure.state(ctx.scene)["colour"].get("mode") == "camera":
@@ -184,6 +192,28 @@ def set_depth_of_field(data, args):
         dof.aperture_ratio = args["aperture_ratio"]
 
 
+def set_device(data, args):
+    values = {}
+    if "lens_profile" in args:
+        chosen = camera_lens.profile(args["lens_profile"])
+        values.update(lens_profile=args["lens_profile"], vignetting=chosen["vignetting"], distortion=chosen["distortion"] is not None)
+        if chosen["depth_of_field"] and "depth_of_field" not in args:
+            data.dof.use_dof = True
+    if "natural_vignetting" in args:
+        values["vignetting"] = args["natural_vignetting"]
+    if "distortion" in args:
+        if args["distortion"] and not camera_lens.profile(values.get("lens_profile", camera_device.stored(data)["lens_profile"]))["distortion"]:
+            raise bad_args("distortion needs a lens profile that measures it, such as compact_zoom")
+        values["distortion"] = args["distortion"]
+    if "physical" in args:
+        physical = args["physical"]
+        values.update(shutter=physical["shutter"], iso=physical["iso"])
+        if "aperture" in physical:
+            data.dof.aperture_fstop = physical["aperture"]
+    if values:
+        camera_device.store(data, **values)
+
+
 def record_modes(scene, args):
     """What the call chose stays chosen: an exposure turns metering off, metering turns it on, a view, look or gamma
     keeps the camera's colour away and a white balance replaces the automatic one."""
@@ -246,6 +276,7 @@ def camera_report(camera):
         "shift": [rounded(data.shift_x), rounded(data.shift_y)],
         "clip": [rounded(data.clip_start), rounded(data.clip_end)],
         "depth_of_field": {"use": dof.use_dof},
+        "device": camera_device.read(camera),
     }
     if dof.use_dof:
         distance = focus_distance_of(camera)

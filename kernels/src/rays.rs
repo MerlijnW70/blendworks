@@ -13,10 +13,10 @@ use crate::team::rows_mut;
 use crate::triangles::{mesh_of, Bvh, Node, V};
 
 /// Absolute slack per metre of coordinate when pruning nodes.
-const ROUNDING: f64 = 1e-5;
+pub(crate) const ROUNDING: f64 = 1e-5;
 
 /// One ray, prepared as `bvhtree_ray_cast_data_precalc` and `isect_ray_tri_watertight_v3_precalc` do.
-struct Ray {
+pub(crate) struct Ray {
     origin: V,
     direction: V,
     idot: [f32; 3],
@@ -40,7 +40,7 @@ fn normalised(a: V) -> V {
 }
 
 impl Ray {
-    fn new(origin: V, direction: V) -> Ray {
+    pub(crate) fn new(origin: V, direction: V) -> Ray {
         let direction = normalised(direction);
         let mut idot = [0.0f32; 3];
         let mut index = [0usize; 6];
@@ -140,6 +140,74 @@ impl Ray {
         t * (1.0f32 / det)
     }
 
+    fn entry(&self, node: &Node, best: f32, relative: f64) -> Option<f64> {
+        let reach = (0..3).fold(0.0f64, |a, axis| a.max(node.low[axis].abs()).max(node.high[axis].abs()).max(f64::from(self.origin[axis]).abs()));
+        let slack = relative * (1.0 + reach);
+        let (mut low, mut high) = (0.0f64, f64::from(best) * (1.0 + relative) + slack);
+        for axis in 0..3 {
+            let (o, d) = (f64::from(self.origin[axis]), f64::from(self.direction[axis]));
+            let (lo, hi) = (node.low[axis] - slack, node.high[axis] + slack);
+            if d == 0.0 {
+                if o < lo || o > hi {
+                    return None;
+                }
+                continue;
+            }
+            let (t1, t2) = ((lo - o) / d, (hi - o) / d);
+            low = low.max(t1.min(t2));
+            high = high.min(t1.max(t2));
+            if low > high {
+                return None;
+            }
+        }
+        Some(low)
+    }
+
+    pub(crate) fn nearest_first(&self, mesh: &[[V; 3]], tree: &Bvh, length: f32, slack: f64) -> Option<(f32, u32)> {
+        let mut best = length;
+        let mut found = u32::MAX;
+        let mut stack: Vec<(usize, f64)> = Vec::with_capacity(64);
+        if let Some(entry) = self.entry(&tree.nodes[0], best, slack) {
+            stack.push((0, entry));
+        }
+        while let Some((index, entry)) = stack.pop() {
+            if entry > f64::from(best) * (1.0 + slack) + slack {
+                continue;
+            }
+            let node = &tree.nodes[index];
+            if !node.leaf {
+                let near = self.entry(&tree.nodes[node.start], best, slack).map(|t| (node.start, t));
+                let far = self.entry(&tree.nodes[node.end], best, slack).map(|t| (node.end, t));
+                match (near, far) {
+                    (Some(a), Some(b)) => {
+                        let (first, second) = if a.1 <= b.1 { (a, b) } else { (b, a) };
+                        stack.push(second);
+                        stack.push(first);
+                    }
+                    (Some(a), None) | (None, Some(a)) => stack.push(a),
+                    (None, None) => {}
+                }
+                continue;
+            }
+            for &triangle in &tree.order[node.start..node.end] {
+                let corners = &mesh[triangle as usize];
+                if !self.enters(corners, best) {
+                    continue;
+                }
+                let dist = self.distance(corners);
+                if dist >= 0.0 && (dist < best || (dist == best && triangle < found)) {
+                    best = dist;
+                    found = triangle;
+                }
+            }
+        }
+        if best < length {
+            Some((best, found))
+        } else {
+            None
+        }
+    }
+
     /// Whether the ray, between 0 and `best` along it, may meet the node's box grown by `slack`.
     fn may_meet(&self, node: &Node, best: f32, slack: f64) -> bool {
         let (mut low, mut high) = (0.0f64, f64::from(best) + slack);
@@ -164,7 +232,15 @@ impl Ray {
 
     /// The hit point, or None when no triangle is met before `length`.
     fn cast(&self, mesh: &[[V; 3]], tree: &Bvh, length: f32, slack: f64) -> Option<V> {
+        self.nearest(mesh, tree, length, slack).map(|(best, _)| {
+            let (o, d) = (self.origin, self.direction);
+            [o[0] + d[0] * best, o[1] + d[1] * best, o[2] + d[2] * best]
+        })
+    }
+
+    pub(crate) fn nearest(&self, mesh: &[[V; 3]], tree: &Bvh, length: f32, slack: f64) -> Option<(f32, u32)> {
         let mut best = length;
+        let mut found = u32::MAX;
         let mut stack = vec![0usize];
         while let Some(index) = stack.pop() {
             let node = &tree.nodes[index];
@@ -184,12 +260,12 @@ impl Ray {
                 let dist = self.distance(corners);
                 if dist >= 0.0 && dist < best {
                     best = dist;
+                    found = triangle;
                 }
             }
         }
         if best < length {
-            let (o, d) = (self.origin, self.direction);
-            Some([o[0] + d[0] * best, o[1] + d[1] * best, o[2] + d[2] * best])
+            Some((best, found))
         } else {
             None
         }
@@ -305,6 +381,7 @@ mod tests {
                 }
             }
             let found = ray.cast(&mesh, &tree, 6.0, slack);
+            assert_eq!(ray.nearest_first(&mesh, &tree, 6.0, 1e-6).map(|hit| hit.0), ray.nearest(&mesh, &tree, 6.0, slack).map(|hit| hit.0), "ray {}", at);
             assert_eq!(found.is_some(), best < 6.0, "ray {}", at);
             if let Some(point) = found {
                 hits += 1;

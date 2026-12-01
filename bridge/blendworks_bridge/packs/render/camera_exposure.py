@@ -43,7 +43,7 @@ LOOKS = (
     "very_low_contrast",
 )
 INCIDENT_CONSTANT = 250.0
-METERING_MODES = ("centre_weighted", "average", "spot")
+METERING_MODES = ("centre_weighted", "average", "spot", "matrix")
 DEFAULT_METERING = "centre_weighted"
 CENTRE_SHARE = 0.75
 CENTRE_DIAMETER = 12.0 / 24.0
@@ -92,7 +92,7 @@ def metering_weights(height, width, mode):
     """Per-pixel weights summing to 1 for a metering mode, the circles centred on the frame."""
     if mode not in METERING_MODES:
         raise bad_args(f"unknown metering {mode}; choose one of {', '.join(METERING_MODES)}")
-    if mode == "average":
+    if mode in ("average", "matrix"):
         return numpy.full((height, width), 1.0 / (height * width))
     rows = (numpy.arange(height) + 0.5 - height / 2.0) / height
     columns = (numpy.arange(width) + 0.5 - width / 2.0) / height
@@ -122,12 +122,16 @@ def meter(rgb, mode=DEFAULT_METERING, coverage=None):
     return float(numpy.exp(numpy.sum(weights * numpy.log(LOG_FLOOR + luminance))))
 
 
-def metered(key, mode, compensation=0.0):
+def shutter_for(ev, aperture, iso):
+    return aperture * aperture * 100.0 / (iso * 2.0 ** ev)
+
+
+def metered(key, mode, compensation=0.0, device=None):
     """Exposure and EV100 that put a metered key (scene units) at 18 % grey, plus any compensation in stops."""
     candela = key * scene_unit()
     ev = ev_of_luminance(candela)
     exposure = clamped(exposure_from_ev(ev) + compensation)
-    return {
+    report = {
         "mode": "auto",
         "metering": mode,
         "key_luminance": round(candela, 6),
@@ -135,7 +139,11 @@ def metered(key, mode, compensation=0.0):
         "compensation": compensation,
         "exposure": round(exposure, 6),
         "middle_grey": MID_GREY,
+        "calibration": METER_CONSTANT,
     }
+    if device is not None:
+        report.update(aperture=device["fstop"], iso=device["iso"], shutter=shutter_for(ev - compensation, device["fstop"], device["iso"]))
+    return report
 
 
 def manual_report(exposure):

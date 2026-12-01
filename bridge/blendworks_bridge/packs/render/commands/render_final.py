@@ -4,7 +4,7 @@ import os
 import shutil
 import tempfile
 
-from .. import camera_exposure, camera_reach, exr_read, final_outputs, light_paths, render_gate, render_outputs, render_view, scene_probes
+from .. import camera_device, camera_exposure, camera_meter, camera_reach, camera_truth, exr_read, final_outputs, light_paths, render_gate, render_outputs, render_view, scene_probes
 from ....core import device
 from ...terrain import ground_relief
 from ...rocks import rock_relief
@@ -142,6 +142,7 @@ def render_final(ctx, args):
     camera_state = scene.get(camera_exposure.STATE_PROPERTY)
     try:
         configure(scope, scene, ctx.view_layer, camera, args)
+        lens = camera_truth.prepare(scope, scene, camera, args["width"], args["height"])
         paths = light_paths.apply(scope, scene, camera, args["light_paths"], "noise_threshold" in args or "min_samples" in args)
         liquids = scene_probes.configure_liquids(scope, scene)
         photograph = camera_settings(scope, scene)
@@ -165,7 +166,7 @@ def render_final(ctx, args):
             with scene_probes.clouds().final_form(scene) as cloud_form, camera_reach.ClipCovers(scene, ctx.view_layer, camera) as clip:
                 with rock_relief.RenderDetail(scene, ctx.view_layer, camera, shading == "shaded") as detail, ground_relief.RenderDetail(scene, camera, shading == "shaded") as ground:
                     (layers_path, passes_path), choice = render_outputs.on_device(scene, choice, args.get("device"), work, args.get("gpu_wait"))
-            result = final_outputs.write_outputs(ctx, scene, camera, args, outputs, passes, haze, (layers_path, passes_path), folder, counter.most)
+            result = final_outputs.write_outputs(ctx, scene, camera, args, outputs, passes, haze, (layers_path, passes_path), folder, counter.most, lens)
         result["shading"] = shading
         result["light_paths"] = paths
         result["samples"]["noise_threshold"] = round(scene.cycles.adaptive_threshold, 4) if scene.cycles.use_adaptive_sampling else 0.0
@@ -192,6 +193,9 @@ def render_final(ctx, args):
         shutil.rmtree(folder, ignore_errors=True)
     result["deterministic"], result["nondeterministic_because"] = final_outputs.determinism(choice, result["time_budget"])
     result["camera"] = camera_report(camera)
+    truth_path = os.path.splitext(outputs["main"])[0] + ".camera.json"
+    camera_truth.write(truth_path, camera_truth.truth(scene, camera, lens, args["width"], args["height"], result["exposure"]))
+    result["camera_truth"] = ctx.workspace.relative(truth_path)
     result["checks"] = checked
     result["atmosphere"] = None if haze is None else {"method": haze["method"], "visibility": haze["visibility"]}
     result["clouds"] = scene_probes.clouds().report(scene)
@@ -226,23 +230,29 @@ def meter_frame(scene, view_layer, camera, folder, haze, transparent):
     cycles = scene.cycles
     scope = render_outputs.SettingsScope()
     scope.keep(render, "resolution_x", "resolution_y")
-    scope.keep(cycles, "samples", "use_adaptive_sampling", "use_denoising", "time_limit")
+    scope.keep(cycles, "samples", "use_adaptive_sampling", "use_denoising", "time_limit", "seed")
+
+    seed = cycles.seed
+
+    def pixels(samples, offset):
+        cycles.samples = samples
+        cycles.seed = seed + offset
+        path = render_outputs.render_layers(scene, view_layer, folder, ["depth"] if haze is not None else [], "meter.exr")
+        layers = exr_read.read_exr(path, render_outputs.beauty_channels(view_layer.name, haze is not None))
+        return render_outputs.beauty_pixels(scene, camera, layers, view_layer.name, haze)
+
     try:
         width, height = render.resolution_x * render.pixel_aspect_x, render.resolution_y * render.pixel_aspect_y
         render.resolution_x = METER_WIDTH
         render.resolution_y = max(1, round(METER_WIDTH * height / width))
-        cycles.samples = METER_SAMPLES
         cycles.use_adaptive_sampling = False
         cycles.use_denoising = False
         cycles.time_limit = METER_SECONDS
-        path = render_outputs.render_layers(scene, view_layer, folder, ["depth"] if haze is not None else [], "meter.exr")
-        layers = exr_read.read_exr(path, render_outputs.beauty_channels(view_layer.name, haze is not None))
-        rgba = render_outputs.beauty_pixels(scene, camera, layers, view_layer.name, haze)
+        key, convergence = camera_meter.reading(pixels, mode, lambda rgba: rgba[..., 3] if transparent else None, METER_SAMPLES)
     finally:
         scope.restore()
-    key = camera_exposure.meter(rgba[..., :3], mode, rgba[..., 3] if transparent else None)
-    report = camera_exposure.metered(key, mode, compensation)
-    report["meter"] = {"width": METER_WIDTH, "samples": METER_SAMPLES}
+    report = camera_exposure.metered(key, mode, compensation, camera_device.read(camera))
+    report["meter"] = dict(convergence, width=METER_WIDTH)
     scene.view_settings.exposure = report["exposure"]
     return report
 

@@ -6,7 +6,7 @@ import bpy
 import numpy
 from mathutils import Matrix, Vector
 
-from ...render import camera_compose, camera_reach, camera_rules
+from ...render import camera_compose, camera_device, camera_frame, camera_reach, camera_rules
 from ...render.camera_cover import CoverGrid
 from ...render.camera_sight import Sight, hidden, instance_boxes, see_through
 from ..cover_populations import MAX_POPULATIONS, POPULATION
@@ -63,7 +63,7 @@ def ordered(args):
         "must_see": names("Features that must take a share of the frame: water, horizon, or object names."),
         "anchors": ref(names("Objects that count as a foreground anchor; default every object that is not ground, water or subject."), "object", EXISTS),
         "eye_height": pair("Lowest and highest eye height above the ground, in metres.", LEAST_EYE_HEIGHT, MAX_EYE_HEIGHT, [1.2, 1.7]),
-        "lens": pair("Shortest and longest focal length in millimetres (36 mm sensor).", LEAST_CAMERA_MILLIMETRES, MAX_FOCAL_LENGTH, [16.0, 85.0]),
+        "lens": pair("Shortest and longest focal length in millimetres, on the sensor of the camera being moved (36 mm for a new one).", LEAST_CAMERA_MILLIMETRES, MAX_FOCAL_LENGTH, [16.0, 85.0]),
         "distance": pair("Nearest and farthest stand from the subject's middle, in metres. Default: from the subject's size and the lens range.", 0.0, MAX_SEARCH_DISTANCE, None),
         "sun": string("The light wanted: backlit (sun ahead), side, front (sun behind the camera), or any, which prefers side or back light.", list(camera_rules.SUN_RELATIONS), "any"),
         "horizon": string("Where the horizon goes: third (the nearer third), lower_third, upper_third, middle (mirror symmetry), above (out of the top of the frame, for a close view of the ground or water) or free.", list(camera_compose.HORIZONS), "third"),
@@ -92,7 +92,7 @@ def compose_camera(ctx, args):
                 raise bad_args(f"must_see {feature} is neither water, horizon nor an object")
     scene = ctx.scene
     aspect = scene.render.resolution_x * scene.render.pixel_aspect_x / max(scene.render.resolution_y * scene.render.pixel_aspect_y, 1e-9)
-    request = camera_compose.Request(args, aspect)
+    request = camera_compose.Request(args, aspect, camera_device.sensor_width(existing, camera_frame.SENSOR))
     skip = [obj for obj in see_through(scene) if obj is not existing]
     heavy, boxes = instance_boxes(ctx.view_layer.depsgraph, {obj.name for obj in skip})
     with hidden(ctx.view_layer, skip + [bpy.data.objects[name] for name in heavy]):
@@ -137,7 +137,7 @@ def place_camera(ctx, args, existing, frame):
         camera = existing
     data = camera.data
     data.lens = frame.focal
-    data.sensor_width = 36.0
+    data.sensor_width = frame.sensor
     data.sensor_fit = "AUTO"
     data.clip_start = 0.01
     axes = Matrix((Vector(frame.right), Vector(frame.up), Vector(-frame.forward))).transposed()

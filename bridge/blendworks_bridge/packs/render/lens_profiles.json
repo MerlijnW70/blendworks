@@ -1,0 +1,35 @@
+{
+  "ideal": {
+    "description": "A perfect pinhole-equivalent lens: no natural vignetting, no distortion, depth of field only when asked.",
+    "vignetting": false,
+    "distortion": null,
+    "depth_of_field": false
+  },
+  "natural": {
+    "description": "A rectilinear lens with the cos^4 natural fall-off of its real field angle and thin-lens depth of field, free of distortion.",
+    "vignetting": true,
+    "distortion": null,
+    "depth_of_field": true,
+    "sources": {"vignetting": "cos^4 law of illumination: Ray, Applied Photographic Optics, 3rd ed. 2002, section 12.3"}
+  },
+  "compact_zoom": {
+    "description": "The 6.1-30.5 mm zoom of a Canon PowerShot G12 (crop factor 4.63, 4:3): barrel distortion at the wide end, natural vignetting and thin-lens depth of field.",
+    "vignetting": true,
+    "depth_of_field": true,
+    "distortion": {
+      "model": "brown_conrady",
+      "crop_factor": 4.63,
+      "radius_unit": "half the shorter side of the frame",
+      "focal": [6.1, 8.108, 12.074, 18.098, 30.5],
+      "k1": [-0.030571633, -0.015375784, -0.010041248, -0.002054377, -0.000323237],
+      "k2": [0.004658548, 0.001669650, -0.001118356, 0.000011075, -0.000346917],
+      "k3": [0.0, 0.0, 0.0, 0.0, 0.0],
+      "p1": 0.0,
+      "p2": 0.0
+    },
+    "sources": {
+      "distortion": "lensfun database, data/db/compact-canon.xml, Canon PowerShot G12 & compatibles (Standard), poly5 model r_d = r_u (1 + k1 r_u^2 + k2 r_u^4): the radial terms of the Brown-Conrady model (Brown 1966, Decentering distortion of lenses)",
+      "vignetting": "cos^4 law of illumination: Ray, Applied Photographic Optics, 3rd ed. 2002, section 12.3"
+    }
+  }
+}

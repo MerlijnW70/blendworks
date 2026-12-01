@@ -25,6 +25,7 @@ pub mod parts;
 pub mod paths;
 pub mod pow;
 pub mod rays;
+pub mod scene_rays;
 pub mod receivers;
 pub mod shared;
 pub mod team;

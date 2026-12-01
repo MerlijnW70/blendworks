@@ -103,7 +103,11 @@ def average_island_scale(view_layer, objects):
 
 def run_pack(view_layer, objects, margin, rotate, scale, rotate_method, shape_method, margin_method):
     key = pack_memory.key_of(objects, (margin, rotate, scale, rotate_method, shape_method, margin_method))
-    if pack_memory.PACKED.recall(key, objects):
+    found = pack_memory.PACKED.lookup(key, len(objects))
+    if found is not None:
+        with multi_edit_mode(view_layer, objects):
+            pass
+        pack_memory.apply(objects, found)
         for obj in objects:
             obj.data.update()
         return

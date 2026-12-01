@@ -97,6 +97,8 @@ class CoverGrid:
         self.layers = [(heights, tapered, extinction[nearest].reshape(self.shape)) for heights, tapered, extinction, _, _ in found]
         self.densities = [(heights, density[nearest].reshape(self.shape), lean) for heights, _, _, density, lean in found]
         self.tallest = max(heights[1] for heights, _, _, _, _ in found)
+        self.floor = float(self.ground.min())
+        self.ceiling = float(self.ground.max()) + self.tallest
 
     def depth(self, eye, rays, reach, limit=None):
         """Optical depth of the cover along each ray from eye up to its own reach (and up to limit metres, when given)."""
@@ -105,8 +107,10 @@ class CoverGrid:
         end = numpy.minimum(reach, limit) if limit is not None else numpy.asarray(reach, dtype=float)
         corners = self.origin + numpy.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]) * (numpy.array(self.shape) - 1) * self.cell
         end = numpy.minimum(end, float(numpy.hypot(*(corners - eye[:2]).T).max()) / numpy.maximum(numpy.hypot(rays[:, 0], rays[:, 1]), 1e-3))
-        steps = numpy.arange(0.5 * self.cell, float(numpy.max(end)) + self.cell, self.cell)
-        ray, step = numpy.nonzero(steps[None, :] < end[:, None])
+        steps, first, counts = self.marched(eye, rays, end)
+        ray = numpy.repeat(numpy.arange(len(rays)), counts)
+        offsets = numpy.cumsum(counts) - counts
+        step = first[ray] + numpy.arange(len(ray)) - offsets[ray]
         spots = eye + rays[ray] * steps[step, None]
         index = numpy.rint((spots[:, :2] - self.origin) / self.cell).astype(int)
         inside = (index[:, 0] >= 0) & (index[:, 1] >= 0) & (index[:, 0] < self.shape[0]) & (index[:, 1] < self.shape[1])
@@ -120,12 +124,37 @@ class CoverGrid:
         return numpy.bincount(ray, weights=total, minlength=len(rays)) * self.cell
 
 
+    def marched(self, eye, rays, end):
+        steps = numpy.arange(0.5 * self.cell, float(numpy.max(end)) + self.cell, self.cell)
+        reached = numpy.searchsorted(steps, end, side="left")
+        rise = rays[:, 2]
+        low, high = self.floor - eye[2], self.ceiling - eye[2]
+        with numpy.errstate(divide="ignore", invalid="ignore"):
+            enter = numpy.where(rise > 0.0, low / rise, numpy.where(rise < 0.0, high / rise, 0.0))
+            leave = numpy.where(rise > 0.0, high / rise, numpy.where(rise < 0.0, low / rise, numpy.inf))
+        level = rise == 0.0
+        outside = level & ((low >= 0.0) | (high <= 0.0))
+        enter = numpy.where(level, 0.0, numpy.maximum(enter, 0.0))
+        first = numpy.searchsorted(steps, enter, side="left")
+        last = numpy.minimum(reached, numpy.searchsorted(steps, leave, side="right"))
+        first = numpy.maximum(first - 1, 0)
+        last = numpy.minimum(last + 1, reached)
+        counts = numpy.where(outside, 0, numpy.maximum(last - first, 0))
+        return steps, first, counts
+
     def sample(self, values, xy):
         """values (one per grid cell) at the points xy, interpolated between the four cells around each."""
+        return self.interpolate(values, self.corners(xy))
+
+    def corners(self, xy):
         place = (numpy.asarray(xy, dtype=float) - self.origin) / self.cell
         low = numpy.clip(numpy.floor(place).astype(int), 0, numpy.array(self.shape) - 2)
         part = numpy.clip(place - low, 0.0, 1.0)
         i, j, u, v = low[:, 0], low[:, 1], part[:, 0], part[:, 1]
+        return i, j, u, v
+
+    def interpolate(self, values, corners):
+        i, j, u, v = corners
         return (values[i, j] * (1 - u) * (1 - v) + values[i + 1, j] * u * (1 - v) + values[i, j + 1] * (1 - u) * v
                 + values[i + 1, j + 1] * u * v)
 
@@ -142,24 +171,25 @@ class CoverGrid:
             return 0.0
         widest = max(lean for _, _, lean in self.densities)
         right = numpy.array([frame.heading[1], -frame.heading[0]])
-        points, areas, levels, sides = [], [], [], []
+        rings, step = [], []
         level = 0.5 * NEAR_STEP
         while level < reach:
-            step = max(NEAR_STEP, level * FAR_SHARE)
-            first, last = (-1.0, 1.0) if span is None else span
-            start, end = level * frame.across * first - widest, level * frame.across * last + widest
-            width = 0.5 * (end - start)
-            count = max(1, int(math.ceil(2.0 * width / step)))
-            side = start + (numpy.arange(count) + 0.5) / count * 2.0 * width
-            points.append(frame.eye[:2] + level * frame.heading + side[:, None] * right)
-            areas.append(numpy.full(count, 2.0 * width * step / count))
-            levels.append(numpy.full(count, level))
-            sides.append(side)
-            level += step
-        if not points:
+            rings.append(level)
+            step.append(max(NEAR_STEP, level * FAR_SHARE))
+            level += step[-1]
+        if not rings:
             return 0.0
-        points, areas = numpy.concatenate(points), numpy.concatenate(areas)
-        levels, sides = numpy.concatenate(levels), numpy.concatenate(sides)
+        rings, step = numpy.array(rings), numpy.array(step)
+        first, last = (-1.0, 1.0) if span is None else span
+        start, end = rings * frame.across * first - widest, rings * frame.across * last + widest
+        width = 0.5 * (end - start)
+        count = numpy.maximum(1, numpy.ceil(2.0 * width / step).astype(int))
+        ring = numpy.repeat(numpy.arange(len(rings)), count)
+        within = numpy.arange(len(ring)) - (numpy.cumsum(count) - count)[ring]
+        sides = start[ring] + (within + 0.5) / count[ring] * 2.0 * width[ring]
+        levels = rings[ring]
+        points = frame.eye[:2] + levels[:, None] * frame.heading + sides[:, None] * right
+        areas = (2.0 * width * step / count)[ring]
         place = (points - self.origin) / self.cell
         areas = areas * ((place >= 0.0) & (place <= numpy.array(self.shape) - 1.0)).all(axis=1)
         if target is None:
@@ -167,12 +197,13 @@ class CoverGrid:
         else:
             sight = frame.eye[2] + (target - frame.eye[2]) * levels / max(reach, 1e-6)
         first, last = (-1.0, 1.0) if span is None else span
-        above = sight - self.sample(self.ground, points)
+        around = self.corners(points)
+        above = sight - self.interpolate(self.ground, around)
         total = 0.0
         for (low, high), density, lean in self.densities:
             taller = numpy.clip((high - numpy.maximum(numpy.maximum(above, low), shortest)) / max(high - low, 1e-6), 0.0, 1.0)
             inside = (sides >= levels * frame.across * first - lean) & (sides <= levels * frame.across * last + lean)
-            total += float((self.sample(density, points) * taller * areas * inside).sum())
+            total += float((self.interpolate(density, around) * taller * areas * inside).sum())
         return total
 
 

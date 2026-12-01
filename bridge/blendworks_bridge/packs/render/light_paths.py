@@ -17,9 +17,9 @@ BUDGETS = {
     render_kind.INTERIOR: {"max_bounces": 12, "diffuse_bounces": 6, "glossy_bounces": 4, "transmission_bounces": 8,
                            "adaptive_threshold": 0.01, "adaptive_min_samples": 0, "sample_clamp_indirect": 10.0, "blur_glossy": 0.0},
     render_kind.LANDSCAPE: {"max_bounces": 8, "diffuse_bounces": 3, "glossy_bounces": 3, "transmission_bounces": 8,
-                            "adaptive_threshold": 0.01, "adaptive_min_samples": 0, "sample_clamp_indirect": 10.0, "blur_glossy": 0.0},
+                            "adaptive_threshold": 0.03, "adaptive_min_samples": 0, "sample_clamp_indirect": 10.0, "blur_glossy": 0.0},
     render_kind.PRODUCT: {"max_bounces": 12, "diffuse_bounces": 4, "glossy_bounces": 4, "transmission_bounces": 12,
-                          "adaptive_threshold": 0.01, "adaptive_min_samples": 0, "sample_clamp_indirect": 10.0, "blur_glossy": 0.0},
+                          "adaptive_threshold": 0.03, "adaptive_min_samples": 0, "sample_clamp_indirect": 10.0, "blur_glossy": 0.0},
 }
 REFRACTIVE_NODES = ("ShaderNodeBsdfGlass", "ShaderNodeBsdfRefraction")
 

@@ -1,11 +1,24 @@
-"""Packed UV layouts remembered by their input: islands, corners and settings, so identical parts pack once."""
+"""Packed UV layouts remembered by their input (islands, corners and settings), in memory and on disk per Blender version, so identical parts pack once per machine."""
 
 import hashlib
+import os
+import zipfile
 from collections import OrderedDict
+from pathlib import Path
 
+import bpy
 import numpy
 
 KEPT_LAYOUTS = 32
+CACHE_VARIABLE = "BLENDWORKS_CACHE"
+FOLDER = "uv-packs"
+
+
+def cache_folder(environ=None):
+    environ = os.environ if environ is None else environ
+    requested = environ.get(CACHE_VARIABLE, "").strip()
+    root = Path(requested) if requested else Path(__file__).resolve().parents[4] / ".cache"
+    return root / FOLDER / bpy.app.version_string.replace(" ", "_")
 
 
 def layout(obj):
@@ -34,25 +47,58 @@ def key_of(objects, settings):
     return digest.hexdigest()
 
 
+def apply(objects, found):
+    for obj, flat in zip(objects, found):
+        obj.data.uv_layers.active.uv.foreach_set("vector", flat)
+
+
 class PackMemory:
-    def __init__(self, kept=KEPT_LAYOUTS):
+    def __init__(self, kept=KEPT_LAYOUTS, folder=None):
         self.kept = kept
         self.layouts = OrderedDict()
+        self.folder = folder
 
-    def recall(self, key, objects):
+    def stored(self, key):
+        return (self.folder or cache_folder()) / f"{key}.npz"
+
+    def lookup(self, key, count):
         found = self.layouts.get(key)
         if found is None:
-            return False
+            found = self.read(key, count)
+            if found is None:
+                return None
+            self.remember(key, found)
         self.layouts.move_to_end(key)
-        for obj, flat in zip(objects, found):
-            obj.data.uv_layers.active.uv.foreach_set("vector", flat)
-        return True
+        return found
 
-    def keep(self, key, objects):
-        self.layouts[key] = [layout(obj) for obj in objects]
+    def read(self, key, count):
+        try:
+            with numpy.load(self.stored(key)) as saved:
+                found = [saved[f"layout{index}"] for index in range(count)]
+        except (OSError, KeyError, ValueError, EOFError, zipfile.BadZipFile):
+            return None
+        return found if all(flat.dtype == numpy.float32 for flat in found) else None
+
+    def write(self, key, found):
+        path = self.stored(key)
+        partial = path.with_name(f"{path.stem}.{os.getpid()}.partial.npz")
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            numpy.savez(partial, **{f"layout{index}": flat for index, flat in enumerate(found)})
+            os.replace(partial, path)
+        except OSError:
+            partial.unlink(missing_ok=True)
+
+    def remember(self, key, found):
+        self.layouts[key] = found
         self.layouts.move_to_end(key)
         while len(self.layouts) > self.kept:
             self.layouts.popitem(last=False)
+
+    def keep(self, key, objects):
+        found = [layout(obj) for obj in objects]
+        self.remember(key, found)
+        self.write(key, found)
 
 
 PACKED = PackMemory()

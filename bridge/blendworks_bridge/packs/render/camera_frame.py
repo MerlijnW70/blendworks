@@ -15,13 +15,14 @@ class Frame:
     """A camera at eye facing heading (unit, horizontal), tilted up by tilt radians, with a focal length in millimetres on
     a SENSOR mm wide sensor and the frame's width over height aspect. Frame coordinates run -1 to 1 across and up."""
 
-    def __init__(self, eye, heading, tilt, focal, aspect):
+    def __init__(self, eye, heading, tilt, focal, aspect, sensor=SENSOR):
         self.eye = numpy.asarray(eye, dtype=float)
         self.heading = numpy.asarray(heading, dtype=float)
         self.tilt = tilt
         self.focal = focal
         self.aspect = aspect
-        self.across = 0.5 * SENSOR / focal
+        self.sensor = sensor
+        self.across = 0.5 * sensor / focal
         self.upward = self.across / aspect
         self.forward = numpy.array([heading[0] * math.cos(tilt), heading[1] * math.cos(tilt), math.sin(tilt)])
         self.right = numpy.array([heading[1], -heading[0], 0.0])
@@ -55,11 +56,11 @@ def heading_of(yaw):
     return numpy.array([math.cos(yaw), math.sin(yaw)])
 
 
-def tilts_that_fit(eye, heading, points, focal, aspect, margin):
+def tilts_that_fit(eye, heading, points, focal, aspect, margin, sensor=SENSOR):
     """The tilts in TILT_STEP degree steps within +-MAX_TILT at which every point lies inside the frame with margin (a
     share of the half frame) to spare on every side, as radians."""
     room = 1.0 - margin
-    across = 0.5 * SENSOR / focal
+    across = 0.5 * sensor / focal
     upward = across / aspect
     tilts = numpy.radians(numpy.arange(-MAX_TILT, MAX_TILT + 1e-9, TILT_STEP))
     heading = numpy.asarray(heading, dtype=float)
@@ -76,16 +77,16 @@ def tilts_that_fit(eye, heading, points, focal, aspect, margin):
     return [float(tilt) for tilt in tilts[inside.all(axis=1)]]
 
 
-def best_tilt(tilts, focal, aspect, horizon_target):
+def best_tilt(tilts, focal, aspect, horizon_target, sensor=SENSOR):
     """Of the tilts, the one that puts the horizon nearest horizon_target (a v, or None for the level camera)."""
-    upward = 0.5 * SENSOR / focal / aspect
+    upward = 0.5 * sensor / focal / aspect
     goal = 0.0 if horizon_target is None else math.atan(-horizon_target * upward)
     return min(tilts, key=lambda tilt: abs(tilt - goal))
 
 
-def subject_yaws(eye, centre, focal, placements):
+def subject_yaws(eye, centre, focal, placements, sensor=SENSOR):
     """Headings that put the subject's centre at each horizontal placement (a u in the frame) for a level camera."""
     toward = numpy.asarray(centre[:2], dtype=float) - numpy.asarray(eye[:2], dtype=float)
     straight = math.atan2(toward[1], toward[0])
-    across = 0.5 * SENSOR / focal
+    across = 0.5 * sensor / focal
     return [straight + math.atan(placement * across) for placement in placements]

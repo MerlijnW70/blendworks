@@ -31,17 +31,19 @@ def output_paths(workspace, args, passes):
     return outputs
 
 
-def write_outputs(ctx, scene, camera, args, outputs, passes, haze, rendered_paths, folder, counted):
+def write_outputs(ctx, scene, camera, args, outputs, passes, haze, rendered_paths, folder, counted, lens=None):
     layer = ctx.view_layer.name
     layers_path, passes_path = rendered_paths
     path = outputs["main"]
     metadata = exr_read.read_metadata(layers_path)
     depth_haze = haze is not None and haze["method"] == "depth"
-    from_file = depth_haze or passes_path != layers_path
+    shaped = lens is not None and lens.active
+    from_file = depth_haze or passes_path != layers_path or shaped
     sampled = exr_read.read_exr(layers_path, render_outputs.beauty_channels(layer, depth_haze))
     counts = render_outputs.sample_statistics(sampled, layer, args["samples"])
     if from_file:
-        beauty = render_outputs.float_image("blendworks_final", render_outputs.beauty_pixels(scene, camera, sampled, layer, haze if depth_haze else None))
+        pixels = render_outputs.beauty_pixels(scene, camera, sampled, layer, haze if depth_haze else None)
+        beauty = render_outputs.float_image("blendworks_final", lens.apply(pixels) if shaped else pixels)
     else:
         beauty = bpy.data.images["Render Result"]
     del sampled
