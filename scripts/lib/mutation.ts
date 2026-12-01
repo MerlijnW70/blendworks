@@ -4,11 +4,14 @@ export type Mutant = { file: string; text: string; lines: number[]; functions: n
 
 export const MUTANT_MESSAGE = "planted bug in";
 
-export function mutatePython(file: string, text: string): Mutant {
+export const TARGET = "#";
+
+export function mutatePython(file: string, text: string, only?: Set<string>): Mutant {
   const shape = pythonShape(text);
   const lines = text.split("\n");
   const inserts: { at: number; line: string }[] = [];
   for (const fn of shape.functions) {
+    if (only !== undefined && !only.has(fn.name)) continue;
     const first = fn.body[0];
     if (first === undefined) continue;
     const body = lines[first] ?? "";
@@ -59,6 +62,11 @@ function apply(file: string, lines: string[], inserts: { at: number; line: strin
   return { file, text: out.join("\n"), lines: changed, functions: inserts.length };
 }
 
-export function mutate(file: string, text: string): Mutant {
-  return file.endsWith(".py") ? mutatePython(file, text) : mutateScript(file, text);
+export function mutate(file: string, text: string, only?: Set<string>): Mutant {
+  return file.endsWith(".py") ? mutatePython(file, text, only) : mutateScript(file, text);
+}
+
+export function target(module: string): { file: string; only: Set<string> | undefined } {
+  const [file, names] = module.split(TARGET) as [string, string | undefined];
+  return { file, only: names === undefined ? undefined : new Set(names.split("+")) };
 }

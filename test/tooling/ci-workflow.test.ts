@@ -43,9 +43,9 @@ const workflow = workflowOf(WORKFLOW);
 const allSteps = Object.values(workflow.jobs).flatMap(stepsOf);
 
 describe("the check workflow", () => {
-  it("runs on pushes to main, on pull requests and by hand, and never on pull_request_target", () => {
-    expect(Object.keys(workflow.on).sort()).toEqual(["pull_request", "push", "workflow_dispatch"]);
-    expect(asObject(workflow.on["push"])["branches"]).toEqual(["main"]);
+  it("runs on every push, on pull requests, nightly and by hand, and never on pull_request_target", () => {
+    expect(Object.keys(workflow.on).sort()).toEqual(["pull_request", "push", "schedule", "workflow_dispatch"]);
+    expect(asObject(workflow.on["push"])["branches"]).toEqual(["**"]);
     expect(WORKFLOW).not.toMatch(/pull_request_target/);
   });
 
@@ -69,7 +69,7 @@ describe("the check workflow", () => {
     expect(Object.keys(workflow.jobs)).toEqual(["start", "unit", "shard", "smoke", "result"]);
     const unit = stepsOf(workflow.jobs["unit"] as Record<string, Yaml>).map((step) => step.run ?? "");
     expect(unit).toContain("npm ci");
-    expect(unit).toContain("npm run check -- --unit");
+    expect(unit.some((run) => run.includes("npm run check -- --unit --plan"))).toBe(true);
     const matrix = asObject(asObject(workflow.jobs["shard"]?.["strategy"])["matrix"])["shard"];
     const shards = JSON.parse(String(matrix)) as number[];
     expect(shards.length).toBeGreaterThanOrEqual(8);
@@ -112,14 +112,14 @@ describe("the check workflow", () => {
     const steps = stepsOf(workflow.jobs["smoke"] as Record<string, Yaml>);
     expect(steps.some((step) => step.run?.includes("npm run smoke:scenes") === true)).toBe(true);
     const uploads = steps.filter((step) => step.uses?.startsWith("actions/upload-artifact@") === true);
-    expect(uploads.map((step) => step.if)).toEqual(["always()", "failure()"]);
+    expect(uploads.map((step) => step.if)).toEqual(["always() && env.WORK == 'true'", "failure() && env.WORK == 'true'"]);
     expect(uploads[0]?.with?.["path"]).toBe(".cache/timings");
     expect(uploads[1]?.with?.["path"]).toBe(".cache/smoke");
   });
 
   it("uploads the logs of every shard, and the files of a failing one", () => {
     const uploads = stepsOf(workflow.jobs["shard"] as Record<string, Yaml>).filter((step) => step.uses?.startsWith("actions/upload-artifact@") === true);
-    expect(uploads.map((step) => step.if)).toEqual(["always()", "failure()"]);
+    expect(uploads.map((step) => step.if)).toEqual(["always() && env.WORK == 'true'", "failure() && env.WORK == 'true'"]);
     expect(uploads[0]?.with?.["path"]).toBe(".cache/timings");
   });
 

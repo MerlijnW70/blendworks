@@ -26,7 +26,7 @@ describe("the phases of the full check", () => {
   });
 
   it("run the quick checks of check:affected beside its selected tests, in one phase", () => {
-    const phases = affectedPhases({ vitest: ["test/a.test.ts"], bridge: ["bridge/tests/test_a.py"], everything: false, fixtures: true, reasons: [], byChange: new Map() }, []);
+    const phases = affectedPhases({ vitest: ["test/a.test.ts"], bridge: ["bridge/tests/test_a.py"], scenes: [], everything: false, whole: {}, fixtures: true, reasons: [], byChange: new Map(), pulledBy: new Map() }, []);
     expect(phases).toHaveLength(1);
     expect((phases[0] ?? []).map((step) => step.name)).toEqual(["rules", "typecheck", "build", "build:addon", "test test/a.test.ts", "test:bridge test_a.py"]);
   });

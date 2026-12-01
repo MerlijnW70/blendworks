@@ -1,0 +1,233 @@
+[
+ {
+  "run": 46580937792,
+  "branch": "living-distance",
+  "commit": "3c540b52bb0cf0f26150cafb8a7e2f36b8be5600",
+  "failing": [
+   "test/tooling/dead-code.test.ts"
+  ]
+ },
+ {
+  "run": 46576691205,
+  "branch": "living-distance-stats",
+  "commit": "816e08b6206bfbaef4d8d5316c47cfb7d8a0ae54",
+  "failing": [
+   "test/smoke-platforms.test.ts",
+   "test/tooling/ci-workflow.test.ts",
+   "test/tooling/dead-code.test.ts",
+   "test/tooling/smoke-shards.test.ts"
+  ]
+ },
+ {
+  "run": 46573563418,
+  "branch": "living-distance-stats",
+  "commit": "0933e0016ec7259c0e0461270be228957048e512",
+  "failing": [
+   "test/smoke-platforms.test.ts",
+   "test/tooling/ci-workflow.test.ts",
+   "test/tooling/dead-code.test.ts",
+   "test/tooling/smoke-shards.test.ts"
+  ]
+ },
+ {
+  "run": 46567992200,
+  "branch": "living-distance-stats",
+  "commit": "53efae01a8c1fb25a10a99109a0fdc037b232dca",
+  "failing": [
+   "scene:liquid-lake",
+   "scene:river-closeup",
+   "test/smoke-platforms.test.ts",
+   "test/tooling/ci-workflow.test.ts",
+   "test/tooling/dead-code.test.ts",
+   "test/tooling/smoke-shards.test.ts"
+  ]
+ },
+ {
+  "run": 46563648445,
+  "branch": "living-distance-stats",
+  "commit": "dedd2c3a303b86b6ca9e8e3b4867c73fa96eceb6",
+  "failing": [
+   "scene:river-closeup",
+   "test/smoke-platforms.test.ts",
+   "test/tooling/ci-workflow.test.ts",
+   "test/tooling/dead-code.test.ts",
+   "test/tooling/smoke-shards.test.ts"
+  ]
+ },
+ {
+  "run": 46469480315,
+  "branch": "living-distance-stats",
+  "commit": "4b22011ca06d01bac67d9fd02a9d8111c4607856",
+  "failing": [
+   "scene:liquid-lake",
+   "test/smoke-platforms.test.ts",
+   "test/tooling/ci-workflow.test.ts",
+   "test/tooling/smoke-shards.test.ts"
+  ]
+ },
+ {
+  "run": 46456484569,
+  "branch": "living-distance",
+  "commit": "18d9eb5a978387bca7de11c8291f372344066d49",
+  "failing": [
+   "scene:liquid-lake",
+   "test/smoke-platforms.test.ts"
+  ]
+ },
+ {
+  "run": 46447695691,
+  "branch": "living-distance-stats",
+  "commit": "b427c6a3ae01ae27e82c014519ab0ad863e54965",
+  "failing": [
+   "test/smoke-platforms.test.ts",
+   "test/tooling/ci-workflow.test.ts",
+   "test/tooling/smoke-shards.test.ts"
+  ]
+ },
+ {
+  "run": 46441146178,
+  "branch": "living-distance",
+  "commit": "4e7aee71d6429da7268b299c01f864f909ebeb0e",
+  "failing": [
+   "bridge/tests/test_describe.py",
+   "bridge/tests/test_example_plans.py",
+   "test/smoke-platforms.test.ts"
+  ]
+ },
+ {
+  "run": 46414897661,
+  "branch": "engine",
+  "commit": "d67d00a0137d65cdb6d8c6554e8ffda90fe53924",
+  "failing": [
+   "bridge/tests/test_example_plans.py"
+  ]
+ },
+ {
+  "run": 46410944979,
+  "branch": "engine",
+  "commit": "0b10129a556e282dc44607adb9f70f9952fbcb5a",
+  "failing": [
+   "bridge/tests/test_world_scale.py",
+   "test/mcp-routing-bench.test.ts",
+   "test/tooling/dead-code.test.ts"
+  ]
+ },
+ {
+  "run": 46393043410,
+  "branch": "pack-split",
+  "commit": "e4150088ceb7463d52a384b9a11fbb73108614bc",
+  "failing": [
+   "scene:rainy-valley"
+  ]
+ },
+ {
+  "run": 46370928901,
+  "branch": "world-contract",
+  "commit": "bc2c9b0e33e8fdd817bf7bdbd78469833cc55300",
+  "failing": [
+   "bridge/tests/test_liquid_scene.py"
+  ]
+ },
+ {
+  "run": 46368757559,
+  "branch": "ground-contract",
+  "commit": "832f9c005e90923a227e1bd525935ef89a703dd5",
+  "failing": [
+   "test/tooling/wall-clock-lint.test.ts"
+  ]
+ },
+ {
+  "run": 46366064798,
+  "branch": "main",
+  "commit": "caee33cbbaff80668682f66c5811e4dad21edaf8",
+  "failing": [
+   "test/tooling/wall-clock-lint.test.ts"
+  ]
+ },
+ {
+  "run": 46359528109,
+  "branch": "core-clean",
+  "commit": "123079a55f0a067cd8f0754fd66d33ac2007c9fe",
+  "failing": [
+   "test/prop-families.test.ts"
+  ]
+ },
+ {
+  "run": 46327162350,
+  "branch": "restructure-move",
+  "commit": "e2576457c260a94dd1fc3d50cd0b176c10a4d7f4",
+  "failing": [
+   "test/tooling/affected.test.ts",
+   "test/tooling/fixture-binaries.test.ts",
+   "test/tooling/shared-blender.test.ts"
+  ]
+ },
+ {
+  "run": 46296928117,
+  "branch": "interior-architecture",
+  "commit": "2ecdb07acf3fc4b648f854c8e61e096539558765",
+  "failing": [
+   "test/mcp-liquids.test.ts",
+   "test/mcp-weather.test.ts",
+   "test/tool-listing-live.test.ts",
+   "test/tooling/guard.test.ts"
+  ]
+ },
+ {
+  "run": 46287342676,
+  "branch": "main",
+  "commit": "2941227418db44f734b870db3b1cb612c618ea48",
+  "failing": [
+   "test/tool-listing-live.test.ts",
+   "test/tooling/guard.test.ts"
+  ]
+ },
+ {
+  "run": 46276347618,
+  "branch": "main",
+  "commit": "49ebcc80eabb04324318cb8ac307d7d2ed877c62",
+  "failing": [
+   "test/tooling/dead-code.test.ts"
+  ]
+ },
+ {
+  "run": 46258427688,
+  "branch": "main",
+  "commit": "90a495af43e36cf434c1b0740842a9effdfd526c",
+  "failing": [
+   "scene:river-closeup",
+   "test/world-scale-mcp.test.ts"
+  ]
+ },
+ {
+  "run": 46254089176,
+  "branch": "main",
+  "commit": "092993798ec63f8caab3abecdad93182b836bf8e",
+  "failing": [
+   "bridge/tests/test_world_scale.py"
+  ]
+ },
+ {
+  "run": 46252563947,
+  "branch": "main",
+  "commit": "c5af19652239573c768416aa373dc4464fcea7f6",
+  "failing": [
+   "bridge/tests/test_world_scale.py",
+   "test/mcp-routing-bench.test.ts",
+   "test/tooling/wall-clock-lint.test.ts"
+  ]
+ },
+ {
+  "run": 46241546547,
+  "branch": "ci-cloud",
+  "commit": "e0a909bf287e0eb71abc41e623806c79f5764cdf",
+  "failing": [
+   "bridge/tests/test_blend_paths.py",
+   "bridge/tests/test_files.py",
+   "bridge/tests/test_native_dist.py",
+   "bridge/tests/test_terrain_speed.py",
+   "test/judge/container.test.ts",
+   "test/judge/equivalence.test.ts"
+  ]
+ }
+]

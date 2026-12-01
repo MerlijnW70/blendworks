@@ -1,9 +1,16 @@
 import { execFileSync } from "node:child_process";
 import { buildGraph, dependencies, dependents, fixtureScriptsOf, type Graph, pythonResolver, repoSource, type Source } from "./dep-graph.js";
+import { GROUPS, type Group, type GroupContext, groupContext, type Rule, scenesReached, wholeRule } from "./affected-groups.js";
+import { treeSource } from "./git-tree.js";
+import type { Reach, Symbolic } from "./graph-walk.js";
+import type { HookLink } from "./hook-edges.js";
+import { type SymbolIndex, symbolIndex, symbolReach } from "./symbol-walk.js";
 import { repoRoot } from "./paths.js";
 import { importTimeKeys, pythonShape, type PyShape } from "./python-shape.js";
+import type { SceneScript } from "./smoke-list.js";
 
 export const BLENDER_MARKER = "useBlenderSlot(";
+export const BLENDER_CALL = /^\s*useBlenderSlot\(/m;
 export const PACKAGE = "bridge/blendworks_bridge/";
 
 export const SHARED: [RegExp, string][] = [
@@ -27,11 +34,13 @@ export type Change = { file: string; status: "A" | "M" | "D" | "R"; baseLines: n
 
 export type Tests = { vitest: string[]; blender: string[]; bridge: string[] };
 
-export type Selection = { vitest: string[]; bridge: string[]; everything: boolean; fixtures: boolean; reasons: string[]; byChange: Map<string, string[]> };
+export type Whole = Partial<Record<Group, string>>;
+
+export type Selection = { vitest: string[]; bridge: string[]; scenes: string[]; everything: boolean; whole: Whole; fixtures: boolean; reasons: string[]; byChange: Map<string, string[]>; pulledBy: Map<string, string[]> };
 
 export const FIXTURE_BUILD = "the judge fixture build (vitest global setup)";
 
-export type Repo = { source: Source; graph: Graph; base: (file: string) => string | undefined };
+export type Repo = { source: Source; graph: Graph; base: (file: string) => string | undefined; baseSource?: () => Source; scenes?: SceneScript[] };
 
 export function isTestFile(file: string): boolean {
   return /^test\/.*\.test\.ts$/.test(file) || /^bridge\/tests\/test_[^/]*\.py$/.test(file);
@@ -39,7 +48,7 @@ export function isTestFile(file: string): boolean {
 
 export function discoverTests(source: Source): Tests {
   const vitest = source.files.filter((file) => /^test\/.*\.test\.ts$/.test(file));
-  return { vitest, blender: vitest.filter((file) => (source.read(file) ?? "").includes(BLENDER_MARKER)), bridge: source.files.filter((file) => /^bridge\/tests\/test_[^/]*\.py$/.test(file)) };
+  return { vitest, blender: vitest.filter((file) => BLENDER_CALL.test(source.read(file) ?? "")), bridge: source.files.filter((file) => /^bridge\/tests\/test_[^/]*\.py$/.test(file)) };
 }
 
 export function sharedReason(file: string): string | undefined {
@@ -49,7 +58,7 @@ export function sharedReason(file: string): string | undefined {
 const DOCUMENT = /^[^/]+\.md$/;
 const CODE = /\.(ts|mts|mjs|js|cjs|py|sh|awk)$/;
 
-export type Mode = { withHub: boolean; why: string };
+export type Mode = { withHub: boolean; why: string; symbols?: string[] };
 
 function packageShapes(repo: Repo): Map<string, { shape: PyShape; text: string }> {
   const out = new Map<string, { shape: PyShape; text: string }>();
@@ -93,61 +102,112 @@ export function changeMode(change: Change, repo: Repo, importTime: () => Set<str
   const keys = importTime();
   const early = [...touched].filter((name) => keys.has(`${change.file}:${name}`) || keys.has(`${change.file}:${name.split(".")[0] ?? name}`));
   if (early.length > 0) return { withHub: true, why: `${early.slice(0, 3).join(", ")} can run when modules load` };
-  return { withHub: false, why: `only the bodies of ${[...touched].slice(0, 4).join(", ")}${touched.size > 4 ? ", ..." : ""}` };
+  return { withHub: false, why: `only the bodies of ${[...touched].slice(0, 4).join(", ")}${touched.size > 4 ? ", ..." : ""}`, symbols: [...touched] };
 }
 
 function short(files: string[], most = 8): string {
   return files.length <= most ? files.join(", ") : `${files.slice(0, most).join(", ")} and ${files.length - most} more`;
 }
 
+type Picks = Map<string, Set<string>>;
+
+type Precise = { symbolic: Symbolic; moduleLevel: string[]; early: string | undefined };
+
+function preciseWalk(index: SymbolIndex, file: string, touched: string[], importTime: Set<string>): Precise {
+  const walk = symbolReach(index, file, touched);
+  const early = [...walk.symbols].find((key) => index.definitions.has(key) && importTime.has(key));
+  const reachedIn = (node: string): string[] => [...walk.symbols].filter((key) => key.startsWith(`${node}:`));
+  const fires = (node: string, link: HookLink): boolean => link.symbols.has(`${node}:`) || reachedIn(node).some((key) => link.symbols.has(key));
+  return { symbolic: { files: walk.files, fires }, moduleLevel: [...walk.moduleLevel.keys()], early };
+}
+
+function widen(reach: Reach, file: string, more: Reach): void {
+  if (!reach.has(file)) reach.set(file, { via: file, kind: "symbol" });
+  for (const [found, via] of more) if (!reach.has(found)) reach.set(found, via);
+}
+
+function pick(picks: Picks, item: string, by: string): void {
+  picks.set(item, (picks.get(item) ?? new Set()).add(by));
+}
+
+function changeTexts(change: Change, repo: Repo): string[] {
+  const head = change.status === "D" || change.status === "R" ? undefined : repo.source.read(change.file);
+  const base = change.status === "A" ? undefined : repo.base(change.file);
+  return [head, base].filter((text): text is string => text !== undefined);
+}
+
 export function selectAffected(changes: Change[], repo: Repo): Selection {
   const tests = discoverTests(repo.source);
   const allTests = new Set([...tests.vitest, ...tests.bridge]);
-  const picked = new Set<string>();
+  const context = groupContext(repo.graph, repo.source, repo.scenes);
+  let baseContext: GroupContext | undefined;
+  const atBase = (): GroupContext | undefined => {
+    if (baseContext === undefined && repo.baseSource !== undefined) {
+      const source = repo.baseSource();
+      baseContext = groupContext(buildGraph(source), source, repo.scenes);
+    }
+    return baseContext;
+  };
+  const picks: Picks = new Map();
+  const whole: Whole = {};
   const reasons: string[] = [];
   const byChange = new Map<string, string[]>();
-  let everything = false;
   let fixtures = false;
   const scripts = new Set(fixtureScriptsOf(repo.source.files));
   let names: Set<string> | undefined;
   const importTime = (): Set<string> => (names ??= importTimeKeys(packageShapes(repo), pythonResolver(repo.source.files)));
-  const stop = (file: string): boolean => sharedReason(file) !== undefined && !file.startsWith("bridge/");
+  let index: SymbolIndex | undefined;
+  const symbols = (): SymbolIndex => (index ??= symbolIndex(repo.source));
+  const stop = (file: string): boolean => sharedReason(file) !== undefined && !file.startsWith("bridge/") && !file.endsWith(".py");
+  const takeWhole = (file: string, rule: Rule): void => {
+    for (const group of rule.groups) whole[group] ??= `${file}: ${rule.reason}`;
+    reasons.push(`${file}: ${rule.reason} -> every ${rule.groups.join(", ")} test${rule.groups.includes("scenes") ? " and scene" : ""}`);
+  };
   for (const change of changes) {
+    const gone = change.status === "D" || change.status === "R";
+    const traced = gone ? atBase() : context;
+    if (traced === undefined) {
+      takeWhole(change.file, { groups: GROUPS, reason: `${change.status === "D" ? "deleted" : "renamed"}, and the base tree is not at hand to trace what named it` });
+      continue;
+    }
     const shared = sharedReason(change.file);
-    if (change.status === "D" || change.status === "R") {
-      everything = true;
-      reasons.push(`${change.file}: ${change.status === "D" ? "deleted" : "renamed"}, so its old dependents cannot be traced -> everything`);
-      continue;
+    const rule = shared !== undefined ? { groups: GROUPS, reason: shared } : wholeRule(change.file, changeTexts(change, repo), traced);
+    if (rule !== undefined) {
+      takeWhole(change.file, rule);
+      if (rule.groups.length === GROUPS.length) continue;
     }
-    if (shared !== undefined) {
-      everything = true;
-      reasons.push(`${change.file}: ${shared} -> everything`);
-      continue;
-    }
-    const mode = changeMode(change, repo, importTime);
-    const reach = dependents(repo.graph, change.file, mode.withHub, stop);
-    const found = [...reach.keys()].filter((file) => allTests.has(file));
+    let mode: Mode = gone ? { withHub: false, why: `${change.status === "D" ? "deleted" : "renamed"}; what named it at the base` } : changeMode(change, repo, importTime);
+    const precise = mode.symbols === undefined ? undefined : preciseWalk(symbols(), change.file, mode.symbols, importTime());
+    if (precise?.early !== undefined) mode = { withHub: true, why: `${precise.early} can run when modules load` };
+    const reach = dependents(traced.graph, change.file, mode.withHub, stop, precise?.early === undefined ? precise?.symbolic : undefined);
+    if (precise?.early === undefined) for (const file of precise?.moduleLevel ?? []) widen(reach, file, dependents(traced.graph, file, false, stop));
+    const found = [...reach.keys()].filter((file) => allTests.has(file) || (gone && isTestFile(file)));
     if (allTests.has(change.file)) found.unshift(change.file);
+    const scenes = scenesReached(change.file, reach.keys(), traced);
     byChange.set(change.file, found);
     if (scripts.has(change.file) || [...reach.keys()].some((file) => scripts.has(file))) {
       if (!fixtures) reasons.push(`${change.file}: a judge fixture script depends on it -> ${FIXTURE_BUILD}`);
       fixtures = true;
     }
-    if (found.length === 0 && !CODE.test(change.file) && !DOCUMENT.test(change.file)) {
-      everything = true;
-      reasons.push(`${change.file}: no test reads it by a name or path the map can see -> everything`);
+    if (!gone && rule === undefined && found.length === 0 && scenes.length === 0 && !CODE.test(change.file) && !DOCUMENT.test(change.file)) {
+      takeWhole(change.file, { groups: GROUPS, reason: "no test or scene reads it by a name or path the map can see" });
       continue;
     }
-    for (const file of found) picked.add(file);
-    const how = mode.withHub ? "what loads it" : `what calls it (${mode.why})`;
-    reasons.push(found.length === 0 ? `${change.file}: no test loads or reads it` : `${change.file}: ${mode.withHub && mode.why !== "loaded" ? `${mode.why}; ` : ""}${how} -> ${found.length} tests: ${short(found)}`);
+    for (const file of found) if (allTests.has(file)) pick(picks, file, change.file);
+    for (const scene of scenes) pick(picks, `scene:${scene}`, change.file);
+    const how = gone || mode.withHub ? "what loads it" : `what calls it (${mode.why})`;
+    const scenePart = scenes.length === 0 ? "" : `; scenes ${scenes.join(", ")}`;
+    reasons.push(found.length === 0 && scenes.length === 0 ? `${change.file}: no test or scene loads or reads it` : `${change.file}: ${(mode.withHub && mode.why !== "loaded") || gone ? `${mode.why}; ` : ""}${how} -> ${found.length} tests: ${short(found)}${scenePart}`);
   }
-  if (everything) return { vitest: [...tests.vitest], bridge: [...tests.bridge], everything, fixtures: true, reasons, byChange };
+  const everything = GROUPS.every((group) => whole[group] !== undefined);
   const plain = tests.vitest.filter((file) => !tests.blender.includes(file));
-  const vitest = [...new Set([...plain, ...CORE_VITEST.filter((file) => allTests.has(file)), ...[...picked].filter((file) => file.startsWith("test/"))])].sort();
-  const bridge = [...new Set([...CORE_BRIDGE.filter((file) => allTests.has(file)), ...[...picked].filter((file) => file.startsWith("bridge/"))])].sort();
-  const usesFixtures = vitest.some((file) => [...dependencies(repo.graph, file, false)].some((dep) => scripts.has(dep)));
-  return { vitest, bridge, everything, fixtures: fixtures || usesFixtures, reasons, byChange };
+  const chosen = [...picks.keys()];
+  const vitest = whole.vitest !== undefined ? [...tests.vitest] : [...new Set([...plain, ...CORE_VITEST.filter((file) => allTests.has(file)), ...chosen.filter((file) => file.startsWith("test/"))])].sort();
+  const bridge = whole.bridge !== undefined ? [...tests.bridge] : [...new Set([...CORE_BRIDGE.filter((file) => allTests.has(file)), ...chosen.filter((file) => file.startsWith("bridge/"))])].sort();
+  const scenes = context.scenes.map((scene) => scene.name).filter((name) => whole.scenes !== undefined || picks.has(`scene:${name}`));
+  const usesFixtures = whole.vitest !== undefined || vitest.some((file) => [...dependencies(repo.graph, file, false)].some((dep) => scripts.has(dep)));
+  const pulledBy = new Map([...picks].map(([item, by]) => [item.replace(/^scene:/, ""), [...by].sort()]));
+  return { vitest, bridge, scenes, everything, whole, fixtures: fixtures || usesFixtures, reasons, byChange, pulledBy };
 }
 
 function git(args: string[], root: string): string {
@@ -208,6 +268,7 @@ export function workingRepo(base: string, root: string = repoRoot): Repo {
   return {
     source,
     graph: buildGraph(source),
+    baseSource: () => treeSource(base, root),
     base: (file) => {
       try {
         return git(["show", `${base}:${file}`], root);

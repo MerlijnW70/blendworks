@@ -21,16 +21,22 @@ export const STRATA: [string, RegExp][] = [
   ["MCP server", /^src\/mcp\/.*\.ts$/],
   ["judge", /^src\/judge\/.*\.ts$/],
   ["packaging", /^src\/package\/.*\.ts$/],
-  ["bridge commands", /^bridge\/blendworks_bridge\/(core|packs\/\w+)\/commands\/\w+\.py$/],
-  ["bridge modules", /^bridge\/blendworks_bridge\/(core|packs\/\w+)\/\w+\.py$/],
+  ["bridge core", /^bridge\/blendworks_bridge\/core\/(commands\/)?\w+\.py$/],
   ["judge scripts", /^bridge\/judge\/\w+\.py$/],
   ["package scripts", /^bridge\/package\/\w+\.py$/],
 ];
 
+const PACK_MODULE = /^bridge\/blendworks_bridge\/packs\/(\w+)\/(commands\/)?\w+\.py$/;
+
+export function strataOf(files: string[]): [string, string[]][] {
+  const packs = [...new Set(files.flatMap((file) => PACK_MODULE.exec(file)?.[1] ?? []))].sort();
+  return [...STRATA.map(([name, pattern]): [string, string[]] => [name, files.filter((file) => pattern.test(file))]), ...packs.map((pack): [string, string[]] => [`${pack} pack`, files.filter((file) => PACK_MODULE.exec(file)?.[1] === pack)])];
+}
+
 export function chooseModules(files: string[], count: number, read: (file: string) => string | undefined): string[] {
-  const strata = STRATA.map(([, pattern]) => files.filter((file) => pattern.test(file) && sharedReason(file) === undefined && !isTestFile(file) && mutate(file, read(file) ?? "").functions > 0).sort());
+  const strata = strataOf(files).map(([, list]) => list.filter((file) => sharedReason(file) === undefined && !isTestFile(file) && mutate(file, read(file) ?? "").functions > 0).sort());
   const total = strata.reduce((sum, list) => sum + list.length, 0);
-  const shares = strata.map((list) => (list.length === 0 ? 0 : Math.max(2, Math.round((count * list.length) / total))));
+  const shares = strata.map((list) => (list.length === 0 ? 0 : Math.max(1, Math.round((count * list.length) / total))));
   const adjust = (step: number): void => {
     const largest = shares.indexOf(Math.max(...shares));
     shares[largest] = (shares[largest] ?? 0) + step;
@@ -55,6 +61,8 @@ export function restorePending(root: string, cache: string = cacheRoot()): strin
 }
 
 export async function withMutants<T>(root: string, mutants: Mutant[], run: () => Promise<T>, cache: string = cacheRoot()): Promise<T> {
+  const marker = join(cache, RECOVERY);
+  if (existsSync(marker)) throw new Error(`${marker} exists: another mutation run holds this tree, or one stopped while its mutants were in place; restart the study to restore them`);
   const originals = mutants.map((mutant) => ({ file: mutant.file, text: readFileSync(join(root, mutant.file), "utf8") }));
   mkdirSync(cache, { recursive: true });
   writeFileSync(join(cache, RECOVERY), JSON.stringify(originals));

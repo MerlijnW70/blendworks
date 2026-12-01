@@ -75,10 +75,10 @@ describe("the tests check:affected selects", () => {
     expect(selection.bridge).toEqual(expect.arrayContaining(["bridge/tests/test_lights.py", "bridge/tests/test_sky.py", "bridge/tests/test_stage.py"]));
   });
 
-  it("maps a change to native code to the tests whose modules load its library, as a call-time change", () => {
-    const tests = selected([modified("kernels/src/lib.rs", 1)]);
-    expect(tests).toContain("bridge/tests/test_kernels.py");
-    expect(tests).not.toContain("bridge/tests/test_sky.py");
+  it("selects every test for a change to native code, which the graph cannot follow into the kernels' callers", () => {
+    const selection = selectAffected([modified("kernels/src/lib.rs", 1)], repo());
+    expect(selection.everything).toBe(true);
+    expect(selection.reasons.join("\n")).toContain("the native kernels");
   });
 
   it("treats a function that runs while modules load as loaded by every user of the handler", () => {
@@ -98,12 +98,13 @@ describe("the tests check:affected selects", () => {
     expect(selection.vitest).toEqual(["test/clock.test.ts", "test/report.test.ts"]);
   });
 
-  it("selects everything for shared infrastructure, a deleted or renamed file, and a file the map cannot place", () => {
-    for (const change of [modified("scripts/lib/pipeline.ts", 1), modified("bridge/tests/harness.py", 1), modified(`${CORE}/handler.py`, 6), modified("package.json", 1), modified("assets/blob.bin", 1), { file: "src/clock.ts", status: "D" as const, baseLines: [], headLines: [] }]) {
-      const selection = selectAffected([change], repo());
+  it("selects everything for shared infrastructure, the core, a file type the map does not know and a file it cannot place", () => {
+    const files = { ...FILES, "assets/notes.json": "{}" };
+    for (const change of [modified("scripts/lib/pipeline.ts", 1), modified(`${CORE}/handler.py`, 6), modified("package.json", 1), modified("assets/blob.bin", 1), modified("assets/notes.json", 1)]) {
+      const selection = selectAffected([change], repo(files));
       expect(selection.everything, change.file).toBe(true);
       expect(selection.bridge.length, change.file).toBe(4);
-      expect(selection.reasons.join("\n"), change.file).toContain("everything");
+      expect(selection.reasons.join("\n"), change.file).toContain("every vitest, bridge, scenes test");
     }
   });
 

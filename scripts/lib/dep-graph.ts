@@ -3,9 +3,11 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { posix } from "node:path";
 import { FIXTURE_SCRIPT } from "./fixtures.js";
 import { COMMAND_MODULE, HUB, hubModules } from "./pack-hub.js";
+import { type HookLink, hookLinks } from "./hook-edges.js";
+import { nativeCrates } from "./native-crates.js";
 import { repoRoot } from "./paths.js";
 
-export type Edge = "import" | "path" | "command" | "every command" | "loads" | "fixture" | "native library";
+export type Edge = "import" | "path" | "command" | "every command" | "loads" | "fixture" | "native library" | "hook" | "symbol";
 
 export type Graph = {
   files: string[];
@@ -14,17 +16,20 @@ export type Graph = {
   commands: Map<string, string>;
   commandModules: string[];
   native: Set<string>;
+  hooks: Map<string, HookLink[]>;
 };
 
 export type Source = { files: string[]; read: (file: string) => string | undefined };
 
-const TEXT = /\.(ts|mts|mjs|js|cjs|py|json|md|toml|txt|sh|awk|ya?ml|cfg|ini)$/;
+export const TEXT = /\.(ts|mts|mjs|js|cjs|py|jsonl?|md|toml|txt|sh|awk|ya?ml|cfg|ini)$/;
 const SCRIPT = /\.(ts|mts|mjs|js|cjs)$/;
 const PYTHON_ROOTS = ["bridge", "bridge/judge", "bridge/package", "bridge/tests"];
 const ITERATES_COMMANDS = /for\s+\w+(?:\s*,\s*\w+)?\s+in\s+[^:\n]*(?:COMMANDS|registry\.names\(\))|(?:sorted|set|list)\(COMMANDS\)|\bMODULES\b/;
 const RUNS_ANY = /\.run\(|\.handle\(|\b(?:ok|call|refuse)\(\s*[a-z_]\w*\s*[,)]/;
 const DISPATCH = "bridge/blendworks_bridge/";
 const CATALOGUE = 20;
+const BRIDGE_TEST_NAME = /^test_\w+$/;
+const BY_COMPUTED_NAME = /\bCOMMANDS\[\s*[A-Za-z_]\w*\s*\]/;
 const DISPATCH_CORE = [`${DISPATCH}core/handler.py`, `${DISPATCH}core/registry.py`, HUB];
 const STRING = /"""([\s\S]*?)"""|'''([\s\S]*?)'''|"((?:\\.|[^"\\\n])*)"|'((?:\\.|[^'\\\n])*)'|`((?:\\.|[^`\\])*)`/g;
 const PYTHON_STRING = /"""([\s\S]*?)"""|'''([\s\S]*?)'''|"((?:\\.|[^"\\\n])*)"|'((?:\\.|[^'\\\n])*)'/g;
@@ -50,6 +55,7 @@ class Index {
   readonly fileSet: Set<string>;
   readonly byName = new Map<string, string[]>();
   readonly dirs = new Map<string, string[]>();
+  fallbackRoots: string[] = [];
 
   constructor(readonly files: string[]) {
     this.fileSet = new Set(files);
@@ -124,6 +130,7 @@ function pythonModule(name: string, roots: string[], index: Index): string | und
 function pythonImports(file: string, text: string, index: Index): string[] {
   const here = posix.dirname(file);
   const roots = [here, ...searchRoots(file, text, index), ...PYTHON_ROOTS];
+  const absolute = (name: string): string | undefined => pythonModule(name, roots, index) ?? pythonModule(name, index.fallbackRoots, index);
   const out = new Set<string>();
   const add = (found: string | undefined): void => {
     if (found !== undefined) out.add(found);
@@ -132,7 +139,7 @@ function pythonImports(file: string, text: string, index: Index): string[] {
     for (const part of (match[1] ?? "").split(",")) {
       const name = part.trim().split(/\s+/)[0] ?? "";
       const pieces = name.split(".");
-      for (let depth = 1; depth <= pieces.length; depth += 1) add(pythonModule(pieces.slice(0, depth).join("."), roots, index));
+      for (let depth = 1; depth <= pieces.length; depth += 1) add(absolute(pieces.slice(0, depth).join(".")));
     }
   }
   for (const match of text.matchAll(/^[ \t]*from[ \t]+(\.*)([\w.]*)[ \t]+import[ \t]+(\([^)]*\)|[^\n]+)/gm)) {
@@ -140,6 +147,7 @@ function pythonImports(file: string, text: string, index: Index): string[] {
     const name = match[2] ?? "";
     const names = (match[3] ?? "").replace(/[()]/g, "").split(",").map((part) => part.trim().split(/\s+/)[0] ?? "").filter((part) => /^\w+$/.test(part));
     const bases = dots > 0 ? [posix.normalize(posix.join(here, ...Array.from({ length: dots - 1 }, () => "..")))] : roots;
+    if (dots === 0 && name !== "") add(absolute(name));
     const pieces = name === "" ? [] : name.split(".");
     for (const base of bases) {
       for (let depth = 1; depth <= pieces.length; depth += 1) add(pythonModule(pieces.slice(0, depth).join("."), [base], index));
@@ -227,6 +235,8 @@ function pathReferences(file: string, text: string, index: Index): string[] {
       for (const found of [...index.path(posix.join(here, literal), recursive), ...index.path(literal, recursive)]) out.add(found);
     } else if (/^[\w.-]+\.[A-Za-z]\w*$/.test(literal)) {
       for (const found of index.byName.get(literal) ?? []) out.add(found);
+    } else if (BRIDGE_TEST_NAME.test(literal)) {
+      for (const found of index.byName.get(`${literal}.py`) ?? []) out.add(found);
     }
   }
   for (const joined of joinedPaths(text, python)) {
@@ -281,6 +291,7 @@ function commandUses(text: string, commands: Map<string, string>, python: boolea
 
 export function buildGraph(source: Source = repoSource()): Graph {
   const index = new Index(source.files);
+  index.fallbackRoots = [...new Set(source.files.filter((file) => file.endsWith(".py")).flatMap((file) => searchRoots(file, source.read(file) ?? "", index)))].sort();
   const commands = commandNames(source.files, source.read);
   const commandModules = [...new Set(commands.values())].sort();
   const fixtureScripts = fixtureScriptsOf(source.files);
@@ -291,14 +302,16 @@ export function buildGraph(source: Source = repoSource()): Graph {
     if (!out.has(to)) out.set(to, kind);
     edges.set(from, out);
   };
+  const dispatchers = new Set(source.files.filter((file) => file.startsWith(DISPATCH) && !DISPATCH_CORE.includes(file) && file.endsWith(".py") && BY_COMPUTED_NAME.test(source.read(file) ?? "")));
   for (const file of source.files) {
     const text = source.read(file);
     if (text === undefined) continue;
     if (SCRIPT.test(file)) for (const target of scriptImports(file, text, index)) link(file, target, "import");
     if (file.endsWith(".py")) for (const target of pythonImports(file, text, index)) link(file, target, "import");
     if (CODE.test(file)) for (const target of pathReferences(file, text, index)) link(file, target, "path");
-    const callsByName = !file.startsWith(DISPATCH) || (!DISPATCH_CORE.includes(file) && /\bCOMMANDS\b/.test(text));
-    const used = callsByName && (CODE.test(file) || file.endsWith(".json")) ? commandUses(text, commands, file.endsWith(".py")) : [];
+    const viaDispatcher = file.endsWith(".py") && file.startsWith(DISPATCH) && pythonImports(file, text, index).some((target) => dispatchers.has(target));
+    const callsByName = !file.startsWith(DISPATCH) || (!DISPATCH_CORE.includes(file) && (/\bCOMMANDS\b/.test(text) || viaDispatcher));
+    const used = callsByName && (CODE.test(file) || /\.jsonl?$/.test(file)) ? commandUses(text, commands, file.endsWith(".py")) : [];
     if (!(file.startsWith("src/") && used.length > CATALOGUE)) for (const target of used) link(file, target, "command");
     if (CODE.test(file)) {
       const literals = new Set(stringLiterals(text, file.endsWith(".py")));
@@ -314,60 +327,10 @@ export function buildGraph(source: Source = repoSource()): Graph {
     const literals = new Set(stringLiterals(text, file.endsWith(".py")));
     for (const crate of crates.list) if (crate.libraries.some((name) => literals.has(name))) for (const target of crate.files) link(file, target, "native library");
   }
-  return { files: source.files, edges, hub, commands, commandModules, native: crates.files };
+  return { files: source.files, edges, hub, commands, commandModules, native: crates.files, hooks: hookLinks(source) };
 }
 
-export type Reach = Map<string, { via: string; kind: Edge }>;
-
-export function dependents(graph: Graph, target: string, withHub: boolean, stop: (file: string) => boolean = () => false): Reach {
-  const reverse = new Map<string, Array<[string, Edge]>>();
-  const add = (map: Map<string, Map<string, Edge>>): void => {
-    for (const [from, out] of map) for (const [to, kind] of out) reverse.set(to, [...(reverse.get(to) ?? []), [from, kind]]);
-  };
-  add(graph.edges);
-  if (withHub) add(graph.hub);
-  const seen: Reach = new Map();
-  const queue = [target];
-  while (queue.length > 0) {
-    const current = queue.shift() as string;
-    for (const [from, kind] of reverse.get(current) ?? []) {
-      if (from === target || seen.has(from)) continue;
-      seen.set(from, { via: current, kind });
-      if (!stop(from)) queue.push(from);
-    }
-  }
-  return seen;
-}
-
-export function dependencies(graph: Graph, start: string, withHub: boolean): Set<string> {
-  const seen = new Set<string>([start]);
-  const queue = [start];
-  while (queue.length > 0) {
-    const current = queue.shift() as string;
-    const next = [...(graph.edges.get(current)?.keys() ?? []), ...(withHub ? (graph.hub.get(current)?.keys() ?? []) : [])];
-    for (const file of next) {
-      if (seen.has(file)) continue;
-      seen.add(file);
-      queue.push(file);
-    }
-  }
-  return seen;
-}
-
-export type Crate = { libraries: string[]; files: string[] };
-
-export function nativeCrates(source: Source): { list: Crate[]; files: Set<string> } {
-  const list: Crate[] = [];
-  for (const manifest of source.files.filter((file) => posix.basename(file) === "Cargo.toml")) {
-    const text = source.read(manifest) ?? "";
-    const lib = /\[lib\][^[]*?\bname\s*=\s*"([^"]+)"/.exec(text)?.[1] ?? /\[package\][^[]*?\bname\s*=\s*"([^"]+)"/.exec(text)?.[1];
-    if (lib === undefined) continue;
-    const name = lib.replace(/-/g, "_");
-    const dir = posix.dirname(manifest);
-    list.push({ libraries: [`${name}.dll`, `lib${name}.so`, `lib${name}.dylib`], files: source.files.filter((file) => dir === "." || file.startsWith(`${dir}/`)) });
-  }
-  return { list, files: new Set(list.flatMap((crate) => crate.files)) };
-}
+export { dependencies, dependents, type Reach } from "./graph-walk.js";
 
 export function fixtureScriptsOf(files: string[]): string[] {
   return files.filter((name) => posix.dirname(name) === "test/judge" && FIXTURE_SCRIPT.test(posix.basename(name)));

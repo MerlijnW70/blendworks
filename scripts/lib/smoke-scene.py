@@ -23,10 +23,12 @@ GRID = 8
 LUMINANCE = numpy.array([0.2126, 0.7152, 0.0722])
 SKIPPED = ("preview.png", ".passes.", ".depth.", ".mist.", ".normal.")
 RENDERING = {"seconds": 0.0}
+DISPATCHED = set()
 
 
 def timed(handle):
     def wrapped(self, request):
+        DISPATCHED.add(str(request.get("cmd")))
         started = time.perf_counter()
         try:
             return handle(self, request)
@@ -77,7 +79,7 @@ def main():
     runpy.run_path(script, run_name="__main__")
     total = time.perf_counter() - started
     images = {name: statistics(os.path.join(out, name)) for name in sorted(os.listdir(out)) if name.endswith(".png") and not any(mark in name for mark in SKIPPED)}
-    result = {"build_seconds": round(total - RENDERING["seconds"], 2), "render_seconds": round(RENDERING["seconds"], 2), "images": images}
+    result = {"build_seconds": round(total - RENDERING["seconds"], 2), "render_seconds": round(RENDERING["seconds"], 2), "images": images, "commands": sorted(DISPATCHED)}
     with open(os.path.join(out, "smoke.json"), "w", encoding="utf-8") as handle:
         json.dump(result, handle, indent=1)
 

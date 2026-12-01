@@ -3,22 +3,11 @@ import { join, resolve } from "node:path";
 import { blenderPath } from "../../src/blender.js";
 import { cacheRoot, repoRoot } from "./paths.js";
 import { runBlender } from "./run.js";
+import { derivedDispatch } from "./affected-groups.js";
+import { SCENES, type Scene } from "./smoke-list.js";
 import { compareScene, describeChange, sanity, TOLERANCES, type Comparison, type ImageStats, type Tolerances } from "./smoke-stats.js";
 
-export type Scene = { name: string; script: string; env?: Record<string, string> };
-
-export const SCENES: Scene[] = [
-  { name: "dawn-pond", script: "scenes/dawn_pond.py" },
-  { name: "river-closeup", script: "scenes/river_closeup.py" },
-  { name: "golden-hour-oak", script: "scenes/golden_hour_oak.py" },
-  { name: "liquid-lake", script: "scenes/liquid_lake.py" },
-  { name: "product-still-life", script: "scenes/product_still_life.py" },
-  { name: "prop-families", script: "scenes/prop_families.py" },
-  { name: "textile-room", script: "scenes/textile_room.py" },
-  { name: "interior-room", script: "scenes/interior_room.py" },
-  { name: "rainy-valley", script: "scenes/rainy_valley.py" },
-  { name: "engine-studio", script: "scenes/engine_studio.py" },
-];
+export { SCENES, type Scene } from "./smoke-list.js";
 
 export type SmokeOptions = {
   scenes: Scene[];
@@ -30,9 +19,10 @@ export type SmokeOptions = {
   env: NodeJS.ProcessEnv;
   root: string;
   print: (line: string) => void;
+  dispatch?: (script: string, commands: string[]) => string[];
 };
 
-export type SceneRun = { buildSeconds: number; renderSeconds: number; images: Record<string, ImageStats> };
+export type SceneRun = { buildSeconds: number; renderSeconds: number; images: Record<string, ImageStats>; commands?: string[] };
 
 export type SceneResult = {
   scene: string;
@@ -46,7 +36,7 @@ export type SceneResult = {
 };
 
 export function defaultOptions(): SmokeOptions {
-  return { scenes: SCENES, references: join(repoRoot, "scripts", "smoke-references"), out: join(cacheRoot(), "smoke"), update: false, tolerances: TOLERANCES, timeoutMs: 25 * 60_000, env: process.env, root: repoRoot, print: (line) => console.log(line) };
+  return { scenes: SCENES, references: join(repoRoot, "scripts", "smoke-references"), out: join(cacheRoot(), "smoke"), update: false, tolerances: TOLERANCES, timeoutMs: 25 * 60_000, env: process.env, root: repoRoot, print: (line) => console.log(line), dispatch: derivedDispatch(repoRoot) };
 }
 
 export function readReference(directory: string, scene: string): Record<string, ImageStats> | undefined {
@@ -77,9 +67,9 @@ export async function runScene(scene: Scene, options: SmokeOptions): Promise<{ r
     const error = [...lines].reverse().find((line) => /Error|error:|Traceback/.test(line) && !line.startsWith("Error: script failed")) ?? lines.at(-1) ?? "";
     return { failure: `${scene.name}: crashed (exit ${result.code}): ${error.trim()}` };
   }
-  const found = JSON.parse(readFileSync(resultFile, "utf8")) as { build_seconds: number; render_seconds: number; images: Record<string, ImageStats> };
+  const found = JSON.parse(readFileSync(resultFile, "utf8")) as { build_seconds: number; render_seconds: number; images: Record<string, ImageStats>; commands?: string[] };
   prune(folder);
-  return { run: { buildSeconds: found.build_seconds, renderSeconds: found.render_seconds, images: found.images } };
+  return { run: { buildSeconds: found.build_seconds, renderSeconds: found.render_seconds, images: found.images, commands: found.commands ?? [] } };
 }
 
 export function judge(scene: string, run: SceneRun, reference: Record<string, ImageStats> | undefined, options: SmokeOptions): SceneResult {
@@ -122,6 +112,7 @@ export async function smoke(options: SmokeOptions): Promise<SceneResult[]> {
     else {
       const reference = readReference(options.references, scene.name);
       result = judge(scene.name, run, reference, options);
+      result.failures.push(...(options.dispatch?.(scene.script, run.commands ?? []) ?? []));
       const broken = result.failures.filter((line) => !result.changes.includes(line) && !line.includes("no reference statistics"));
       if (options.update && broken.length === 0 && (reference === undefined || result.changes.length > 0)) {
         writeFileSync(join(options.references, `${scene.name}.json`), referenceText(scene.name, run.images));

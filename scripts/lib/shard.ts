@@ -74,10 +74,11 @@ export function planShard(shard: Shard, selection: CiSelection, durations: Durat
 }
 
 export const SLOT_IMPORT = "setup/slot.js";
+const SLOT_IMPORT_LINE = /^\s*import\b[^;\n]*["'][^"'\n]*setup\/slot\.js["']/m;
 
 export function withIndirectBlender(tests: Tests, read: (file: string) => string | undefined): Tests {
   const heavy = new Set(tests.blender);
-  const indirect = tests.vitest.filter((file) => !heavy.has(file) && (read(file) ?? "").includes(SLOT_IMPORT));
+  const indirect = tests.vitest.filter((file) => !heavy.has(file) && SLOT_IMPORT_LINE.test(read(file) ?? ""));
   return { ...tests, blender: [...tests.blender, ...indirect].sort() };
 }
 

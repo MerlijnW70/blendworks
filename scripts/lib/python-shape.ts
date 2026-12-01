@@ -1,6 +1,8 @@
+import { assignmentOf, COMPUTED_NAMES, dropLambdas, executedReferences } from "./import-time.js";
+
 export type PyFunction = { name: string; owner: string; header: number[]; body: number[]; plainHeader: boolean; inClass: string | undefined };
 
-export type PyShape = { lines: number; owner: (string | undefined)[]; headerOf: (string | undefined)[]; functions: PyFunction[]; importTime: string };
+export type PyShape = { lines: number; owner: (string | undefined)[]; headerOf: (string | undefined)[]; functions: PyFunction[]; importTime: string; importStatements: string[] };
 
 type Logical = { first: number; last: number; text: string; indent: number };
 
@@ -102,7 +104,7 @@ export function pythonShape(text: string): PyShape {
     }
     if (outerDef === undefined && !/^\s*(from\s+\S+\s+)?import\s/.test(logical.text)) importTime.push(logical.text);
   }
-  return { lines: lineCount, owner, headerOf, functions, importTime: importTime.join("\n") };
+  return { lines: lineCount, owner, headerOf, functions, importTime: importTime.join("\n"), importStatements: importTime };
 }
 
 export function identifiers(text: string): Set<string> {
@@ -160,30 +162,55 @@ export function importTimeKeys(shapes: Map<string, { shape: PyShape; text: strin
     marked.add(key);
     queue.push(key);
   };
-  const refer = (file: string, code: string): void => {
-    const scope = scopes.get(file);
-    for (const match of stripStrings(code).matchAll(/([A-Za-z_]\w*)(?:\s*\.\s*([A-Za-z_]\w*))?/g)) {
-      const first = match[1] as string;
-      const second = match[2];
-      mark(`${file}:${first}`);
-      const named = scope?.names.get(first);
-      if (named !== undefined) mark(`${named[0]}:${named[1]}`);
-      const module = scope?.modules.get(first);
-      if (module !== undefined && second !== undefined) mark(`${module}:${second}`);
-      for (const star of scope?.star ?? []) mark(`${star}:${first}`);
-    }
+  const called = new Set<string>();
+  const construct = (key: string): void => {
+    mark(key);
+    if (called.has(key)) return;
+    called.add(key);
+    for (const method of classes.get(key) ?? []) mark(`${key.slice(0, key.lastIndexOf(":"))}:${method.name}`);
   };
-  for (const [file, { shape }] of shapes) refer(file, shape.importTime);
+  const resolved = (file: string, first: string, second: string | undefined): string[] => {
+    const scope = scopes.get(file);
+    const out = [`${file}:${first}`];
+    const named = scope?.names.get(first);
+    if (named !== undefined) out.push(`${named[0]}:${named[1]}`);
+    const module = scope?.modules.get(first);
+    if (module !== undefined && second !== undefined) out.push(`${module}:${second}`);
+    for (const star of scope?.star ?? []) out.push(`${star}:${first}`);
+    return out;
+  };
+  const split = (chain: string): [string, string | undefined] => {
+    const parts = chain.split(".");
+    return [parts[0] as string, parts[1]];
+  };
+  const refer = (file: string, code: string, values: boolean): void => {
+    const plain = stripStrings(code);
+    for (const chain of executedReferences(dropLambdas(plain))) for (const key of resolved(file, ...split(chain))) construct(key);
+    if (!values) return;
+    for (const match of plain.matchAll(/([A-Za-z_]\w*)(?:\s*\.\s*([A-Za-z_]\w*))?/g)) for (const key of resolved(file, match[1] as string, match[2])) mark(key);
+  };
+  const assigned = new Map<string, string>();
+  for (const [file, { shape }] of shapes) {
+    for (const statement of shape.importStatements) {
+      const code = stripStrings(statement);
+      if (COMPUTED_NAMES.test(code)) for (const fn of shape.functions) construct(`${file}:${fn.inClass ?? fn.name}`);
+      const assignment = assignmentOf(code);
+      if (assignment !== undefined) assigned.set(`${file}:${assignment[0]}`, assignment[1]);
+      refer(file, assignment?.[1] ?? code, false);
+    }
+  }
   while (queue.length > 0) {
     const key = queue.shift() as string;
     const file = key.slice(0, key.lastIndexOf(":"));
+    const value = assigned.get(key);
+    if (value !== undefined) refer(file, value, true);
     const fn = defs.get(key);
     const entry = shapes.get(file);
     if (fn !== undefined && entry !== undefined) {
       const physical = entry.text.split("\n");
-      refer(file, [...fn.header, ...fn.body].map((line) => physical[line] ?? "").join("\n"));
+      refer(file, fn.header.map((line) => physical[line] ?? "").join("\n"), false);
+      refer(file, fn.body.map((line) => physical[line] ?? "").join("\n"), true);
     }
-    for (const method of classes.get(key) ?? []) mark(`${file}:${method.name}`);
   }
   return marked;
 }

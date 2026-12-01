@@ -1,7 +1,8 @@
+import { plannedSelection, readPlan } from "./ci-plan.js";
 import { npmStep, type Step } from "./pipeline.js";
 import { type CiSelection, currentDurations, currentSelection, parseShard, planShard, type Shard, skipLines } from "./shard.js";
 
-export type CheckArgs = { shard?: Shard; unit: boolean };
+export type CheckArgs = { shard?: Shard; unit: boolean; plan?: string };
 
 export function parseCheckArgs(argv: string[]): CheckArgs | string {
   const out: CheckArgs = { unit: false };
@@ -13,16 +14,22 @@ export function parseCheckArgs(argv: string[]): CheckArgs | string {
       out.shard = parsed;
       at += 1;
     } else if (argument === "--unit") out.unit = true;
-    else return `unknown argument ${argument}; usage: npm run check -- [--shard i/N | --unit]`;
+    else if (argument === "--plan" && argv[at + 1] !== undefined) {
+      out.plan = argv[at + 1] as string;
+      at += 1;
+    } else return `unknown argument ${argument}; usage: npm run check -- [--shard i/N | --unit] [--plan <ci plan file>]`;
   }
   if (out.shard !== undefined && out.unit) return "--shard and --unit cannot be combined";
+  if (out.plan !== undefined && out.shard === undefined && !out.unit) return "--plan needs --shard or --unit";
   return out;
 }
 
 const NEEDS_FIXTURES = /^test\/judge\//;
 
 export function unitPhases(selection: CiSelection, reporters: string[]): Step[][] {
-  return [[npmStep("rules"), npmStep("typecheck"), npmStep("build"), npmStep("test", selection.unit, { BLENDWORKS_FIXTURES: "skip" }, reporters)]];
+  const steps = [npmStep("rules"), npmStep("typecheck"), npmStep("build")];
+  if (selection.unit.length > 0) steps.push(npmStep("test", selection.unit, { BLENDWORKS_FIXTURES: "skip" }, reporters));
+  return [steps];
 }
 
 export function shardPhases(shard: Shard, selection: CiSelection, reporters: string[]): { phases: Step[][]; lines: string[] } {
@@ -37,7 +44,7 @@ export function shardPhases(shard: Shard, selection: CiSelection, reporters: str
 
 export function ciPhases(args: CheckArgs, reporters: string[]): { phases: Step[][]; lines: string[] } | undefined {
   if (args.shard === undefined && !args.unit) return undefined;
-  const selection = currentSelection();
+  const selection = args.plan === undefined ? currentSelection() : plannedSelection(currentSelection(), readPlan(args.plan));
   if (args.shard !== undefined) return shardPhases(args.shard, selection, reporters);
   return { phases: unitPhases(selection, reporters), lines: [`unit job: ${selection.unit.length} vitest files that need no Blender`, ...skipLines(selection)] };
 }

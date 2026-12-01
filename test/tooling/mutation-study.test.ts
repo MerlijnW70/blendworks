@@ -3,8 +3,9 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { blenderPath } from "../../src/blender.js";
-import { mutatePython, mutateScript } from "../../scripts/lib/mutation.js";
-import { runStudy, type Suite } from "../../scripts/lib/mutation-study.js";
+import { mutatePython, mutateScript, target } from "../../scripts/lib/mutation.js";
+import { groupedStudy } from "../../scripts/lib/mutation-groups.js";
+import { runStudy, strataOf, type Suite } from "../../scripts/lib/mutation-study.js";
 import { useBlenderSlot } from "../setup/slot.js";
 import { scratch } from "./probes.js";
 
@@ -73,9 +74,28 @@ describe("the mutation study, small version", () => {
     ]);
   });
 
+  it("breaks a group at once, reruns each failing test file with only the mutants that do not select it, and names the module behind a miss", async () => {
+    const modules = ["src/maths.ts", "src/words.ts", "bridge/package/package_counting.py"];
+    const own = (file: string): string => (file.endsWith(".py") ? "bridge/tests/test_counting.py" : file.includes("maths") ? "test/maths.test.ts" : "test/words.test.ts");
+    const right = await groupedStudy(root, modules, suite, { cache, log: () => undefined, select: (_, file) => ({ selected: new Set([own(file)]), everything: false }) });
+    expect(right.results.map((result) => [result.module, result.failing, result.missed])).toEqual(modules.map((module) => [module, [own(module)], []]));
+    const lines: string[] = [];
+    const wrong = await groupedStudy(root, modules, suite, { cache, log: (line) => lines.push(line), select: (_, file) => ({ selected: new Set(file.includes("words") ? [] : [own(file)]), everything: false }) });
+    expect(wrong.results.map((result) => result.missed)).toEqual([[], ["test/words.test.ts"], []]);
+    expect(lines.join("\n")).toContain("MISS src/words.ts");
+    for (const [file, text] of Object.entries(FILES)) expect(readFileSync(join(root, file), "utf8"), file).toBe(text);
+  });
+
+  it("spreads its modules over the core and every pack", () => {
+    const names = strataOf(["bridge/blendworks_bridge/core/ground.py", "bridge/blendworks_bridge/packs/rocks/chip.py", "bridge/blendworks_bridge/packs/sky/commands/clouds.py", "src/mcp/server.ts"]).filter(([, files]) => files.length > 0).map(([name]) => name);
+    expect(names).toEqual(["MCP server", "bridge core", "rocks pack", "sky pack"]);
+  });
+
   it("puts a guard at the top of every function body that raises once the module has loaded", () => {
     const python = mutatePython("a.py", FILES["bridge/package/package_counting.py"] as string);
     expect(python.functions).toBe(2);
+    expect(mutatePython("a.py", FILES["bridge/package/package_counting.py"] as string, target("a.py#count").only).functions).toBe(1);
+    expect(target("a.py")).toEqual({ file: "a.py", only: undefined });
     expect(python.text).toContain('if not getattr(globals().get("__spec__"), "_initializing", False): raise RuntimeError("planted bug in a.py")');
     const script = mutateScript("a.ts", FILES["src/maths.ts"] as string);
     expect(script.functions).toBe(1);

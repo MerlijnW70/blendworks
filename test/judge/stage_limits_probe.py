@@ -23,18 +23,24 @@ measure = judge_pass.STAGES["measure"]
 probe = judge_render_stages.resolve_backend
 
 
+def record(stage):
+    seen[stage] = limits()
+    path = os.path.join(out_dir, "limits.json")
+    with open(path + ".part", "w", encoding="utf-8") as handle:
+        json.dump(seen, handle)
+    os.replace(path + ".part", path)
+
+
 def measuring(context):
-    seen["measure"] = limits()
+    record("measure")
     return measure(context)
 
 
 def probing(backend, order):
-    seen["probe"] = limits()
+    record("probe")
     return probe(backend, order)
 
 
 judge_pass.STAGES["measure"] = measuring
 judge_render_stages.resolve_backend = probing
 judge_pass.run_pass(os.path.abspath(asset), out_dir, options)
-with open(os.path.join(out_dir, "limits.json"), "w", encoding="utf-8") as handle:
-    json.dump(seen, handle)
