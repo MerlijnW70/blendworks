@@ -37,9 +37,9 @@ def projected_pixels(size_metres, distance_metres):
     return size_metres * pixels_per_metre_at_one_metre() / distance_metres
 
 
-def crop_pixels(projected):
+def crop_pixels(projected, most=CROP_MAX):
     wanted = math.ceil(projected * CROP_MARGIN / CROP_STEP) * CROP_STEP
-    return int(min(CROP_MAX, max(CROP_MIN, wanted)))
+    return int(min(most, max(min(CROP_MIN, most), wanted)))
 
 
 def crop_angle(crop):

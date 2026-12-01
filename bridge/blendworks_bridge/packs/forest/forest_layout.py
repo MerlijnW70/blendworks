@@ -7,6 +7,7 @@ import numpy
 from . import forest_place, land_trees
 from .forest_canopy import LIFT_ATTRIBUTE
 from .limits_forest import CANOPY_PIXELS, CARD_PIXELS
+from ..render import pixel_footprint
 from ...core.errors import bad_args
 from ...core.ground import GROUND_MATERIAL
 
@@ -14,13 +15,9 @@ EMBED = 0.15
 
 
 def screen_switches(scene, camera, spheres, args):
-    data = camera.data
-    render = scene.render
-    width = render.resolution_x * render.resolution_percentage / 100.0
-    focal = data.lens / data.sensor_width * width
     height = float(numpy.mean([tall for _, _, tall in spheres]))
-    near = args.get("near", height * focal / CARD_PIXELS.plain())
-    far = args.get("far", height * focal / CANOPY_PIXELS.plain())
+    near = args.get("near", pixel_footprint.distance_for_pixels(camera, height, CARD_PIXELS.plain(), scene))
+    far = args.get("far", pixel_footprint.distance_for_pixels(camera, height, CANOPY_PIXELS.plain(), scene))
     if near >= far:
         raise bad_args("near must be below far")
     return {"near": near, "far": far}

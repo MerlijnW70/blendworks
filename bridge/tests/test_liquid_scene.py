@@ -203,7 +203,7 @@ def test_render_final_renders_liquids_without_fireflies(bridge):
     original = list(hooks.LIQUID_RENDERING.entries)
     hooks.LIQUID_RENDERING.entries[:] = []
     try:
-        bridge.ok("render_final", path="raw.exr", denoise=False, noise_threshold=0.0, **settings)
+        bridge.ok("render_final", path="raw.exr", denoise=False, noise_threshold=0.0, light_paths="scene", **settings)
     finally:
         hooks.LIQUID_RENDERING.entries[:] = original
     raw = fireflies(read(bridge, "raw.exr"))

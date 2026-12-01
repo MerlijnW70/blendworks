@@ -22319,17 +22319,15 @@
     },
     "noise_threshold": {
      "type": "number",
-     "description": "Adaptive sampling stops a pixel below this noise; 0 turns adaptive sampling off.",
+     "description": "Adaptive sampling stops a pixel below this noise; 0 turns adaptive sampling off. Default: the scene kind's measured threshold (0.01 with light_paths scene).",
      "minimum": 0,
-     "maximum": 1,
-     "default": 0.01
+     "maximum": 1
     },
     "min_samples": {
      "type": "integer",
-     "description": "Samples before adaptive sampling may stop a pixel; 0 is automatic.",
+     "description": "Samples before adaptive sampling may stop a pixel; 0 is automatic. Default: the scene kind's minimum (automatic with light_paths scene).",
      "minimum": 0,
-     "maximum": 65536,
-     "default": 0
+     "maximum": 65536
     },
     "denoise": {
      "type": "boolean",
@@ -22449,6 +22447,29 @@
      "minimum": 0.25,
      "maximum": 32,
      "default": 1.5
+    },
+    "light_paths": {
+     "type": "string",
+     "description": "Bounce budget: auto picks it from the scene kind (interior when geometry closes in around the camera, landscape for open land, else product), each measured against a many-bounce reference; or name the kind; full allows 32 bounces of every kind, for references; scene keeps the scene's own bounces.",
+     "enum": [
+      "auto",
+      "interior",
+      "landscape",
+      "product",
+      "full",
+      "scene"
+     ],
+     "default": "auto"
+    },
+    "checks": {
+     "type": "string",
+     "description": "The check before the render: refuse stops on broken geometry, singular transforms, missing UVs or unsafe displacement; report renders and lists every finding; off skips it. Both report the triangle and memory budget with the 10 largest contributors.",
+     "enum": [
+      "refuse",
+      "report",
+      "off"
+     ],
+     "default": "refuse"
     },
     "wire_triangles": {
      "type": "boolean",

@@ -4,8 +4,8 @@ import bpy
 
 from ...core.errors import bad_args, failed
 from ...core.limits import MAX_MESH_VERTICES
-from ...core.meshdata import MeshData
 from ...core.util import link_object
+from . import realized
 
 
 def child_name(name, index):
@@ -35,14 +35,9 @@ def linked_copies(ctx, name, mesh, matrices, group):
 
 
 def realized_copy(ctx, name, mesh, matrices):
-    data = MeshData.from_mesh(mesh)
-    if len(data.verts) * len(matrices) > MAX_MESH_VERTICES:
+    if len(mesh.vertices) * len(matrices) > MAX_MESH_VERTICES:
         raise failed(f"{len(matrices)} copies would exceed the cap of {MAX_MESH_VERTICES} vertices")
-    total = MeshData()
-    for matrix in matrices:
-        total.append(data, matrix)
-    result = bpy.data.meshes.new(name)
-    total.to_mesh(result)
+    result = realized.fill(bpy.data.meshes.new(name), realized.Source(mesh), matrices)
     for material in mesh.materials:
         result.materials.append(material)
     return link_object(ctx, name, result)

@@ -9,7 +9,7 @@ import tempfile
 import bpy
 import numpy
 
-from ..render import exr_read
+from ..render import exr_read, probe_render
 from ..render import render_outputs
 from .forest_cards import GAIN_RANGE, LUMINANCE
 
@@ -37,7 +37,7 @@ class InScene:
         scene = self.ctx.scene
         self.scope = render_outputs.SettingsScope()
         self.scope.keep(scene, "camera")
-        self.scope.keep(scene.render, "engine", "resolution_x", "resolution_y", "resolution_percentage", "use_border", "film_transparent")
+        self.scope.keep(scene.render, "engine", "resolution_x", "resolution_y", "resolution_percentage", "use_border", "film_transparent", "use_persistent_data")
         self.scope.keep(scene.cycles, "device", "samples", "seed", "use_denoising", "use_adaptive_sampling", "time_limit")
         aspect = scene.render.resolution_y / max(scene.render.resolution_x, 1)
         scene.camera = self.camera
@@ -47,16 +47,18 @@ class InScene:
         scene.render.resolution_percentage = 100
         scene.render.use_border = False
         scene.render.film_transparent = False
-        scene.cycles.device = "CPU"
         scene.cycles.samples = SAMPLES
         scene.cycles.seed = 0
         scene.cycles.use_denoising = False
         scene.cycles.use_adaptive_sampling = False
         scene.cycles.time_limit = 0.0
+        scene.render.use_persistent_data = True
+        self.device = probe_render.OnBestDevice(scene).__enter__()
         self.folder = tempfile.mkdtemp(prefix="blendworks-forest-scene-")
         return self
 
     def __exit__(self, kind, error, trace):
+        self.device.__exit__(kind, error, trace)
         self.scope.restore()
         shutil.rmtree(self.folder, ignore_errors=True)
         return False

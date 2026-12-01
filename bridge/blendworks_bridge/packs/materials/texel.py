@@ -6,6 +6,7 @@ import math
 import bpy
 import numpy
 
+from . import pack_memory
 from ...core.errors import bad_args
 from ...core.operators import only_selected, operator_context
 from ...core.util import rounded
@@ -101,6 +102,11 @@ def average_island_scale(view_layer, objects):
 
 
 def run_pack(view_layer, objects, margin, rotate, scale, rotate_method, shape_method, margin_method):
+    key = pack_memory.key_of(objects, (margin, rotate, scale, rotate_method, shape_method, margin_method))
+    if pack_memory.PACKED.recall(key, objects):
+        for obj in objects:
+            obj.data.update()
+        return
     with multi_edit_mode(view_layer, objects):
         bpy.ops.uv.pack_islands(
             udim_source="CLOSEST_UDIM",
@@ -113,6 +119,7 @@ def run_pack(view_layer, objects, margin, rotate, scale, rotate_method, shape_me
         )
     for obj in objects:
         obj.data.update()
+    pack_memory.PACKED.keep(key, objects)
 
 
 class Atlas:

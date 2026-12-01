@@ -4,6 +4,7 @@ layer = "foundation"
 core = ">=1,<2"
 requires = []
 hooks = ["contributions"]
+limits = ["limits_render"]
 commands = [
   "add_camera",
   "add_light",

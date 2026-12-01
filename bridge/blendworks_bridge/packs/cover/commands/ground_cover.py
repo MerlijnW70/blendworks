@@ -19,6 +19,7 @@ from ..cover_sampling import View, surface_tree
 from ..cover_shading import CONTACT_DEFAULT
 from ..cover_structure import PROPERTIES as STRUCTURE_PROPERTIES, Structure, wanted
 from ..meadow_rules import has_effect, ladder_params
+from ...render import pixel_footprint
 from ....core.errors import bad_args
 from ....core.ground import corner_depth
 from ....core.limits import BASE_NAME_LENGTH, FRACTION, MAX_CONTACT_DARKENING, MAX_COVER_INSTANCES, MAX_DENSITY_SCALE, MAX_MESH_VERTICES, MAX_SEED, MAX_VIEW_CAMERAS, MAX_VIEW_MARGIN
@@ -144,7 +145,8 @@ def view_of(args):
         raise bad_args("view_only needs a camera")
     if names_given:
         cameras = [camera_object(name) for name in names_given]
-        return View([camera.matrix_world.translation[:] for camera in cameras], args["near"], args.get("far")), cameras
+        footprints = [pixel_footprint.footprint(camera) for camera in cameras]
+        return View([camera.matrix_world.translation[:] for camera in cameras], args["near"], args.get("far"), footprints), cameras
     if "point" in args:
         return View([args["point"]], args["near"], args.get("far")), []
     if "far" in args:

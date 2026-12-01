@@ -12,7 +12,7 @@ import bpy
 import numpy
 from mathutils import Matrix, Vector
 
-from ..render import exr_read
+from ..render import exr_read, probe_render
 from ...core.errors import failed
 from ...core.grid_steps import FOUR
 
@@ -105,7 +105,7 @@ class Bake:
             self.prepare(scene, world, made)
             path = os.path.join(folder, "atlas.exr")
             scene.render.filepath = path
-            bpy.ops.render.render(write_still=True, scene=scene.name)
+            probe_render.still(scene)
             if not os.path.isfile(path):
                 raise failed("the impostor bake wrote no image")
             return self.read(path)
@@ -123,7 +123,6 @@ class Bake:
         size = self.frames * self.pixels
         render = scene.render
         render.engine = "CYCLES"
-        scene.cycles.device = "CPU"
         scene.cycles.samples = BAKE_SAMPLES
         scene.cycles.use_denoising = False
         scene.cycles.use_adaptive_sampling = False

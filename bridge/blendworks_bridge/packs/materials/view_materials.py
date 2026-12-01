@@ -120,18 +120,6 @@ def normals_group():
     return tree
 
 
-def pixel_footprint(camera, scene):
-    """Size of one pixel as (per metre of depth, constant): perspective cameras scale with depth, orthographic ones do not."""
-    data = camera.data
-    width, height = scene.render.resolution_x, scene.render.resolution_y
-    fit = data.sensor_fit
-    pixels = {"AUTO": max(width, height), "HORIZONTAL": width, "VERTICAL": height}[fit]
-    if data.type == "ORTHO":
-        return 0.0, data.ortho_scale / pixels
-    sensor = data.sensor_height if fit == "VERTICAL" else data.sensor_width
-    return sensor / data.lens / pixels, 0.0
-
-
 def screen_projection(build, footprint):
     """The camera's projection at the shaded point, linearised: a camera-space vector to an offset on screen in pixels.
 

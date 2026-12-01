@@ -1,9 +1,9 @@
 export const TEST_RENDER_VARIABLE = "BLENDWORKS_TEST_RENDER";
 
-export type RenderProfile = { name: "judge" | "test"; resolution: number; samples: number };
+export type RenderProfile = { name: "judge" | "test"; resolution: number; samples: number; lodCrop: number; lodSamples: number };
 
-export const JUDGE_RENDER: RenderProfile = { name: "judge", resolution: 512, samples: 24 };
-export const TEST_RENDER: RenderProfile = { name: "test", resolution: 128, samples: 4 };
+export const JUDGE_RENDER: RenderProfile = { name: "judge", resolution: 512, samples: 24, lodCrop: 512, lodSamples: 16 };
+export const TEST_RENDER: RenderProfile = { name: "test", resolution: 128, samples: 4, lodCrop: 256, lodSamples: 4 };
 
 export function renderProfile(env: NodeJS.ProcessEnv = process.env): RenderProfile {
   const value = env[TEST_RENDER_VARIABLE];

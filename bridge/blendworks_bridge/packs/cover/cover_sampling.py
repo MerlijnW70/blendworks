@@ -5,15 +5,18 @@ from mathutils.bvhtree import BVHTree
 
 from .cover_kernels import TriangleTree, triangle_gaps, view_distances
 from .cover_lod import far_fade
+from ..render import pixel_footprint
 from ..modelling.scatter_surface import DEGENERATE_AREA
 
+PERSPECTIVE = (1.0, 0.0)
 CLUMP_REACH = 4.0
 SNAP_SIDEWAYS = 0.5
 MAX_RELIEF = 3.0
 
 
 class View:
-    def __init__(self, origins, near, far):
+    def __init__(self, origins, near, far, footprints=None):
+        self.footprints = list(footprints) if footprints else [PERSPECTIVE]
         self.origins = None if origins is None else numpy.asarray(origins, dtype=float).reshape(-1, 3)
         self.origin = None if origins is None else self.origins[0]
         self.near = near
@@ -29,7 +32,8 @@ class View:
         if self.origin is None:
             return numpy.full(len(distances), factor)
         reach = factor * self.near
-        values = numpy.minimum(1.0, (reach / numpy.maximum(distances, 1e-9)) ** 2)
+        detail = numpy.max([pixel_footprint.detail_ratio(footprint, reach, numpy.maximum(distances, 1e-9)) for footprint in self.footprints], axis=0)
+        values = numpy.minimum(1.0, detail**2)
         return values * far_fade(distances, self.far)
 
 

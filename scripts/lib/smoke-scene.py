@@ -17,6 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, os.path.join(ROOT, "bridge"))
 
 from blendworks_bridge.core import Handler
+from blendworks_bridge.packs.render import telemetry
 
 BINS = 16
 GRID = 8
@@ -79,7 +80,11 @@ def main():
     runpy.run_path(script, run_name="__main__")
     total = time.perf_counter() - started
     images = {name: statistics(os.path.join(out, name)) for name in sorted(os.listdir(out)) if name.endswith(".png") and not any(mark in name for mark in SKIPPED)}
-    result = {"build_seconds": round(total - RENDERING["seconds"], 2), "render_seconds": round(RENDERING["seconds"], 2), "images": images, "commands": sorted(DISPATCHED)}
+    stages = telemetry.SESSION.summary()
+    with open(os.path.join(out, "telemetry.json"), "w", encoding="utf-8") as handle:
+        json.dump(stages, handle, indent=1)
+    result = {"build_seconds": round(total - RENDERING["seconds"], 2), "render_seconds": round(RENDERING["seconds"], 2), "images": images, "commands": sorted(DISPATCHED),
+              "telemetry": stages}
     with open(os.path.join(out, "smoke.json"), "w", encoding="utf-8") as handle:
         json.dump(result, handle, indent=1)
 

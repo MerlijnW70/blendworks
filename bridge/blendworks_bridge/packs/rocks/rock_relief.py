@@ -15,6 +15,8 @@ import json
 import bpy
 import numpy
 
+from ..render import pixel_footprint
+
 ROCK_FLAG = "blendworks_rock"
 NEAR = 5.0
 FAR = 15.0
@@ -78,17 +80,22 @@ def rock_objects(scene):
 
 
 def camera_frame(scene, camera):
-    """World-to-camera matrix, focal length in pixels and the frame's half sizes in pixels."""
-    render = scene.render
-    width, height = render.resolution_x * render.resolution_percentage / 100.0, render.resolution_y * render.resolution_percentage / 100.0
-    data = camera.data
-    if data.sensor_fit == "VERTICAL":
-        focal = data.lens / data.sensor_height * height
-    elif data.sensor_fit == "HORIZONTAL":
-        focal = data.lens / data.sensor_width * width
-    else:
-        focal = data.lens / data.sensor_width * max(width, height)
-    return numpy.array(camera.matrix_world.inverted(), dtype=numpy.float64), focal, 0.5 * width, 0.5 * height
+    """World-to-camera matrix, the pixel footprint (size per metre of depth, constant size) and the frame's half sizes in pixels."""
+    width, height, _, _ = pixel_footprint.frame_pixels(scene)
+    return numpy.array(camera.matrix_world.inverted(), dtype=numpy.float64), pixel_footprint.footprint(camera, scene), 0.5 * width, 0.5 * height
+
+
+def pixel_sizes(footprint, depth):
+    per_depth, constant = footprint
+    return per_depth * depth + constant
+
+
+def screen_coverage(centre, area, footprint, half_width, half_height):
+    depth = numpy.maximum(-centre[:, 2], 1e-3)
+    size = pixel_sizes(footprint, depth)
+    pixels = area / size**2
+    seen = (-centre[:, 2] > 0.0) & (numpy.abs(centre[:, 0] / size) <= half_width) & (numpy.abs(centre[:, 1] / size) <= half_height)
+    return pixels, seen
 
 
 def covered_pixels(obj, depsgraph, frame):
@@ -96,7 +103,7 @@ def covered_pixels(obj, depsgraph, frame):
     outside the frame at the offscreen dicing scale; the least diced triangles of the object (Cycles makes every triangle
     PATCHES_PER_TRIANGLE quad patches of at least two triangles each, however small or far); and its distance from the
     camera."""
-    view, focal, half_width, half_height = frame
+    view, footprint, half_width, half_height = frame
     evaluated = obj.evaluated_get(depsgraph)
     mesh = evaluated.to_mesh()
     try:
@@ -117,10 +124,8 @@ def covered_pixels(obj, depsgraph, frame):
     corners = fine_enough(eye[triangles.reshape(-1, 3)])
     centre = corners.mean(axis=1)
     distance = numpy.linalg.norm(centre, axis=1)
-    depth = numpy.maximum(-centre[:, 2], 1e-3)
     area = 0.5 * numpy.linalg.norm(numpy.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
-    pixels = area * (focal / depth) ** 2
-    seen = (-centre[:, 2] > 0.0) & (numpy.abs(centre[:, 0] / depth * focal) <= half_width) & (numpy.abs(centre[:, 1] / depth * focal) <= half_height)
+    pixels, seen = screen_coverage(centre, area, footprint, half_width, half_height)
     return capped(pixels, seen, distance < FAR, half_width, half_height), float(least), float(distance.min())
 
 

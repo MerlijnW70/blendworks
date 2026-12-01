@@ -42,7 +42,7 @@ DRIVEN = ("objects", "materials", "node_groups", "worlds", "meshes", "curves", "
 notes = []
 
 
-def begin():
+def begin(command=None):
     notes.clear()
 
 

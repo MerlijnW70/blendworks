@@ -4,9 +4,7 @@ import os
 import shutil
 import tempfile
 
-import bpy
-
-from .. import camera_exposure, camera_reach, exr_read, render_outputs, render_view, scene_probes
+from .. import camera_exposure, camera_reach, exr_read, final_outputs, light_paths, render_gate, render_outputs, render_view, scene_probes
 from ....core import device
 from ...terrain import ground_relief
 from ...rocks import rock_relief
@@ -24,13 +22,13 @@ from .camera_setup import camera_report
 MAX_FINAL_RESOLUTION = FINAL_RESOLUTION
 MAX_FINAL_SAMPLES = FINAL_SAMPLES
 DEFAULT_FINAL_SAMPLES = 1024
+DEFAULT_NOISE_THRESHOLD = 0.01
 CALL_TIMEOUT = 900
 CALL_MAX_TIMEOUT = 1800
 OVERHEAD_SECONDS = 300
 MAX_FINAL_SECONDS = RENDER_SECONDS
 DEFAULT_FINAL_SECONDS = 300.0
 MIN_FINAL_SECONDS = SHORTEST_RENDER_SECONDS
-OUTPUTS = {".png": "PNG", ".exr": "OPEN_EXR"}
 MOTION_POSITIONS = {"start": "START", "center": "CENTER", "end": "END"}
 METER_WIDTH = 160
 METER_SAMPLES = 16
@@ -54,8 +52,8 @@ MOTION["description"] = "Motion blur for animated scenes: objects, cameras and d
         "width": integer("Image width in pixels.", SMALLEST_RENDER_SIZE, MAX_FINAL_RESOLUTION, 1920),
         "height": integer("Image height in pixels.", SMALLEST_RENDER_SIZE, MAX_FINAL_RESOLUTION, 1080),
         "samples": integer("Most samples per pixel.", 1, MAX_FINAL_SAMPLES, DEFAULT_FINAL_SAMPLES),
-        "noise_threshold": number("Adaptive sampling stops a pixel below this noise; 0 turns adaptive sampling off.", 0.0, FRACTION, 0.01),
-        "min_samples": integer("Samples before adaptive sampling may stop a pixel; 0 is automatic.", 0, MAX_FINAL_SAMPLES, 0),
+        "noise_threshold": number("Adaptive sampling stops a pixel below this noise; 0 turns adaptive sampling off. Default: the scene kind's measured threshold (0.01 with light_paths scene).", 0.0, FRACTION),
+        "min_samples": integer("Samples before adaptive sampling may stop a pixel; 0 is automatic. Default: the scene kind's minimum (automatic with light_paths scene).", 0, MAX_FINAL_SAMPLES),
         "denoise": boolean("Denoise with OpenImageDenoise, guided by albedo and normal passes.", True),
         "time_limit": number(
             f"Time budget in seconds for sampling; the render stops cleanly when it runs out. The call needs {OVERHEAD_SECONDS} s more "
@@ -89,6 +87,19 @@ MOTION["description"] = "Motion blur for animated scenes: objects, cameras and d
             "shaded",
         ),
         "wire_width": number("shading wireframe: line width in pixels, the same at every distance.", THINNEST_WIRE, WIRE_WIDTH, view_materials.DEFAULT_WIRE_WIDTH),
+        "light_paths": string(
+            "Bounce budget: auto picks it from the scene kind (interior when geometry closes in around the camera, landscape for "
+            "open land, else product), each measured against a many-bounce reference; or name the kind; full allows 32 bounces of every kind, "
+            "for references; scene keeps the scene's own bounces.",
+            list(light_paths.CHOICES),
+            light_paths.AUTO,
+        ),
+        "checks": string(
+            "The check before the render: refuse stops on broken geometry, singular transforms, missing UVs or unsafe displacement; "
+            "report renders and lists every finding; off skips it. Both report the triangle and memory budget with the 10 largest contributors.",
+            list(render_gate.MODES),
+            render_gate.REFUSE,
+        ),
         "wire_triangles": boolean("shading wireframe: also draw the diagonals the renderer cuts each quad and n-gon into.", False),
     },
     ["path"],
@@ -115,11 +126,13 @@ def render_final(ctx, args):
     scene = ctx.scene
     camera = chosen_camera(scene, args)
     check_arguments(args)
+    checked = render_gate.check(scene, ctx.view_layer, args["checks"])
+    render_gate.print_report(checked)
     shading = args["shading"]
     if shading in render_view.UNDENOISED_VIEWS:
         args = dict(args, denoise=False)
     passes = list(dict.fromkeys(args.get("passes", [])))
-    outputs = output_paths(ctx.workspace, args, passes)
+    outputs = final_outputs.output_paths(ctx.workspace, args, passes)
     haze = scene_probes.atmosphere().stored(scene)
     depth_haze = haze is not None and haze["method"] == "depth"
     surface_passes = haze is not None and not depth_haze and bool(passes)
@@ -129,6 +142,7 @@ def render_final(ctx, args):
     camera_state = scene.get(camera_exposure.STATE_PROPERTY)
     try:
         configure(scope, scene, ctx.view_layer, camera, args)
+        paths = light_paths.apply(scope, scene, camera, args["light_paths"], "noise_threshold" in args or "min_samples" in args)
         liquids = scene_probes.configure_liquids(scope, scene)
         photograph = camera_settings(scope, scene)
         needed = [] if surface_passes else passes + (["depth"] if depth_haze and "depth" not in passes else [])
@@ -151,14 +165,19 @@ def render_final(ctx, args):
             with scene_probes.clouds().final_form(scene) as cloud_form, camera_reach.ClipCovers(scene, ctx.view_layer, camera) as clip:
                 with rock_relief.RenderDetail(scene, ctx.view_layer, camera, shading == "shaded") as detail, ground_relief.RenderDetail(scene, camera, shading == "shaded") as ground:
                     (layers_path, passes_path), choice = render_outputs.on_device(scene, choice, args.get("device"), work, args.get("gpu_wait"))
-            result = write_outputs(ctx, scene, camera, args, outputs, passes, haze, (layers_path, passes_path), folder, counter.most)
+            result = final_outputs.write_outputs(ctx, scene, camera, args, outputs, passes, haze, (layers_path, passes_path), folder, counter.most)
         result["shading"] = shading
+        result["light_paths"] = paths
+        result["samples"]["noise_threshold"] = round(scene.cycles.adaptive_threshold, 4) if scene.cycles.use_adaptive_sampling else 0.0
+        result["samples"]["min_samples"] = scene.cycles.adaptive_min_samples
         result.update(clip.report)
         result.update(view.report)
         result.update(detail.report)
         result.update(ground.report)
         result["overwritten"] = [ctx.workspace.relative(name) for name in taken]
         result["device"] = choice.report()
+        if result["denoise"] is not None:
+            result["denoise"]["on"] = choice.device
         result["device_label"] = choice.label()
         result["view"] = camera_exposure.view_report(scene.view_settings)
         result["exposure"] = photograph["exposure"] or camera_exposure.manual_report(float(scene.view_settings.exposure))
@@ -171,8 +190,9 @@ def render_final(ctx, args):
         if scene.frame_current != frame:
             scene.frame_set(scene.frame_current)
         shutil.rmtree(folder, ignore_errors=True)
-    result["deterministic"], result["nondeterministic_because"] = determinism(choice, result["time_budget"])
+    result["deterministic"], result["nondeterministic_because"] = final_outputs.determinism(choice, result["time_budget"])
     result["camera"] = camera_report(camera)
+    result["checks"] = checked
     result["atmosphere"] = None if haze is None else {"method": haze["method"], "visibility": haze["visibility"]}
     result["clouds"] = scene_probes.clouds().report(scene)
     result["liquids"] = liquids
@@ -187,9 +207,6 @@ def camera_settings(scope, scene):
     auto = camera_exposure.exposure_is_auto(scene)
     colour = camera_exposure.apply_camera_colour(scene)
     white = camera_exposure.apply_white_balance(scene, scene_probes.illuminant(scene))
-    if auto:
-        scope.keep(scene.render, "use_persistent_data")
-        scene.render.use_persistent_data = True
     return {"auto": auto, "exposure": None, "colour": colour, "white_balance": white}
 
 
@@ -244,13 +261,13 @@ def chosen_camera(scene, args):
 
 def check_arguments(args):
     extension = os.path.splitext(args["path"])[1].lower()
-    if extension not in OUTPUTS:
+    if extension not in final_outputs.OUTPUTS:
         raise bad_args("path must end in .png or .exr")
     if args["depth"] not in (8, 16):
         raise bad_args("depth must be 8 or 16")
     if extension == ".exr" and args["exr"]:
         raise bad_args("exr adds an .exr next to a .png; the path is already .exr")
-    if args["min_samples"] > args["samples"]:
+    if args.get("min_samples", 0) > args["samples"]:
         raise bad_args("min_samples must not exceed samples")
     if "passes" in args and len(set(args["passes"])) != len(args["passes"]):
         raise bad_args("each pass may be given once")
@@ -261,7 +278,7 @@ def configure(scope, scene, view_layer, camera, args):
     cycles = scene.cycles
     scope.keep(scene, "camera", "frame_current")
     scope.keep(render, "engine", "resolution_x", "resolution_y", "resolution_percentage", "pixel_aspect_x", "pixel_aspect_y",
-               "film_transparent", "use_border", "use_compositing", "use_sequencer", "use_motion_blur", "motion_blur_shutter",
+               "film_transparent", "use_border", "use_persistent_data", "use_compositing", "use_sequencer", "use_motion_blur", "motion_blur_shutter",
                "motion_blur_position", *stamp_fields(render))
     scope.keep(cycles, "samples", "seed", "use_animated_seed", "use_denoising", "denoiser", "denoising_input_passes",
                "denoising_prefilter", "use_adaptive_sampling", "adaptive_threshold", "adaptive_min_samples", "time_limit",
@@ -275,6 +292,7 @@ def configure(scope, scene, view_layer, camera, args):
     render.pixel_aspect_y = 1.0
     render.film_transparent = args["transparent"]
     render.use_border = False
+    render.use_persistent_data = True
     render.use_compositing = False
     render.use_sequencer = False
     for name in stamp_fields(render):
@@ -282,10 +300,11 @@ def configure(scope, scene, view_layer, camera, args):
     cycles.samples = args["samples"]
     cycles.seed = args["seed"]
     cycles.use_animated_seed = False
-    cycles.use_adaptive_sampling = args["noise_threshold"] > 0
-    if args["noise_threshold"] > 0:
-        cycles.adaptive_threshold = args["noise_threshold"]
-        cycles.adaptive_min_samples = args["min_samples"]
+    threshold = args.get("noise_threshold", DEFAULT_NOISE_THRESHOLD)
+    cycles.use_adaptive_sampling = threshold > 0
+    if threshold > 0:
+        cycles.adaptive_threshold = threshold
+        cycles.adaptive_min_samples = args.get("min_samples", 0)
     cycles.use_denoising = args["denoise"]
     view_layer.cycles.use_denoising = True
     if args["denoise"]:
@@ -301,93 +320,3 @@ def configure(scope, scene, view_layer, camera, args):
     scene.camera = camera
     if "frame" in args:
         scene.frame_set(args["frame"])
-
-
-def output_paths(workspace, args, passes):
-    """Every file the render may write, each resolved through the workspace check so no symlink leads out of it."""
-    main = workspace.output(args["path"], tuple(OUTPUTS))
-    stem = os.path.splitext(main)[0]
-    outputs = {"main": main}
-
-    def add(name, path, extensions):
-        outputs[name] = workspace.output(path, extensions)
-
-    if main.lower().endswith(".png") and args["exr"]:
-        add("exr", stem + ".exr", (".exr",))
-    if passes:
-        add("passes", stem + ".passes.exr", (".exr",))
-        for name in passes:
-            add(name, f"{stem}.{render_outputs.PASS_FILES[name]}.png", (".png",))
-    if len(set(os.path.normcase(path) for path in outputs.values())) != len(outputs):
-        raise bad_args("two outputs would write the same file; choose another path")
-    return outputs
-
-
-def write_outputs(ctx, scene, camera, args, outputs, passes, haze, rendered_paths, folder, counted):
-    layer = ctx.view_layer.name
-    layers_path, passes_path = rendered_paths
-    path = outputs["main"]
-    metadata = exr_read.read_metadata(layers_path)
-    depth_haze = haze is not None and haze["method"] == "depth"
-    from_file = depth_haze or passes_path != layers_path
-    sampled = exr_read.read_exr(layers_path, render_outputs.beauty_channels(layer, depth_haze))
-    counts = render_outputs.sample_statistics(sampled, layer, args["samples"])
-    if from_file:
-        beauty = render_outputs.float_image("blendworks_final", render_outputs.beauty_pixels(scene, camera, sampled, layer, haze if depth_haze else None))
-    else:
-        beauty = bpy.data.images["Render Result"]
-    del sampled
-    files = {}
-    try:
-        alpha = args["transparent"]
-        if path.lower().endswith(".png"):
-            render_outputs.save_beauty(scene, beauty, path, "PNG", args["depth"], alpha)
-            files["png"] = ctx.workspace.relative(path)
-            preview_source = path
-        else:
-            preview_source = os.path.join(folder, "preview.png")
-            render_outputs.save_beauty(scene, beauty, preview_source, "PNG", 8, alpha)
-        if "exr" in outputs or path.lower().endswith(".exr"):
-            exr_path = outputs.get("exr", path)
-            render_outputs.save_beauty(scene, beauty, exr_path, "OPEN_EXR", 16, True)
-            files["exr"] = ctx.workspace.relative(exr_path)
-        preview = render_outputs.preview_image(preview_source, folder) if args["preview"] else None
-    finally:
-        if from_file:
-            bpy.data.images.remove(beauty)
-    written = {}
-    if passes:
-        surfaces = exr_read.read_exr(passes_path, render_outputs.pass_channels(layer, passes))
-        written = render_outputs.write_passes(surfaces, layer, passes, outputs, ctx.workspace)
-        del surfaces
-        shutil.move(passes_path, outputs["passes"])
-        files["passes"] = ctx.workspace.relative(outputs["passes"])
-    rendered = render_outputs.rendered_samples(counted, metadata, layer)
-    seconds = render_outputs.seconds_of(metadata.get(f"cycles.{layer}.render_time"))
-    adaptive = args["noise_threshold"] > 0
-    budget = render_outputs.budget_report(args["time_limit"], args["samples"], rendered, seconds, adaptive)
-    result = {
-        "files": files,
-        "passes": written,
-        "width": args["width"],
-        "height": args["height"],
-        "engine": "cycles",
-        "samples": {"cap": args["samples"], "rendered": rendered, "per_pixel": counts, "adaptive": adaptive, "noise_threshold": args["noise_threshold"]},
-        "denoise": {"denoiser": "openimagedenoise", "guides": ["albedo", "normal"]} if args["denoise"] else None,
-        "time_budget": budget,
-        "seed": args["seed"],
-        "frame": scene.frame_current,
-        "motion_blur": args.get("motion_blur"),
-    }
-    if preview is not None:
-        result["preview"] = preview
-    return result
-
-
-def determinism(choice, budget):
-    reasons = []
-    if budget["stopped"]:
-        reasons.append("the time budget stopped it: how many samples fit depends on the machine and its load")
-    if choice.device == "gpu":
-        reasons.append("the GPU: results may differ in the last bits between runs and drivers")
-    return not reasons, reasons

@@ -11,7 +11,7 @@ import bpy
 import numpy
 from mathutils import Matrix, Vector
 
-from ..render import exr_read
+from ..render import exr_read, probe_render
 from . import impostors
 from ...core.edge_order import canonical_edges
 from ...core.errors import failed
@@ -61,7 +61,6 @@ class Grove:
     def prepare(self, probe, toward, made, meshes):
         render = probe.render
         render.engine = "CYCLES"
-        probe.cycles.device = "CPU"
         probe.cycles.samples = SAMPLES
         probe.cycles.use_denoising = False
         probe.cycles.use_adaptive_sampling = False
@@ -138,7 +137,7 @@ class Grove:
     def render(self, probe, folder, name):
         path = os.path.join(folder, name + ".exr")
         probe.render.filepath = path
-        bpy.ops.render.render(write_still=True, scene=probe.name)
+        probe_render.still(probe)
         if not os.path.isfile(path):
             raise failed("the grove calibration wrote no image")
         return numpy.asarray(exr_read.read_exr(path).stack("", "RGBA"), dtype=numpy.float64)

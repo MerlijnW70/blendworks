@@ -29,12 +29,12 @@ from judge_load import expose_everything, load_asset, run_importer
 from judge_rig import VIEWS, Rig, basis, configure_scene, orientation, remove_foreign_rig
 from judge_sheet import MARKER, MUTED, TEXT, load_png
 from package_metrics import compare_renders
-from package_plan import crop_angle, crop_pixels, projected_pixels
+from package_plan import CROP_MAX, crop_angle, crop_pixels, projected_pixels
 from package_sheet import compose_sheet
 from package_surface import triangle_soup
 
 USAGE = (
-    "package_render.py -- <lods.json> <package dir> <out dir> [--views front,top] [--samples n]"
+    "package_render.py -- <lods.json> <package dir> <out dir> [--views front,top] [--samples n] [--max-crop px]"
     " [--device CPU|AUTO|OPTIX|CUDA|HIP|METAL|ONEAPI] [--backends OPTIX,CUDA] [--max-triangles n] [--memory-mb n] [--memory-kind address-space|data]"
 )
 LEVEL_NAME = re.compile(r"_LOD(\d+)$")
@@ -111,9 +111,9 @@ def prepare_scene(scene, samples):
     scene.render.image_settings.color_mode = "RGBA"
 
 
-def render_level(scene, rig, groups, level, entry, views, out_dir, diameter):
+def render_level(scene, rig, groups, level, entry, views, out_dir, diameter, max_crop):
     distance = entry["distance"]
-    crop = crop_pixels(projected_pixels(diameter, distance))
+    crop = crop_pixels(projected_pixels(diameter, distance), max_crop)
     angle = crop_angle(crop)
     scene.render.resolution_x = crop
     scene.render.resolution_y = crop
@@ -171,6 +171,7 @@ def level_summary(entry, crop, results):
 def render(lods_path, folder, out_dir, options):
     views = chosen_views(options["views"])
     samples = positive_int(options["samples"], "samples")
+    max_crop = positive_int(options["max-crop"], "max-crop")
     backend = device_backend(options["device"])
     triangle_cap = positive_int(options["max-triangles"], "max-triangles")
     memory_cap_from(options)
@@ -203,7 +204,7 @@ def render(lods_path, folder, out_dir, options):
         for entry in levels:
             if entry["level"] == 0:
                 continue
-            crop, results, tiles = render_level(scene, rig, groups, entry["level"], entry, views, out_dir, diameter)
+            crop, results, tiles = render_level(scene, rig, groups, entry["level"], entry, views, out_dir, diameter, max_crop)
             cell = max(cell, crop)
             rendered.append(level_summary(entry, crop, results))
             title = f"LOD{entry['level']}  {entry['triangles']} TRIS  {entry['distance']:.2f} M  {crop} PX"
@@ -231,6 +232,7 @@ def main():
         {
             "views": DEFAULT_VIEWS,
             "samples": str(DEFAULT_SAMPLES),
+            "max-crop": str(CROP_MAX),
             "device": CPU,
             "backends": ",".join(GPU_BACKENDS),
             "max-triangles": str(DEFAULT_MAX_TRIANGLES),

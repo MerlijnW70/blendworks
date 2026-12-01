@@ -121,10 +121,10 @@ class Handler:
         try:
             context = Context(self, txn, workspace)
             for begin in hooks.BEFORE_COMMAND.contributions():
-                begin()
+                begin(command)
             result = command.run(context, cleaned)
             for finish in hooks.AFTER_COMMAND.contributions():
-                finish(command, result)
+                finish(command, result, context)
             json.dumps(result, allow_nan=False)
         except BridgeError:
             txn.rollback()

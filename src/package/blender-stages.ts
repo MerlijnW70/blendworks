@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DeviceMode } from "../judge/device.js";
+import { JUDGE_RENDER, renderProfile, type RenderProfile } from "../judge/render-profile.js";
 import { DEFAULT_BACKENDS, deviceMode, onDevice, StageFailure, workOut, type Attempt, type Sandbox } from "../judge/stages.js";
 import type { SandboxDevice } from "../judge/sandbox.js";
 import type { RenderDevice } from "../judge/device.js";
@@ -8,7 +9,11 @@ import type { LodsRule } from "../judge/spec.js";
 import { lodsOutputSchema, packageRenderSchema, type PackageRender } from "./schemas.js";
 import { runPackageScript } from "./stage.js";
 
-export const PACKAGE_RENDER_BUDGET = { maxSamplePixels: 256 * 1024 * 1024, maxCrop: 512, samples: 16 };
+export const PACKAGE_RENDER_BUDGET = { maxSamplePixels: 256 * 1024 * 1024, maxCrop: JUDGE_RENDER.lodCrop, samples: JUDGE_RENDER.lodSamples };
+
+export function lodRenderSettings(profile: RenderProfile = renderProfile()): { maxCrop: number; samples: number } {
+  return { maxCrop: profile.lodCrop, samples: profile.lodSamples };
+}
 export const DEFAULT_PACKAGE_VIEWS = ["front", "back", "left", "right", "top", "three-quarter"] as const;
 
 export type LodsStage = Extract<ReturnType<typeof lodsOutputSchema.parse>, { ok: true }>;
@@ -53,7 +58,8 @@ export async function renderStage(views: readonly string[], sandbox: Sandbox, op
   const lodsPath = join(packageDir(sandbox), "lods", "lods.json");
   const folder = join(packageDir(sandbox), "lods");
   const outputPath = join(base, "render.json");
-  const baseArgs = [lodsPath, folder, base, "--views", views.join(","), "--samples", String(PACKAGE_RENDER_BUDGET.samples), "--max-triangles", String(options.maxTriangles)];
+  const settings = lodRenderSettings();
+  const baseArgs = [lodsPath, folder, base, "--views", views.join(","), "--samples", String(settings.samples), "--max-crop", String(settings.maxCrop), "--max-triangles", String(options.maxTriangles)];
   const limits = { ...sandbox.limits, timeoutMs: options.renderTimeoutMs ?? sandbox.limits.timeoutMs };
   const run = async (args: string[], device: SandboxDevice): Promise<Attempt<PackageRender>> => {
     const rendered = await runPackageScript("package_render.py", args, outputPath, { ...sandbox, limits }, device);

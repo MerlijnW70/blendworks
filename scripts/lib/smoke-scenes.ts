@@ -5,6 +5,7 @@ import { cacheRoot, repoRoot } from "./paths.js";
 import { runBlender } from "./run.js";
 import { derivedDispatch } from "./affected-groups.js";
 import { SCENES, type Scene } from "./smoke-list.js";
+import { isTelemetryFile, stageTable, type Telemetry } from "./smoke-telemetry.js";
 import { compareScene, describeChange, sanity, TOLERANCES, type Comparison, type ImageStats, type Tolerances } from "./smoke-stats.js";
 
 export { SCENES, type Scene } from "./smoke-list.js";
@@ -22,7 +23,7 @@ export type SmokeOptions = {
   dispatch?: (script: string, commands: string[]) => string[];
 };
 
-export type SceneRun = { buildSeconds: number; renderSeconds: number; images: Record<string, ImageStats>; commands?: string[] };
+export type SceneRun = { buildSeconds: number; renderSeconds: number; images: Record<string, ImageStats>; commands?: string[]; telemetry?: Telemetry | undefined };
 
 export type SceneResult = {
   scene: string;
@@ -33,6 +34,7 @@ export type SceneResult = {
   changes: string[];
   wrote: boolean;
   images: Record<string, { mean: number; comparison?: Comparison }>;
+  telemetry?: Telemetry | undefined;
 };
 
 export function defaultOptions(): SmokeOptions {
@@ -50,7 +52,7 @@ export function referenceText(scene: string, images: Record<string, ImageStats>)
 }
 
 function prune(folder: string): void {
-  for (const name of readdirSync(folder)) if (!name.endsWith(".png") && name !== "smoke.json") rmSync(join(folder, name), { recursive: true, force: true });
+  for (const name of readdirSync(folder)) if (!name.endsWith(".png") && name !== "smoke.json" && !isTelemetryFile(name)) rmSync(join(folder, name), { recursive: true, force: true });
 }
 
 export async function runScene(scene: Scene, options: SmokeOptions): Promise<{ run?: SceneRun; failure?: string }> {
@@ -67,9 +69,9 @@ export async function runScene(scene: Scene, options: SmokeOptions): Promise<{ r
     const error = [...lines].reverse().find((line) => /Error|error:|Traceback/.test(line) && !line.startsWith("Error: script failed")) ?? lines.at(-1) ?? "";
     return { failure: `${scene.name}: crashed (exit ${result.code}): ${error.trim()}` };
   }
-  const found = JSON.parse(readFileSync(resultFile, "utf8")) as { build_seconds: number; render_seconds: number; images: Record<string, ImageStats>; commands?: string[] };
+  const found = JSON.parse(readFileSync(resultFile, "utf8")) as { build_seconds: number; render_seconds: number; images: Record<string, ImageStats>; commands?: string[]; telemetry?: Telemetry | undefined };
   prune(folder);
-  return { run: { buildSeconds: found.build_seconds, renderSeconds: found.render_seconds, images: found.images, commands: found.commands ?? [] } };
+  return { run: { buildSeconds: found.build_seconds, renderSeconds: found.render_seconds, images: found.images, commands: found.commands ?? [], telemetry: found.telemetry } };
 }
 
 export function judge(scene: string, run: SceneRun, reference: Record<string, ImageStats> | undefined, options: SmokeOptions): SceneResult {
@@ -77,7 +79,7 @@ export function judge(scene: string, run: SceneRun, reference: Record<string, Im
   const names = Object.keys(run.images);
   if (names.length === 0) failures.push(`${scene}: wrote no image`);
   for (const name of names) failures.push(...sanity(name, run.images[name] as ImageStats));
-  const result: SceneResult = { scene, passed: false, buildSeconds: run.buildSeconds, renderSeconds: run.renderSeconds, failures, changes: [], wrote: false, images: {} };
+  const result: SceneResult = { scene, passed: false, buildSeconds: run.buildSeconds, renderSeconds: run.renderSeconds, failures, changes: [], wrote: false, images: {}, telemetry: run.telemetry };
   for (const name of names) result.images[name] = { mean: (run.images[name] as ImageStats).mean_luminance };
   if (reference === undefined) {
     failures.push(`${scene}: no reference statistics; run with --update`);
@@ -123,6 +125,7 @@ export async function smoke(options: SmokeOptions): Promise<SceneResult[]> {
     result.passed = result.failures.length === 0;
     results.push(result);
     options.print(formatResult(result));
+    if (result.telemetry !== undefined) for (const line of stageTable(result.telemetry)) options.print(`  ${line}`);
     for (const line of result.failures) options.print(`  ${line}`);
     if (result.wrote) for (const [name, image] of Object.entries(result.images)) options.print(`  updated ${scene.name}/${name}: ${image.comparison === undefined ? "new reference" : describeChange(image.comparison)}`);
     else if (options.update && result.passed) options.print(`  unchanged ${scene.name}`);

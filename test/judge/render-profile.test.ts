@@ -45,10 +45,10 @@ async function frontView(name: string): Promise<[number, number]> {
 
 describe("the test render profile", () => {
   it("is off unless the variable asks for it, and the judge's defaults stay 512 px and 24 samples", () => {
-    expect(renderProfile({})).toEqual({ name: "judge", resolution: 512, samples: 24 });
+    expect(renderProfile({})).toEqual({ name: "judge", resolution: 512, samples: 24, lodCrop: 512, lodSamples: 16 });
     expect(renderProfile({ [TEST_RENDER_VARIABLE]: "" })).toBe(JUDGE_RENDER);
     expect([RENDER_RESOLUTION, RENDER_SAMPLES]).toEqual([512, 24]);
-    expect(renderProfile({ [TEST_RENDER_VARIABLE]: "test" })).toEqual({ name: "test", resolution: 128, samples: 4 });
+    expect(renderProfile({ [TEST_RENDER_VARIABLE]: "test" })).toEqual({ name: "test", resolution: 128, samples: 4, lodCrop: 256, lodSamples: 4 });
     expect(() => renderProfile({ [TEST_RENDER_VARIABLE]: "fast" })).toThrow(/for the test suite only/);
     expect(TEST_RENDER.resolution).toBeLessThan(JUDGE_RENDER.resolution);
   });

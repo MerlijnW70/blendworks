@@ -3,6 +3,7 @@
 import bpy
 
 from ..materials import view_materials, view_surfaces, wire_edges
+from . import pixel_footprint
 from ...core.errors import bad_args
 
 VIEWS = ("shaded", "clay", "wireframe", "normals")
@@ -86,7 +87,7 @@ class RenderView:
         elif self.mode == "normals":
             self.group = view_materials.normals_group()
         else:
-            footprint = view_materials.pixel_footprint(self.camera, self.scene) if polygon_edges else None
+            footprint = pixel_footprint.footprint(self.camera, self.scene) if polygon_edges else None
             self.group = view_materials.wire_group(self.wire_width, footprint)
         self.surfaces = view_surfaces.SurfaceSwap(self.group, self.mode)
         self.report["view_materials"] = self.surfaces.apply(objects)

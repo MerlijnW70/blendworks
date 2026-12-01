@@ -38,13 +38,12 @@ class SettingsScope:
         self.saved = []
 
     def keep(self, owner, *names):
-        for name in names:
-            if hasattr(owner, name):
-                self.saved.append((owner, name, getattr(owner, name)))
+        self.saved.append([(owner, name, getattr(owner, name)) for name in names if hasattr(owner, name)])
 
     def restore(self):
-        for owner, name, value in self.saved:
-            setattr(owner, name, value)
+        for group in reversed(self.saved):
+            for owner, name, value in group:
+                setattr(owner, name, value)
         self.saved = []
 
 
@@ -55,14 +54,30 @@ def keep_image_settings(scope, scene):
 def on_device(scene, choice, requested, work, gpu_wait=None):
     scope = device.DeviceScope(scene, choice, gpu_wait)
     try:
-        with scope:
+        with scope, DenoiserScope(scene, scope):
             return work(), scope.choice
     except RuntimeError as error:
         if scope.choice.device != "gpu" or device.requested_mode(requested) != "auto":
             raise failed(f"rendering on {scope.choice.label()} failed: {error}") from error
         fallback = device.Choice("cpu", fallback=f"{choice.backend} did not render: {error}")
-        with device.DeviceScope(scene, fallback):
+        with device.DeviceScope(scene, fallback) as cpu, DenoiserScope(scene, cpu):
             return work(), fallback
+
+
+class DenoiserScope:
+    def __init__(self, scene, device_scope):
+        self.cycles = scene.cycles
+        self.device_scope = device_scope
+        self.saved = None
+
+    def __enter__(self):
+        self.saved = self.cycles.denoising_use_gpu
+        self.cycles.denoising_use_gpu = self.device_scope.choice.device == "gpu"
+        return self
+
+    def __exit__(self, kind, error, trace):
+        self.cycles.denoising_use_gpu = self.saved
+        return False
 
 
 def enable_passes(scope, view_layer, passes, counting=False):

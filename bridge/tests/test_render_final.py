@@ -125,7 +125,7 @@ def test_denoising_removes_noise_with_openimagedenoise_guided_by_albedo_and_norm
     off, on = recorded.calls
     assert not off["denoising"] and on["denoising"] and on["layer_denoising"]
     assert (on["denoiser"], on["inputs"]) == ("OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL")
-    assert result["denoise"] == {"denoiser": "openimagedenoise", "guides": ["albedo", "normal"]}
+    assert result["denoise"] == {"denoiser": "openimagedenoise", "guides": ["albedo", "normal"], "on": result["device"]["device"]}
 
 
 def test_a_denoised_render_is_deterministic_for_a_seed(bridge):

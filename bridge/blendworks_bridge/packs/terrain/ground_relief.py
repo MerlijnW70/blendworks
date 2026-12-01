@@ -41,7 +41,7 @@ def patch_floor(mesh):
 
 
 def covered(obj, depsgraph, frame):
-    view, focal, half_width, half_height = frame
+    view, footprint, half_width, half_height = frame
     evaluated = obj.evaluated_get(depsgraph)
     mesh = evaluated.to_mesh()
     try:
@@ -61,10 +61,8 @@ def covered(obj, depsgraph, frame):
     distance = numpy.linalg.norm(corners, axis=2).min(axis=1)
     corners = rock_relief.fine_enough(corners[distance < FAR + numpy.linalg.norm(corners[:, 0] - corners[:, 1], axis=1)])
     centre = corners.mean(axis=1)
-    depth = numpy.maximum(-centre[:, 2], 1e-3)
     area = 0.5 * numpy.linalg.norm(numpy.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
-    pixels = area * (focal / depth) ** 2
-    seen = (-centre[:, 2] > 0.0) & (numpy.abs(centre[:, 0] / depth * focal) <= half_width) & (numpy.abs(centre[:, 1] / depth * focal) <= half_height)
+    pixels, seen = rock_relief.screen_coverage(centre, area, footprint, half_width, half_height)
     return rock_relief.capped(pixels, seen, numpy.linalg.norm(centre, axis=1) < FAR, half_width, half_height), floor
 
 
