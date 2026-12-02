@@ -8,6 +8,7 @@
 
 #![deny(unsafe_op_in_unsafe_fn)]
 
+mod cloth_entries;
 mod cover_entries;
 mod scene_entries;
 mod entries;

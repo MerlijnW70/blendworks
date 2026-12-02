@@ -18,6 +18,7 @@ PRESS_PASSES = 32
 PRESS_SHARE = 0.25
 PRESS_LIMIT = 3.0
 ACROSS_REACH = 0.05
+RECORD = 15
 
 
 def push_out(points, previous, inside, depth, normal, friction, carried):
@@ -102,36 +103,56 @@ class Meshes(Carried):
         self.clear = numpy.zeros(count)
         self.plane_point = numpy.zeros((count, 3))
         self.plane_normal = numpy.zeros((count, 3))
-        self.has_plane = numpy.zeros(count, dtype=bool)
+        self.has_plane = numpy.zeros(count, dtype=numpy.int32)
         self.corner_point = numpy.zeros((count, 3))
         self.corner_normal = numpy.zeros((count, 3))
-        self.has_corner = numpy.zeros(count, dtype=bool)
+        self.has_corner = numpy.zeros(count, dtype=numpy.int32)
         self.queries = 0
 
     def refresh(self, points, thickness):
         moved = numpy.linalg.norm(points - self.anchor, axis=1)
-        stale = moved > numpy.maximum(0.5 * (self.clear - thickness), SLIDE)
-        for index in numpy.nonzero(stale)[0].tolist():
-            position = Vector(points[index])
-            found = self.tree.nearest(points[index], self.reach)
+        stale = numpy.nonzero(moved > numpy.maximum(0.5 * (self.clear - thickness), SLIDE))[0]
+        if len(stale):
+            positions = points[stale]
+            self.store(stale, positions, self.query(positions, thickness))
+
+    def query(self, positions, thickness):
+        records = numpy.zeros((len(positions), RECORD))
+        for row, point in enumerate(positions):
+            position = Vector(point)
+            found = self.tree.nearest(point, self.reach)
             self.queries += 1
-            self.anchor[index] = points[index]
             if found is None:
-                self.clear[index] = self.reach
-                self.has_plane[index] = False
+                records[row, 1] = self.reach
                 continue
             location, face_normal, value = found
             distance = abs(value)
             normal = (position - location) / distance if value > 1e-9 else face_normal
-            self.clear[index] = distance
-            self.plane_point[index] = location
-            self.plane_normal[index] = normal
-            self.has_plane[index] = True
-            self.has_corner[index] = False
+            records[row, 0:2] = (1.0, distance)
+            records[row, 2:5] = location
+            records[row, 5:8] = normal
             if distance < CORNER_REACH * thickness:
-                self.second_face(index, position, location, face_normal, distance + thickness, thickness)
+                corner = self.second_face(position, location, face_normal, distance + thickness, thickness)
+                if corner is not None:
+                    records[row, 8] = 1.0
+                    records[row, 9:12] = corner[0]
+                    records[row, 12:15] = corner[1]
+        return records
 
-    def second_face(self, index, position, first_location, first_normal, reach, thickness):
+    def store(self, indices, positions, records):
+        self.anchor[indices] = positions
+        self.clear[indices] = records[:, 1]
+        found = records[:, 0] != 0.0
+        self.has_plane[indices] = found
+        hit = indices[found]
+        self.plane_point[hit] = records[found, 2:5]
+        self.plane_normal[hit] = records[found, 5:8]
+        self.has_corner[hit] = records[found, 8] != 0.0
+        cornered = found & (records[:, 8] != 0.0)
+        self.corner_point[indices[cornered]] = records[cornered, 9:12]
+        self.corner_normal[indices[cornered]] = records[cornered, 12:15]
+
+    def second_face(self, position, first_location, first_normal, reach, thickness):
         """In a concave corner (a seat meeting a back) one nearest plane is not enough: the vertex would flip between
         the two faces. Keep the nearby face whose normal differs most from the first as a second plane, if the vertex
         is in front of it and the face rises in front of the first one; at a convex edge the other face falls away behind
@@ -143,10 +164,7 @@ class Meshes(Carried):
             rising = (location - first_location).dot(first_normal) > 0.5 * thickness
             if facing and rising and turn < CORNER_TURN and (best is None or turn < best[0]):
                 best = (turn, location, normal)
-        if best is not None:
-            self.corner_point[index] = best[1]
-            self.corner_normal[index] = best[2]
-            self.has_corner[index] = True
+        return None if best is None else best[1:]
 
     def resolve(self, points, previous, thickness, friction):
         if self.tree is None:
@@ -157,10 +175,10 @@ class Meshes(Carried):
         if self.has_corner.any():
             side = ((points - self.corner_point) * self.corner_normal).sum(axis=1)
             corner_depth = thickness - side
-            push_out(points, previous, self.has_corner & (corner_depth > 0.0), corner_depth, self.corner_normal, 0.0, carried)
+            push_out(points, previous, (self.has_corner != 0) & (corner_depth > 0.0), corner_depth, self.corner_normal, 0.0, carried)
         side = ((points - self.plane_point[:count]) * self.plane_normal[:count]).sum(axis=1)
         depth = thickness - side
-        push_out(points, previous, self.has_plane[:count] & (depth > 0.0), depth, self.plane_normal[:count], friction, carried)
+        push_out(points, previous, (self.has_plane[:count] != 0) & (depth > 0.0), depth, self.plane_normal[:count], friction, carried)
 
     def lift(self, points, thickness, passes=8):
         """After settling, keep the middles of the faces and edges off the colliders too: a chord between two corners

@@ -6,6 +6,11 @@
 
 pub mod accumulate;
 pub mod basin_tree;
+pub mod cloth_bending;
+pub mod cloth_contact;
+pub mod cloth_self;
+pub mod cloth_step;
+pub mod cloth_sum;
 pub mod cover;
 pub mod diffusion;
 pub mod dinf;

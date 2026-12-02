@@ -5,6 +5,7 @@ import time
 
 import numpy
 
+from . import cloth_native
 from .cloth_bending import Bending, scatter
 from .cloth_constraints import Distances
 from .cloth_self import SelfContact
@@ -26,7 +27,7 @@ CONTACT_GAP = 0.0005
 
 class Settings:
     def __init__(self, seed=0, seconds=6.0, settle_speed=0.002, hold=0.3, damping=3.0, time_limit=120.0, jitter=0.0005,
-                 friction=None, pressure=0.0, step=STEP, passes=PASSES):
+                 friction=None, pressure=0.0, step=STEP, passes=PASSES, engine="auto"):
         self.seed = seed
         self.seconds = seconds
         self.settle_speed = settle_speed
@@ -38,6 +39,7 @@ class Settings:
         self.pressure = pressure
         self.step = step
         self.passes = passes
+        self.engine = engine
 
 
 class Cloth:
@@ -134,12 +136,24 @@ class Run:
         self.calm = 0.0
         self.time = 0.0
         self.steps = 0
+        self.native = cloth_native.stepper(self, settings.engine)
+        self.engine = "python" if self.native is None else "native"
+
+    def pressure(self):
+        return self.settings.pressure * min(1.0, self.time / PRESSURE_RAMP) if self.settings.pressure > 0.0 else 0.0
 
     def advance(self):
+        kinetic = self.reference_step() if self.native is None else self.native.advance(self, self.pressure())
+        self.time += self.step
+        self.steps += 1
+        self.energies.append(kinetic)
+        return kinetic
+
+    def reference_step(self):
         cloth, dt = self.cloth, self.step
         forces = cloth.bending.forces(self.points) + cloth.masses[:, None] * GRAVITY
         if self.settings.pressure > 0.0:
-            forces += pressure_forces(self.points, cloth.triangles, self.settings.pressure * min(1.0, self.time / PRESSURE_RAMP))
+            forces += pressure_forces(self.points, cloth.triangles, self.pressure())
         rhs = cloth.masses[:, None] * self.velocity + dt * forces
         self.velocity = implicit_velocity(cloth.bending, cloth.masses, self.free, self.velocity, rhs, dt, self.settings.damping)
         previous = self.points.copy()
@@ -155,11 +169,7 @@ class Run:
             collider.resolve(self.points, previous, cloth.offset, self.friction)
         self.points[self.pinned] = self.pin_positions
         self.velocity = (self.points - previous) / dt
-        self.time += dt
-        self.steps += 1
-        kinetic = 0.5 * float((cloth.masses * (self.velocity * self.velocity).sum(axis=1))[self.inverse_mass > 0.0].sum())
-        self.energies.append(kinetic)
-        return kinetic
+        return 0.5 * float((cloth.masses * (self.velocity * self.velocity).sum(axis=1))[self.inverse_mass > 0.0].sum())
 
     def threshold(self):
         """Kinetic energy at which the cloth counts as at rest: every free kilogram moving at settle_speed."""
@@ -175,10 +185,12 @@ def simulate(cloth, settings, phases=()):
     planned = int(math.ceil(settings.seconds / run.step))
     pending = sorted(phases, key=lambda phase: phase[0])
     started = time.perf_counter()
-    for _ in range(min(TRIAL_STEPS, planned)):
+    run.advance()
+    first = time.perf_counter()
+    for _ in range(min(TRIAL_STEPS, planned) - 1):
         run.advance()
-    pace = (time.perf_counter() - started) / max(run.steps, 1)
-    estimate = pace * planned
+    pace = (time.perf_counter() - first) / max(run.steps - 1, 1)
+    estimate = (first - started) + pace * (planned - 1)
     if estimate > settings.time_limit:
         raise bad_args(f"settling {len(cloth.points)} cloth vertices for {settings.seconds:g} s of cloth time takes {planned} steps "
                        f"of {run.step * 1000:.2f} ms, about {estimate:.0f} s here, over the time_limit of {settings.time_limit:g} s; "

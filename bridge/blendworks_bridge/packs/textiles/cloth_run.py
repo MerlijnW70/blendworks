@@ -127,6 +127,7 @@ def report(obj, run, cloth, meshes, fabric):
         "settled": True,
         "cloth_seconds": round(run.time, 3),
         "steps": run.steps,
+        "engine": run.engine,
         "step_ms": round(run.step * 1000.0, 3),
         "wall_seconds": round(run.wall, 2),
         "energy": float(f"{run.energies[-1]:.4g}"),
