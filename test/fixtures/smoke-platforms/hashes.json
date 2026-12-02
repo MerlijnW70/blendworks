@@ -2,19 +2,19 @@
  "windows": {
   "eroded-heightfield": "ee59895f13d702f32f80e81db470c6f87eba51c652ed5ae4404107e469f7ca02",
   "tree-skeleton": "0848327e5beb5e86ed2a11f2ab74d54ecc2f7d815beea0855b38ff01945b16de",
-  "cover-layout": "6899d238406acb9066d2c5ac18f9e287737973bfe25b9e312b6594d8a750487a",
+  "cover-layout": "f97efb610de1a18ff681c9d40715908c55db8f4304e6488d42483921adf87b2e",
   "character": "f5e0cf5f3144f4126e13af7342a424beeb72d44ca630c5dfb399a9660be12a7f"
  },
  "linux-wsl": {
   "eroded-heightfield": "ee59895f13d702f32f80e81db470c6f87eba51c652ed5ae4404107e469f7ca02",
   "tree-skeleton": "0848327e5beb5e86ed2a11f2ab74d54ecc2f7d815beea0855b38ff01945b16de",
-  "cover-layout": "6899d238406acb9066d2c5ac18f9e287737973bfe25b9e312b6594d8a750487a",
+  "cover-layout": "f97efb610de1a18ff681c9d40715908c55db8f4304e6488d42483921adf87b2e",
   "character": "f5e0cf5f3144f4126e13af7342a424beeb72d44ca630c5dfb399a9660be12a7f"
  },
  "linux-github-runner": {
   "eroded-heightfield": "ee59895f13d702f32f80e81db470c6f87eba51c652ed5ae4404107e469f7ca02",
   "tree-skeleton": "0848327e5beb5e86ed2a11f2ab74d54ecc2f7d815beea0855b38ff01945b16de",
-  "cover-layout": "6899d238406acb9066d2c5ac18f9e287737973bfe25b9e312b6594d8a750487a",
+  "cover-layout": "f97efb610de1a18ff681c9d40715908c55db8f4304e6488d42483921adf87b2e",
   "character": "f5e0cf5f3144f4126e13af7342a424beeb72d44ca630c5dfb399a9660be12a7f"
  }
 }

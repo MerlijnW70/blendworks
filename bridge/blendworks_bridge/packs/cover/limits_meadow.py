@@ -13,3 +13,5 @@ MOST_PATH_POINTS = limit("meadow_path_points", 64, "points", TIME,
 MAX_COVER_BUDGET = limit("cover_budget", 100_000_000, "instances", MEMORY,
                          "The instance budget the ground_cover schema accepts on every machine, so the published schema is the same everywhere; "
                          "cover_instances is what this machine can hold, checked when the call runs.")
+FIRST_DAY = limit("first_day_of_year", 1.0, "day", PHYSICAL, "The first day of a year: day-of-year windows such as flowering start at 1 January.")
+LAST_DAY = limit("last_day_of_year", 366.0, "day", PHYSICAL, "The last day of a leap year: a day-of-year window ends by 31 December.")

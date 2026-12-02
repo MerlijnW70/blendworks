@@ -12,7 +12,7 @@ useBlenderSlot();
 
 type Entry = { cmd: string; count?: number; budget?: number; near?: number; populations?: Record<string, number>; contact_mean?: number; instances?: number };
 type Spread = { mean: number; std: number; green: number };
-type Summary = { commands: Entry[]; before: Record<string, Spread>; after: Record<string, Spread> };
+type Summary = { commands: Entry[]; before: Record<string, Spread>; after: Record<string, Spread>; change: Record<string, number> };
 type Report = { issues: { numErrors: number; numWarnings: number; messages: { code: string; message: string }[] } };
 type Validator = { validateBytes(data: Uint8Array, options?: Record<string, unknown>): Promise<Report> };
 
@@ -35,7 +35,7 @@ describe("the meadow cover example", workBudget(300_000), () => {
     expect(exported?.instances).toBe(cover[0]?.count);
     for (const camera of ["eye", "wide"]) {
       for (const stage of ["before", "after"]) expect(statSync(join(out, `${camera}-${stage}.png`)).size, `${camera}-${stage}`).toBeGreaterThan(1_000);
-      expect(Math.abs(summary.after[camera]!.mean - summary.before[camera]!.mean), camera).toBeGreaterThan(0.01);
+      expect(summary.change[camera], camera).toBeGreaterThan(0.01);
     }
     expect(existsSync(join(out, "meadow-cover.blend"))).toBe(true);
     const validator = createRequire(import.meta.url)("gltf-validator") as Validator;

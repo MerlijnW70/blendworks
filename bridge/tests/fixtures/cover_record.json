@@ -1,626 +1,850 @@
 {
  "GroundCover_base_pebbles/co": {
-  "count": 39,
+  "count": 3,
   "dtype": "float32",
-  "max": 3.415808,
-  "min": 0.608974,
-  "sha256": "7c717ed44fc0d3245874e62a5db7650ed0482c1c6326852c93ec456d50f77778",
-  "sum": 64.079
+  "max": 3.474061,
+  "min": 0.774982,
+  "sha256": "7fb8ad64c5205851648de7962fa8957388e8059f7347d94c703f12d7e80f0977",
+  "sum": 5.754
  },
  "GroundCover_base_pebbles/gc_card": {
-  "count": 13,
+  "count": 1,
   "dtype": "int32",
-  "max": 3.0,
-  "min": 0.0,
-  "sha256": "e74dd198294aca53a14f6005e8ee8dd49de3be0f1084cd41ee1c67fbcc153673",
-  "sum": 27.0
+  "max": 1.0,
+  "min": 1.0,
+  "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+  "sum": 1.0
  },
  "GroundCover_base_pebbles/gc_key": {
-  "count": 13,
+  "count": 1,
   "dtype": "float32",
-  "max": 0.944768,
-  "min": 0.017114,
-  "sha256": "a00c73f7167639b2deec45676b35b17382c3d0ebdbfd96b342b3d51bd821b671",
-  "sum": 6.283
+  "max": 0.389289,
+  "min": 0.389289,
+  "sha256": "5e38cb982e2683415f3918f3f746bb1adcefa0331a2afb8d812a8492335363d2",
+  "sum": 0.389
  },
  "GroundCover_base_pebbles/gc_pick": {
-  "count": 13,
+  "count": 1,
   "dtype": "int32",
-  "max": 3.0,
-  "min": 0.0,
-  "sha256": "e74dd198294aca53a14f6005e8ee8dd49de3be0f1084cd41ee1c67fbcc153673",
-  "sum": 27.0
+  "max": 1.0,
+  "min": 1.0,
+  "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+  "sum": 1.0
  },
  "GroundCover_base_pebbles/gc_straw": {
-  "count": 13,
+  "count": 1,
   "dtype": "float32",
   "max": 0.0,
   "min": 0.0,
-  "sha256": "7955cb2de90dd9efc6df9fdbf5f5d10c114f4135a9a6b52db1003be749e32f7a",
+  "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
   "sum": 0.0
  },
  "GroundCover_base_pebbles/gc_tint": {
-  "count": 13,
+  "count": 1,
   "dtype": "float32",
-  "max": 0.591253,
-  "min": -0.570275,
-  "sha256": "5aa3c1112742eff1be845ee11c5b6ee47539aa1de2f1e21fa347f59d024046f1",
-  "sum": -0.096
+  "max": 0.34547,
+  "min": 0.34547,
+  "sha256": "2cb4acdefa95dd021ad0ed69991d3d20b10535cd385618525fa615b37755adde",
+  "sum": 0.345
  },
  "GroundCover_base_pebbles/gc_transform": {
-  "count": 208,
+  "count": 16,
   "dtype": "float32",
-  "max": 3.415808,
-  "min": -1.162492,
-  "sha256": "0d060aff9bb9cdf62265447e47cab9ff0796b1d3ceac9bcb21a8e25397d9fa82",
-  "sum": 94.105
+  "max": 3.474061,
+  "min": -0.233226,
+  "sha256": "659e03702f599283e5ccaf6b28089266675303caaa9cffdeaf89d61ca06f8b48",
+  "sum": 9.759
  },
  "GroundCover_base_tufts/co": {
-  "count": 102,
+  "count": 3,
   "dtype": "float32",
-  "max": 4.138927,
-  "min": 0.393559,
-  "sha256": "d64a8913509683d6eaf196ffbbb8c0c7ed3ba15df7a72032a1dac6a8d6c9cc52",
-  "sum": 203.207
+  "max": 3.445076,
+  "min": 0.462256,
+  "sha256": "f655879d230286b71856d8d4510e3c0a5f6ff1886dc502e1a80e2495ba8d9e61",
+  "sum": 6.787
  },
  "GroundCover_base_tufts/gc_card": {
-  "count": 34,
+  "count": 1,
   "dtype": "int32",
-  "max": 7.0,
-  "min": 4.0,
-  "sha256": "852cea4019130edb584c5aa6f389d00e7652b1d4269b672a83be2b9e8c6fe73b",
-  "sum": 177.0
+  "max": 3.0,
+  "min": 3.0,
+  "sha256": "9d9f290527a6be626a8f5985b26e19b237b44872b03631811df4416fc1713178",
+  "sum": 3.0
  },
  "GroundCover_base_tufts/gc_key": {
-  "count": 34,
+  "count": 1,
   "dtype": "float32",
-  "max": 0.99788,
-  "min": 0.025598,
-  "sha256": "ebc78c27a70bb6d0b2f84e06c737aea9fe6badc6990f727808d0dcd499792d31",
-  "sum": 18.321
+  "max": 0.572366,
+  "min": 0.572366,
+  "sha256": "134f5110d54515838b5d07ad7cad015129b07363e5e20580cb5c103e4575026a",
+  "sum": 0.572
  },
  "GroundCover_base_tufts/gc_pick": {
-  "count": 34,
+  "count": 1,
   "dtype": "int32",
-  "max": 7.0,
-  "min": 4.0,
-  "sha256": "852cea4019130edb584c5aa6f389d00e7652b1d4269b672a83be2b9e8c6fe73b",
-  "sum": 177.0
+  "max": 3.0,
+  "min": 3.0,
+  "sha256": "9d9f290527a6be626a8f5985b26e19b237b44872b03631811df4416fc1713178",
+  "sum": 3.0
  },
  "GroundCover_base_tufts/gc_straw": {
-  "count": 34,
+  "count": 1,
   "dtype": "float32",
   "max": 0.0,
   "min": 0.0,
-  "sha256": "b707241545a346265aab1ffb32ff64b55bf8f8dc1b56a46ef33ce3d15db11d33",
+  "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
   "sum": 0.0
  },
  "GroundCover_base_tufts/gc_tint": {
-  "count": 34,
+  "count": 1,
   "dtype": "float32",
-  "max": 0.384046,
-  "min": -0.493564,
-  "sha256": "5b1fc435c1e732b59f2cbac636eae666932e1b89cede276048903c2878cf7c4b",
-  "sum": -0.782
+  "max": -0.292635,
+  "min": -0.292635,
+  "sha256": "f1bfa8f62b690e8dd11aa0fb2e5c95fb40c28dfd00afd5a3ed7eeef98fb2d943",
+  "sum": -0.293
  },
  "GroundCover_base_tufts/gc_transform": {
-  "count": 544,
+  "count": 16,
   "dtype": "float32",
-  "max": 4.138927,
-  "min": -1.512747,
-  "sha256": "6c413e6a950b6c63a662dbf9a3e6526408d237dddb03614f1db13ac70c6ef570",
-  "sum": 260.522
+  "max": 3.445076,
+  "min": -0.924569,
+  "sha256": "8aaab88eea7aea0a516df55128df0d93b54f086729cd2532e1f63d57dbada02d",
+  "sum": 5.961
  },
  "GroundCover_buttercups/co": {
-  "count": 96,
+  "count": 33,
   "dtype": "float32",
-  "max": 33.937912,
-  "min": -0.700538,
-  "sha256": "9ecf7b803560c862a63571fff3a5246d8cca944f93f6f420eb37c9ae6d027e24",
-  "sum": 719.792
+  "max": 21.278742,
+  "min": -0.160434,
+  "sha256": "51162900b3b9a6c5e0f5d14709e36596e00356abb32d0d0611802486232c79d0",
+  "sum": 257.117
  },
  "GroundCover_buttercups/gc_card": {
-  "count": 32,
+  "count": 11,
   "dtype": "int32",
   "max": 7.0,
   "min": 4.0,
-  "sha256": "4b299a2efa345faba2d201d44f4e6d0d8b0528527074d18d588487097738fc3e",
-  "sum": 176.0
+  "sha256": "0dcb1b7b7ec6cd9f40d84ea629a05cea4d21d25b3c91a761a54ac63728bef3fe",
+  "sum": 59.0
  },
  "GroundCover_buttercups/gc_key": {
-  "count": 32,
+  "count": 11,
   "dtype": "float32",
-  "max": 0.991828,
-  "min": 0.029688,
-  "sha256": "26f8779da7f9eb0a8935e0cb94e5728907f75371fcf91835401d765a2b800e46",
-  "sum": 14.892
+  "max": 0.925003,
+  "min": 0.038256,
+  "sha256": "abb8169eeb07bcbb73cea620806183eddefdb313774591a953dd87dedbee78f7",
+  "sum": 5.552
  },
  "GroundCover_buttercups/gc_pick": {
-  "count": 32,
-  "dtype": "int32",
-  "max": 7.0,
-  "min": 1.0,
-  "sha256": "c75cf689a983ab56f4a8e906fd25c5c28b6c58c191dff49fc0ad922f14b073fd",
-  "sum": 172.0
- },
- "GroundCover_buttercups/gc_straw": {
-  "count": 32,
-  "dtype": "float32",
-  "max": 0.308819,
-  "min": 0.0,
-  "sha256": "8ab400167000d8e5b5483e0ab8b7bfcbff26c423ff5cb00bd76301b51fae1660",
-  "sum": 2.345
- },
- "GroundCover_buttercups/gc_tint": {
-  "count": 32,
-  "dtype": "float32",
-  "max": 0.347695,
-  "min": -0.348896,
-  "sha256": "ef224efac6d2ec2a69e9361b0fd1ba832b172bb1d1e280b4241bb7ee0b1c3201",
-  "sum": -0.133
- },
- "GroundCover_buttercups/gc_transform": {
-  "count": 512,
-  "dtype": "float32",
-  "max": 33.937912,
-  "min": -1.078264,
-  "sha256": "7aa9fbaa9c5bc0eda69a24d9834e201edab068cbd635ace908b2e630a3f38142",
-  "sum": 787.031
- },
- "GroundCover_daisies/co": {
-  "count": 138,
-  "dtype": "float32",
-  "max": 32.12085,
-  "min": -0.687318,
-  "sha256": "6c7607a619b600d0a69fd30d8e6baa4c2cee1a90e06a394e927d1053ffc46761",
-  "sum": 1126.721
- },
- "GroundCover_daisies/gc_card": {
-  "count": 46,
-  "dtype": "int32",
-  "max": 7.0,
-  "min": 4.0,
-  "sha256": "56aa2fa49d9e81cec7d07b45642f6c4e45eed8ad2967157f908974081ec9ddfa",
-  "sum": 260.0
- },
- "GroundCover_daisies/gc_key": {
-  "count": 46,
-  "dtype": "float32",
-  "max": 0.998012,
-  "min": 0.111076,
-  "sha256": "7ba8d5497d630fc11b6fb49bc71fee5476e2c68a29443b38be23269058dc7bbf",
-  "sum": 27.971
- },
- "GroundCover_daisies/gc_pick": {
-  "count": 46,
+  "count": 11,
   "dtype": "int32",
   "max": 7.0,
   "min": 0.0,
-  "sha256": "cdbe1aa25c07c1e3b41dda13a30f70b676e9ead534db9139cf97880ff6118bf1",
-  "sum": 256.0
- },
- "GroundCover_daisies/gc_straw": {
-  "count": 46,
-  "dtype": "float32",
-  "max": 0.308981,
-  "min": 0.0,
-  "sha256": "acd041c29bbd8a34d4bda59efe4583baf462545400f7248c65db180f36b6dc2f",
-  "sum": 1.873
- },
- "GroundCover_daisies/gc_tint": {
-  "count": 46,
-  "dtype": "float32",
-  "max": 0.332067,
-  "min": -0.349079,
-  "sha256": "64e8ead4eb867a2cfa0a4c6a0544659054992cda5c7631b17090c23e6e64284d",
-  "sum": -0.57
- },
- "GroundCover_daisies/gc_transform": {
-  "count": 736,
-  "dtype": "float32",
-  "max": 32.12085,
-  "min": -1.099352,
-  "sha256": "3dc3958921c75e14a734d9cec6fbf7fc16961d117ec65104d8e7dd1410497768",
-  "sum": 1233.226
- },
- "GroundCover_knapweed/co": {
-  "count": 81,
-  "dtype": "float32",
-  "max": 28.631111,
-  "min": 0.162188,
-  "sha256": "dde005807de5a2e1c2a1147cd6378053f8f7dfc565ca578db76b946ef5b1d76b",
-  "sum": 449.733
- },
- "GroundCover_knapweed/gc_card": {
-  "count": 27,
-  "dtype": "int32",
-  "max": 7.0,
-  "min": 4.0,
-  "sha256": "32249150418683d74226e40461a7d750b411f40bb42be7917856346b604b1213",
-  "sum": 157.0
- },
- "GroundCover_knapweed/gc_key": {
-  "count": 27,
-  "dtype": "float32",
-  "max": 0.999827,
-  "min": 0.089976,
-  "sha256": "472e754d44d471e1a9e7e3aa512b1b1168566e022e51e7439ff81c3973dcf828",
-  "sum": 14.748
- },
- "GroundCover_knapweed/gc_pick": {
-  "count": 27,
-  "dtype": "int32",
-  "max": 7.0,
-  "min": 4.0,
-  "sha256": "32249150418683d74226e40461a7d750b411f40bb42be7917856346b604b1213",
-  "sum": 157.0
- },
- "GroundCover_knapweed/gc_straw": {
-  "count": 27,
-  "dtype": "float32",
-  "max": 0.184221,
-  "min": 0.0,
-  "sha256": "49ccdefe7788e3fe680c02170f70744cb221338a6d3e203b2e4f5ab4274b81e2",
-  "sum": 1.145
- },
- "GroundCover_knapweed/gc_tint": {
-  "count": 27,
-  "dtype": "float32",
-  "max": 0.337519,
-  "min": -0.334712,
-  "sha256": "57746f1f3e734969307d997f2842768240374c1e6fb0f8a0f1eb924dc2d3011d",
-  "sum": -0.126
- },
- "GroundCover_knapweed/gc_transform": {
-  "count": 432,
-  "dtype": "float32",
-  "max": 28.631111,
-  "min": -1.10336,
-  "sha256": "ad8b3e28c8063c541d7bda92a2386380bd7b366213051735f99046c921c1801b",
-  "sum": 508.462
- },
- "GroundCover_pebbles/co": {
-  "count": 135,
-  "dtype": "float32",
-  "max": 31.828896,
-  "min": -0.48024,
-  "sha256": "e281a499253962ba9b6413822d9fc52fa12a5f83859c1782cc935eb34a66ffc2",
-  "sum": 1149.848
- },
- "GroundCover_pebbles/gc_card": {
-  "count": 45,
-  "dtype": "int32",
-  "max": 3.0,
-  "min": 0.0,
-  "sha256": "a2cc5db888e6188fc23607f2bda2b24710a57266dd4c84581fb88d2fea95b7f9",
-  "sum": 68.0
- },
- "GroundCover_pebbles/gc_key": {
-  "count": 45,
-  "dtype": "float32",
-  "max": 0.974734,
-  "min": 0.003984,
-  "sha256": "0714e5bb2bb604e7fcc075da9818f4dfe6534f490cc1d4d35f6bf37da8bf0c98",
-  "sum": 21.89
- },
- "GroundCover_pebbles/gc_pick": {
-  "count": 45,
-  "dtype": "int32",
-  "max": 3.0,
-  "min": 0.0,
-  "sha256": "a2cc5db888e6188fc23607f2bda2b24710a57266dd4c84581fb88d2fea95b7f9",
-  "sum": 68.0
- },
- "GroundCover_pebbles/gc_straw": {
-  "count": 45,
-  "dtype": "float32",
-  "max": 0.243233,
-  "min": 0.0,
-  "sha256": "4f2ad4f55e610f7cfe345c6e36ac3cfadd0c9e333a33169b60aacfddfdc2b332",
-  "sum": 1.815
- },
- "GroundCover_pebbles/gc_tint": {
-  "count": 45,
-  "dtype": "float32",
-  "max": 0.579631,
-  "min": -0.583332,
-  "sha256": "e70a391184daeef310e1adbbea9ac22d419a6ce5aaa1223e1ebcb6de55a70151",
-  "sum": 0.609
- },
- "GroundCover_pebbles/gc_transform": {
-  "count": 720,
-  "dtype": "float32",
-  "max": 31.828896,
-  "min": -1.234953,
-  "sha256": "d019ea7876eaf854939199463807d0149061461d73f9cdd21e5254c2b3ce9685",
-  "sum": 1244.748
- },
- "GroundCover_ragged_robin/co": {
-  "count": 27,
-  "dtype": "float32",
-  "max": 27.855597,
-  "min": -0.059118,
-  "sha256": "4e9ebf77a056683f104d706dad19645dbda4e289f168799a467d89b8d1f60079",
-  "sum": 264.311
- },
- "GroundCover_ragged_robin/gc_card": {
-  "count": 9,
-  "dtype": "int32",
-  "max": 7.0,
-  "min": 4.0,
-  "sha256": "5b9da3ee1e66f4bd3b2162703e1c3e5a85136598891aea2e5c8ca0170d9a07fe",
+  "sha256": "d02d954e6f7c59a8c53a84361cfa4a3f33f56672ea5d665cb02f97c5ba4f7420",
   "sum": 51.0
  },
- "GroundCover_ragged_robin/gc_key": {
-  "count": 9,
-  "dtype": "float32",
-  "max": 0.858043,
-  "min": 0.077503,
-  "sha256": "8c785a26e95c5126590a5c3240b775f801b9353b339810930d260f1bf20a2d1f",
-  "sum": 4.981
- },
- "GroundCover_ragged_robin/gc_pick": {
-  "count": 9,
-  "dtype": "int32",
-  "max": 7.0,
-  "min": 3.0,
-  "sha256": "ea1bc9192ef609c8556806768ab047c40210145d6d130ec6aa3edb5fe84b743f",
-  "sum": 47.0
- },
- "GroundCover_ragged_robin/gc_straw": {
-  "count": 9,
+ "GroundCover_buttercups/gc_straw": {
+  "count": 11,
   "dtype": "float32",
   "max": 0.261722,
   "min": 0.0,
-  "sha256": "99bacdf655a9c9b6c81ced8f5c744132e5b71341b727e5b9fef12fb85e7ffe3b",
-  "sum": 1.003
+  "sha256": "7e97ac9151c8b5ede0bedfc4a2f66ce131f27eab9fc6ac33c17b0c2f9e68ae8b",
+  "sum": 1.1
  },
- "GroundCover_ragged_robin/gc_tint": {
-  "count": 9,
-  "dtype": "float32",
-  "max": 0.307905,
-  "min": -0.304593,
-  "sha256": "a23de7274d75858d3bbe71795668ef3661e1acc4870202ea21ad8af2a5cc8fbe",
-  "sum": -0.701
- },
- "GroundCover_ragged_robin/gc_transform": {
-  "count": 144,
-  "dtype": "float32",
-  "max": 27.855597,
-  "min": -1.072395,
-  "sha256": "114fd11927315f474a356448262a0c44bbacefd86cb189eec5ca8dd6be01f2e2",
-  "sum": 283.358
- },
- "GroundCover_sedges/co": {
-  "count": 33,
-  "dtype": "float32",
-  "max": 22.147825,
-  "min": -0.228169,
-  "sha256": "8fac300bd907168053263b8d108109aa31d102a3d1648a4d07a33b2281d582d9",
-  "sum": 164.006
- },
- "GroundCover_sedges/gc_card": {
-  "count": 11,
-  "dtype": "int32",
-  "max": 7.0,
-  "min": 4.0,
-  "sha256": "7e92d534bdede4be0b77e56051427a0b31b80af5dab4a89bb24f1e81a60a10b5",
-  "sum": 60.0
- },
- "GroundCover_sedges/gc_key": {
+ "GroundCover_buttercups/gc_tint": {
   "count": 11,
   "dtype": "float32",
-  "max": 0.975626,
-  "min": 0.040433,
-  "sha256": "e4e808018f5180641805bf270819e23bf240dcc17d2c98702e6ab6dd8ecae1fb",
-  "sum": 6.114
+  "max": 0.25063,
+  "min": -0.305422,
+  "sha256": "8913189ac788950e85300fc7ba5ca87dbc7cb7a71e8a4a12f80fc8f0ed308a99",
+  "sum": 0.274
  },
- "GroundCover_sedges/gc_pick": {
-  "count": 11,
-  "dtype": "int32",
-  "max": 7.0,
-  "min": 0.0,
-  "sha256": "d4be8c6829b58530ca5b99b326c9d31be6d247d293a493b18b5a5e545dcdda19",
-  "sum": 52.0
- },
- "GroundCover_sedges/gc_straw": {
-  "count": 11,
-  "dtype": "float32",
-  "max": 0.371662,
-  "min": 0.0,
-  "sha256": "048ac169fb97858b490cce50e74479ef8dbfd9d1b8dcd4a19dfbe08822e51432",
-  "sum": 0.954
- },
- "GroundCover_sedges/gc_tint": {
-  "count": 11,
-  "dtype": "float32",
-  "max": 0.47799,
-  "min": -0.312031,
-  "sha256": "1c4449dbe152548ea72366eb7236c436226f47270d627befbcf479b3f5227b45",
-  "sum": 2.077
- },
- "GroundCover_sedges/gc_transform": {
+ "GroundCover_buttercups/gc_transform": {
   "count": 176,
   "dtype": "float32",
-  "max": 22.147825,
-  "min": -1.732335,
-  "sha256": "e5cc1e38134def67579f343fa1a310dd6fb8fc58bbe99979acacba51b57127d7",
-  "sum": 177.551
+  "max": 21.278742,
+  "min": -1.108063,
+  "sha256": "bd44bc7680c2e6f5603278909503598b3805477ea3421ea264a03ee1919ceb65",
+  "sum": 276.875
+ },
+ "GroundCover_daisies/co": {
+  "count": 21,
+  "dtype": "float32",
+  "max": 30.136518,
+  "min": -0.268688,
+  "sha256": "dc163a6d2cd06f297bf5db791cc9b617281749ad1164f581baf3254dcab9dcbc",
+  "sum": 207.238
+ },
+ "GroundCover_daisies/gc_card": {
+  "count": 7,
+  "dtype": "int32",
+  "max": 7.0,
+  "min": 4.0,
+  "sha256": "2532b32c8bf5ae2e92fe0088c3b9302314ba4fb5b0e54d1fd9f9ddcb236a28a7",
+  "sum": 38.0
+ },
+ "GroundCover_daisies/gc_key": {
+  "count": 7,
+  "dtype": "float32",
+  "max": 0.999437,
+  "min": 0.000798,
+  "sha256": "13c19ef13f98761321b6267a0c3b958056e75dbc2814ee60884b1642a2cd16fc",
+  "sum": 3.509
+ },
+ "GroundCover_daisies/gc_pick": {
+  "count": 7,
+  "dtype": "int32",
+  "max": 7.0,
+  "min": 0.0,
+  "sha256": "0dee8290642e1fe0509972f38fdb1efbbf3572ab31b171a81d331d2bf0ce94ca",
+  "sum": 30.0
+ },
+ "GroundCover_daisies/gc_straw": {
+  "count": 7,
+  "dtype": "float32",
+  "max": 0.12246,
+  "min": 0.0,
+  "sha256": "8ddb1cdd02f7290d55324b9d4426c132c6f89273c262ebc508dd4e84614aceb0",
+  "sum": 0.32
+ },
+ "GroundCover_daisies/gc_tint": {
+  "count": 7,
+  "dtype": "float32",
+  "max": 0.312437,
+  "min": -0.324099,
+  "sha256": "3b21198d4490b1dda8d392a70f8c60011798a81356a98a0dc98378e45a695a67",
+  "sum": -0.153
+ },
+ "GroundCover_daisies/gc_transform": {
+  "count": 112,
+  "dtype": "float32",
+  "max": 30.136518,
+  "min": -0.968315,
+  "sha256": "a9807f21d0bd20b23e9a77b04a6a976a9db96e1ab63cb196ad630bc97d801e60",
+  "sum": 217.895
+ },
+ "GroundCover_knapweed/co": {
+  "count": 12,
+  "dtype": "float32",
+  "max": 28.143465,
+  "min": -0.20622,
+  "sha256": "b3d55f30a03f9ea36f4a1cdbd3e2ee089f2fbc6b3d05739367e56d355cce8ca1",
+  "sum": 138.875
+ },
+ "GroundCover_knapweed/gc_card": {
+  "count": 4,
+  "dtype": "int32",
+  "max": 5.0,
+  "min": 5.0,
+  "sha256": "7de254eac3599095adf46ab899adee5c63461de3e7c144681a0efb80e3e134dd",
+  "sum": 20.0
+ },
+ "GroundCover_knapweed/gc_key": {
+  "count": 4,
+  "dtype": "float32",
+  "max": 0.937887,
+  "min": 0.246252,
+  "sha256": "f5ca0b1e29ae380dde8eaa35efc39882a1f9eeb1b62b59e151b8957d69d58736",
+  "sum": 2.235
+ },
+ "GroundCover_knapweed/gc_pick": {
+  "count": 4,
+  "dtype": "int32",
+  "max": 5.0,
+  "min": 5.0,
+  "sha256": "7de254eac3599095adf46ab899adee5c63461de3e7c144681a0efb80e3e134dd",
+  "sum": 20.0
+ },
+ "GroundCover_knapweed/gc_straw": {
+  "count": 4,
+  "dtype": "float32",
+  "max": 0.202113,
+  "min": 0.0,
+  "sha256": "82627a72bc4e48ef2b38daa04b6f95c4d9b3a8b8c4d757aa846cc693d5f300f4",
+  "sum": 0.202
+ },
+ "GroundCover_knapweed/gc_tint": {
+  "count": 4,
+  "dtype": "float32",
+  "max": 0.181067,
+  "min": -0.271022,
+  "sha256": "13c8ea841055824adbd4d7b3a849e4543db327e71dc338a880b04831fa6cf0b2",
+  "sum": -0.277
+ },
+ "GroundCover_knapweed/gc_transform": {
+  "count": 64,
+  "dtype": "float32",
+  "max": 28.143465,
+  "min": -0.964649,
+  "sha256": "12e6965f35ba3b9b8575f4028f6e7819982274c3e723b9daa93cf4e3e658bbf2",
+  "sum": 153.373
+ },
+ "GroundCover_moss/co": {
+  "count": 6,
+  "dtype": "float32",
+  "max": 22.692232,
+  "min": -1.300271,
+  "sha256": "ba2bdafab5cdbd91cc2b1d2c5f75614052416ff683dd35f4f2e8038b6dda0990",
+  "sum": 70.304
+ },
+ "GroundCover_moss/gc_card": {
+  "count": 2,
+  "dtype": "int32",
+  "max": 3.0,
+  "min": 2.0,
+  "sha256": "7c039a3f7e41f389a828a440c8011656b0b6c0f3da1cca834adb1be3428ca80d",
+  "sum": 5.0
+ },
+ "GroundCover_moss/gc_key": {
+  "count": 2,
+  "dtype": "float32",
+  "max": 0.698321,
+  "min": 0.118931,
+  "sha256": "eee1d5f35703d5769b289a706a09ccddfa919b3517d98b4172dc04f0033462f0",
+  "sum": 0.817
+ },
+ "GroundCover_moss/gc_pick": {
+  "count": 2,
+  "dtype": "int32",
+  "max": 3.0,
+  "min": 2.0,
+  "sha256": "7c039a3f7e41f389a828a440c8011656b0b6c0f3da1cca834adb1be3428ca80d",
+  "sum": 5.0
+ },
+ "GroundCover_moss/gc_straw": {
+  "count": 2,
+  "dtype": "float32",
+  "max": 0.0,
+  "min": 0.0,
+  "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+  "sum": 0.0
+ },
+ "GroundCover_moss/gc_tint": {
+  "count": 2,
+  "dtype": "float32",
+  "max": 0.348161,
+  "min": 0.12947,
+  "sha256": "9742f45ad763f11bd059c10108bfa09fa05ddeacbbd4e38bb3aaaf2dd6bf1c18",
+  "sum": 0.478
+ },
+ "GroundCover_moss/gc_transform": {
+  "count": 32,
+  "dtype": "float32",
+  "max": 22.692232,
+  "min": -1.300271,
+  "sha256": "f2d38933952f2e304a5408163f8130e8a81003647c60f595d2a969894db3758f",
+  "sum": 72.815
+ },
+ "GroundCover_pebbles/co": {
+  "count": 27,
+  "dtype": "float32",
+  "max": 30.117233,
+  "min": -0.527446,
+  "sha256": "6706abb8d1042fc78e0152bd7d908805707153098701867083c48c098b579a38",
+  "sum": 234.473
+ },
+ "GroundCover_pebbles/gc_card": {
+  "count": 9,
+  "dtype": "int32",
+  "max": 3.0,
+  "min": 0.0,
+  "sha256": "d2fa0a733193b974522e23dffa90db7e9d7131488766152a65f40f19eefd44c1",
+  "sum": 13.0
+ },
+ "GroundCover_pebbles/gc_key": {
+  "count": 9,
+  "dtype": "float32",
+  "max": 0.925576,
+  "min": 0.034815,
+  "sha256": "94b9fab6af6f7fda18de5aa70879e43d4534b28a406e9e83d87589d640c0493e",
+  "sum": 4.453
+ },
+ "GroundCover_pebbles/gc_pick": {
+  "count": 9,
+  "dtype": "int32",
+  "max": 3.0,
+  "min": 0.0,
+  "sha256": "d2fa0a733193b974522e23dffa90db7e9d7131488766152a65f40f19eefd44c1",
+  "sum": 13.0
+ },
+ "GroundCover_pebbles/gc_straw": {
+  "count": 9,
+  "dtype": "float32",
+  "max": 0.154759,
+  "min": 0.0,
+  "sha256": "0b396df9494c502a3ab0c51850062bed4778b1f2c4f8acbfe56cf4fe727d6e99",
+  "sum": 0.155
+ },
+ "GroundCover_pebbles/gc_tint": {
+  "count": 9,
+  "dtype": "float32",
+  "max": 0.378188,
+  "min": -0.537942,
+  "sha256": "8199d5ad49c285356214c797f0564952ca99305b8829a36dd964247e2994829b",
+  "sum": -0.718
+ },
+ "GroundCover_pebbles/gc_transform": {
+  "count": 144,
+  "dtype": "float32",
+  "max": 30.117233,
+  "min": -1.017713,
+  "sha256": "5cb05ac8febef4fe1324bd3f646e1e01782929143e356cc39337886f18f08417",
+  "sum": 255.571
+ },
+ "GroundCover_red_clover/co": {
+  "count": 1344,
+  "dtype": "float32",
+  "max": 35.055195,
+  "min": -1.350288,
+  "sha256": "cf8caca51a4270b48486132c42195e6ca447fecd40b408930813ff0454cbdf5a",
+  "sum": 10545.985
+ },
+ "GroundCover_red_clover/gc_card": {
+  "count": 448,
+  "dtype": "int32",
+  "max": 7.0,
+  "min": 4.0,
+  "sha256": "b105bafe572a0d517019ae50724487521ddc6026f6e67039ca1b3fc6f3a874ec",
+  "sum": 2501.0
+ },
+ "GroundCover_red_clover/gc_key": {
+  "count": 448,
+  "dtype": "float32",
+  "max": 0.99894,
+  "min": 0.001118,
+  "sha256": "2fcd48303603d95553c64521e8aa7ec2223e72abea871dff55ea4c14bc98f02a",
+  "sum": 224.01
+ },
+ "GroundCover_red_clover/gc_pick": {
+  "count": 448,
+  "dtype": "int32",
+  "max": 7.0,
+  "min": 0.0,
+  "sha256": "2b1049ca29d106b8b135a9b8472deb74fd5b7fcd6721390ddd77275019d87f1a",
+  "sum": 2225.0
+ },
+ "GroundCover_red_clover/gc_straw": {
+  "count": 448,
+  "dtype": "float32",
+  "max": 0.617317,
+  "min": 0.0,
+  "sha256": "a0c94a0953883812549305058e70bd6a999cefb1a552da0a7489723edf692e9e",
+  "sum": 27.196
+ },
+ "GroundCover_red_clover/gc_tint": {
+  "count": 448,
+  "dtype": "float32",
+  "max": 0.348733,
+  "min": -0.349706,
+  "sha256": "05e9cb250fa6bf40d91aaac410a931c72eb0ff51539e9bceb896e8590952c471",
+  "sum": -0.924
+ },
+ "GroundCover_red_clover/gc_transform": {
+  "count": 7168,
+  "dtype": "float32",
+  "max": 35.055195,
+  "min": -1.350288,
+  "sha256": "42dc9085135d780569b1d9ab4fd7f9aad0680f0d22a1562037a90b7e7a8e96e5",
+  "sum": 11479.904
+ },
+ "GroundCover_ribwort_plantain/co": {
+  "count": 966,
+  "dtype": "float32",
+  "max": 34.143406,
+  "min": -0.940161,
+  "sha256": "9873e04570a278ff7aa6594c4e2b76441f237f735bbbfd1c47b604597226dc4e",
+  "sum": 7114.746
+ },
+ "GroundCover_ribwort_plantain/gc_card": {
+  "count": 322,
+  "dtype": "int32",
+  "max": 7.0,
+  "min": 4.0,
+  "sha256": "b241e75358f2c3fe3c948b82543c90705ab6ae6a37d1d5bb932c91bc01d390aa",
+  "sum": 1775.0
+ },
+ "GroundCover_ribwort_plantain/gc_key": {
+  "count": 322,
+  "dtype": "float32",
+  "max": 0.997173,
+  "min": 0.000315,
+  "sha256": "9017198403f2876be7404bf957b9afebb8cc23866f997c70725e60acdb1f14b8",
+  "sum": 160.985
+ },
+ "GroundCover_ribwort_plantain/gc_pick": {
+  "count": 322,
+  "dtype": "int32",
+  "max": 7.0,
+  "min": 0.0,
+  "sha256": "b40c3a8702115d0854b940554a351c16ec251deb014149270c49109a6dfe129c",
+  "sum": 1443.0
+ },
+ "GroundCover_ribwort_plantain/gc_straw": {
+  "count": 322,
+  "dtype": "float32",
+  "max": 0.514592,
+  "min": 0.0,
+  "sha256": "3453a4dbe90138135e9418627d08fd975f4626a361e862e3e3a1e518c8885ecd",
+  "sum": 20.869
+ },
+ "GroundCover_ribwort_plantain/gc_tint": {
+  "count": 322,
+  "dtype": "float32",
+  "max": 0.349321,
+  "min": -0.349199,
+  "sha256": "07f15537f0edae65b6035a0355e832ad16d303ee69a1d8702c59f3c48c014ab8",
+  "sum": 3.51
+ },
+ "GroundCover_ribwort_plantain/gc_transform": {
+  "count": 5152,
+  "dtype": "float32",
+  "max": 34.143406,
+  "min": -1.144546,
+  "sha256": "d54197fc07943ece02cb3cfddac5bc3690a080c40b5d51abda05a95774971052",
+  "sum": 7761.09
  },
  "GroundCover_short_grass/co": {
-  "count": 8703,
+  "count": 5175,
   "dtype": "float32",
-  "max": 33.063423,
-  "min": -1.027346,
-  "sha256": "082c2bbb3981e6ce0894055ee9bf76240f88b063a4df0fb6ec30925efe3b4b88",
-  "sum": 27830.446
+  "max": 38.051716,
+  "min": -1.20537,
+  "sha256": "8926e7560591726a4e538b14164287faa5f35d4ba4ceb8b856097c0ef39a251c",
+  "sum": 23174.05
  },
  "GroundCover_short_grass/gc_card": {
-  "count": 2901,
+  "count": 1725,
   "dtype": "int32",
-  "max": 7.0,
-  "min": 4.0,
-  "sha256": "e52621c844f4083d08a2094a1933a56ce68a2ae0e15cff9e4aab8d7ec65ad779",
-  "sum": 15803.0
+  "max": 3.0,
+  "min": 0.0,
+  "sha256": "99c538973e231a3c6bac80c25896c9a2a591b268824d4f2d4bc4ae2e2c7f887b",
+  "sum": 2495.0
  },
  "GroundCover_short_grass/gc_key": {
-  "count": 2901,
+  "count": 1725,
   "dtype": "float32",
-  "max": 0.999819,
-  "min": 0.000436,
-  "sha256": "ee72c82bc8b1fe6894ab17d045f2f522459c386fe5f977f6ea361015ea878314",
-  "sum": 1436.911
+  "max": 0.999999,
+  "min": 0.000234,
+  "sha256": "233c7de6e3780933c2b5a308bd822a896db0c5de4ee222491e00b64750a8fda5",
+  "sum": 862.498
  },
  "GroundCover_short_grass/gc_pick": {
-  "count": 2901,
+  "count": 1725,
   "dtype": "int32",
-  "max": 7.0,
+  "max": 3.0,
   "min": 0.0,
-  "sha256": "77a9a448bbc4143e49724ae1deed2f01df29d7b0a17f82c242f9091eb496ceab",
-  "sum": 13243.0
+  "sha256": "99c538973e231a3c6bac80c25896c9a2a591b268824d4f2d4bc4ae2e2c7f887b",
+  "sum": 2495.0
  },
  "GroundCover_short_grass/gc_straw": {
-  "count": 2901,
+  "count": 1725,
   "dtype": "float32",
-  "max": 1.0,
+  "max": 0.756398,
   "min": 0.0,
-  "sha256": "094366195f9b6132b231243e1b8ea2296cb5f029da4961b35d60a77cbd60bbaf",
-  "sum": 1061.928
+  "sha256": "89d5c3f1e9424881df97a86836513d033c42e9476e362e80696867677fb27853",
+  "sum": 372.971
  },
  "GroundCover_short_grass/gc_tint": {
-  "count": 2901,
+  "count": 1725,
   "dtype": "float32",
-  "max": 0.499667,
-  "min": -0.499845,
-  "sha256": "76492fe1113dcfac90e157c92a69f27328ef44b37fc7247be9f1259a1f4a8a1b",
-  "sum": 12.215
+  "max": 0.499819,
+  "min": -0.499065,
+  "sha256": "716bfe886b112318c20dd2ce79c2c943f6005214452eb33670f31fa5ce4609fa",
+  "sum": -1.277
  },
  "GroundCover_short_grass/gc_transform": {
-  "count": 46416,
+  "count": 27600,
   "dtype": "float32",
-  "max": 33.063423,
-  "min": -2.290678,
-  "sha256": "e3e843978ff2957b143a8fa23033d057775d5f8a0a9d62bb646f56bbc1257d6a",
-  "sum": 34333.49
+  "max": 38.051716,
+  "min": -1.20537,
+  "sha256": "ce253e3477fd81fe80390bc52ad1fcf9e3d698602b216d9ea86954e472d28472",
+  "sum": 26992.211
+ },
+ "GroundCover_short_grass_heads/co": {
+  "count": 4323,
+  "dtype": "float32",
+  "max": 38.040249,
+  "min": -1.355583,
+  "sha256": "81fe4c8911d06f7d1c2c0173b9f238cb20a1f15e919b778a6772e7cb52348497",
+  "sum": 20611.741
+ },
+ "GroundCover_short_grass_heads/gc_card": {
+  "count": 1441,
+  "dtype": "int32",
+  "max": 7.0,
+  "min": 4.0,
+  "sha256": "b441a7675ac33625e00a404c9dbbb603de76314bc33905c6b4d5c5e55114cf73",
+  "sum": 8045.0
+ },
+ "GroundCover_short_grass_heads/gc_key": {
+  "count": 1441,
+  "dtype": "float32",
+  "max": 0.999792,
+  "min": 0.000566,
+  "sha256": "de428587d070cc23fffe5a977b32091813f926e400b1be67ca1c21ca89222ff6",
+  "sum": 720.508
+ },
+ "GroundCover_short_grass_heads/gc_pick": {
+  "count": 1441,
+  "dtype": "int32",
+  "max": 7.0,
+  "min": 4.0,
+  "sha256": "b441a7675ac33625e00a404c9dbbb603de76314bc33905c6b4d5c5e55114cf73",
+  "sum": 8045.0
+ },
+ "GroundCover_short_grass_heads/gc_straw": {
+  "count": 1441,
+  "dtype": "float32",
+  "max": 0.523058,
+  "min": 0.0,
+  "sha256": "1df34eb0171f217dd668fe0230cf9ac1c97bafa5ec0a9070f91e99971b1e1692",
+  "sum": 98.603
+ },
+ "GroundCover_short_grass_heads/gc_tint": {
+  "count": 1441,
+  "dtype": "float32",
+  "max": 0.499448,
+  "min": -0.499626,
+  "sha256": "239e88c2880a8bd38aaa1c9ef7168724716f6682f0ba6021eeeea4dc599438ad",
+  "sum": -4.436
+ },
+ "GroundCover_short_grass_heads/gc_transform": {
+  "count": 23056,
+  "dtype": "float32",
+  "max": 38.040249,
+  "min": -1.355583,
+  "sha256": "31ecbfaafc3d98f3612e0dda4b0a65c804941fc8b3ec6adc8326f49956d22870",
+  "sum": 23432.525
  },
  "GroundCover_tall_grass/co": {
-  "count": 1713,
+  "count": 1245,
   "dtype": "float32",
-  "max": 33.265156,
-  "min": -0.363442,
-  "sha256": "1829c06191327c8eb13503444ac2c8c6a58072a09e8e25c25ef3f3d15199c1a1",
-  "sum": 5180.278
+  "max": 31.66506,
+  "min": -1.248946,
+  "sha256": "ca73f8a3694da98a480d80fd7a9b11af52203dff4009bb46d8c13e9aaa53d4cd",
+  "sum": 4899.911
  },
  "GroundCover_tall_grass/gc_card": {
-  "count": 571,
+  "count": 415,
   "dtype": "int32",
-  "max": 7.0,
-  "min": 4.0,
-  "sha256": "57d2b7e0a7fed3cecf29421a2f52cf3b2b139ac65d0ccdeb7c4ac335b7c69142",
-  "sum": 3369.0
+  "max": 3.0,
+  "min": 0.0,
+  "sha256": "339292799045fbcc575e80e8f2a2242d79ffa0c1c47261736b2223274cfc3384",
+  "sum": 815.0
  },
  "GroundCover_tall_grass/gc_key": {
-  "count": 571,
+  "count": 415,
   "dtype": "float32",
-  "max": 0.99874,
-  "min": 0.001529,
-  "sha256": "6fc9dcf82bd13934e4c0cbf8d63e71f92f1c9bb9f03ddd2e0971668d5636ccf7",
-  "sum": 274.892
+  "max": 0.999354,
+  "min": 0.0016,
+  "sha256": "7d20ecb8477e80becc9d5b33c83fdb3ed1718006e97dff53a83a54551e4f6df8",
+  "sum": 207.493
  },
  "GroundCover_tall_grass/gc_pick": {
-  "count": 571,
+  "count": 415,
   "dtype": "int32",
-  "max": 7.0,
+  "max": 3.0,
   "min": 0.0,
-  "sha256": "8246b326b9f6329e024cbbc8703062ea2945e9fe73f91d84c2a3971bc1e55130",
-  "sum": 3041.0
+  "sha256": "339292799045fbcc575e80e8f2a2242d79ffa0c1c47261736b2223274cfc3384",
+  "sum": 815.0
  },
  "GroundCover_tall_grass/gc_straw": {
-  "count": 571,
+  "count": 415,
   "dtype": "float32",
-  "max": 0.866345,
+  "max": 0.853111,
   "min": 0.0,
-  "sha256": "e4db324aad37c21fe7730529618928d534e5eb476223d666e2478c9eb2d042f1",
-  "sum": 182.096
+  "sha256": "1a4febe2947ac337f461d0ac77c0cdd61ea342bc525b136a2448707b47374fb1",
+  "sum": 118.585
  },
  "GroundCover_tall_grass/gc_tint": {
-  "count": 571,
+  "count": 415,
   "dtype": "float32",
-  "max": 0.499711,
-  "min": -0.499689,
-  "sha256": "0d347b99a2dd8cf43f9f8a7f19b02e9cd61be9fc2fe64b9e361dae6683f1d4c7",
-  "sum": -2.738
+  "max": 0.498497,
+  "min": -0.499513,
+  "sha256": "6fc7c9f44059d7bbf3f9ebcc66f396189a2c62c0b8ed46cfebdfd79a1dee3f7f",
+  "sum": 1.288
  },
  "GroundCover_tall_grass/gc_transform": {
-  "count": 9136,
+  "count": 6640,
   "dtype": "float32",
-  "max": 33.265156,
-  "min": -2.088098,
-  "sha256": "584dad39b266276c23e603727551c6c81e525ff35343096bf165f9dabae4ec99",
-  "sum": 6261.108
+  "max": 31.66506,
+  "min": -1.248946,
+  "sha256": "66e63d3a42952ea9b6d5dedfb66d779d19a9215f5906d238d068bc4061941c49",
+  "sum": 5632.498
  },
- "GroundCover_thatch/co": {
-  "count": 6933,
+ "GroundCover_tall_grass_heads/co": {
+  "count": 3384,
   "dtype": "float32",
-  "max": 35.882805,
-  "min": -0.593122,
-  "sha256": "33b654d4734624d103103b150fcbc399c73c6fe8081592dc450ed1a31e105179",
-  "sum": 21237.979
+  "max": 33.306236,
+  "min": -1.27173,
+  "sha256": "4e2eaa7bc5755f49f3dffe330cab34a0c9caff77730d13d57bdba57c9d4fa9e1",
+  "sum": 14578.49
  },
- "GroundCover_thatch/gc_card": {
-  "count": 2311,
+ "GroundCover_tall_grass_heads/gc_card": {
+  "count": 1128,
   "dtype": "int32",
   "max": 7.0,
   "min": 4.0,
-  "sha256": "180565e52e02192aee3f271c7078b32539ba55a4644c14139ac3ee953c52a0db",
-  "sum": 12704.0
+  "sha256": "539f65b424b0f81a1927ff5e65c9cc5a89e7ed322b0876ffd38c8fd140f5cc71",
+  "sum": 6290.0
  },
- "GroundCover_thatch/gc_key": {
-  "count": 2311,
+ "GroundCover_tall_grass_heads/gc_key": {
+  "count": 1128,
   "dtype": "float32",
-  "max": 0.999719,
-  "min": 8.8e-05,
-  "sha256": "ebb65900c5eb0e661f2be2a4011c1a717a76c52d0d92046f7c60cdf7f6e56083",
-  "sum": 1187.989
+  "max": 0.999697,
+  "min": 0.000503,
+  "sha256": "9758373a8a11551eef81871798ea97ba256dfa5935f8adc52269247a21f606b0",
+  "sum": 564.0
  },
- "GroundCover_thatch/gc_pick": {
-  "count": 2311,
+ "GroundCover_tall_grass_heads/gc_pick": {
+  "count": 1128,
   "dtype": "int32",
   "max": 7.0,
+  "min": 4.0,
+  "sha256": "539f65b424b0f81a1927ff5e65c9cc5a89e7ed322b0876ffd38c8fd140f5cc71",
+  "sum": 6290.0
+ },
+ "GroundCover_tall_grass_heads/gc_straw": {
+  "count": 1128,
+  "dtype": "float32",
+  "max": 0.538498,
   "min": 0.0,
-  "sha256": "95d92b148fc089edd586ae9d5fd7f43d7e57ecd0aecb15dba7118323e6b87d67",
-  "sum": 10956.0
+  "sha256": "f63a1a4e713837164a117c564b85f0a383c54c7525c0a3eb7babcc5ef4ddca0b",
+  "sum": 92.257
+ },
+ "GroundCover_tall_grass_heads/gc_tint": {
+  "count": 1128,
+  "dtype": "float32",
+  "max": 0.499805,
+  "min": -0.497808,
+  "sha256": "86ab97700b3de25c3c5ef13125bc197647a84c5765d3010d8e4e4e65850a496f",
+  "sum": -8.514
+ },
+ "GroundCover_tall_grass_heads/gc_transform": {
+  "count": 18048,
+  "dtype": "float32",
+  "max": 33.306236,
+  "min": -1.27173,
+  "sha256": "c0b9b1b41dfff5f696abf93e6e333544916595702765b0ff18ce34fdc83708f9",
+  "sum": 16875.411
+ },
+ "GroundCover_thatch/co": {
+  "count": 1389,
+  "dtype": "float32",
+  "max": 37.48917,
+  "min": -1.174126,
+  "sha256": "ead9649d122af330e46c84f7e707369106ec47c31a15b95a915dd4bcc73bab6d",
+  "sum": 8258.446
+ },
+ "GroundCover_thatch/gc_card": {
+  "count": 463,
+  "dtype": "int32",
+  "max": 3.0,
+  "min": 0.0,
+  "sha256": "73aeb0e20146dbcdef585fa30f735fd72d2048274f9f01cf66bd0a6c5dd292f6",
+  "sum": 714.0
+ },
+ "GroundCover_thatch/gc_key": {
+  "count": 463,
+  "dtype": "float32",
+  "max": 0.99794,
+  "min": 0.001336,
+  "sha256": "186cf8f731f30c199b6b8627d53128996d89b6822c42f4814a11c5ed8d73be74",
+  "sum": 231.485
+ },
+ "GroundCover_thatch/gc_pick": {
+  "count": 463,
+  "dtype": "int32",
+  "max": 3.0,
+  "min": 0.0,
+  "sha256": "73aeb0e20146dbcdef585fa30f735fd72d2048274f9f01cf66bd0a6c5dd292f6",
+  "sum": 714.0
  },
  "GroundCover_thatch/gc_straw": {
-  "count": 2311,
+  "count": 463,
   "dtype": "float32",
-  "max": 1.0,
+  "max": 0.843743,
   "min": 0.0,
-  "sha256": "7caa6a14589aea3b56f6dd3fc38fd54579b592f74bc7eb3d1d9a3a07c97e47b9",
-  "sum": 279.835
+  "sha256": "f0bdef88151aff0338f876e03d271501f6de9e6af14b8d95b617ab12158cfe36",
+  "sum": 59.169
  },
  "GroundCover_thatch/gc_tint": {
-  "count": 2311,
+  "count": 463,
   "dtype": "float32",
-  "max": 0.699602,
-  "min": -0.696192,
-  "sha256": "6ced959b71a5569bf25947cec5be84b1b5ffc59b7527154c43b399d21c9778ae",
-  "sum": -29.863
+  "max": 0.698515,
+  "min": -0.696785,
+  "sha256": "04a0bb6f9a320a7527bc651bfd36aef9f6341b134fc08c6118cf78d03bfc4d8a",
+  "sum": 7.3
  },
  "GroundCover_thatch/gc_transform": {
-  "count": 36976,
+  "count": 7408,
   "dtype": "float32",
-  "max": 35.882805,
-  "min": -2.28747,
-  "sha256": "96b7fbda10ba2779bd1be1617cec5c44083218698e08fcb518c5e5babd679df6",
-  "sum": 25775.663
+  "max": 37.48917,
+  "min": -1.190124,
+  "sha256": "dea47f245be37a1177564a328701e64e10e2503a144fda4d22717e5dc7db7964",
+  "sum": 9137.095
+ },
+ "GroundCover_yarrow/co": {
+  "count": 69,
+  "dtype": "float32",
+  "max": 28.080154,
+  "min": -0.49984,
+  "sha256": "efdc88df84eca0c014695c4e1a06b121ef5edccf9e650addf4a1583cadc8707f",
+  "sum": 559.004
+ },
+ "GroundCover_yarrow/gc_card": {
+  "count": 23,
+  "dtype": "int32",
+  "max": 7.0,
+  "min": 4.0,
+  "sha256": "5b0a7739bb2aa4062fb8faed1208755aac811b14b3acf5d09ee690d416a673b4",
+  "sum": 122.0
+ },
+ "GroundCover_yarrow/gc_key": {
+  "count": 23,
+  "dtype": "float32",
+  "max": 0.96468,
+  "min": 0.016263,
+  "sha256": "0b616b3080fc8d2e198a84b3f4c28acc220e43d784d55bd20fab6e516d866aad",
+  "sum": 11.472
+ },
+ "GroundCover_yarrow/gc_pick": {
+  "count": 23,
+  "dtype": "int32",
+  "max": 7.0,
+  "min": 1.0,
+  "sha256": "3635f77469e54ce6320585eac610d09eff143c0d20ac9f6d565cedd38347fe10",
+  "sum": 98.0
+ },
+ "GroundCover_yarrow/gc_straw": {
+  "count": 23,
+  "dtype": "float32",
+  "max": 0.253284,
+  "min": 0.0,
+  "sha256": "f0a3c8e8615afe11f3db0a65220aac9d16f42dbd7437e32935b3d48073b7221a",
+  "sum": 1.179
+ },
+ "GroundCover_yarrow/gc_tint": {
+  "count": 23,
+  "dtype": "float32",
+  "max": 0.321959,
+  "min": -0.341134,
+  "sha256": "4b1bf90b664854a9545690c24b3d4c9ee7ef6e1ce4e5c4824240e12c27f75814",
+  "sum": -1.29
+ },
+ "GroundCover_yarrow/gc_transform": {
+  "count": 368,
+  "dtype": "float32",
+  "max": 28.080154,
+  "min": -1.098486,
+  "sha256": "a8fe5b12ffcbfe65031b5b670338bbacd792e06a2e509109dbf488fd7e86b757",
+  "sum": 595.325
  },
  "land/cover_density": {
   "count": 9216,
   "dtype": "float32",
-  "max": 0.999955,
+  "max": 0.999945,
   "min": 0.0,
-  "sha256": "eeff0491d8d8015d80a4ba4466ddafa7d6a7807d6a451897114eb6861e86e798",
-  "sum": 470.996
+  "sha256": "0bfa258fa1a9ae24849104d49aea60619833f0f2ba218384899844bdb963352a",
+  "sum": 430.064
  }
 }

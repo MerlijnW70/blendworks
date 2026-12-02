@@ -43,7 +43,7 @@ def test_every_hook_is_filled_by_the_packs_that_need_it_in_a_fixed_order(bridge)
     assert owners == {
         "export_companions": ["animation"], "export_skips": ["sky"], "export_preparations": ["animation", "trees"], "glb_arguments": ["trees"],
         "glb_finish": ["animation", "materials", "trees"], "new_scene": ["render"], "scene_reset": ["render"], "before_command": ["render"],
-        "after_command": ["render"], "material_details": ["materials"], "sky_objects": ["sky"], "wet_materials": ["sky"], "weather_removal": ["sky"],
+        "after_command": ["cover", "render"], "material_details": ["materials"], "sky_objects": ["sky"], "wet_materials": ["sky"], "weather_removal": ["sky"],
         "atmosphere": ["sky"], "cloud_rendering": ["sky"], "illuminant": ["sky"], "liquid_rendering": ["liquids"], "occluders": ["cover"],
     }
     assert [contribution.__module__.split(".")[2] for contribution in hooks.GLB_FINISH.contributions()] == ["trees", "materials", "animation"]

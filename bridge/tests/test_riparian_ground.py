@@ -21,8 +21,8 @@ from blendworks_bridge.packs.terrain import ground_form, sediment
 from blendworks_bridge.packs.modelling import stone_contact
 from blendworks_bridge.packs.render import render_outputs
 
-DRY_MEADOW = {"short_grass": 10823, "tall_grass": 404, "sedges": 23, "daisies": 14, "buttercups": 207, "knapweed": 17, "ragged_robin": 18,
-              "thatch": 3186, "pebbles": 68, "moss": 0, "molehills": 1}
+DRY_MEADOW = {"short_grass": 53680, "tall_grass": 2205, "sedges": 0, "daisies": 20, "buttercups": 331, "knapweed": 75, "ragged_robin": 0,
+              "thatch": 5741, "pebbles": 75, "moss": 0, "molehills": 1}
 DRY_TOLERANCE = 0.02
 BARE_LIMIT = 0.2
 NEAR_CAMERA = 10.0

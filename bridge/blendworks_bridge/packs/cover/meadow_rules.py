@@ -129,6 +129,27 @@ class FieldSampler:
         return found
 
 
+class SiteFields:
+    def __init__(self, means, triangles, drift_masks=None):
+        self.means = {name: float(value) for name, value in means.items()}
+        self.triangles = triangles
+        self.drift_masks = dict(drift_masks or {})
+
+    def mask(self, name, points):
+        return numpy.full(len(points), self.drift_masks.get(name, 1.0))
+
+    def at(self, candidates):
+        return {name: numpy.full(len(candidates), value) for name, value in self.means.items()}
+
+    def triangle_bound(self, population):
+        bound = 1.0
+        for response in population.get("responses", []):
+            if response["affects"] == "density":
+                value = numpy.array([self.means[response["field"]]])
+                bound *= float(response_bound(response, value, value)[0])
+        return numpy.full(self.triangles, min(1.0, max(0.0, bound)))
+
+
 def response_bound(response, low, high):
     """The largest a linear ramp reaches for field values between low and high."""
     return numpy.maximum(ramp(low, response), ramp(high, response))

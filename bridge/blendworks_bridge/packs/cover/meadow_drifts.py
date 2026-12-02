@@ -18,8 +18,7 @@ STRAYS = 0.04
 EDGE_SHARE = 0.35
 FINEST_CELL = 0.5
 MOST_CELLS = 1500
-FLOWER_COVER = 0.35
-FULL_BLOOM = 8.0
+HEAD_DEFAULTS = {"centre_radius": 0.005, "petal_length": 0.012}
 
 
 def ellenberg(moisture):
@@ -98,7 +97,13 @@ class Drifts:
             weight += share
         amount = numpy.clip(weight, 0.0, 1.0)
         colour = numpy.divide(colour, weight[:, None], out=numpy.zeros_like(colour), where=weight[:, None] > 1e-9)
-        return colour, FLOWER_COVER * amount
+        return colour, amount
+
+
+def head_cover(population):
+    params = population["params"]
+    radius = params.get("centre_radius", HEAD_DEFAULTS["centre_radius"]) + params.get("petal_length", HEAD_DEFAULTS["petal_length"])
+    return min(1.0, population["density"] * math.pi * radius * radius)
 
 
 def drift_species(populations):
@@ -113,7 +118,7 @@ def drift_species(populations):
             "moisture": spec["moisture"],
             "radius": spec["radius"],
             "share": spec["share"],
-            "cover": min(1.0, population["density"] / FULL_BLOOM),
+            "cover": head_cover(population),
             "color": population["params"].get("petal_color", [0.8, 0.8, 0.75]),
         })
     return found

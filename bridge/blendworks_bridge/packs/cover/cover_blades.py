@@ -4,11 +4,14 @@ import math
 
 import numpy
 
+from .cover_grass_species import GRASS_SPECIES
 from .cover_mesh import NEVER_DRY, ElementMesh, rotate_about, segments_for, unit
+from .cover_panicles import SPIKELET_SIDES, add_head, add_simple_head, head_triangles
 
 MAX_BLADE_SEGMENTS = 8
 BASE_ROUNDING = 0.08
 BEND_POWER = 1.7
+CULM_LOAD = {"length_power": 2.0, "source": "a culm bends under its head like a cantilever with a tip load: the tip deflection angle grows with the square of its length for a given stem (Niklas 1992, Plant Biomechanics)"}
 CULM_HEIGHT = (1.15, 1.5)
 CULM_WIDTH = 0.35
 CULM_LEAN = 0.4
@@ -16,6 +19,9 @@ CULM_BEND = 0.25
 HEAD_SHARE = 0.2
 HEAD_WIDTH = 2.6
 HEAD_DRY_FROM = 0.45
+CULM_STEM_WIDTH = 0.0012
+CULM_DROOP = 0.15
+CULM_LEAVES = {"count": 2, "nodes": [0.25, 0.5], "length": 0.7, "lean": 55.0, "source": "a flowering culm of a meadow grass carries two to four leaves at its nodes up the stem, shorter upwards, the flag leaf below the panicle, their blades spreading from the stem (Hubbard 1984)"}
 
 
 def blade_triangles(segments, folded):
@@ -26,13 +32,15 @@ def blade_plan(p, budget):
     folded = p["fold"] > 0.0
     blades = p["blades"]
     heads = p.get("seed_heads", 0.0)
-    segments = segments_for(budget, blades, lambda count: blade_triangles(count, folded) + heads * culm_triangles(count), 1, MAX_BLADE_SEGMENTS)
+    segments = segments_for(budget, blades, lambda count: blade_triangles(count, folded) + heads * culm_cost(p, count), 1, MAX_BLADE_SEGMENTS)
     if segments is None and folded:
         folded = False
-        segments = segments_for(budget, blades, lambda count: blade_triangles(count, False) + heads * culm_triangles(count), 1, MAX_BLADE_SEGMENTS)
+        segments = segments_for(budget, blades, lambda count: blade_triangles(count, False) + heads * culm_cost(p, count), 1, MAX_BLADE_SEGMENTS)
+    if segments is None and heads > 0.0:
+        segments = segments_for(budget, blades, lambda count: blade_triangles(count, folded), 1, MAX_BLADE_SEGMENTS)
     if segments is None:
         segments = 1
-        blades = max(1, budget // blade_triangles(1, folded))
+        blades = max(1, min(blades, budget // blade_triangles(1, folded)))
     return blades, segments, folded
 
 
@@ -143,6 +151,54 @@ def add_culm(mesh, p, rng, segments):
         mesh.quad_strip(left, right, (0.0, 1.0), [(value - fractions[0]) / max(1e-9, 1.0 - fractions[0]) for value in fractions])
 
 
+def species_of(p):
+    names = p.get("species") or []
+    return names[0] if names else None
+
+
+def culm_cost(p, segments, sides=SPIKELET_SIDES):
+    name = species_of(p)
+    if name is None:
+        return culm_triangles(segments)
+    return blade_triangles(segments, False) + head_triangles(name, sides) + CULM_LEAVES["count"] * blade_triangles(segments, False)
+
+
+def add_culm_leaf(mesh, p, rng, segments, node, length):
+    first = len(mesh.points)
+    leaf = dict(p, spread=0.0, height=[0.6 * length, length], fold=0.0, lean=CULM_LEAVES["lean"])
+    add_blade(mesh, leaf, rng, segments, False)
+    for index in range(first, len(mesh.points)):
+        x, y, z = mesh.points[index]
+        mesh.points[index] = (x + float(node[0]), y + float(node[1]), z + float(node[2]))
+
+
+def add_species_culm(mesh, p, rng, segments, name, sides=SPIKELET_SIDES, simple=False):
+    root, heading, lean, bend, _, twist, phase, _ = blade_shape(p, rng)
+    species = GRASS_SPECIES[name]
+    height = rng.uniform(*species["culm"])
+    droop = CULM_DROOP * (height / species["culm"][1]) ** CULM_LOAD["length_power"]
+    points, tangents = centreline(root, heading, lean * CULM_LEAN, bend * CULM_BEND + droop, height, segments)
+    across = numpy.array([-math.sin(heading), math.cos(heading), 0.0])
+    ripe = 0.0 if p.get("ripe", 0.0) > rng.uniform() else NEVER_DRY
+    left, right, fractions = [], [], []
+    for index, (point, tangent) in enumerate(zip(points, tangents)):
+        fraction = index / segments
+        fractions.append(fraction)
+        side = unit(across - tangent * numpy.dot(across, tangent))
+        half = 0.5 * CULM_STEM_WIDTH * (1.0 - 0.5 * fraction)
+        wind = (fraction, phase, fraction * fraction, fraction)
+        left.append(mesh.vertex(point - side * half, wind, phase, ripe))
+        right.append(mesh.vertex(point + side * half, wind, phase, ripe))
+    mesh.quad_strip(left, right, (0.0, 1.0), fractions)
+    if simple:
+        add_simple_head(mesh, name, points[-1], tangents[-1], rng, phase, ripe)
+    else:
+        add_head(mesh, name, points[-1], tangents[-1], rng, phase, ripe, sides)
+    for share in CULM_LEAVES["nodes"][:CULM_LEAVES["count"]]:
+        node = numpy.asarray(points[0]) + (numpy.asarray(points[-1]) - numpy.asarray(points[0])) * share
+        add_culm_leaf(mesh, p, rng, segments, node, species["leaf_length"][1] * CULM_LEAVES["length"])
+
+
 def culm_triangles(segments):
     return blade_triangles(segments, False) + blade_triangles(max(1, segments - max(1, int(round(segments * (1.0 - HEAD_SHARE))))), False)
 
@@ -155,10 +211,17 @@ def blade_clump(p, rng, budget):
     for _ in range(blades):
         add_blade(mesh, p, rng, segments, folded)
     for _ in range(blades):
-        if p.get("seed_heads", 0.0) > 0.0 and rng.uniform() < p["seed_heads"] and spare >= culm_triangles(segments):
+        if p.get("seed_heads", 0.0) <= 0.0 or rng.uniform() >= p["seed_heads"]:
+            continue
+        if species_of(p) is not None and spare >= culm_cost(p, segments):
+            add_species_culm(mesh, p, rng, segments, species_of(p))
+            spare -= culm_cost(p, segments)
+        elif spare >= culm_triangles(segments):
             add_culm(mesh, p, rng, segments)
             spare -= culm_triangles(segments)
-            culms += 1
+        else:
+            continue
+        culms += 1
     return mesh, {"blades": blades, "segments": segments, "folded": folded, "seed_heads": culms}
 
 

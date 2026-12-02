@@ -3,7 +3,10 @@
 import functools
 import json
 
+import numpy
+
 from ...core import world as world_state
+from . import phenology_water
 from .phenology_climate import CLIMATE_NORMALS, Climate, day_of_year
 from .phenology_grass import GRASS_GROUPS, GrassYear
 from .phenology_trees import TREE_SPECIES, TreeYear
@@ -13,6 +16,9 @@ DEFAULT_RULE = "without a date in the world the plants keep the middle of a temp
 CLIMATES = tuple(CLIMATE_NORMALS)
 SOUTHERN_SUMMER = "01-20"
 SPECIES_KEY = "blendworks_species"
+
+
+REFERENCE_SITE = {"soil": 0.5, "above_water": 10.0, "source": "the site the season report quotes: a mid-deep soil away from any water table"}
 
 
 class Field:
@@ -41,6 +47,10 @@ class Field:
     def reference(self):
         middle = DEFAULT["date"][5:] if self.climate.latitude >= 0.0 else SOUTHERN_SUMMER
         return field({**self.section, "date": f"{self.date[:4]}-{middle}"})
+
+    def drought(self, soil=REFERENCE_SITE["soil"], metres_above_water=REFERENCE_SITE["above_water"], rain_rate=0.0):
+        found = numpy.asarray(phenology_water.stress(self.climate, self.day, soil, metres_above_water, rain_rate))
+        return round(float(found), 4) if found.ndim == 0 else found
 
     def summary(self):
         report = {"date": self.date, "latitude": self.climate.latitude, "climate": self.climate.name, "day_of_year": self.day, "given": self.given,

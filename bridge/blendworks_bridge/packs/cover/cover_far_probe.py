@@ -17,6 +17,8 @@ from ..render import exr_read
 from .cover_contact import write_contact
 from ..modelling.instance_nodes import points_object
 from .cover_plan import plan_cover
+from .meadow_fields import PREFIX as FIELD_PREFIX, PRESENCE as FIELD_PRESENCE
+from .meadow_rules import SiteFields
 from .cover_sampling import View, surface_tree
 from ...core.mesh_points import write_point_attribute
 from ..modelling.scatter_surface import read_surface
@@ -31,6 +33,7 @@ SAMPLES = 16
 ROUNDS = 4
 SETTLED = 0.02
 GAIN_RANGE = (0.2, 5.0)
+SCALE_RANGE = (0.04, 25.0)
 PROBE_BUDGET = 2_000_000
 CAMERA_DISTANCE = 20.0
 LUMINANCE = numpy.array([0.2126, 0.7152, 0.0722])
@@ -124,13 +127,16 @@ class Probe:
         scene.cycles.use_denoising = False
         scene.cycles.use_adaptive_sampling = False
 
-    def cover(self, populations, elements, contact_attribute, seed):
+    def cover(self, populations, elements, contact_attribute, seed, fields=None, drift_masks=None):
         """The populations on the plot at full density, and the contact they leave on its ground."""
         depsgraph = self.scene.view_layers[0].depsgraph
         surface = read_surface(self.plane, depsgraph)
         chosen = [probe_population(population) for population in populations if population["liquid"] != "shore"]
+        site = None if fields is None else SiteFields(fields, len(surface.areas), drift_masks)
+        if fields is not None:
+            self.ground_fields(fields)
         context = {"liquid": None, "depsgraph": depsgraph, "obstacles": {}, "attributes": {}, "cameras": [], "view_only": False,
-                   "view_margin": 0.0, "scene": self.scene, "edges": None, "fields": None, "drifts": None}
+                   "view_margin": 0.0, "scene": self.scene, "edges": None, "drifts": site, "fields": site}
         sets = {population["name"]: elements[population["name"]][1] for population in chosen}
         placed, _, _, _ = plan_cover(surface, surface_tree(surface), chosen, View(None, 1.0, None), PROBE_BUDGET, seed, context, sets)
         probe = ProbeContext(self.scene)
@@ -139,6 +145,12 @@ class Probe:
                 name = f"blendworks_far_probe_{population['name']}"
                 self.made.append(points_object(probe, name, item, elements[population["name"]][0], None, False, True))
         write_contact(self.plane, surface, placed, contact_attribute, len(self.plane.data.vertices))
+
+    def ground_fields(self, means):
+        count = len(self.plane.data.vertices)
+        for name, value in means.items():
+            write_point_attribute(self.plane.data, FIELD_PREFIX + name, numpy.full(count, value))
+        write_point_attribute(self.plane.data, FIELD_PRESENCE, numpy.ones(count))
 
     def show_cover(self, visible):
         for obj in self.made:
@@ -165,25 +177,25 @@ class Probe:
         shutil.rmtree(self.folder, ignore_errors=True)
 
 
-def calibrate(scene, target, direction, cover, attribute, set_colour, colour):
-    """Scale colour (set_colour writes it into the far layer) until the bare plot renders like the covered one. cover is
-    (populations, elements, contact attribute, seed). Returns (colour, report)."""
+def calibrate(scene, target, direction, cover, attribute, set_scale):
+    """Scale the far layer (set_scale writes the scale into it) until the bare plot renders like the covered one. cover
+    is (populations, elements, contact attribute, seed, mean fields, drift masks). Returns (scale, report)."""
     probe = Probe(target, direction, scene, tallest_element(cover[0], cover[1]))
+    scale = numpy.ones(3)
     try:
         probe.cover(*cover)
         covered = probe.frame("covered", attribute, 1.0)
         probe.show_cover(False)
-        colour = numpy.asarray(colour, dtype=float)
         bare = before = probe.frame("bare", attribute, 0.0)
         for _ in range(ROUNDS):
-            colour = numpy.clip(colour * numpy.clip(covered / numpy.maximum(bare, 1e-9), *GAIN_RANGE), 0.0, 1.0)
-            set_colour(colour)
+            scale = numpy.clip(scale * numpy.clip(covered / numpy.maximum(bare, 1e-9), *GAIN_RANGE), *SCALE_RANGE)
+            set_scale(scale)
             bare = probe.frame("bare", attribute, 0.0)
             if abs(float(bare @ LUMINANCE) / max(float(covered @ LUMINANCE), 1e-9) - 1.0) < SETTLED:
                 break
     finally:
         probe.remove()
     light = max(float(covered @ LUMINANCE), 1e-9)
-    return colour, {"direction": [round(float(v), 4) for v in direction],
-                    "step_before": round(abs(float(before @ LUMINANCE) / light - 1.0), 4),
-                    "step_after": round(abs(float(bare @ LUMINANCE) / light - 1.0), 4)}
+    return scale, {"direction": [round(float(v), 4) for v in direction], "scale": [round(float(v), 4) for v in scale],
+                   "step_before": round(abs(float(before @ LUMINANCE) / light - 1.0), 4),
+                   "step_after": round(abs(float(bare @ LUMINANCE) / light - 1.0), 4)}

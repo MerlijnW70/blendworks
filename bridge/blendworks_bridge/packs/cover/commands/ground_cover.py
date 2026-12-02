@@ -7,15 +7,21 @@ from .. import riparian
 from ..cover_contact import contact_shading, write_contact
 from ..cover_far import NEAR_ATTRIBUTE, write_far
 from ..cover_far_probe import calibrate
-from ..cover_far_shading import far_shading, set_colour
+from ..cover_far_shading import far_shading, set_scale
+from ..cover_ground import reference_colour
 from ..cover_lod import EdgeFade
+from ..meadow_drifts import STRAYS
 from ..cover_kinds import BLADE_KINDS, ELEMENT, FORMS, KINDS, MAX_ELEMENT_TRIANGLES, element_budget, element_params, make_element, material_names, require_free_materials
 from ..cover_masks import camera_object, view_mask
 from ...modelling.instance_nodes import points_object, realized_vertices
-from ..cover_plan import plan_cover
+from ..cover_allocation import side_area
+from ..cover_culms import head_card_distance
+from ..cover_weather import keep_water
+from ..cover_plan import plan_cover, sward_of
 from ..cover_populations import KIND_POPULATION, MAX_POPULATIONS, POPULATION, kind_group, merged, resolved_populations, split_stones
 from ..cover_presets import PRESET_POPULATIONS
 from ..cover_form import FORM_SEED, varied_params
+from ..cover_grass_species import species_for, species_params
 from ..cover_sampling import View, surface_tree
 from ..cover_shading import CONTACT_DEFAULT
 from ..cover_structure import PROPERTIES as STRUCTURE_PROPERTIES, Structure, wanted
@@ -49,6 +55,7 @@ class ElementSet:
         self.objects = objects
         self.base_radius = numpy.array([mesh.base_radius() for mesh in meshes])
         self.footprint = numpy.array([mesh.footprint() for mesh in meshes])
+        self.side_area = numpy.array([side_area(mesh.coordinates()) for mesh in meshes])
         self.triangles = numpy.array([mesh.triangles for mesh in meshes])
         self.vertices = numpy.array([len(mesh.points) for mesh in meshes])
         self.padded_bases = numpy.stack([padded(mesh.base_samples(BASE_SAMPLES)) for mesh in meshes])
@@ -85,7 +92,9 @@ def ground_element(ctx, args):
     require_free_name(args["name"])
     require_free_materials(args["name"], args["kind"], args["form"])
     params = element_params(args["kind"], args.get("params", {}))
-    budget = element_budget(args["kind"], args["form"], args.get("triangles"))
+    if params.get("species"):
+        params = species_params(params, species_for(params["species"], args["seed"]))
+    budget = element_budget(args["kind"], args["form"], args.get("triangles"), params)
     data, mesh, report = make_element(args["name"], args["kind"], args["form"], params, args["seed"], budget, args["wind"], args["name"], {})
     obj = link_object(ctx, args["name"], data)
     if "location" in args:
@@ -100,15 +109,17 @@ def build_elements(ctx, population, holder, prefix, seed, wind, cache):
     holder.children.link(collection)
     objects, meshes = [], []
     for form in forms:
-        budget = element_budget(population["element"], form, population.get("triangles"))
         ladder = has_effect(population, "maturity")
         for variant in range(population["variants"]):
             index = len(objects)
             name = f"{prefix}_e{index:03d}"
             require_free_name(name)
             params = ladder_params(population["params"], variant, population["variants"]) if ladder else population["params"]
+            if params.get("species"):
+                params = species_params(params, species_for(params["species"], variant))
             if population["element"] in BLADE_KINDS and form == "geometry":
                 params = varied_params(params, population["element"], numpy.random.default_rng([seed, variant, FORM_SEED]))
+            budget = element_budget(population["element"], form, population.get("triangles"), params)
             data, mesh, _ = make_element(name, population["element"], form, params, seed * 7919 + variant, budget, wind, prefix, cache)
             obj = bpy.data.objects.new(name, data)
             collection.objects.link(obj)
@@ -117,19 +128,36 @@ def build_elements(ctx, population, holder, prefix, seed, wind, cache):
     return collection, ElementSet(population["variants"], len(forms) == 2, objects, meshes)
 
 
-def far_layer(target, surface, populations, placed, view, factor, context, args, elements):
+def far_field_means(target, surface, fields):
+    near = numpy.zeros(len(target.data.vertices))
+    target.data.attributes[NEAR_ATTRIBUTE].data.foreach_get("value", near)
+    dry = fields.corners["water_reach"] > 0.0
+    weights = numpy.clip(1.0 - near[surface.vertex_ids], 0.0, 1.0) * dry
+    if weights.sum() <= 0.0:
+        weights = numpy.ones_like(weights)
+    return {name: float((corners * weights).sum() / weights.sum()) for name, corners in fields.corners.items()}
+
+
+def leading_factor(factors, populations, elements):
+    return factors[sward_of(populations, {name: entry[1] for name, entry in elements.items()})[0]] if populations else 1.0
+
+
+def far_layer(target, surface, populations, placed, view, factors, context, args, elements):
     """The cover's far look on the ground: the attribute, the layer in the materials and, with a camera, the probe
     calibration of the far colour under the scene's light."""
     if not args["far_cover"]:
         return None
-    look, direction = write_far(target, surface, populations, placed, view, factor, context["edges"], context)
+    look, direction = write_far(target, surface, populations, placed, view, factors, context["edges"], context)
+    fields, drifts = context.get("fields"), context.get("drifts")
+    means = None if fields is None else far_field_means(target, surface, fields)
+    look["ground"] = tuple(reference_colour(means))
     changed, skipped = far_shading(target, look, NEAR_ATTRIBUTE)
     report = dict(look, attribute=NEAR_ATTRIBUTE, materials=changed, unchanged=skipped, edge_fade=context["edges"].describe())
     if direction is not None and changed:
-        cover = (populations, elements, args["contact_attribute"], args["seed"])
-        colour, report["calibration"] = calibrate(context["scene"], target, direction, cover, NEAR_ATTRIBUTE,
-                                                  lambda value: set_colour(changed, value), look["colour"])
-        report["colour"] = [round(float(v), 5) for v in colour]
+        drift_masks = None if drifts is None else {name: STRAYS + (1.0 - STRAYS) * float(mask.mean()) for name, mask in drifts.masks.items()}
+        cover = (populations, elements, args["contact_attribute"], args["seed"], means, drift_masks)
+        scale, report["calibration"] = calibrate(context["scene"], target, direction, cover, NEAR_ATTRIBUTE, lambda value: set_scale(changed, value))
+        report["colour"] = [round(float(v), 5) for v in numpy.clip(numpy.asarray(look["colour"]) * scale, 0.0, 1.0)]
     return report
 
 
@@ -245,6 +273,7 @@ def ground_cover(ctx, args):
         for form in FORM_LIST[population["form"]]:
             require_free_materials(f"{args['name']}_{population['name']}", population["element"], form)
     view, cameras = view_of(args)
+    populations = [head_card_distance(population, cameras, pixel_footprint.distance_for_pixels) for population in populations]
     depsgraph = ctx.depsgraph()
     surface = read_surface(target, depsgraph)
     if surface.area <= 0.0:
@@ -264,7 +293,7 @@ def ground_cover(ctx, args):
     for population in populations:
         collection, element_set = build_elements(ctx, population, holder, f"{args['name']}_{population['name']}", args["seed"] + populations.index(population), args["wind"], cache)
         elements[population["name"]] = (collection, element_set)
-    placed, reports, factor, start = plan_cover(surface, surface_tree(surface), populations, view, args["budget"], args["seed"], context, {name: entry[1] for name, entry in elements.items()})
+    placed, reports, factors, start = plan_cover(surface, surface_tree(surface), populations, view, args["budget"], args["seed"], context, {name: entry[1] for name, entry in elements.items()})
     if args["realize"]:
         realized = sum(realized_vertices(elements[population["name"]][1].vertices, item.pick, item.key, 1.0) for population, item in zip(populations, placed))
         if realized > MAX_MESH_VERTICES:
@@ -277,13 +306,17 @@ def ground_cover(ctx, args):
         report["triangles_per_element"] = [int(value) for value in element_set.triangles]
         report["triangles"] = int(element_set.triangles[item.pick].sum()) if len(item) else 0
         if len(item):
-            objects.append(points_object(ctx, f"{args['name']}_{population['name']}", item, collection, parent, args["realize"], element_set.has_both or population["form"] == "cards").name)
+            made = points_object(ctx, f"{args['name']}_{population['name']}", item, collection, parent, args["realize"], element_set.has_both or population["form"] == "cards")
+            if "standing_dead" in population.get("season", {}):
+                keep_water(made, item, population["season"]["standing_dead"])
+            objects.append(made.name)
     evaluated_count = len(target.evaluated_get(depsgraph).data.vertices)
     values = write_contact(target, surface, placed, args["contact_attribute"], evaluated_count)
     darkened, unchanged = contact_shading(target, args["contact_attribute"], args["darken"]) if values is not None and args["darken"] > 0.0 else ([], [])
     if any(item.cards.any() for item in placed):
         ctx.scene.cycles.transparent_max_bounces = max(ctx.scene.cycles.transparent_max_bounces, CARD_BOUNCES)
-    far = far_layer(target, surface, populations, placed, view, factor, context, args, elements) if values is not None else None
+    factor = leading_factor(factors, populations, elements)
+    far = far_layer(target, surface, populations, placed, view, factors, context, args, elements) if values is not None else None
     structure_report = structure.finish(target, depsgraph) if structure else None
     ctx.view_layer.update()
     total = sum(len(item) for item in placed)

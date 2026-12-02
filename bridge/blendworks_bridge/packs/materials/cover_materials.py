@@ -2,12 +2,16 @@
 
 from ..materials.natural import leaf_shape, leaf_veins, tone
 from ..materials.procedural import Preset, preset_vector
+from .limits_phenology import FEWEST_BLADE_VEINS, MOST_BLADE_VEINS
 from ...core.limits import FEWEST_VEIN_PAIRS, FRACTION, LEAST_CARD_BLADES, MAX_CARD_BLADES, VEIN_PAIRS
 from ...core.schema import boolean, color, integer, number, string
 
 LITTER_SHAPES = ("none", "leaf", "twig", "pebble")
 BLADE_VEINS = 5
-RIB_LIGHT = 0.35
+MOST_VEINS = MOST_BLADE_VEINS
+VEIN_RELIEF = 0.025
+RIB_LIGHT = 0.15
+MIDRIB_SHARE = 0.1
 
 
 def amount(description, default):
@@ -69,11 +73,12 @@ def grass_blade(graph, p):
     }).outputs["Color"]
     ridge = graph.math("SUBTRACT", 1.0, graph.math("ABSOLUTE", graph.math("MULTIPLY_ADD", u, 2.0, -1.0)))
     if not p["card"]:
-        varied = graph.node("ShaderNodeHueSaturation", {"Value": graph.math("MULTIPLY_ADD", ridge, RIB_LIGHT, 1.0 - 0.5 * RIB_LIGHT), "Color": varied}).outputs["Color"]
+        midrib = graph.map_range(graph.math("ABSOLUTE", graph.math("MULTIPLY_ADD", u, 2.0, -1.0)), MIDRIB_SHARE, 0.0)
+        varied = graph.node("ShaderNodeHueSaturation", {"Value": graph.math("MULTIPLY_ADD", midrib, RIB_LIGHT, 1.0), "Color": varied}).outputs["Color"]
     dry = graph.map_range(graph.math("SUBTRACT", along, dry_start), 0.0, 0.08)
-    veins = graph.math("ABSOLUTE", graph.math("SINE", graph.math("MULTIPLY", u, BLADE_VEINS * 6.2832 * (p["card_blades"] if p["card"] else 1.0))))
+    veins = graph.math("ABSOLUTE", graph.math("SINE", graph.math("MULTIPLY", u, BLADE_VEINS * 6.2832 * p["card_blades"] if p["card"] else 0.5 * p["veins"] * 6.2832)))
     if not p["card"]:
-        veins = graph.math("MULTIPLY_ADD", ridge, 0.7, graph.math("MULTIPLY", veins, 0.3))
+        veins = graph.math("MULTIPLY_ADD", ridge, 1.0 - VEIN_RELIEF, graph.math("MULTIPLY", veins, VEIN_RELIEF))
     straw = graph.mix(graph.map_range(along, 0.5, 1.0), p["dry_color"], [min(1.0, value * 1.35) for value in p["dry_color"][:3]])
     return {
         "base_color": graph.mix(dry, varied, straw),
@@ -133,6 +138,7 @@ def cover_presets():
             "dry_tips": amount("cards: share of the drawn blades with a dry tip (blade geometry carries its own share in gc_dry).", 0.25),
             "dry_shortest": amount("cards: the shortest dry part of a drawn blade, as a share of its length.", 0.15),
             "dry_longest": amount("cards: the longest dry part of a drawn blade, as a share of its length.", 0.45),
+            "veins": number("Blade geometry: parallel veins across one blade, its width over the vein spacing.", FEWEST_BLADE_VEINS, MOST_VEINS, BLADE_VEINS),
             "card": boolean("Draw blades into the alpha of a card, u across and v up, instead of colouring blade geometry.", False),
             "card_blades": integer("cards: blades across one card.", LEAST_CARD_BLADES, MAX_CARD_BLADES, 12),
             "card_blade_width": amount("cards: width of a blade at its root as a share of its column.", 0.7),

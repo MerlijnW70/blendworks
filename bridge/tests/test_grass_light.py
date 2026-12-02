@@ -13,7 +13,8 @@ import numpy as np
 from final_helpers import EXACT
 from harness import close, run
 
-from blendworks_bridge.packs.cover import cover_blades, cover_ground, cover_kinds, cover_presets, cover_season, meadow_rules
+from blendworks_bridge.packs.cover import cover_blades, cover_culms, cover_ground, cover_kinds, cover_presets, cover_season, meadow_rules
+from blendworks_bridge.packs.cover.cover_panicles import HEAD_SLOT
 from blendworks_bridge.packs.materials import phenology
 from blendworks_bridge.packs.materials import leaf_optics
 from blendworks_bridge.packs.render import exr_read
@@ -113,21 +114,29 @@ def grown_params(population):
     return cover_season.blade_params(params, SUMMER.grass(cover_season.group_of(population)), sorted(population.get("params", {})))
 
 
+def canopy_meshes(p, rng):
+    leaves, _ = cover_blades.blade_clump(dict(p, seed_heads=cover_culms.LEAF_ONLY), rng, 2000)
+    culm = dict(p, **cover_culms.CULM_PARAMS)
+    flowering = int(rng.binomial(p["blades"], p.get("seed_heads", 0.0))) if p.get("species") else 0
+    return [leaves] + [cover_culms.culm_element(culm, rng, cover_kinds.DEFAULT_TRIANGLES["culm"], False)[0] for _ in range(flowering)]
+
+
 def blade_angles(params, clumps=40):
     p = cover_kinds.element_params("grass", params)
     rng = np.random.default_rng(1)
-    angles, areas = [], []
+    angles, areas, leaf_area = [], [], 0.0
     for _ in range(clumps):
-        mesh, _ = cover_blades.blade_clump(p, rng, 2000)
-        points = mesh.coordinates()
-        for face in mesh.faces:
-            for index in range(1, len(face) - 1):
-                normal = np.cross(points[face[index]] - points[face[0]], points[face[index + 1]] - points[face[0]])
-                length = float(np.linalg.norm(normal))
-                if length > 0.0:
-                    angles.append(math.degrees(math.acos(abs(normal[2]) / length)))
-                    areas.append(0.5 * length)
-    return np.asarray(angles), np.asarray(areas), float(np.sum(areas)) / clumps
+        for mesh in canopy_meshes(p, rng):
+            points = mesh.coordinates()
+            for face, slot in zip(mesh.faces, mesh.slots):
+                for index in range(1, len(face) - 1):
+                    normal = np.cross(points[face[index]] - points[face[0]], points[face[index + 1]] - points[face[0]])
+                    length = float(np.linalg.norm(normal))
+                    if length > 0.0:
+                        angles.append(math.degrees(math.acos(abs(normal[2]) / length)))
+                        areas.append(0.5 * length)
+                        leaf_area += 0.5 * length if slot != HEAD_SLOT else 0.0
+    return np.asarray(angles), np.asarray(areas), leaf_area / clumps
 
 
 def test_blades_are_erectophile_with_a_grassland_leaf_area_index(bridge):
@@ -216,7 +225,7 @@ def meadow_ground_colour(bridge, moisture):
     bridge.ok("assign_material", name=name, material=f"{name}_ground")
     bridge.ok("meadow_fields", targets=[name], seed=2)
     mesh = bpy.data.objects[name].data
-    values = {"moisture": moisture, "soil": 0.5, "disturbance": 0.0, "shade": 0.0, "grazing": 0.5}
+    values = {"moisture": moisture, "soil": 0.5, "disturbance": 0.0, "shade": 0.0, "grazing": 0.5, "drought": moisture}
     for field, value in values.items():
         mesh.attributes["meadow_" + field].data.foreach_set("value", [value] * len(mesh.vertices))
     bpy.data.materials[f"{name}_ground"].node_tree.nodes[cover_ground.MIX_NAME].inputs[0].default_value = 0.0
@@ -230,7 +239,7 @@ def test_far_ground_dries_by_the_near_meadow_rules(bridge):
     """The ground layer turns to straw where the meadow's own blades do: by the dryness responses of its main grass."""
     short = next(population for population in cover_presets.MEADOW if population["name"] == "short_grass")
     for moisture in (0.2, 0.45):
-        fields = {name: np.array([value]) for name, value in {"moisture": moisture, "soil": 0.5, "disturbance": 0.0, "shade": 0.0, "grazing": 0.5}.items()}
+        fields = {name: np.array([value]) for name, value in {"moisture": moisture, "soil": 0.5, "disturbance": 0.0, "shade": 0.0, "grazing": 0.5, "drought": moisture}.items()}
         dry = float(cover_season.ground_straw(np.clip(meadow_rules.effect(short, fields, "dryness")[0], 0.0, 1.0), SUMMER.grass(cover_ground.GROUND_GROUP)["standing_dead"]))
         expected = (1.0 - dry) * np.asarray(cover_ground.LUSH) + dry * np.asarray(cover_ground.STRAW)
         found = meadow_ground_colour(bridge, moisture)

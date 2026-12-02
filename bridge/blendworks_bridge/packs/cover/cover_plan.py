@@ -6,18 +6,22 @@ import numpy
 from mathutils import Vector
 
 from ...core import world as world_state
+from .cover_patches import clone_variants
 from .cover_season import straw_share
+from .cover_water import WATER_INPUTS
 from .cover_kinds import BLADE_KINDS
 from .cover_wind import lean_in_wind
+from .cover_allocation import factors_for, screen_weight, seen_area, solve_factor
 from .cover_lod import density_for_cover, drawn_share
 from .cover_masks import expensive_masks, obstacle_set, population_masks, view_mask
-from .cover_sampling import clumped_candidates, expected_count, surface_triangles, uniform_candidates
+from .cover_pieces import restrict_to_views
+from .cover_sampling import clumped_candidates, expected_count, pieces_of, surface_triangles, uniform_candidates
 from .meadow_rules import has_effect, instance_shares, ladder_pick, uses_fields
 from ..modelling.scatter_frames import instance_rotations
 
+VIEW_SLACK = 2.0
 CANDIDATE_FLOOR = 200_000
 CANDIDATE_CEILING = 8_000_000
-SEARCH_STEPS = 48
 SMALLEST_COSINE = 0.2
 BEND_CHECK = 0.0005
 RIM_CHUNK = 20_000
@@ -40,21 +44,12 @@ def candidate_limit(budget):
     return min(CANDIDATE_CEILING, max(3 * budget, CANDIDATE_FLOOR))
 
 
-def drawing_factor(surface, populations, view, budget, shares):
-    def expected(factor):
-        return sum(expected_count(surface, view, factor, population["density"], share=share) for population, share in zip(populations, shares))
-
-    limit = candidate_limit(budget)
-    if expected(1.0) <= limit:
-        return 1.0
-    low, high = 0.0, 1.0
-    for _ in range(SEARCH_STEPS):
-        middle = 0.5 * (low + high)
-        if expected(middle) <= limit:
-            low = middle
-        else:
-            high = middle
-    return low
+def drawing_factors(surface, populations, view, limit, shares, weights):
+    counts = [lambda factor, population=population, share=share: expected_count(surface, view, factor, population["density"], share=share)
+              for population, share in zip(populations, shares)]
+    common = solve_factor(lambda factor: sum(count(factor) for count in counts), limit, 1.0)
+    own, _ = factors_for(counts, weights, limit, [1.0] * len(populations))
+    return [max(common, factor) for factor in own]
 
 
 def density_share(population, context):
@@ -89,24 +84,20 @@ def draw_population(surface, tree, population, index, view, factor, seed, contex
     return Draw(candidates.subset(keep), uniforms[keep], distances[keep], masks[keep], drawn)
 
 
-def budget_factor(draws, view, start, budget):
-    def total(factor):
-        return sum(int(draw.accepted(view, factor).sum()) for draw in draws)
+def budget_factors(draws, view, starts, budget, weights, sward):
+    counts = [lambda factor, draw=draw: int(draw.accepted(view, factor).sum()) for draw in draws]
+    return factors_for(counts, weights, budget, starts, sward)
 
-    if total(start) <= budget:
-        return start
-    low, high = 0.0, start
-    for _ in range(SEARCH_STEPS):
-        middle = 0.5 * (low + high)
-        if total(middle) <= budget:
-            low = middle
-        else:
-            high = middle
-    return low
+
+def sward_of(populations, elements):
+    seen = [seen_area(population, elements[population["name"]]) for population in populations]
+    cover = [population["density"] * area for population, area in zip(populations, seen)]
+    lead = int(numpy.argmax(cover))
+    return lead, {index for index, area in enumerate(seen) if area <= seen[lead] and index != lead}
 
 
 class Placed:
-    def __init__(self, positions, matrices, pick, card, tint, key, footprint, triangle, distances, cards, straw=None):
+    def __init__(self, positions, matrices, pick, card, tint, key, footprint, triangle, distances, cards, straw=None, water=None):
         self.positions = positions
         self.matrices = matrices
         self.pick = pick
@@ -118,6 +109,7 @@ class Placed:
         self.distances = distances
         self.cards = cards
         self.straw = numpy.zeros(len(positions)) if straw is None else straw
+        self.water = water
 
     def __len__(self):
         return len(self.positions)
@@ -180,9 +172,11 @@ def chosen_forms(population, distances, view):
 def field_shares(population, candidates, context, rng):
     count = len(candidates)
     if context.get("fields") is None or not uses_fields(population) or count == 0:
-        return numpy.ones(count), numpy.zeros(count), None
-    height, dryness, maturity = instance_shares(population, context["fields"].at(candidates), rng)
-    return height, straw_share(dryness, population), maturity if has_effect(population, "maturity") else None
+        return numpy.ones(count), numpy.zeros(count), None, None
+    values = context["fields"].at(candidates)
+    height, dryness, maturity = instance_shares(population, values, rng)
+    water = None if "drought" not in values else dict({name: values[name] for name in WATER_INPUTS}, rest=dryness - values["drought"])
+    return height, straw_share(dryness, population), maturity if has_effect(population, "maturity") else None, water
 
 
 def lean_on_stones(rotations, points, population, context):
@@ -229,7 +223,9 @@ def place_population(surface, draw, population, index, view, factor, seed, eleme
     widen = numpy.minimum(population["max_widen"], falloff ** -0.5) if population["widen"] else numpy.ones(count)
     variants = elements.variants
     variant = rng.integers(0, variants, count)
-    height, straw, maturity = field_shares(population, candidates, context, numpy.random.default_rng([seed, index, 0xF1E1D]))
+    if population["params"].get("species"):
+        variant = clone_variants(candidates.points, variants, seed + population.get("patch_index", index), rng)
+    height, straw, maturity, water = field_shares(population, candidates, context, numpy.random.default_rng([seed, index, 0xF1E1D]))
     if maturity is not None:
         variant = ladder_pick(maturity, variants)
     cards = chosen_forms(population, distances, view)
@@ -258,9 +254,9 @@ def place_population(surface, draw, population, index, view, factor, seed, eleme
     matrices[:, :3, 3] = positions
     matrices[:, 3, 3] = 1.0
     tint = rng.uniform(-1.0, 1.0, count) * population["color_variation"]
-    key = rng.uniform(size=count)
+    key = (rng.permutation(count) + rng.uniform(size=count)) / max(count, 1)
     footprint = elements.footprint[pick] * scales**2 / falloff
-    return Placed(positions, matrices, pick.astype(numpy.int32), card_index.astype(numpy.int32), tint, key, footprint, candidates.triangle, distances, cards, straw)
+    return Placed(positions, matrices, pick.astype(numpy.int32), card_index.astype(numpy.int32), tint, key, footprint, candidates.triangle, distances, cards, straw, water)
 
 
 def population_report(population, draw, placed, view, factor, surface_area):
@@ -288,15 +284,31 @@ def mean_footprint(population, elements):
 
 
 def plan_cover(surface, tree, populations, view, budget, seed, context, elements):
+    if context["view_only"] and context["cameras"] and view.origin is not None:
+        restrict_to_views(pieces_of(surface, view), surface, context["cameras"], context["scene"], context["view_margin"], VIEW_SLACK)
     shares = [density_share(population, context) for population in populations]
-    start = drawing_factor(surface, populations, view, budget, shares)
+    weights = None if view.origin is None else [screen_weight(population, elements[population["name"]]) for population in populations]
     footprints = [mean_footprint(population, elements[population["name"]]) for population in populations]
-    draws = [draw_population(surface, tree, population, index, view, start, seed, context, share, footprint)
-             for index, (population, share, footprint) in enumerate(zip(populations, shares, footprints))]
-    factor = budget_factor(draws, view, start, budget)
-    placed = [place_population(surface, draw, population, index, view, factor, seed, elements[population["name"]], context) for index, (draw, population) in enumerate(zip(draws, populations))]
-    reports = [population_report(population, draw, item, view, factor, surface.area) for population, draw, item in zip(populations, draws, placed)]
-    return placed, reports, factor, start
+
+    def drawn(limit, before=None):
+        starts = drawing_factors(surface, populations, view, limit, shares, weights)
+        if before is not None:
+            starts = [max(start, old) for start, old in zip(starts, before[0])]
+        draws = [before[1][index] if before is not None and start <= before[0][index] else
+                 draw_population(surface, tree, population, index, view, start, seed, context, share, footprint)
+                 for index, (population, share, footprint, start) in enumerate(zip(populations, shares, footprints, starts))]
+        return starts, draws
+
+    limit = candidate_limit(budget)
+    starts, draws = drawn(limit)
+    accepted = sum(int(draw.accepted(view, start).sum()) for draw, start in zip(draws, starts))
+    if 0 < accepted < budget and min(starts) < 1.0 and limit < CANDIDATE_CEILING:
+        starts, draws = drawn(min(CANDIDATE_CEILING, int(limit * budget / accepted)), (starts, draws))
+    factors, _ = budget_factors(draws, view, starts, budget, weights, None if weights is None else sward_of(populations, elements))
+    placed = [place_population(surface, draw, population, index, view, factor, seed, elements[population["name"]], context)
+              for index, (draw, population, factor) in enumerate(zip(draws, populations, factors))]
+    reports = [population_report(population, draw, item, view, factor, surface.area) for population, draw, item, factor in zip(populations, draws, placed, factors)]
+    return placed, reports, factors, starts
 
 
 def gusts_over(scene):

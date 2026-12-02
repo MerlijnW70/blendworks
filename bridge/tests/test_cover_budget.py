@@ -9,24 +9,38 @@ from harness import run
 import numpy
 
 from cover_helpers import attribute_of, make_plane, points_of
+from blendworks_bridge.packs.cover import cover_presets
 
 BUDGET = 20_000
-SHORT = 110.0
+PLANE = 100.0
+EYE = 1.6
+FULL_REACH_IN_EYE_HEIGHTS = 2.0
+SHORT = next(population["density"] for population in cover_presets.MEADOW_LAND if population["name"] == "short_grass")
 
 
-def meadow_field(bridge, **extra):
-    make_plane(bridge, size=100.0, cuts=4)
-    bridge.ok("add_camera", name="Eye", location=[0.0, -50.0, 1.6])
+def meadow_field(bridge, budget, **extra):
+    make_plane(bridge, size=PLANE, cuts=4)
+    bridge.ok("add_camera", name="Eye", location=[0.0, -0.5 * PLANE, EYE])
     bridge.ok("look_at", name="Eye", point=[0.0, 0.0, 0.0])
     even = [{"name": "short_grass", "responses": []}]
-    return bridge.ok("ground_cover", target="Ground", preset="meadow", populations=even, camera="Eye", near=12.0, budget=BUDGET, seed=5, **extra)
+    return bridge.ok("ground_cover", target="Ground", preset="meadow", populations=even, camera="Eye", near=12.0, budget=budget, seed=5, **extra)
+
+
+def meadow_budget(bridge):
+    probe = meadow_field(bridge, BUDGET)
+    short_share = next(entry["count"] for entry in probe["populations"] if entry["name"] == "short_grass") / probe["count"]
+    reach = FULL_REACH_IN_EYE_HEIGHTS * EYE
+    needed = SHORT * math.pi * reach**2 * (0.5 + math.log(PLANE / reach))
+    bridge.ok("new_scene")
+    return int(needed / short_share)
 
 
 def test_a_100_m_meadow_stays_within_its_instance_budget_and_keeps_full_density_near_the_camera(bridge):
-    result = meadow_field(bridge)
+    budget = meadow_budget(bridge)
+    result = meadow_field(bridge, budget)
     total = sum(len(points_of(name)) for name in result["objects"])
-    assert total == result["count"] <= BUDGET
-    assert total >= 0.95 * BUDGET
+    assert total == result["count"] <= budget
+    assert total >= 0.95 * budget
     assert result["surface_area"] > 9999.0
     assert result["budget_factor"] < 1.0 and result["falloff"]["near"] < 12.0
     near = result["falloff"]["near"]
@@ -80,6 +94,21 @@ def test_several_cameras_keep_full_density_near_each_of_them(bridge):
         assert abs(close.sum() / (math.pi * 4.0) - 20.0) < 0.2 * 20.0, (x, close.sum())
     middle = numpy.linalg.norm(points[:, :2], axis=1) < 2.0
     assert middle.sum() < 0.1 * 20.0 * math.pi * 4.0
+
+
+def test_a_denser_sward_does_not_take_the_budget_of_tall_sparse_reeds(bridge):
+    reeds = {"name": "reeds", "element": "sedge", "density": 2.0, "form": "geometry", "variants": 1, "params": {"height": [0.9, 1.4]}}
+    sward = {"name": "sward", "element": "grass", "density": 400.0, "form": "cards", "variants": 1}
+    counts = []
+    for name, populations in (("Alone", [reeds]), ("Shared", [reeds, sward])):
+        make_plane(bridge, name=name, size=100.0, cuts=4)
+        bridge.ok("add_camera", name=f"{name}Eye", location=[0.0, -50.0, 1.6])
+        bridge.ok("look_at", name=f"{name}Eye", point=[0.0, 0.0, 0.0])
+        result = bridge.ok("ground_cover", target=name, name=f"{name}Cover", populations=populations, camera=f"{name}Eye", near=12.0, budget=BUDGET, seed=5)
+        counts.append({entry["name"]: entry["count"] for entry in result["populations"]})
+        bridge.ok("new_scene")
+    assert counts[1]["sward"] > 0.8 * (BUDGET - counts[1]["reeds"]), counts
+    assert counts[0]["reeds"] == counts[1]["reeds"] > 100, counts
 
 
 def test_ground_cover_refuses_conflicting_or_unknown_settings(bridge):

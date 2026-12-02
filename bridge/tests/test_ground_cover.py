@@ -12,7 +12,7 @@ import numpy
 from cover_helpers import attribute_of, evaluated_instances, make_plane, points_of
 
 PRESETS = {
-    "meadow": {"short_grass", "tall_grass", "sedges", "daisies", "buttercups", "knapweed", "ragged_robin", "fallen_leaves", "twigs", "pebbles", "base_tufts", "base_pebbles", "thatch", "moss", "molehills",
+    "meadow": {"short_grass", "short_grass_heads", "tall_grass", "tall_grass_heads", "sedges", "daisies", "buttercups", "knapweed", "ragged_robin", "red_clover", "ribwort_plantain", "yarrow", "fallen_leaves", "twigs", "pebbles", "base_tufts", "base_pebbles", "thatch", "moss", "molehills",
                "reeds", "edge_sedges", "wet_grasses", "meadowsweet", "drift_leaves", "drift_twigs", "drift_reed", "gravel"},
     "forest_floor": {"leaf_litter", "twigs", "pebbles", "grass_tufts", "sedges", "base_tufts", "moss"},
     "dry_steppe": {"bunch_grass", "dry_tufts", "pebbles", "twigs", "base_pebbles", "yellow_flowers"},
@@ -36,7 +36,7 @@ def test_auto_form_uses_geometry_near_and_cards_far_and_view_only_keeps_what_the
     make_plane(bridge, size=30.0)
     bridge.ok("add_camera", name="Eye", location=[0.0, -14.0, 1.0])
     bridge.ok("look_at", name="Eye", point=[0.0, 0.0, 0.0])
-    populations = [{"name": "grass", "element": "grass", "density": 4.0, "variants": 2, "card_distance": 5.0, "triangles": 60}]
+    populations = [{"name": "grass", "element": "grass", "density": 4.0, "variants": 2, "form": "auto", "card_distance": 5.0, "triangles": 60}]
     result = bridge.ok("ground_cover", target="Ground", populations=populations, camera="Eye", near=6.0, view_only=True, seed=3)
     points = points_of("GroundCover_grass")
     picks = attribute_of("GroundCover_grass", "gc_pick")

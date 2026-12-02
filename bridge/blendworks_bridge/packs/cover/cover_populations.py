@@ -3,6 +3,8 @@
 from . import riparian
 from ..modelling import stone_contact
 from ..modelling.commands.scatter import NOISE
+from .cover_culms import with_culms
+from .limits_meadow import FIRST_DAY, LAST_DAY
 from .cover_kinds import BLADE_KINDS, ELEMENT, KINDS, LITTER_KINDS, element_params
 from .cover_presets import PRESET_POPULATIONS
 from .cover_season import GROUP_CHOICES, seasonal
@@ -46,6 +48,7 @@ POPULATION = described(
             "element": string("Element kind.", list(KINDS)),
             "params": described(ELEMENT, "Element parameters; each kind takes its own fields and has its own defaults."),
             "phenology": string("Plant group whose phenology sets the dry share, seed heads, lodging or litter on the world's date: meadow_grass, tall_grass, wet_grass, steppe_grass, sedge, reed, moss, dead, leaf_litter, or none for a fixed look. Default: by the element kind.", list(GROUP_CHOICES)),
+            "flowering": pair("Days of the year [first, last] the flowers open; the density of flowering shoots rises and falls with a smooth bloom over the window, on the world's date.", FIRST_DAY, LAST_DAY),
             "variants": integer("Different element meshes, each from its own seed; every instance picks one.", 1, MAX_ELEMENT_VARIANTS),
             "triangles": integer("Triangle budget per element; the generator fits its detail into it.", 1, MAX_ELEMENT_TRIANGLES),
             "form": string("geometry: real blades, petals and leaves; cards: alpha-mapped cards; auto: geometry up to card_distance from the camera or point, cards beyond.", list(FORM_CHOICES)),
@@ -80,7 +83,7 @@ POPULATION = described(
 )
 
 KIND_POPULATION = {
-    "blade": {"liquid": "avoid", "shore": 1.0, "form": "auto", "card_distance": 8.0, "scale_range": [0.8, 1.2], "color_variation": 0.5, "align": 0.35, "tilt": 8.0, "embed": 0.01, "widen": True, "variants": 4},
+    "blade": {"liquid": "avoid", "shore": 1.0, "form": "geometry", "card_distance": 8.0, "scale_range": [0.8, 1.2], "color_variation": 0.5, "align": 0.35, "tilt": 8.0, "embed": 0.01, "widen": False, "variants": 4},
     "flower": {"liquid": "avoid", "shore": 1.0, "form": "auto", "card_distance": 8.0, "scale_range": [0.8, 1.15], "color_variation": 0.35, "align": 0.15, "tilt": 6.0, "embed": 0.01, "widen": False, "variants": 4},
     "litter": {"liquid": "avoid", "shore": 1.0, "form": "geometry", "card_distance": 8.0, "scale_range": [0.7, 1.3], "color_variation": 0.6, "align": 1.0, "tilt": 0.0, "embed": 0.001, "widen": False, "variants": 4},
 }
@@ -182,4 +185,4 @@ def in_season(populations):
 
     field = of_scene(bpy.context.scene)
     species = scene_species()
-    return [seasonal(population, field, species) for population in populations]
+    return with_culms([seasonal(population, field, species) for population in populations])

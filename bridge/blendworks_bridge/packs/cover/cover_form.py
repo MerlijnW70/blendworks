@@ -9,6 +9,8 @@ CLUMP_RULE = "half the variance of shoot height lies between clumps (genets and 
 FORM_SPREAD = {
     "grass": {"width": 0.15, "blades": 0.35, "lean": 0.3, "curvature": 0.25,
               "source": "tiller number per plant CV 30-40 %, leaf width CV about 15 % within populations of meadow grasses (Grime, Hodgson and Hunt 2007; Lemaire and Chapman 1996)"},
+    "culm": {"width": 0.15, "blades": 0.0, "lean": 0.3, "curvature": 0.25,
+             "source": "as grass, one flowering stem per element (Grime, Hodgson and Hunt 2007)"},
     "tuft": {"width": 0.15, "blades": 0.35, "lean": 0.3, "curvature": 0.25,
              "source": "as grass (Grime, Hodgson and Hunt 2007)"},
     "sedge": {"width": 0.18, "blades": 0.4, "lean": 0.3, "curvature": 0.3,

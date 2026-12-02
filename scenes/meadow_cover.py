@@ -93,11 +93,20 @@ def cameras():
     cmd("add_light", type="sun", name="sun", rotation=[52.0, 0.0, 35.0], energy=4.0)
 
 
-def ground_spread(path):
+def ground_pixels(path):
     image = bpy.data.images.load(path)
     width, height = image.size
     pixels = numpy.array(image.pixels[:]).reshape(height, width, 4)[: height // 2, :, :3]
     bpy.data.images.remove(image)
+    return pixels
+
+
+def ground_change(before, after):
+    return round(float(numpy.linalg.norm(ground_pixels(after) - ground_pixels(before), axis=2).mean()), 6)
+
+
+def ground_spread(path):
+    pixels = ground_pixels(path)
     luminance = pixels @ numpy.array([0.2126, 0.7152, 0.0722])
     return {"mean": round(float(luminance.mean()), 6), "std": round(float(luminance.std()), 6), "green": round(float((pixels[:, :, 1] - pixels[:, :, 0]).mean()), 6)}
 
@@ -126,7 +135,8 @@ def main():
     cmd("ground_cover_export", path="meadow-cover.glb", name="GroundCover", mode="instances")
     cmd("save_blend", path="meadow-cover.blend")
     with open(os.path.join(OUT, "summary.json"), "w", encoding="utf-8") as handle:
-        json.dump({"commands": LOG, "before": before, "after": after}, handle, indent=2)
+        change = {camera: ground_change(os.path.join(OUT, f"{camera}-before.png"), os.path.join(OUT, f"{camera}-after.png")) for camera in before}
+        json.dump({"commands": LOG, "before": before, "after": after, "change": change}, handle, indent=2)
 
 
 main()

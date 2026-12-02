@@ -4,7 +4,10 @@ import bpy
 import numpy
 
 from ..materials import leaf_optics
-from .cover_blades import blade_cards, blade_clump
+from ..materials.cover_materials import MOST_VEINS
+from .cover_blades import blade_cards, blade_clump, culm_cost
+from .cover_grass_species import GRASS_SPECIES, SPECIES
+from .cover_culms import culm_element
 from .cover_reeds import reed_clump
 from .cover_flowers import flower_cards, flower_geometry
 from .cover_litter import leaf_cards, leaf_geometry, pebble_cards, pebble_geometry, twig_cards, twig_geometry
@@ -16,14 +19,19 @@ from ...core.limits import (FRACTION, HALF_TURN, LEAST_PETALS, MAX_BASE_LEAVES, 
                      SMALLEST_PLANT_PART)
 from ...core.schema import array, color, integer, number, obj
 
-KINDS = ("grass", "tuft", "sedge", "flower", "twig", "leaf", "pebble", "mound", "reed")
+KINDS = ("grass", "tuft", "sedge", "flower", "twig", "leaf", "pebble", "mound", "reed", "culm")
 FORMS = ("geometry", "cards")
-BLADE_KINDS = ("grass", "tuft", "sedge", "reed")
+BLADE_KINDS = ("grass", "tuft", "sedge", "reed", "culm")
 LITTER_KINDS = ("twig", "leaf", "pebble", "mound")
 MAX_ELEMENT_TRIANGLES = ELEMENT_TRIANGLES
 CARD_BLADE_SHARE = 0.45
 BLADE_BUMP = 0.6
+VEIN_SPACING = {"metres": 0.0003, "source": "C3 grasses space their longitudinal veins about 0.2-0.4 mm apart (Christin et al. 2013, Proceedings of the National Academy of Sciences 110: 1381-1386, interveinal distance of grasses)"}
 TIP_GAIN = (2.1, 1.65, 1.0)
+
+
+def blade_veins(width):
+    return min(MOST_VEINS, max(1.0, round(width / VEIN_SPACING["metres"], 1)))
 
 
 def pair(description, low, high):
@@ -42,6 +50,8 @@ ELEMENT_FIELDS = {
     "fold": number("grass, tuft, sedge: V fold along the midrib as a share of the half width (sedges are folded).", 0.0, FRACTION),
     "dry_tips": number("grass, tuft, sedge: share of blades with a dry tip, 0 to 1.", 0.0, FRACTION),
     "dry_length": pair("grass, tuft, sedge: shortest and longest dry tip as a share of the blade.", 0.0, FRACTION),
+    "species": array({"type": "string", "enum": list(SPECIES)}, "grass: species whose leaf width and flowering culms (culm height, panicle or spike, spikelets) the clump takes; a population's variants take them in turn.", 1, len(SPECIES)),
+    "ripe": number("grass with species: share of the flowering culms whose seed has ripened, dry from the stem to the spikelets.", 0.0, FRACTION),
     "seed_heads": number("grass, tuft, sedge: flowering stems with a seed head added to the leaf blades, as a share of the blades, taller, narrow and dry towards the top; geometry only.", 0.0, FRACTION),
     "petals": integer("flower: petals, placed at the golden angle.", LEAST_PETALS, MAX_PETALS),
     "petal_length": number("flower: petal length in metres.", SMALLEST_ELEMENT_SIZE, MAX_LENGTH),
@@ -73,7 +83,8 @@ ELEMENT = obj(ELEMENT_FIELDS)
 
 BLADE_FIELDS = ("blades", "height", "width", "taper", "curvature", "lean", "spread", "twist", "fold", "dry_tips", "dry_length", "seed_heads", "color", "dry_color")
 KIND_FIELDS = {
-    "grass": BLADE_FIELDS,
+    "grass": BLADE_FIELDS + ("species", "ripe"),
+    "culm": BLADE_FIELDS + ("species", "ripe"),
     "tuft": BLADE_FIELDS,
     "sedge": BLADE_FIELDS,
     "reed": BLADE_FIELDS + ("leaves", "dead", "shed"),
@@ -95,8 +106,9 @@ KIND_DEFAULTS = {
     "pebble": {"size": [0.008, 0.03], "flatness": 0.4, "elongation": 0.4, "roughness": 0.5, "color": [0.3, 0.28, 0.25]},
     "mound": {"size": [0.15, 0.3], "flatness": 0.6, "elongation": 0.3, "roughness": 0.7, "color": [0.085, 0.058, 0.038]},
 }
-DEFAULT_TRIANGLES = {"grass": 400, "tuft": 400, "sedge": 300, "reed": 400, "flower": 300, "twig": 200, "leaf": 48, "pebble": 320, "mound": 320}
-CARD_TRIANGLES = {"grass": 12, "tuft": 12, "sedge": 12, "reed": 12, "flower": 32, "twig": 6, "leaf": 2, "pebble": 2, "mound": 2}
+KIND_DEFAULTS["culm"] = dict(KIND_DEFAULTS["grass"], blades=1, seed_heads=1.0, spread=0.0)
+DEFAULT_TRIANGLES = {"culm": 400, "grass": 400, "tuft": 400, "sedge": 300, "reed": 400, "flower": 300, "twig": 200, "leaf": 48, "pebble": 320, "mound": 320}
+CARD_TRIANGLES = {"culm": 24, "grass": 12, "tuft": 12, "sedge": 12, "reed": 12, "flower": 32, "twig": 6, "leaf": 2, "pebble": 2, "mound": 2}
 MIN_TRIANGLES = {"geometry": {"reed": 16, "flower": 14, "twig": 12, "leaf": 8, "pebble": 20, "mound": 20}, "cards": {"flower": 12}}
 
 
@@ -111,9 +123,15 @@ def element_params(kind, given):
     return params
 
 
-def element_budget(kind, form, triangles):
+def flowering_triangles(kind, form, params):
+    if kind != "grass" or form != "geometry" or not params or not params.get("species"):
+        return 0
+    return int(round(params["blades"] * params.get("seed_heads", 0.0) * culm_cost(params, 4)))
+
+
+def element_budget(kind, form, triangles, params=None):
     defaults = DEFAULT_TRIANGLES if form == "geometry" else CARD_TRIANGLES
-    budget = defaults[kind] if triangles is None else triangles
+    budget = defaults[kind] + flowering_triangles(kind, form, params) if triangles is None else triangles
     smallest = MIN_TRIANGLES[form].get(kind, 1 if form == "geometry" else 2)
     if budget < smallest:
         raise bad_args(f"a {kind} as {form} needs a triangle budget of at least {smallest}")
@@ -123,6 +141,8 @@ def element_budget(kind, form, triangles):
 def build_geometry(kind, form, params, rng, budget):
     if kind == "reed" and form == "geometry":
         return reed_clump(params, rng, budget)
+    if kind == "culm":
+        return culm_element(params, rng, budget, form == "cards")
     if kind in BLADE_KINDS:
         return blade_clump(params, rng, budget) if form == "geometry" else blade_cards(params, rng, budget)
     builders = {
@@ -139,8 +159,17 @@ def scaled(values, factor):
     return [min(1.0, value * factor) for value in values[:3]]
 
 
+def head_material(params):
+    head = GRASS_SPECIES[params["species"][0]]["head_color"]
+    return ("grass_blade", {"color": head, "root_color": scaled(head, 0.8), "tip_color": scaled(head, 1.2), "dry_color": params["dry_color"], "variation": 0.5, "card": False, "veins": 1.0})
+
+
+def has_heads(kind, form, params):
+    return kind == "grass" and form == "geometry" and bool(params.get("species"))
+
+
 def blade_material(params, form, report):
-    overrides = {"color": params["color"], "root_color": scaled(params["color"], 0.45), "tip_color": [min(1.0, value * gain) for value, gain in zip(params["color"][:3], TIP_GAIN)], "dry_color": params["dry_color"], "variation": 0.7, "card": form == "cards", "dry_tips": params["dry_tips"], "dry_shortest": params["dry_length"][0], "dry_longest": params["dry_length"][1], "bump": 0.0 if form == "cards" else BLADE_BUMP}
+    overrides = {"color": params["color"], "root_color": scaled(params["color"], 0.45), "tip_color": [min(1.0, value * gain) for value, gain in zip(params["color"][:3], TIP_GAIN)], "dry_color": params["dry_color"], "variation": 0.7, "card": form == "cards", "dry_tips": params["dry_tips"], "dry_shortest": params["dry_length"][0], "dry_longest": params["dry_length"][1], "bump": 0.0 if form == "cards" else BLADE_BUMP, "veins": blade_veins(params["width"])}
     if form == "cards":
         columns = int(min(32, max(4, round(params["blades"] / 2))))
         column_width = report["card_width"] / columns
@@ -154,8 +183,10 @@ def litter_material(shape, base):
 
 def material_specs(kind, form, params, report):
     cards = form == "cards"
+    if kind == "culm":
+        return [blade_material(params, "geometry", report)] + ([head_material(params)] if params.get("species") else [])
     if kind in BLADE_KINDS:
-        return [blade_material(params, form, report)]
+        return [blade_material(params, form, report)] + ([head_material(params)] if has_heads(kind, form, params) else [])
     if kind == "flower":
         stem = ("grass_blade", {"color": params["color"], "root_color": scaled(params["color"], 0.6), "tip_color": params["color"], "dry_tips": 0.0, "variation": 0.2})
         petal = ("leaf", {"color": params["petal_color"], "dark_color": scaled(params["petal_color"], 0.8), "vein_color": scaled(params["petal_color"], 1.1), "vein_contrast": 0.15, "vein_pairs": 4, "cutout": cards, "coordinates": "uv", "leaf_type": "petal", "roughness": 0.45})
@@ -175,7 +206,8 @@ def material_specs(kind, form, params, report):
 
 
 def material_names(prefix, kind, form):
-    return [f"{prefix}_{kind}_{form}_{slot}" for slot in range(3 if kind == "flower" else 1)]
+    slots = 3 if kind == "flower" else 2 if (kind == "grass" and form == "geometry") or kind == "culm" else 1
+    return [f"{prefix}_{kind}_{form}_{slot}" for slot in range(slots)]
 
 
 def require_free_materials(prefix, kind, form):

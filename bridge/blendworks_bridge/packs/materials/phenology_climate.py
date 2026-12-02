@@ -80,3 +80,4 @@ class Climate:
 
 def saturation(celsius):
     return SATURATION["a"] * numpy.exp(SATURATION["b"] * celsius / (celsius + SATURATION["c"]))
+

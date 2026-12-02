@@ -5,6 +5,7 @@ from mathutils.bvhtree import BVHTree
 
 from .cover_kernels import TriangleTree, triangle_gaps, view_distances
 from .cover_lod import far_fade
+from .cover_pieces import view_pieces
 from ..render import pixel_footprint
 from ..modelling.scatter_surface import DEGENERATE_AREA
 
@@ -69,6 +70,21 @@ def triangle_reach(surface, view, factor, margin=0.0):
     return view.falloff(nearest, factor)
 
 
+def pieces_of(surface, view):
+    key = ("pieces", id(surface))
+    cached = view.gaps.get(key)
+    if cached is not None and cached[0] is surface:
+        return cached[1]
+    pieces = view_pieces(surface, view.origins, view_gaps(surface, view))
+    view.gaps[key] = (surface, pieces)
+    return pieces
+
+
+def piece_reach(surface, view, factor, margin=0.0):
+    pieces = pieces_of(surface, view)
+    return pieces, view.falloff(numpy.maximum(0.0, pieces.gaps - margin), factor) * pieces.seen
+
+
 def usable_areas(surface):
     return numpy.where(surface.areas > DEGENERATE_AREA, surface.areas, 0.0)
 
@@ -76,10 +92,26 @@ def usable_areas(surface):
 def expected_count(surface, view, factor, density, margin=0.0, share=None):
     """Elements expected at the bound: density times area times the falloff, and times share, an upper bound of the
     population's masks per triangle, when one is known."""
-    weights = usable_areas(surface) * triangle_reach(surface, view, factor, margin)
+    if view.origin is None:
+        weights = usable_areas(surface) * triangle_reach(surface, view, factor, margin)
+        return float(density * numpy.sum(weights if share is None else weights * share))
+    pieces, reach = piece_reach(surface, view, factor, margin)
+    weights = pieces.areas * reach
     if share is not None:
-        weights = weights * share
+        weights = weights * share[pieces.parent]
     return float(density * numpy.sum(weights))
+
+
+def sampling_reach(surface, view, factor, margin=0.0):
+    if view.origin is None:
+        return numpy.arange(len(surface.areas)), None, triangle_reach(surface, view, factor, margin), usable_areas(surface)
+    pieces, reach = piece_reach(surface, view, factor, margin)
+    return pieces.parent, pieces, reach, pieces.areas
+
+
+def piece_points(rng, pieces, piece, count):
+    inside = barycentric_draws(rng, count)
+    return inside if pieces is None else pieces.parent_weights(piece, inside)
 
 
 def barycentric_draws(rng, count):
@@ -95,17 +127,18 @@ def weighted_triangles(rng, weights, count):
 
 
 def uniform_candidates(surface, rng, density, view, factor, share=None):
-    reach = triangle_reach(surface, view, factor)
+    parent, pieces, reach, areas = sampling_reach(surface, view, factor)
     if share is not None:
-        reach = reach * share
-    expected = density * usable_areas(surface) * reach
+        reach = reach * share[parent]
+    expected = density * areas * reach
     total = float(expected.sum())
     count = int(rng.poisson(total)) if total > 0 else 0
     if count == 0:
         return empty_candidates()
-    triangle = weighted_triangles(rng, expected, count)
-    weights = barycentric_draws(rng, count)
-    return Candidates(surface.positions(triangle, weights), triangle, weights, reach[triangle])
+    piece = weighted_triangles(rng, expected, count)
+    triangle = parent[piece]
+    weights = piece_points(rng, pieces, piece, count)
+    return Candidates(surface.positions(triangle, weights), triangle, weights, reach[piece])
 
 
 def empty_candidates():
@@ -170,14 +203,15 @@ def nearest_on_surface(tree, points):
 def clumped_candidates(surface, tree, rng, density, clumping, view, factor):
     sigma = 0.5 * clumping["radius"]
     per_clump = clumping["per_clump"]
-    reach = triangle_reach(surface, view, factor, CLUMP_REACH * sigma)
-    expected = density / per_clump * usable_areas(surface) * reach
+    parent, pieces, reach, areas = sampling_reach(surface, view, factor, CLUMP_REACH * sigma)
+    expected = density / per_clump * areas * reach
     total = float(expected.sum())
     parents = int(rng.poisson(total)) if total > 0 else 0
     if parents == 0:
         return empty_candidates()
-    triangle = weighted_triangles(rng, expected, parents)
-    centres = surface.positions(triangle, barycentric_draws(rng, parents))
+    piece = weighted_triangles(rng, expected, parents)
+    triangle = parent[piece]
+    centres = surface.positions(triangle, piece_points(rng, pieces, piece, parents))
     sizes = rng.poisson(per_clump, parents)
     owner = numpy.repeat(numpy.arange(parents), sizes)
     first, second = tangent_frames(surface.normals[triangle[owner]])
@@ -193,4 +227,4 @@ def clumped_candidates(surface, tree, rng, density, clumping, view, factor):
         return empty_candidates()
     points, triangles = found[keep], faces[keep]
     weights = barycentric_of(points, surface.corners[triangles])
-    return Candidates(surface.positions(triangles, weights), triangles, weights, reach[triangle[owner[keep]]])
+    return Candidates(surface.positions(triangles, weights), triangles, weights, reach[piece[owner[keep]]])

@@ -29,7 +29,7 @@ GRASS_GROUPS = {
     "dead": {"stalks_die_after_seed": False, "winter_green": 0.0, "lodging_frost_days": 45.0, "leaf_shed_frost_days": 45.0, "wetland": False, "heading": None, "ripe": None, "flowering_share": 0.0, "always_dead": True,
              "source": "thatch and drift: dead plant matter whatever the date"},
 }
-KIND_GROUPS = {"grass": "meadow_grass", "tuft": "meadow_grass", "sedge": "sedge", "reed": "reed"}
+KIND_GROUPS = {"culm": "meadow_grass", "grass": "meadow_grass", "tuft": "meadow_grass", "sedge": "sedge", "reed": "reed"}
 
 
 def ramp(values, low, high):

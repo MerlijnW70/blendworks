@@ -6,6 +6,7 @@ import numpy
 from .. import land_cover as rules
 from ..cover_far import NEAR_ATTRIBUTE
 from ..cover_far_colour import BLADE_ROUGHNESS
+from ..cover_ground import reference_colour
 from ..cover_far_shading import FAR_MIX, LAND_COVER_KNOWN, apply_far, continuing
 from ...materials.phenology import of_scene
 from ....core.errors import bad_args
@@ -37,7 +38,7 @@ def season_dead():
 
 
 def cover_layers(targets):
-    look = {"colour": rules.class_colour("meadow", dead=season_dead()), "roughness": BLADE_ROUGHNESS, "share": 1.0}
+    look = {"colour": rules.class_colour("meadow", dead=season_dead()), "roughness": BLADE_ROUGHNESS, "share": 1.0, "ground": tuple(reference_colour())}
     added = []
     for obj in targets:
         for slot in obj.material_slots:

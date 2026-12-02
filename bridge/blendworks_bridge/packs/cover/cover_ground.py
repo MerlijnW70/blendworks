@@ -18,17 +18,21 @@ wet, at and below the water line and up the capillary fringe of 0.15 m (Lekner a
 half). Green
 grass and straw are the canopy reflectance of cited green and dry leaves (leaf_optics.meadow_colour), so the ground far
 away matches the blades near the camera."""
-from . import cover_presets, meadow_rules, riparian
+import numpy
+
+from . import cover_presets, cover_season, meadow_rules, riparian
+from .cover_water import site_drought
+from .cover_far_shading import FAR_MIX, MEADOW_GRASS, MEADOW_MIX, far_base, link_lift, meadow_canopy
 from ..materials import leaf_optics
 from ..materials.phenology import of_scene
 from ...core.errors import BAD_ARGS, BridgeError, bad_args
 from ..terrain.grain_scale import SEDIMENT_CLASSES, grain_field
-from .meadow_fields import FIELDS, PREFIX, PRESENCE, SEDIMENT_BAND
+from .meadow_fields import FIELDS, PREFIX, PRESENCE, SEDIMENT_BAND, WATER_HEIGHT_SPAN
 from ...core.nodes import Graph, find_socket
 
 BLOOM_ATTRIBUTE = "meadow_bloom"
 BLOOM_SHARE = "meadow_bloom_share"
-MIX_NAME = "meadow_ground_mix"
+MIX_NAME = MEADOW_MIX
 GROUND_GROUP = "meadow_grass"
 LUSH = tuple(leaf_optics.meadow_colour("grass"))
 STRAW = tuple(leaf_optics.meadow_colour("straw"))
@@ -37,6 +41,8 @@ SOIL = (0.09, 0.065, 0.04)
 TRODDEN = (0.09, 0.09, 0.045)
 FALLBACK = {"moisture": 0.4, "soil": 0.5, "disturbance": 0.0, "shade": 0.0, "grazing": 0.5, "water_height": 1.0, "water_reach": 1.0, "grain": 0.25, "current": 0.0, "stream_depth": 0.0, "offshore": 0.0, "offshore_share": 0.0}
 ROUGHNESS_NAME = "meadow_ground_roughness"
+MATURING = next(response for response in next(population for population in cover_presets.MEADOW_LAND if population["name"] == "short_grass")["responses"] if response["affects"] == "maturity")
+LADDER_TOP = 2.0
 MACRO = 150.0
 MESO = (6.0, 2.0)
 MICRO = 0.05
@@ -87,11 +93,38 @@ def standing_dead():
     return of_scene(bpy.context.scene).grass(GROUND_GROUP)["standing_dead"]
 
 
+def drought_at(values):
+    import bpy
+    return float(site_drought(bpy.context.scene, values, WATER_HEIGHT_SPAN))
+
+
+def fallback_drought():
+    return drought_at(FALLBACK)
+
+
+def reference_colour(means=None):
+    values = dict(FALLBACK, **(means or {}))
+    if "drought" not in values:
+        values["drought"] = drought_at(values)
+    single = {name: numpy.array([float(value)]) for name, value in values.items()}
+    dry = meadow_rules.ramp(single["drought"], cover_presets.DRY_BY_WATER)
+    straw = float(cover_season.ground_straw(numpy.clip(dry, 0.0, 1.0), standing_dead())[0])
+    grass = numpy.asarray(LUSH) * (1.0 - straw) + numpy.asarray(STRAW) * straw
+    return grass * (1.1 - DARKER_WHEN_MOIST * values["moisture"])
+
+
+def ripe_culms(graph, grazing):
+    import bpy
+    state = of_scene(bpy.context.scene).grass(GROUND_GROUP)
+    level = graph.math("MULTIPLY", response(graph, grazing, MATURING), LADDER_TOP)
+    return graph.math("MULTIPLY", level, state["seed_heads"] * state["ripe"])
+
+
 def meadow_colour(graph, position, values):
     moisture, soil, disturbance, shade = (values[name] for name in ("moisture", "soil", "disturbance", "shade"))
     meso_broad = graph.noise(position, 1.0 / MESO[0], detail=2.0).outputs["Fac"]
     meso_fine = graph.noise(position, 1.0 / MESO[1], detail=2.0).outputs["Fac"]
-    dry = graph.math("ADD", response(graph, moisture, cover_presets.DRY_BY_MOISTURE), response(graph, soil, cover_presets.DRY_BY_SOIL))
+    dry = response(graph, values["drought"], cover_presets.DRY_BY_WATER)
     dry = graph.math("MULTIPLY_ADD", graph.math("SUBTRACT", meso_broad, 0.5), 0.5, dry)
     dry = graph.math("MULTIPLY_ADD", graph.math("SUBTRACT", meso_fine, 0.5), 0.25, dry)
     tufts = graph.noise(position, 1.0 / MICRO, detail=2.0).outputs["Fac"]
@@ -99,7 +132,10 @@ def meadow_colour(graph, position, values):
     dead = standing_dead()
     dry = graph.math("MINIMUM", graph.math("MULTIPLY", dry, 1.0 + dead), 1.0)
     dry = graph.math("MULTIPLY_ADD", dry, 1.0 - dead, dead)
+    culms = ripe_culms(graph, values["grazing"])
+    dry = graph.math("MULTIPLY_ADD", culms, graph.math("SUBTRACT", 1.0, dry), dry)
     grass = scaled(graph, graph.mix(dry, list(LUSH), list(STRAW)), graph.math("MULTIPLY_ADD", moisture, -DARKER_WHEN_MOIST, 1.1))
+    grass.node.name = MEADOW_GRASS
     moss = graph.math("MULTIPLY", smooth(graph, moisture, 0.45, 0.8), smooth(graph, shade, 0.25, 0.7))
     ground = graph.mix(moss, grass, list(MOSS))
     ground = graph.mix(smooth(graph, disturbance, 0.25, 0.6), ground, list(TRODDEN))
@@ -133,12 +169,12 @@ def meadow_ground(material):
     if tree.nodes.get(MIX_NAME) is not None:
         return False
     graph = Graph(tree)
-    socket = shader.inputs["Base Color"]
+    socket = far_base(tree) if FAR_MIX in tree.nodes else shader.inputs["Base Color"]
     own = graph.source_of(socket)
     position = graph.node("ShaderNodeNewGeometry").outputs["Position"]
     presence = graph.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=PRESENCE).outputs["Fac"]
     broad = graph.noise(position, 1.0 / MACRO, detail=3.0).outputs["Fac"]
-    stand_ins = dict(FALLBACK)
+    stand_ins = dict(FALLBACK, drought=fallback_drought())
     stand_ins["moisture"] = graph.math("MULTIPLY_ADD", graph.math("SUBTRACT", broad, 0.5), 0.6, FALLBACK["moisture"])
     values = {name: field(graph, name, presence, stand_ins[name]) for name in FIELDS}
     colour = meadow_colour(graph, position, values)
@@ -153,6 +189,8 @@ def meadow_ground(material):
     graph.set(find_socket(mix.inputs, "A_Color"), colour)
     graph.set(find_socket(mix.inputs, "B_Color"), own)
     graph.links.new(find_socket(mix.outputs, "Result_Color"), socket)
+    if FAR_MIX in tree.nodes:
+        link_lift(tree, meadow_canopy(tree))
     gloss = shader.inputs["Roughness"]
     wet_roughness = graph.mix(wet_share(graph, values), graph.source_of(gloss), WET_ROUGHNESS, data_type="FLOAT")
     wet_roughness.node.name = ROUGHNESS_NAME

@@ -18,6 +18,9 @@ HEIGHT_FACTOR = 1.5
 DENSITY_FACTOR = 1.4
 SQUARE = 20.0
 CELL = 2.0
+BRYOPHYTE_COVER = {"order": "damp shade above dry sun", "source": "bryophyte cover in traditional grasslands falls with solar radiation and is tied to moisture and light (PMC11790842, https://pmc.ncbi.nlm.nih.gov/articles/PMC11790842); no effect size is given, so the order is asserted"}
+WATER_LIMITED = {"date": "2026-07-20", "latitude": 41.8, "climate": "mediterranean",
+                 "reason": "dryness follows the soil water deficit (FAO-56 water balance), so grass dries apart by moisture and soil only where water limits growth: a Mediterranean July (Joffre and Rambal 1993, Ecology 74)"}
 
 
 def preset_population(name, **changes):
@@ -114,7 +117,19 @@ def shade_half(name, vertices):
     attribute.data.foreach_set("value", canopy)
 
 
-def test_moss_and_denser_darker_cover_grow_in_damp_shade(bridge):
+def projected_cover(name, vertices, region, cell_area):
+    matrices = instance_matrices(name)
+    picks = attribute_of(name, "gc_pick")
+    owner = nearest_vertex_values(matrices[:, :3, 3], vertices, numpy.arange(len(vertices)))
+    inside = numpy.isin(owner, numpy.nonzero(region)[0])
+    sizes = numpy.array([bpy.data.objects[f"{name}_e{pick:03d}"].dimensions[:2] for pick in picks.astype(int)]).reshape(-1, 2)
+    scales = numpy.linalg.norm(matrices[:, :3, :2], axis=1)
+    footprints = 0.25 * math.pi * sizes[:, 0] * sizes[:, 1] * scales[:, 0] * scales[:, 1]
+    return float(footprints[inside].sum() / (region.sum() * cell_area))
+
+
+def test_moss_covers_more_ground_and_grass_dries_less_in_damp_shade(bridge):
+    bridge.ok("phenology", **{key: value for key, value in WATER_LIMITED.items() if key != "reason"})
     vertices = grid_mesh(bridge, "Bowl", 100.0, 101, lambda x, y: 0.0012 * (x * x + y * y) - 2.0)
     bridge.ok("liquid_body", kind="lake", name="Lake", ground=["Bowl"], point=[0.0, 0.0, 0.0], level=-1.0, seed=1)
     shade_half("Bowl", vertices)
@@ -132,9 +147,8 @@ def test_moss_and_denser_darker_cover_grow_in_damp_shade(bridge):
         return numpy.isin(owner, numpy.nonzero(region)[0]).sum() / (region.sum() * cell_area)
 
     assert density("moss", damp_shade) > 5.0 * max(density("moss", dry_sun), 0.01)
-    total_damp = sum(density(name, damp_shade) for name in names)
-    total_dry = sum(density(name, dry_sun) for name in names)
-    assert total_damp > 1.5 * total_dry, (total_damp, total_dry)
+    moss_damp, moss_dry = (projected_cover("GroundCover_moss", vertices, region, cell_area) for region in (damp_shade, dry_sun))
+    assert moss_damp > moss_dry, (moss_damp, moss_dry, BRYOPHYTE_COVER["source"])
     grass = instance_positions("GroundCover_short_grass")
     straw = attribute_of("GroundCover_short_grass", "gc_straw")
     owner = nearest_vertex_values(grass, vertices, numpy.arange(len(vertices)))

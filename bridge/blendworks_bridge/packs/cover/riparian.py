@@ -36,10 +36,12 @@ square metre (wrack lines of lowland rivers, Gurnell et al. 2008). Gravel lies w
 2 mm) on the lower bank and the bed."""
 import math
 
+from .cover_sward import clumps_per_m2
 from .meadow_fields import CURRENT_SPAN, STREAM_DEPTH_SPAN, WATER_HEIGHT_SPAN, WATER_REACH_SPAN
 from ..terrain.grain_scale import SEDIMENT_CLASSES, grain_field
 
 SOFT = 0.1
+WET_GRASS_BLADES = 22
 BELT_RANGE = (1.0, 60.0)
 TYPICAL_BELT = (2.0, 20.0)
 BELT_EDGE = 1.0
@@ -102,7 +104,7 @@ RIPARIAN = [
     {"name": "edge_sedges", "element": "sedge", "density": 12.0, "liquid": "ignore", "clumping": {"radius": 0.35, "per_clump": 4.0}, "noise": TUSSOCKS,
      "params": {"blades": 28, "height": [0.3, 0.6], "lean": 35.0, "curvature": 0.5},
      "slope": [0.0, BANK_SLOPE], "responses": band(*EDGE)},
-    {"name": "wet_grasses", "element": "grass", "phenology": "wet_grass", "density": 30.0, "params": {"blades": 22, "height": [0.25, 0.6], "lean": 26.0, "curvature": 0.6},
+    {"name": "wet_grasses", "element": "grass", "phenology": "wet_grass", "density": clumps_per_m2(1.0, WET_GRASS_BLADES), "params": {"blades": WET_GRASS_BLADES, "height": [0.25, 0.6], "lean": 26.0, "curvature": 0.6},
      "slope": [0.0, BANK_SLOPE], "responses": band(*WET_HERBS)},
     {"name": "meadowsweet", "element": "flower", "density": 3.0, "clumping": {"radius": 0.6, "per_clump": 8.0},
      "params": {"height": [0.6, 1.1], "petals": 5, "petal_length": 0.004, "petal_width": 0.003, "centre_radius": 0.003, "petal_color": [0.82, 0.8, 0.66], "centre_color": [0.75, 0.7, 0.45], "leaves": 4, "leaf_width": 0.02},

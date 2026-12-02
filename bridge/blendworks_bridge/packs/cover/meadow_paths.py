@@ -83,6 +83,8 @@ def gates(grid, rng):
     gentlest dry border cell within GATE_SEARCH of the border length."""
     ring = border_cells(grid)
     perimeter = len(ring) * grid.cell
+    if round(perimeter / GATE_SPACING) == 0:
+        return []
     count = int(numpy.clip(round(perimeter / GATE_SPACING), FEWEST_GATES, MOST_GATES))
     start = rng.uniform(0.0, 1.0)
     reach = max(1, int(GATE_SEARCH * len(ring)))

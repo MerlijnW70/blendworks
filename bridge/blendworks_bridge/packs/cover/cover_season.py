@@ -1,5 +1,7 @@
 """Ground cover through the year: each population's dry share, seed heads, lodging and litter from the world's phenology field."""
 
+import math
+
 import numpy
 
 from ..materials.phenology_grass import GRASS_GROUPS, KIND_GROUPS
@@ -7,6 +9,7 @@ from ..materials.leaf_pigments import pigments_at, reflectance
 from ..materials.phenology_trees import TREE_SPECIES
 from .cover_kinds import BLADE_KINDS
 
+BLOOM_SHAPE = 0.5
 GROUP_CHOICES = tuple(GRASS_GROUPS) + ("leaf_litter", "none")
 LITTER_GROUPS = {"leaf": "leaf_litter"}
 DEAD_LENGTH = (1.0, 1.0)
@@ -27,6 +30,8 @@ def blade_params(params, state, given=()):
     dead = state["standing_dead"]
     lodged = state["lodged"]
     shares = {"dry_tips": state["dry_tips"], "seed_heads": state["seed_heads"]}
+    if params.get("species"):
+        shares["ripe"] = state["ripe"]
     if "dead" in params:
         shares.update({"dead": dead, "shed": state["shed"]})
     changed = dict(params, **{key: value for key, value in shares.items() if key not in given})
@@ -55,13 +60,24 @@ def litter_colour(field, species, brown):
     return [round(float(old + (new - old) * fresh), 4) for old, new in zip(brown[:3], coloured)], fresh
 
 
+def bloom(day, window):
+    first, last = window
+    if day < first or day > last:
+        return 0.0
+    share = (day - first) / max(1.0, last - first)
+    return float(math.sin(math.pi * share) ** BLOOM_SHAPE)
+
+
 def seasonal(population, field, species=()):
     group = group_of(population)
     changed = dict(population)
+    if population.get("flowering"):
+        changed["density"] = population["density"] * bloom(field.day, population["flowering"])
+        changed["season"] = {"bloom": round(bloom(field.day, population["flowering"]), 4)}
     if population["element"] in BLADE_KINDS and group != "none":
         state = field.grass(group)
         changed["params"] = blade_params(population["params"], state, population.get("given_params", ()))
-        changed["season"] = {"group": group, **state}
+        changed["season"] = {"group": group, **state, "drought": field.drought()}
     elif group == "leaf_litter":
         share = litter_share(field, species)
         colour, fresh = litter_colour(field, species, population["params"]["color"])

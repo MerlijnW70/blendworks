@@ -35,11 +35,13 @@ from .meadow_grid import curvature, height_grid, relative_height, slope_tangent,
 from .meadow_inputs import canopy_shadow, caster_points, footprint, incidence, sun_direction, terrain_shadow, water_measures
 from .cover_kernels import nearest_distances
 from .meadow_paths import path_distance, path_network
+from .cover_water import site_drought
 from ...core.ground import Site, sample as ground_sample
 from ..terrain.grain_scale import FINEST_GRAIN, SEDIMENT_CLASSES, grain_field, grain_of_field
 from ...core.noise_stack import stack_value
 
-FIELDS = ("moisture", "soil", "disturbance", "shade", "grazing", "water_height", "water_reach", "grain", "current", "stream_depth", "offshore", "offshore_share")
+FIELDS = ("moisture", "soil", "disturbance", "shade", "grazing", "water_height", "water_reach", "grain", "current", "stream_depth", "offshore", "offshore_share", "drought")
+DERIVED = ("drought",)
 CURRENT_SPAN = 1.0
 STREAM_DEPTH_SPAN = 1.0
 WATER_HEIGHT_SPAN = (-1.0, 2.0)
@@ -56,6 +58,7 @@ FLOW_CELL = 2.0
 WETNESS_DRY = 4.0
 WETNESS_WET = 14.0
 MOISTURE_BASE = 0.25
+NUTRIENT_PATCHES = {"scale": 0.8, "amplitude": 0.25, "source": "Jackson and Caldwell 1993, Ecology 74: 612-614, soil nitrate, ammonium and phosphate in a grassland vary by a factor of several within a metre, spatially autocorrelated over 0.1 to 1 m"}
 WATER_DISTANCE = 15.0
 CAPILLARY_RISE = 1.5
 POSITION_RADIUS = 40.0
@@ -67,6 +70,8 @@ TREAD_HALF_WIDTH = 0.3
 VERGE_HALF_WIDTH = 1.2
 PATH_REACH = 50.0
 TRAMPLED_AREA = 2000.0
+USES = ("pasture", "hay")
+STOCKED_USES = ("pasture",)
 TRAMPLED_RADIUS = (1.5, 4.0)
 POACHED_RADIUS = 4.0
 ROCK_RUNOFF = 0.6
@@ -86,8 +91,9 @@ def smoothstep(low, high, values):
 
 
 class Settings:
-    def __init__(self, seed=0, shade=(), obstacles=(), paths="auto", path_points=None):
+    def __init__(self, seed=0, shade=(), obstacles=(), paths="auto", path_points=None, use="pasture"):
         self.seed = int(seed)
+        self.use = use
         self.shade = list(shade)
         self.obstacles = list(obstacles)
         self.paths = paths
@@ -117,11 +123,12 @@ class Terrain:
         self.runoff = footprint(grid, rocks, ROCK_RUNOFF)
         self.cast = terrain_shadow(grid, self.sun)
         self.light = incidence(grid, self.sun)
+        self.stocked = settings.use in STOCKED_USES
         self.lines = self.paths(settings)
         self.trampled = self.trampled_patches(settings)
 
     def paths(self, settings):
-        if settings.paths == "none":
+        if settings.paths == "none" or (not self.stocked and not settings.path_points):
             return []
         return path_network(self.grid, self.wet, settings.seed, settings.path_points)
 
@@ -131,7 +138,7 @@ class Terrain:
         grid = self.grid
         rng = numpy.random.default_rng([settings.seed, 0x7A3])
         area = grid.rows * grid.columns * grid.cell * grid.cell
-        count = int(rng.poisson(area / TRAMPLED_AREA)) if grid.cell <= TRAMPLED_RADIUS[1] else 0
+        count = int(rng.poisson(area / TRAMPLED_AREA)) if self.stocked and grid.cell <= TRAMPLED_RADIUS[1] else 0
         centres = grid.low + rng.uniform(size=(count, 2)) * numpy.array([grid.columns, grid.rows]) * grid.cell
         radii = list(rng.uniform(*TRAMPLED_RADIUS, count))
         centres = [tuple(centre) for centre in centres.tolist()]
@@ -173,12 +180,12 @@ class Terrain:
         moisture = MOISTURE_BASE + 0.42 * wetness + 0.55 * water + 0.12 * sample(self.position) + 0.12 * shade
         moisture += 0.12 * broad - 0.12 * numpy.clip(light - 1.0, 0.0, 1.0) + 0.2 * sample(self.runoff)
         moisture = numpy.where(wet, 1.0, numpy.clip(moisture, 0.0, 1.0))
-        soil = 0.5 + 0.35 * sample(self.curvature) - 0.5 * sample(self.steep) + 0.15 * wetness + 0.15 * noise(points, 80.0, 3, seed * 31 + 2)
+        soil = 0.5 + 0.35 * sample(self.curvature) - 0.5 * sample(self.steep) + 0.15 * wetness + 0.15 * noise(points, 80.0, 3, seed * 31 + 2) + NUTRIENT_PATCHES["amplitude"] * noise(points, NUTRIENT_PATCHES["scale"], 3, seed * 31 + 4)
         tread = path_distance(self.lines, points, PATH_REACH)
         worn = 1.0 - smoothstep(TREAD_HALF_WIDTH, VERGE_HALF_WIDTH, tread)
         disturbance = numpy.maximum(worn, sample(self.trampled))
         patches = noise(points, 12.0, 3, seed * 31 + 3, 0.5)
-        grazing = 0.45 + 0.65 * patches + 0.25 * numpy.exp(-tread / PIOSPHERE_PATH) + 0.2 * numpy.exp(-distance / PIOSPHERE_WATER) - 0.3 * sample(self.steep)
+        grazing = float(self.stocked) * (0.45 + 0.65 * patches + 0.25 * numpy.exp(-tread / PIOSPHERE_PATH) + 0.2 * numpy.exp(-distance / PIOSPHERE_WATER) - 0.3 * sample(self.steep))
         elevation = points[:, 2] - sample(self.grid.heights - self.water_above) if points.shape[1] > 2 else sample(self.water_above)
         low, high = WATER_HEIGHT_SPAN
         return {
@@ -285,6 +292,13 @@ def geometry_signature(points):
     return mesh_points.signature(points, "meadow")
 
 
+def refresh_drought(obj, scene, values):
+    drought = site_drought(scene, values, WATER_HEIGHT_SPAN)
+    mesh_points.write_point_attribute(obj.data, PREFIX + "drought", drought)
+    obj.data.update()
+    return drought
+
+
 def write_fields(obj, values, points, lines):
     mesh = obj.data
     for name in FIELDS:
@@ -312,6 +326,8 @@ def stored_fields(obj, points):
         return None
     values = {}
     for name in FIELDS:
+        if name in DERIVED:
+            continue
         found = read_attribute(mesh, PREFIX + name, len(points))
         if found is None:
             return None
@@ -333,6 +349,7 @@ def compute(targets, scene, depsgraph, settings):
             given = read_attribute(obj.data, CANOPY_INPUT, len(own))
             canopy_input = given if given is not None else canopy_input
         values = {name: value.astype(numpy.float32).astype(float) for name, value in terrain.fields(own, numpy.clip(canopy_input, 0.0, 1.0), settings.seed).items()}
+        values["drought"] = site_drought(scene, values, WATER_HEIGHT_SPAN)
         result[obj.name] = values
         if len(obj.data.vertices) == len(own):
             write_fields(obj, values, own, terrain.lines)
@@ -361,6 +378,7 @@ def fields_for(obj, scene, depsgraph, settings):
     stored = stored_fields(obj, points)
     if stored is not None:
         values, lines = stored
+        values["drought"] = refresh_drought(obj, scene, values)
         return values, lines, {"reused": True, "paths": len(lines)}
     result, lines, report = compute([obj], scene, depsgraph, settings)
     report["reused"] = False

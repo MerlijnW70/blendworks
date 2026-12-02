@@ -18,6 +18,8 @@ SMALLEST_LAG = 16
 TILING_LIMIT = 0.35
 TILED_LEAST = 0.8
 DISTANCES = (3.0, 30.0, 300.0)
+WATER_LIMITED = {"date": "2026-05-25", "latitude": 41.8, "climate": "mediterranean",
+                 "reason": "dryness follows the soil water deficit (FAO-56 water balance), so the ground's colour follows soil depth and wetness where water limits growth: the onset of the Mediterranean summer drought, when shallow soils dry first and deep moist ones stay green (Joffre and Rambal 1993, Ecology 74)"}
 
 
 def blurred(values, sigma):
@@ -95,6 +97,7 @@ def test_the_ground_does_not_repeat_at_three_distances(bridge):
 
 
 def test_the_ground_carries_the_meadow_colour_at_mid_distance(bridge):
+    bridge.ok("phenology", **{key: value for key, value in WATER_LIMITED.items() if key != "reason"})
     count = 61
     uv_grid_mesh(bridge, "Ground", 300.0, count, lambda x, y: 0.0015 * (x * x + y * y) - 4.0 + 1.5 * numpy.sin(x / 37.0))
     bridge.ok("liquid_body", kind="lake", name="Lake", ground=["Ground"], point=[0.0, 0.0, 0.0], level=-2.5, seed=1)

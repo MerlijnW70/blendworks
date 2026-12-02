@@ -6,8 +6,10 @@ from ...core import ground, hooks
 from ..terrain import contributions as terrain_contributions, relief_fields
 from . import land_cover as land_cover_rules
 from .cover_occlusion import occluders
+from .cover_weather import refresh_water
 
 hooks.OCCLUDERS.add(10, occluders)
+hooks.AFTER_COMMAND.add(50, refresh_water)
 
 
 def ranking(site, ring):
