@@ -11,6 +11,7 @@
 mod cover_entries;
 mod scene_entries;
 mod entries;
+mod landform_entries;
 pub mod views;
 
 use std::cell::RefCell;

@@ -5734,6 +5734,98 @@
      "minLength": 1,
      "maxLength": 255
     },
+    "hills": {
+     "type": "object",
+     "description": "The scene's own hill field, as noise_displace raised the terrain with it (z, world space): the land takes it out of the region before measuring and lays the same field on every distance, so hills broader than the region continue past it.",
+     "properties": {
+      "amplitude": {
+       "type": "number",
+       "description": "Largest height of the hills in metres.",
+       "minimum": 0,
+       "maximum": 20000
+      },
+      "seed": {
+       "type": "integer",
+       "description": "Random seed; the same seed gives the same field.",
+       "minimum": 0,
+       "maximum": 2147483647,
+       "default": 0
+      },
+      "basis": {
+       "type": "string",
+       "description": "perlin is smooth gradient noise; worley_f1 is the distance to the nearest feature point (pits); worley_f2_minus_f1 is zero on cell borders (cracks, flagstones).",
+       "enum": [
+        "perlin",
+        "worley_f1",
+        "worley_f2_minus_f1"
+       ],
+       "default": "perlin"
+      },
+      "scale": {
+       "type": "number",
+       "description": "Wavelength of the first octave in metres, measured in world space.",
+       "exclusiveMinimum": 0,
+       "maximum": 1000000,
+       "default": 1
+      },
+      "octaves": {
+       "type": "integer",
+       "description": "Number of octaves, each at lacunarity times the frequency of the last.",
+       "minimum": 1,
+       "maximum": 12,
+       "default": 4
+      },
+      "lacunarity": {
+       "type": "number",
+       "description": "Frequency ratio between octaves.",
+       "minimum": 1,
+       "maximum": 8,
+       "default": 2
+      },
+      "hurst": {
+       "type": "number",
+       "description": "Hurst exponent 0..1: each octave's amplitude is lacunarity^-hurst of the last (0.5 rough, 1 smooth); at lacunarity 2 the gain is 2^-hurst.",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0.7
+      },
+      "mode": {
+       "type": "string",
+       "description": "fbm sums the noise; ridged sums ridge_offset - |noise| (crests); billow sums |noise| (rounded lumps).",
+       "enum": [
+        "fbm",
+        "ridged",
+        "billow"
+       ],
+       "default": "fbm"
+      },
+      "ridge_offset": {
+       "type": "number",
+       "description": "ridged: the value of a crest before scaling, 0..1; the octave term is ridge_offset - |noise|.",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 1
+      },
+      "warp": {
+       "type": "number",
+       "description": "Domain warp in metres: the lookup point moves by warp times a second fBm, at most this far on each axis.",
+       "minimum": 0,
+       "maximum": 1000000,
+       "default": 0
+      },
+      "warp_octaves": {
+       "type": "integer",
+       "description": "Octaves of the warp fBm.",
+       "minimum": 1,
+       "maximum": 12,
+       "default": 2
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "amplitude"
+     ]
+    },
     "rock_color": {
      "type": "array",
      "description": "Colour of steep ground far out, linear RGB.",
@@ -7227,6 +7319,53 @@
   }
  },
  {
+  "name": "blender_export_ground",
+  "description": "Write terrain tiles as 16-bit PNG and 32-bit EXR heights, named ground-layer masks and land-cover classes, with JSON sidecars. Instead: blender_export for meshes as glb, fbx or obj; blender_image_save for one image.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "description": "Tiles to write; tiles that share an edge share its samples.",
+     "minItems": 1,
+     "maxItems": 256,
+     "items": {
+      "type": "string",
+      "description": "A terrain tile: a regular grid mesh.",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "folder": {
+     "type": "string",
+     "description": "Folder inside the workspace for the files.",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "layer_depth": {
+     "type": "string",
+     "description": "Bits of the layer masks.",
+     "enum": [
+      "8",
+      "16"
+     ],
+     "default": "16"
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "names",
+    "folder"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_extrude",
   "description": "Extrude faces along their normals by a distance in metres (negative goes inward). Instead: blender_extrude_outline to make a solid from a 2D outline.",
   "inputSchema": {
@@ -7539,6 +7678,7 @@
        "baking",
        "cloth",
        "engraving",
+       "export",
        "faces",
        "files",
        "from_data",
@@ -7568,7 +7708,7 @@
       ]
      },
      "minItems": 1,
-     "maxItems": 30
+     "maxItems": 31
     },
     "limit": {
      "type": "integer",
@@ -12990,6 +13130,69 @@
    },
    "required": [
     "targets"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_landform",
+  "description": "Grow an escarpment, glacial valley, cliff coast or dune field from its processes on layered rock, with named ground layers. Instead: blender_fluvial_terrain for a whole range shaped by rivers alone; blender_heightfield for noise terrain tiles.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Base name of the tiles; they are named name_i_j and must be unused.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "kind": {
+     "type": "string",
+     "description": "The landform and the processes that make it.",
+     "enum": [
+      "escarpment",
+      "mountain_valley",
+      "glacial_valley",
+      "cliff_coast",
+      "dunes"
+     ],
+     "default": "escarpment"
+    },
+    "size": {
+     "type": "number",
+     "description": "Side of the square area in metres. Default: the kind's.",
+     "exclusiveMinimum": 0,
+     "maximum": 200000
+    },
+    "cell": {
+     "type": "number",
+     "description": "Cell size in metres. Default: the kind's.",
+     "minimum": 1,
+     "maximum": 200
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the starting relief, the joints and the wind's draws.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "tiles": {
+     "type": "integer",
+     "description": "Tiles a side.",
+     "minimum": 1,
+     "maximum": 16,
+     "default": 1
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "name"
    ],
    "additionalProperties": false
   }

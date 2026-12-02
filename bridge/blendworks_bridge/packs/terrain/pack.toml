@@ -7,13 +7,15 @@ requires = [
   "render",
   "rocks",
 ]
-limits = ["limits_fluvial", "limits_land"]
+limits = ["limits_fluvial", "limits_land", "limits_landform"]
 hooks = ["contributions"]
 commands = [
   "distant_land",
   "erode",
+  "export_ground",
   "fluvial_terrain",
   "heightfield",
+  "landform",
   "shore_stones",
 ]
 

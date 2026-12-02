@@ -40,6 +40,9 @@ def outlet_cells(shape, edges):
     return mask
 
 
+UNBOUNDED_TANGENT = 1e9
+
+
 @dataclass
 class Law:
     """The physics of a run. erodibility K (m^(1 - 2m)/yr for n = 1) may be a grid; diffusivity D in m^2/yr;
@@ -68,6 +71,8 @@ class Law:
     flow: str = "dinf"
     edges: int = EDGE_NORTH
     threads: int = 4
+    geology: Optional[object] = None
+    seed: int = 0
 
 
 @dataclass
@@ -118,9 +123,9 @@ def channel_mask(law, heights, spacing, area):
     return area * (slope / law.head_slope) ** law.head_exponent >= law.channel_area
 
 
-def erodibility_grid(law, shape, channel):
+def erodibility_grid(law, shape, channel, value=None):
     """K on the channel cells, zero on the hillslopes above the channel heads."""
-    value = law.erodibility
+    value = law.erodibility if value is None else value
     if numpy.ndim(value) == 0:
         grid = numpy.full(shape[0] * shape[1], float(value))
     else:
@@ -129,6 +134,20 @@ def erodibility_grid(law, shape, channel):
             raise ValueError(f"the erodibility grid must have shape {tuple(shape)}, got {grid.shape}")
         grid = grid.ravel()
     return numpy.where(numpy.asarray(channel).ravel(), grid, 0.0)
+
+
+def soil_diffusivity(law, surface, spacing):
+    if law.geology is None or not law.geology.has_cliffs():
+        return law.diffusivity
+    return numpy.where(law.geology.bare_rock(surface, spacing, law.critical_slope), 0.0, law.diffusivity)
+
+
+def layered_tangent(law, surface, spacing, index, tangent):
+    if law.geology is None or not law.geology.has_cliffs():
+        return tangent
+    layered = law.geology.tangent(surface, spacing, law.seed + 7919 * (index + 1))
+    other = UNBOUNDED_TANGENT if tangent is None else tangent
+    return numpy.where(numpy.isnan(layered), other, layered)
 
 
 def step(heights, uplift, spacing, law, dt, index=0):
@@ -142,22 +161,24 @@ def step(heights, uplift, spacing, law, dt, index=0):
     the channel rule. index numbers the step for a threshold that varies from step to step."""
     lakes, routed, area = route(heights, spacing, law)
     lifted = heights + uplift * dt
+    rates = law.erodibility if law.geology is None else law.geology.erodibility(heights, spacing, law.erodibility)
     if law.flow == "dinf" and law.slope_exponent == 1.0:
         table, shares, spread, area = spread_flow(heights, spacing, law)
         channel = channel_mask(law, heights, spacing, area)
-        incised = kernels.incise_many(lifted, table, shares, spread, area, erodibility_grid(law, heights.shape, channel),
+        incised = kernels.incise_many(lifted, table, shares, spread, area, erodibility_grid(law, heights.shape, channel, rates),
                                       law.area_exponent, dt, spacing, law.threads, "kernels")
     else:
         channel = channel_mask(law, heights, spacing, area)
-        incised = kernels.incise(lifted, lakes.receivers, routed, area, erodibility_grid(law, heights.shape, channel),
+        incised = kernels.incise(lifted, lakes.receivers, routed, area, erodibility_grid(law, heights.shape, channel, rates),
                                  law.area_exponent, law.slope_exponent, dt, spacing, law.threads, "kernels")
     shaped = incised
     if law.diffusivity > 0.0:
-        shaped = kernels.diffuse(shaped, law.diffusivity, dt, spacing, law.edges, critical_slope=law.critical_slope,
+        shaped = kernels.diffuse(shaped, soil_diffusivity(law, shaped, spacing), dt, spacing, law.edges, critical_slope=law.critical_slope,
                                  max_ratio=law.max_ratio, threads=law.threads, engine="kernels")
     area = numpy.asarray(area).reshape(heights.shape)
     surface = numpy.where(channel, numpy.minimum(incised, shaped), shaped)
     tangent = law.threshold_of(heights.shape, index) if law.threshold_of is not None else law.threshold_slope
+    tangent = layered_tangent(law, surface, spacing, index, tangent)
     if tangent is not None:
         surface, _ = kernels.threshold(surface, tangent, spacing, law.edges, "kernels")
     water = numpy.asarray(lakes.water, dtype=numpy.float64).reshape(heights.shape)

@@ -46,8 +46,11 @@ class Rect:
         return 2.0 * ((self.x1 - self.x0) + (self.y1 - self.y0))
 
 
-def ring_loops(rect, distance, detail):
-    """(offset, spacing) of every loop after the border loop; the last one lies at distance."""
+def ring_loops(rect, distance, detail, radial=None):
+    """(offset, spacing, reach) of every loop after the border loop; the last one lies at distance. spacing is the vertex
+    spacing along the loop; reach the larger of it and the step out to the next loop. With radial (metres of radial step
+    per metre of distance from the region centre) the loops of a ring stand that far apart when it is wider than the
+    spacing: seen at a grazing angle a radial step shows foreshortened, so it can be longer than the step along the loop."""
     loops = []
     offset = 0.0
     ring = 0
@@ -55,10 +58,11 @@ def ring_loops(rect, distance, detail):
         rho = rect.rho0 * 2.0 ** ring
         spacing = rho / detail
         end = min(2.0 * rho - rect.rho0, distance)
-        steps = max(1, int(math.ceil((end - offset) / spacing - 1e-9)))
+        wanted = spacing if radial is None else max(spacing, radial * (0.5 * (offset + end) + rect.rho0))
+        steps = max(1, int(math.ceil((end - offset) / wanted - 1e-9)))
         step = (end - offset) / steps
         for index in range(1, steps + 1):
-            loops.append((offset + index * step, step))
+            loops.append((offset + index * step, spacing, max(spacing, step)))
         offset = end
         ring += 1
     return loops
@@ -134,13 +138,13 @@ def fractions_along(points):
 
 
 class RingMesh:
-    def __init__(self, rect, border_sides, distance, detail, view=None, behind=1.0):
+    def __init__(self, rect, border_sides, distance, detail, view=None, behind=1.0, radial=None):
         self.rect = rect
         border, starts, counts = loop_from_sides(border_sides)
         loops = [(border, starts, counts, 0.0, 0.0)]
-        for offset, spacing in ring_loops(rect, distance, detail):
+        for offset, spacing, reach in ring_loops(rect, distance, detail, radial):
             points, side_starts, side_counts = rect_loop(rect, offset, spacing, view, behind)
-            loops.append((points, side_starts, side_counts, offset, spacing))
+            loops.append((points, side_starts, side_counts, offset, reach))
         vertices, spacing_of, bases = [], [], []
         for points, _, _, _, spacing in loops:
             bases.append(sum(len(entry) for entry in vertices))
@@ -172,10 +176,10 @@ def upward(xy, faces):
     return flipped
 
 
-def estimate_triangles(rect, border_count, distance, detail, view=None, behind=1.0):
+def estimate_triangles(rect, border_count, distance, detail, view=None, behind=1.0, radial=None):
     """Triangles of a ring mesh without building it: each strip has as many as its two loops have vertices."""
     counts = [border_count]
-    for offset, spacing in ring_loops(rect, distance, detail):
+    for offset, spacing, _ in ring_loops(rect, distance, detail, radial):
         corners = rect.corners(offset)
         total = 0
         for index in range(4):

@@ -13,12 +13,14 @@ from ..land_border import BorderCorrection
 from ..land_erosion import ErodedRelief
 from ..land_field import STYLES, LandField, earth_drop
 from ....core.portable_math import smoothstep
+from ....core.noise_stack import STACK_FIELDS, stack_field
+from ...render import pixel_footprint
 from ...render.camera_reach import raise_all
 from ..land_region import Region, region_material, uv_affine
 from ..land_rings import Rect, RingMesh, estimate_triangles
 from ..land_seam import seam_normals, slope_error
 from ....core.mesh_points import write_point_attribute
-from ....core.limits import FRACTION, MAX_COORDINATE, MAX_LENGTH, MAX_SEED
+from ....core.limits import FRACTION, MAX_COORDINATE, MAX_LENGTH, MAX_RELIEF, MAX_SEED
 from ..limits_land import (BORDER_TOLERANCE, DEFAULT_LAND_TRIANGLES, EARTH_RADIUS, LAND_TRIANGLE_BYTES, LEAST_LAND_DETAIL,
                            LEAST_BEHIND, LEAST_LAND_DISTANCE, LEAST_PLANET_RADIUS, MAX_BEHIND, MAX_LAND_DETAIL, MAX_LAND_TRIANGLES,
                            MAX_PLANET_RADIUS, MAX_RANGE_HEIGHT, SLOPE_TOLERANCE)
@@ -35,9 +37,14 @@ LEAST_RANGE = 800.0
 BROADEST_REACH = 40_000.0
 SAMPLE_OFFSET = 7.0
 CHECK_POINTS = 2000
+RADIAL_PIXELS = 4.0
+LEAST_FAR_SLOPE = 0.05
 
 BOUNDS = obj({"min": point2("Lowest corner [x, y] in metres."), "max": point2("Highest corner [x, y] in metres.")}, ["min", "max"])
 BOUNDS["description"] = "Region rectangle; needs ground. Default: the terrain's extent seen from above."
+HILLS = obj({"amplitude": number("Largest height of the hills in metres.", 0.0, MAX_RELIEF), **STACK_FIELDS}, ["amplitude"])
+HILLS["description"] = ("The scene's own hill field, as noise_displace raised the terrain with it (z, world space): the land takes it out of the region before "
+                        "measuring and lays the same field on every distance, so hills broader than the region continue past it.")
 
 
 def plan_distant_land(args, state):
@@ -65,6 +72,7 @@ def plan_distant_land(args, state):
         "water_level": number("Ground of the region below this height counts as water, besides the scene's liquids.", -MAX_COORDINATE, MAX_COORDINATE),
         "camera": ref(string("Camera whose view gets the full detail. Default: the active camera; without one every side does."), "object", EXISTS),
         "material": ref(string("Material the ground continues. Default: the region's first material."), "material", EXISTS),
+        "hills": HILLS,
         "rock_color": color("Colour of steep ground far out, linear RGB.", list(land_material.DEFAULT_ROCK), allow_alpha=False),
         "variation": number("Broad variation of the ground's tone far out: 0 none, 0.3 strong.", 0.0, FRACTION, 0.0),
     },
@@ -81,6 +89,8 @@ def distant_land(ctx, args):
     rect = Rect(region.low, region.high)
     check_reach(rect, args["distance"])
     heights, wet, valid, grid_spacing = region.grid()
+    hills = HillField(args.get("hills"))
+    heights = heights - hills.at_grid(region, heights.shape)
     stats = land_stats.statistics(heights, grid_spacing, wet, valid)
     size = float(max(region.size()))
     style = args["style"]
@@ -91,11 +101,12 @@ def distant_land(ctx, args):
     border_spacing = min(region.spacing, size / 64.0)
     sides = region.border_sides(border_spacing)
     view = camera_view(ctx, args)
-    detail = fit_budget(rect, sides, args, view)
-    rings = RingMesh(rect, sides, args["distance"], detail, view, args["behind"])
+    radial = radial_step(ctx, args, stats)
+    detail = fit_budget(rect, sides, args, view, radial)
+    rings = RingMesh(rect, sides, args["distance"], detail, view, args["behind"], radial)
     radius = args["earth_radius"] if args["curvature"] else None
     relief = ErodedRelief(field, rect.centre, args["distance"], rect.distance)
-    surface = LandSurface(region, rect, field, stats["mean"], radius, relief)
+    surface = LandSurface(region, rect, field, stats["mean"], radius, relief, hills)
     reaches = (fine_reach, min(BROADEST_REACH, max(1.5 * size, 2.0 * fine_reach)), fine_reach)
     z, water, correction = surface.heights(rings, reaches, size / 8.0)
     obj = build_object(ctx, args, region, rings, z, water, reaches[0])
@@ -178,11 +189,22 @@ def camera_view(ctx, args):
     return (numpy.array(matrix.translation)[:2], flat / numpy.linalg.norm(flat), half + VIEW_MARGIN)
 
 
-def fit_budget(rect, sides, args, view):
+def radial_step(ctx, args, stats):
+    camera = get_object(args["camera"]) if "camera" in args else ctx.scene.camera
+    if camera is None or camera.type != "CAMERA":
+        return None
+    per_depth, _ = pixel_footprint.footprint(camera, ctx.scene)
+    if per_depth <= 0.0:
+        return None
+    steep = max(math.tan(math.radians(stats["slope"][2])), LEAST_FAR_SLOPE)
+    return RADIAL_PIXELS * per_depth / steep
+
+
+def fit_budget(rect, sides, args, view, radial=None):
     border = sum(len(side) - 1 for side in sides)
     detail = args["detail"]
     while True:
-        triangles = estimate_triangles(rect, border, args["distance"], detail, view, args["behind"])
+        triangles = estimate_triangles(rect, border, args["distance"], detail, view, args["behind"], radial)
         if triangles <= args["budget"]:
             return detail
         if detail <= LEAST_LAND_DETAIL:
@@ -197,13 +219,36 @@ def chosen_material(args, region):
     return region_material(region.objects)
 
 
+class HillField:
+    def __init__(self, given):
+        self.params = None
+        if given:
+            self.params = {key: spec.get("default") for key, spec in STACK_FIELDS.items()}
+            self.params.update(given)
+
+    def at(self, xy):
+        if self.params is None:
+            return numpy.zeros(len(xy))
+        points = numpy.column_stack([xy, numpy.zeros(len(xy))])
+        return self.params["amplitude"] * stack_field(points, self.params)
+
+    def at_grid(self, region, shape):
+        rows, columns = shape
+        width, height = region.size()
+        xs = region.low[0] + (numpy.arange(columns) + 0.5) * width / columns
+        ys = region.low[1] + (numpy.arange(rows) + 0.5) * height / rows
+        grid_x, grid_y = numpy.meshgrid(xs, ys)
+        return self.at(numpy.column_stack([grid_x.ravel(), grid_y.ravel()])).reshape(shape)
+
+
 class LandSurface:
-    def __init__(self, region, rect, field, mean, radius, relief):
+    def __init__(self, region, rect, field, mean, radius, relief, hills=None):
         self.region, self.rect, self.field, self.mean, self.radius, self.relief = region, rect, field, mean, radius, relief
+        self.hills = hills or HillField(None)
 
     def synthesized(self, xy, spacing):
         heights, water = self.field.evaluate(xy, spacing, self.rect.distance(xy))
-        return self.mean + heights + self.relief.at(xy) - earth_drop(xy, self.rect.centre, self.radius), water
+        return self.mean + heights + self.hills.at(xy) + self.relief.at(xy) - earth_drop(xy, self.rect.centre, self.radius), water
 
     def heights(self, rings, reaches, smooth_length):
         border = rings.xy[: rings.border_count]

@@ -28,7 +28,7 @@ def test_a_limit_a_pack_registers_is_enforced_by_the_schema_that_names_it(bridge
 
 def test_each_pack_with_limits_registers_its_limit_modules_through_its_manifest(bridge):
     listed = {manifest["id"]: manifest.get("limits", []) for manifest in commands.manifests()}
-    assert listed["cover"] == ["limits_meadow"] and listed["forest"] == ["limits_forest", "limits_woodland"] and listed["terrain"] == ["limits_fluvial", "limits_land"]
+    assert listed["cover"] == ["limits_meadow"] and listed["forest"] == ["limits_forest", "limits_woodland"] and listed["terrain"] == ["limits_fluvial", "limits_land", "limits_landform"]
     assert listed["render"] == ["limits_render"] and listed["materials"] == ["limits_phenology"]
     assert all(listed[pack] == [] for pack in ("modelling", "animation", "sky", "liquids", "trees", "rocks"))
 

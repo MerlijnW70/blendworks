@@ -126,16 +126,15 @@ def uplift_field(shape, spacing, rate, kind="block", axis_angle=0.0, width=None,
 def lithology_bands(shape, spacing, erodibility, factors, band_width, angle=0.0, offset=0.0):
     """An erodibility field of parallel bands of rock: band i (counted along the direction at angle degrees from
     +x, from offset metres) has erodibility times factors[i % len(factors)]. Harder rock (a factor below 1)
-    makes ridges, softer rock valleys."""
+    makes ridges, softer rock valleys. The bands are vertical strata of the geology field."""
+    from .geology import Strata
     if band_width <= 0.0:
         raise ValueError(f"lithology band width must be above 0 m, got {band_width}")
     factors = numpy.asarray(factors, dtype=numpy.float64)
     if factors.size == 0 or not numpy.isfinite(factors).all() or (factors <= 0.0).any():
         raise ValueError("lithology factors must be finite and above 0")
-    x, y = cell_centres(shape, spacing)
-    along = x * math.cos(math.radians(angle)) + y * math.sin(math.radians(angle)) - offset
-    band = numpy.floor(along / band_width).astype(numpy.int64) % factors.size
-    return erodibility * factors[band]
+    strata = Strata.of([{"thickness": band_width, "erodibility": float(factor)} for factor in factors], dip=90.0, dip_direction=angle, offset=offset)
+    return strata.erodibility(numpy.zeros(shape), spacing, erodibility)
 
 
 def weak_belts(shape, spacing, edges, shares, width_share, wander=0.0, seed=0):

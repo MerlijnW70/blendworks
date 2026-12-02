@@ -15,7 +15,7 @@ DESIGN_COMMANDS = {
     "shade_smooth", "shade_flat", "recalc_normals", "merge_by_distance", "apply_modifier",
     "mesh_from_data", "curve_from_points", "text_object",
     "lathe", "sweep", "loft", "extrude_outline", "gear", "sprocket", "roller_chain", "prop_family",
-    "instances", "rivet_line", "generate_lods", "add_modifier", "mesh_query", "transform_selection", "displace_noise", "noise_displace", "heightfield", "fluvial_terrain", "scatter", "erode", "shell",
+    "instances", "rivet_line", "generate_lods", "add_modifier", "mesh_query", "transform_selection", "displace_noise", "noise_displace", "heightfield", "fluvial_terrain", "landform", "export_ground", "scatter", "erode", "shell",
     "grow_tree", "tree_skeleton", "lsystem", "tree_mesh", "tree_leaves", "grow_trees", "woodland",
     "fracture", "chip", "abrade", "remesh", "cloth_drape", "cloth_item", "drape_test", "blob",
     "add_material", "assign_material", "vertex_colors",

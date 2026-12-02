@@ -165,7 +165,7 @@ def carve(objects, path, width, depth, seed=0):
             _, found, gap = tree.find((float(x), float(y), 0.0))
             return float(shaped[found, 2]) if gap < 2.0 * half else None
 
-        made = bank_form.lip(objects, path, width, fields["kappa"], fields["bend"], sample_height, f"{obj.name}_bank_lip", seed)
+        made = bank_form.lip(objects, path, width, fields["kappa"], fields["bend"], sample_height, f"{obj.name}_bank_lip", seed, depth)
         if made is not None:
             report["lips"].append(made.name)
         obj[BANKS_PROPERTY] = json.dumps(report)

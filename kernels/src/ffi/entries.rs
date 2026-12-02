@@ -245,3 +245,4 @@ pub extern "C" fn bw_incise_many(grid: *const BwGrid, threads: i64, heights: Buf
         incise_many(&grid, heights, table, shares, width as usize, &levels, area, erodibility, area_exponent, dt, threads, solved)
     })
 }
+

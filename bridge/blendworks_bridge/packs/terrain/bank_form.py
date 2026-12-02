@@ -12,6 +12,10 @@ Sources:
   is up to about 1.5 times the mean depth. Point bars slope gently, 2 to 8 degrees, towards the channel (Bridge 2003).
 - Cut banks fail in slumps and topples whose blocks come to rest at the toe (Thorne 1990); here they occur as a Poisson
   process of SLUMP_RATE per metre of strongly cut bank.
+- A lip is a cantilever of the root-bound layer: it breaks once its overhang L passes sqrt(sigma_t t / (3 gamma)) for a layer
+  t thick of tensile strength sigma_t (Thorne and Tovey 1981; root-reinforced banks 2-20 kPa, Pollen 2007). The flow undercuts
+  the bank below the root layer by a share of its depth on a bend; channels narrower than WIDTH_DEPTH root layers (width over
+  depth of about 12, Rosgen 1994) are no deeper than the roots reach, so their banks are bound to the bed and have no lip.
 - Banks that are not cut keep the small steps and benches of past water stages, STEP high (Knighton 1998).
 """
 import bpy
@@ -41,7 +45,12 @@ LIP_RAGGED = 0.6
 LIP_RAGGED_SPAN = 4
 LIP_DROOP = 0.35
 LIP_RING = 5
-LIP_OVERHANG = (0.12, 0.35)
+ROOT_TENSILE = 5e3
+BANK_WEIGHT = 18e3
+ROOT_LAYER = 0.3
+WIDTH_DEPTH = 12.0
+LIP_LEAST_WIDTH = WIDTH_DEPTH * ROOT_LAYER
+UNDERCUT_SHARE = 0.5
 LIP_BACK = 0.35
 MUD_BAND = 0.12
 
@@ -170,12 +179,25 @@ def smooth_noise(rng, count, span):
     return (raw - low) / (high - low) if high > low else numpy.full(count, 0.5)
 
 
-def lip(ground_objects, path, width, kappa, bend, sample_height, name, seed=0):
+def cantilever_reach(thickness):
+    return numpy.sqrt(ROOT_TENSILE * thickness / (3.0 * BANK_WEIGHT))
+
+
+def lip_reach(width, depth, bend_share, thickness):
+    if width < LIP_LEAST_WIDTH:
+        return 0.0
+    return float(min(cantilever_reach(thickness), UNDERCUT_SHARE * depth * bend_share))
+
+
+def lip(ground_objects, path, width, kappa, bend, sample_height, name, seed=0, depth=None):
     """An undercut lip along the strongly cut stretches: the root-bound top layer of the bank, 0.2 to 0.45 m thick
-    (LIP_THICKNESS; Thorne 1990), reaching LIP_OVERHANG past the bank face over the water, as its own closed strip mesh with
+    (LIP_THICKNESS; Thorne 1990), reaching lip_reach past the bank face over the water, as its own closed strip mesh with
     the ground's material. Its edge is ragged where turf blocks have broken away (the reach varies by LIP_RAGGED along it)
     and sags at the tip (LIP_DROOP of the reach), with the underside rounded back into the undercut. A
     stretch where the bank stands less than LIP_HEIGHT above the water has none."""
+    if width < LIP_LEAST_WIDTH:
+        return None
+    depth = width / WIDTH_DEPTH if depth is None else depth
     half = width / 2.0
     normal = numpy.column_stack([-path.tangent[:, 1], path.tangent[:, 0]])
     outward = -numpy.sign(kappa)[:, None] * normal
@@ -189,7 +211,7 @@ def lip(ground_objects, path, width, kappa, bend, sample_height, name, seed=0):
             ok = height >= LIP_HEIGHT
         if ok:
             edge = half + height / steep
-            overhang = LIP_OVERHANG[0] + (LIP_OVERHANG[1] - LIP_OVERHANG[0]) * (bend[i] - LIP_BEND) / (1.0 - LIP_BEND)
+            overhang = lip_reach(width, depth, (bend[i] - LIP_BEND) / (1.0 - LIP_BEND), LIP_THICKNESS[1])
             current.append((path.xy[i], outward[i], edge, top, overhang))
         elif current:
             runs.append(current)
@@ -207,10 +229,10 @@ def lip(ground_objects, path, width, kappa, bend, sample_height, name, seed=0):
         ragged = smooth_noise(rng, rings, LIP_RAGGED_SPAN)
         thick = smooth_noise(rng, rings, LIP_RAGGED_SPAN)
         for k, (xy, out, edge, top, overhang) in enumerate(run):
-            reach = overhang * (1.0 - LIP_RAGGED + 2.0 * LIP_RAGGED * ragged[k])
-            depth = LIP_THICKNESS[0] + (LIP_THICKNESS[1] - LIP_THICKNESS[0]) * thick[k]
+            layer = LIP_THICKNESS[0] + (LIP_THICKNESS[1] - LIP_THICKNESS[0]) * thick[k]
+            reach = min(overhang, float(cantilever_reach(layer))) * (1.0 - LIP_RAGGED * ragged[k])
             droop = LIP_DROOP * reach
-            for back, lift in ((edge + LIP_BACK, 0.02), (edge - reach, -droop), (edge - reach * 0.85, -droop - 0.5 * depth), (edge + 0.05, -depth), (edge + LIP_BACK, -depth)):
+            for back, lift in ((edge + LIP_BACK, 0.02), (edge - reach, -droop), (edge - reach * 0.85, -droop - 0.5 * layer), (edge + 0.05, -layer), (edge + LIP_BACK, -layer)):
                 point = xy + out * back
                 verts.append((float(point[0]), float(point[1]), float(top + lift)))
         for k in range(rings - 1):

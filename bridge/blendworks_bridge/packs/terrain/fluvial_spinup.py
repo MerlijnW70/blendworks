@@ -151,8 +151,9 @@ def spin_up(side, cell, uplift_of, law, schedule=None, seed=0, initial_relief=1.
         erodibility = law.erodibility if numpy.ndim(law.erodibility) == 0 else resample(law.erodibility, shape)
         tangent = law.threshold_slope if numpy.ndim(law.threshold_slope) == 0 else resample(law.threshold_slope, shape)
         head = law.channel_area if index == 0 else max(law.channel_area, HEAD_CELLS * spacing[0] * spacing[1])
-        level_law = replace(law, erodibility=erodibility, threshold_slope=tangent, diffusivity=level_diffusivity(law, spacing, erodibility), channel_area=head)
-        heights, last, eroded, report = run_level(heights, uplift_of(shape, spacing), spacing, level_law, erodibility,
+        rates = erodibility if law.geology is None else numpy.asarray(erodibility) * law.geology.factors()
+        level_law = replace(law, erodibility=erodibility, threshold_slope=tangent, diffusivity=level_diffusivity(law, spacing, rates), channel_area=head)
+        heights, last, eroded, report = run_level(heights, uplift_of(shape, spacing), spacing, level_law, rates,
                                                  schedule.steps[index], schedule.courant[index], schedule, eroded,
                                                  sum(report.steps for report in reports))
         years += report.years

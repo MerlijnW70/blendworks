@@ -1,11 +1,12 @@
 """Dispatch of the terrain kernels to the native kernel library or the Python references."""
 
+import ctypes
 import os
 
 import numpy
 
 from ...core import kernel_loader
-from . import terrain_diffusion, terrain_flood, terrain_flow, terrain_incision, terrain_lakes, terrain_order, terrain_thermal, terrain_threshold, terrain_dinf
+from . import terrain_diffusion, terrain_flood, terrain_flow, terrain_incision, terrain_lakes, terrain_order, terrain_thermal, terrain_threshold, terrain_dinf, terrain_avalanche, terrain_ice, terrain_runout, terrain_dunes
 from .terrain_grid import EDGE_ALL, TerrainGrid
 from .terrain_lakes import Lakes
 from .terrain_order import Ordering
@@ -14,6 +15,14 @@ ENGINES = ("auto", "kernels", "python")
 WIDTH_MFD = 8
 DEFAULT_MAX_RATIO = 0.99
 DEFAULT_PICARD = 3
+PACK_SIGNATURES = {
+    "bw_avalanche": [kernel_loader.GRID, kernel_loader.I64, kernel_loader.BUFFER, kernel_loader.BUFFER, kernel_loader.BUFFER, kernel_loader.F64, kernel_loader.F64,
+                     kernel_loader.F64, kernel_loader.I64, kernel_loader.BUFFER, kernel_loader.OUT],
+    "bw_run_blocks": [kernel_loader.GRID] + [kernel_loader.BUFFER] * 5 + [kernel_loader.F64, kernel_loader.F64, kernel_loader.I64, kernel_loader.BUFFER, kernel_loader.BUFFER],
+    "bw_dunes": [kernel_loader.GRID] + [kernel_loader.BUFFER] * 5 + [kernel_loader.F64] * 6 + [kernel_loader.I64] * 4 + [kernel_loader.OUT],
+    "bw_shallow_ice": [kernel_loader.GRID, kernel_loader.BUFFER, kernel_loader.BUFFER, kernel_loader.BUFFER] + [kernel_loader.F64] * 7
+                      + [kernel_loader.I64, kernel_loader.BUFFER, kernel_loader.BUFFER, kernel_loader.OUT],
+}
 
 
 def default_threads():
@@ -236,3 +245,81 @@ def settle(heights, tangent, weight, margin, rate=0.5, iterations=1, spacing=(1.
     settled = kernel_loader.I64(0)
     found.call("bw_settle", kernel_loader.grid_spec(grid), threads_of(threads), kernel_loader.describe(heights), kernel_loader.describe(tangent), kernel_loader.describe(weight), float(rate), int(iterations), float(margin), 0.0 if sweep is None else float(sweep), kernel_loader.describe(out), done, settled)
     return out, done.value, bool(settled.value)
+
+
+def bound(core):
+    for name, argtypes in PACK_SIGNATURES.items():
+        if name not in core.functions:
+            function = getattr(core.handle, name)
+            function.argtypes = argtypes
+            function.restype = ctypes.c_int32
+            core.functions[name] = function
+    return core
+
+
+def avalanche(bedrock, debris, kept, tangent, share, tolerance, iterations, spacing=(1.0, 1.0), edges=0, threads=None, engine="auto"):
+    bedrock = heights_of(bedrock)
+    grid = TerrainGrid.of(bedrock, spacing, edges)
+    debris = field(debris, grid)
+    kept = field(kept, grid)
+    found = chosen_kernels(engine)
+    if found is None:
+        return terrain_avalanche.avalanche(grid, bedrock, debris, kept, float(tangent), float(share), float(tolerance), int(iterations))
+    out = numpy.empty(grid.shape)
+    done = kernel_loader.I64(0)
+    bound(found).call("bw_avalanche", kernel_loader.grid_spec(grid), threads_of(threads), kernel_loader.describe(bedrock), kernel_loader.describe(debris), kernel_loader.describe(kept),
+                      float(tangent), float(share), float(tolerance), int(iterations), kernel_loader.describe(out), done)
+    return out, done.value
+
+
+def shallow_ice(bed, start, outlet, stiffness, equilibrium_line, balance_gradient, most_accumulation, years, courant, most_step, most_steps, spacing=(1.0, 1.0), engine="auto"):
+    bed = heights_of(bed)
+    grid = TerrainGrid.of(bed, spacing, 0)
+    start, outlet = field(start, grid), field(outlet, grid)
+    found = chosen_kernels(engine)
+    if found is None:
+        return terrain_ice.shallow_ice(bed, start.reshape(grid.shape), outlet.reshape(grid.shape), stiffness, equilibrium_line, balance_gradient,
+                                       most_accumulation, years, courant, most_step, most_steps, spacing)
+    thickness, flux = numpy.empty(grid.shape), numpy.empty(grid.shape)
+    steps = kernel_loader.I64(0)
+    bound(found).call("bw_shallow_ice", kernel_loader.grid_spec(grid), kernel_loader.describe(bed), kernel_loader.describe(start), kernel_loader.describe(outlet),
+                      float(stiffness), float(equilibrium_line), float(balance_gradient), float(most_accumulation), float(years), float(courant), float(most_step),
+                      int(most_steps), kernel_loader.describe(thickness), kernel_loader.describe(flux), steps)
+    return thickness, flux, steps.value
+
+
+def run_blocks(surface, target, steep, starts, friction, gravity, impact_kept, most_steps, spacing=(1.0, 1.0), engine="auto"):
+    surface = heights_of(surface)
+    grid = TerrainGrid.of(surface, spacing, 0)
+    target = index_buffer(target, grid.count)
+    starts = numpy.ascontiguousarray(starts, dtype=numpy.int32)
+    friction = numpy.ascontiguousarray(friction, dtype=numpy.float64)
+    steep = field(numpy.asarray(steep, dtype=numpy.float64), grid)
+    found = chosen_kernels(engine)
+    if found is None:
+        return terrain_runout.run_blocks(surface, target, steep, starts, friction, gravity, impact_kept, most_steps, spacing)
+    stops = numpy.empty(starts.size, dtype=numpy.int32)
+    travelled = numpy.empty(starts.size)
+    bound(found).call("bw_run_blocks", kernel_loader.grid_spec(grid), kernel_loader.describe(surface), kernel_loader.describe(target), kernel_loader.describe(steep),
+                      kernel_loader.describe(starts), kernel_loader.describe(friction), float(gravity), float(impact_kept), int(most_steps),
+                      kernel_loader.describe(stops), kernel_loader.describe(travelled))
+    return stops, travelled
+
+
+def dune_field(ground, sand, plants, law, spacing, engine="auto"):
+    ground = heights_of(ground)
+    grid = TerrainGrid.of(ground, spacing, 0)
+    found = chosen_kernels(engine)
+    plants = field(plants, grid)
+    if found is None:
+        out, moved = terrain_dunes.dune_field(grid.rows, grid.columns, spacing[0], ground.ravel().tolist(), field(sand, grid).tolist(), plants.tolist(), law)
+        return numpy.array(out).reshape(grid.shape), moved
+    out = numpy.array(field(sand, grid))
+    hops = numpy.ascontiguousarray(law["hops"], dtype=numpy.int32)
+    shares = numpy.ascontiguousarray(law["shares"], dtype=numpy.float64)
+    moved = kernel_loader.I64(0)
+    bound(found).call("bw_dunes", kernel_loader.grid_spec(grid), kernel_loader.describe(ground), kernel_loader.describe(out), kernel_loader.describe(plants),
+                      kernel_loader.describe(hops), kernel_loader.describe(shares), float(law["slab"]), float(law["shadow_tangent"]), float(law["repose_tangent"]),
+                      float(law["settle_sand"]), float(law["settle_bare"]), float(law["held_cover"]), int(law["picks"]), int(law["seed"]), int(law["reach"]),
+                      int(law["most_hops"]), moved)
+    return out.reshape(grid.shape), moved.value

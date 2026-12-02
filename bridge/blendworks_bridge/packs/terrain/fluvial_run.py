@@ -4,7 +4,7 @@ import time
 
 import numpy
 
-from . import fluvial_fields, fluvial_measure, fluvial_model, fluvial_spinup
+from . import fluvial_fields, fluvial_measure, fluvial_model, fluvial_spinup, geology
 from . import terrain_kernels as kernels
 
 NETWORK_AREA = 1e6
@@ -24,7 +24,7 @@ DEFAULTS = {
     "critical_slope": None, "threshold_slope": None, "channel_area": 1e5, "carve": True, "flow": "dinf",
     "lithology": None, "uplift_values": None, "seed": 0, "initial_slope": INITIAL_SLOPE, "initial_relief": INITIAL_RELIEF, "initial_waves": INITIAL_WAVES,
     "weak_belts": None, "threshold_angles": None, "head_slope": 0.6, "head_exponent": 2.0,
-    "threads": 4,
+    "threads": 4, "geology": None, "start": None,
 }
 
 
@@ -88,7 +88,14 @@ def law_of(settings, edges, erodibility, threshold_of=None):
                              diffusivity=settings["diffusivity"], critical_slope=settings["critical_slope"], carve=settings["carve"],
                              edges=edges, threads=settings["threads"], channel_area=settings["channel_area"],
                              threshold_slope=settings["threshold_slope"], threshold_of=threshold_of, flow=settings["flow"],
-                             head_slope=settings["head_slope"], head_exponent=settings["head_exponent"])
+                             head_slope=settings["head_slope"], head_exponent=settings["head_exponent"],
+                             geology=strata_of(settings["geology"]), seed=settings["seed"])
+
+
+def strata_of(given):
+    if given is None or isinstance(given, geology.Strata):
+        return given
+    return geology.Strata.of(given["layers"], given.get("dip", 0.0), given.get("dip_direction", 0.0), given.get("top", 0.0))
 
 
 def trace_river(outlet, area, ordering, least):
@@ -151,7 +158,7 @@ def run(settings, side, cell, schedule=None):
     schedule = schedule or fluvial_spinup.default_schedule(side)
     spun = fluvial_spinup.spin_up(side, cell, uplift_maker(settings, edges, extent), law, schedule, seed=settings["seed"],
                                   initial_relief=settings["initial_relief"], initial_slope=settings["initial_slope"],
-                                  initial_waves=settings["initial_waves"])
+                                  initial_waves=settings["initial_waves"], start=settings["start"])
     seconds = time.perf_counter() - started
     heights, outlets = spun.heights, fluvial_model.outlet_cells(spun.heights.shape, edges)
     spacing = (cell, cell)
@@ -171,6 +178,8 @@ def run(settings, side, cell, schedule=None):
         "channel": channel, "strahler": measured["strahler"],
         "lake_depth": numpy.maximum(water - heights, 0.0), "erosion": spun.eroded,
     }
+    if law.geology is not None:
+        grids["lithology"] = law.geology.lithology(heights, spacing)
     summary = {key: value for key, value in measured.items() if not isinstance(value, numpy.ndarray)}
     summary.update({"seconds": round(seconds, 2), "years": round(spun.years), "network_area_m2": NETWORK_AREA,
                     "levels": [{"side": r.side, "cell": round(r.spacing, 3), "steps": r.steps, "years": round(r.years), "dt": [round(v) for v in r.dt],

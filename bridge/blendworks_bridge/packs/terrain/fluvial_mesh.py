@@ -101,3 +101,29 @@ def build_tiles(ctx, name, grids, cell, tiles):
 def save_grids(path, grids, cell):
     """Every output grid in one compressed numpy archive, with the cell size."""
     numpy.savez_compressed(path, cell=numpy.float64(cell), **{key: numpy.asarray(value) for key, value in grids.items()})
+
+
+def build_layer_tiles(ctx, name, layers, cell, tiles, decorate=None):
+    heights = layers.height()
+    side = heights.shape[0]
+    extent = (side - 1) * cell
+    normals = surface_normals(heights, cell)
+    bounds = tile_bounds(side, tiles)
+    names = [f"{name}_{i}_{j}" for j in range(tiles) for i in range(tiles)]
+    for tile_name in names:
+        require_free_name(tile_name)
+    built = []
+    for j, (row_start, row_end) in enumerate(bounds):
+        for i, (column_start, column_end) in enumerate(bounds):
+            block = (slice(row_start, row_end + 1), slice(column_start, column_end + 1))
+            origin = (column_start * cell, row_start * cell)
+            mesh = grid_mesh(f"{name}_{i}_{j}", heights[block], cell, origin, extent, normals[block])
+            write_float_attribute(mesh, "height", heights[block].ravel())
+            layers.write(mesh, block)
+            if decorate is not None:
+                decorate(mesh, block)
+            obj = link_object(ctx, f"{name}_{i}_{j}", mesh)
+            obj.location = (origin[0], origin[1], 0.0)
+            built.append(obj.name)
+    ctx.view_layer.update()
+    return built
