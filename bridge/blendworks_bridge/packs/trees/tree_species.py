@@ -194,6 +194,20 @@ def foliage_settings(species, given, form=None):
     return merged(FOLIAGE_DEFAULTS, FOLIAGE.get(species, {}), shaped, given)
 
 
+TWIG_BARK = {
+    "birch": {"bark": {"color": [0.075, 0.04, 0.03], "fissure_color": [0.03, 0.016, 0.012], "lichen_color": [0.09, 0.06, 0.05], "fissure_depth": 0.1, "lenticels": 1.0},
+              "source": "Betula pendula: twigs and young branches dark red-brown with pale lenticels; the bark turns white only on older wood (Stace 2019; Atkinson 1992, Journal of Ecology 80)"},
+}
+
+
+def twig_material_name(species):
+    return f"{species}_twig" if species in TWIG_BARK else f"{species}_bark" if species else "bark"
+
+
+def species_twig_material(ctx, species):
+    return species_material(ctx, "twig" if species in TWIG_BARK else "bark", species, twig_material_name(species))
+
+
 def species_material(ctx, kind, species, name):
     import bpy
 
@@ -205,9 +219,24 @@ def species_material(ctx, kind, species, name):
     if existing is not None:
         return existing
     params = dict(LEAF_MATERIALS[species] if kind == "leaf" else BARK_MATERIALS[species]) if species else {}
+    if kind == "twig":
+        params.update(TWIG_BARK[species]["bark"])
+        kind = "bark"
     if kind == "leaf":
         params.update({"cutout": True, "petiole": foliage_settings(species, {})["clusters"]["petiole"]})
+        params.update(autumn_colours(species, params))
     else:
         params.update({"coordinates": "uv", "grain": "y"})
     material_procedural(ctx, validate(COMMANDS["material_procedural"].schema, {"name": name, kind: params}))
     return bpy.data.materials[name]
+
+
+def autumn_colours(species, params):
+    from ..materials.leaf_pigments import species_colour
+    from ..materials.phenology_trees import TREE_SPECIES
+
+    rule = TREE_SPECIES.get(species)
+    if rule is None or rule["habit"] != "deciduous" or "color" not in params:
+        return {}
+    return {"turning_color": species_colour(params["color"], 0.5, rule["anthocyanin"], rule["browning"]),
+            "autumn_color": species_colour(params["color"], 1.0, rule["anthocyanin"], rule["browning"])}

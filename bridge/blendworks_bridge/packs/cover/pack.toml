@@ -41,7 +41,7 @@ aliases = []
 [[elements]]
 name = "reeds"
 command = "ground_cover"
-args = { element = "sedge" }
+args = { element = "reed" }
 stage = "cover"
 places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
 aliases = ["reed", "rushes", "sedges", "reed bed", "bulrushes"]

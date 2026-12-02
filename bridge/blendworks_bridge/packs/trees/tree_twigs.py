@@ -7,14 +7,18 @@ from .tree_frames import first_normal, sample_tangents, transported_normals
 CARD_WIDTH = 2.0
 
 
-def twig_cards(skeleton, twigs):
+def twig_cards(skeleton, twigs, siblings=()):
+    chains = [(skeleton.positions[twig.nodes].astype(float), skeleton.radii[twig.nodes].astype(float)) for twig in twigs]
+    return chain_cards(chains + list(siblings))
+
+
+def chain_cards(chains):
     points = []
     corners = []
     uvs = []
     count = 0
-    for twig in twigs:
-        centres = skeleton.positions[twig.nodes].astype(float)
-        radii = skeleton.radii[twig.nodes].astype(float)
+    for centres, radii in chains:
+        radii = radii.copy()
         radii[0] = radii[1] if len(radii) > 1 else radii[0]
         tangents = sample_tangents(centres)
         normals = transported_normals(centres, tangents, first_normal(tangents[0]))

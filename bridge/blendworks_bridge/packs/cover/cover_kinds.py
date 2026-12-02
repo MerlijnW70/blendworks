@@ -5,6 +5,7 @@ import numpy
 
 from ..materials import leaf_optics
 from .cover_blades import blade_cards, blade_clump
+from .cover_reeds import reed_clump
 from .cover_flowers import flower_cards, flower_geometry
 from .cover_litter import leaf_cards, leaf_geometry, pebble_cards, pebble_geometry, twig_cards, twig_geometry
 from .cover_shading import preset_material
@@ -15,9 +16,9 @@ from ...core.limits import (FRACTION, HALF_TURN, LEAST_PETALS, MAX_BASE_LEAVES, 
                      SMALLEST_PLANT_PART)
 from ...core.schema import array, color, integer, number, obj
 
-KINDS = ("grass", "tuft", "sedge", "flower", "twig", "leaf", "pebble", "mound")
+KINDS = ("grass", "tuft", "sedge", "flower", "twig", "leaf", "pebble", "mound", "reed")
 FORMS = ("geometry", "cards")
-BLADE_KINDS = ("grass", "tuft", "sedge")
+BLADE_KINDS = ("grass", "tuft", "sedge", "reed")
 LITTER_KINDS = ("twig", "leaf", "pebble", "mound")
 MAX_ELEMENT_TRIANGLES = ELEMENT_TRIANGLES
 CARD_BLADE_SHARE = 0.45
@@ -41,7 +42,7 @@ ELEMENT_FIELDS = {
     "fold": number("grass, tuft, sedge: V fold along the midrib as a share of the half width (sedges are folded).", 0.0, FRACTION),
     "dry_tips": number("grass, tuft, sedge: share of blades with a dry tip, 0 to 1.", 0.0, FRACTION),
     "dry_length": pair("grass, tuft, sedge: shortest and longest dry tip as a share of the blade.", 0.0, FRACTION),
-    "seed_heads": number("grass, tuft, sedge: share of the blades that are flowering stems with a seed head, taller, narrow and dry towards the top; geometry only.", 0.0, FRACTION),
+    "seed_heads": number("grass, tuft, sedge: flowering stems with a seed head added to the leaf blades, as a share of the blades, taller, narrow and dry towards the top; geometry only.", 0.0, FRACTION),
     "petals": integer("flower: petals, placed at the golden angle.", LEAST_PETALS, MAX_PETALS),
     "petal_length": number("flower: petal length in metres.", SMALLEST_ELEMENT_SIZE, MAX_LENGTH),
     "petal_width": number("flower: petal width in metres.", SMALLEST_PLANT_PART, MAX_LENGTH),
@@ -49,7 +50,9 @@ ELEMENT_FIELDS = {
     "cup": number("flower: how far the petals rise from the disc plane in degrees.", -QUARTER_TURN, QUARTER_TURN),
     "head_tilt": number("flower: largest tilt of the head from the stem direction in degrees.", 0.0, QUARTER_TURN),
     "stem_width": number("flower: stem diameter in metres.", SMALLEST_PLANT_PART, MAX_LENGTH),
-    "leaves": integer("flower: leaves at the base.", 0, MAX_BASE_LEAVES),
+    "leaves": integer("flower: leaves at the base; reed: leaves along each culm.", 0, MAX_BASE_LEAVES),
+    "dead": number("reed: share of the shoots that are dead straw, culm and leaves.", 0.0, FRACTION),
+    "shed": number("reed: share of the leaves a dead culm has lost.", 0.0, FRACTION),
     "leaf_width": number("flower: base leaf width in metres.", SMALLEST_PLANT_PART, MAX_LENGTH),
     "length": pair("twig, leaf: shortest and longest length in metres.", SHORTEST_LEAF, MAX_LENGTH),
     "thickness": number("twig: radius of the main twig in metres.", SMALLEST_PLANT_PART, MAX_LENGTH),
@@ -73,6 +76,7 @@ KIND_FIELDS = {
     "grass": BLADE_FIELDS,
     "tuft": BLADE_FIELDS,
     "sedge": BLADE_FIELDS,
+    "reed": BLADE_FIELDS + ("leaves", "dead", "shed"),
     "flower": ("height", "petals", "petal_length", "petal_width", "centre_radius", "cup", "head_tilt", "stem_width", "leaves", "leaf_width", "color", "petal_color", "centre_color"),
     "twig": ("length", "thickness", "branches", "color"),
     "leaf": ("length", "aspect", "curl", "arch", "color"),
@@ -84,15 +88,16 @@ KIND_DEFAULTS = {
     "grass": {"seed_heads": 0.0, "blades": 24, "height": [0.25, 0.5], "width": 0.004, "taper": 0.92, "curvature": 0.55, "lean": 22.0, "spread": 0.05, "twist": 40.0, "fold": 0.0, "dry_tips": 0.2, "dry_length": [0.15, 0.4], "color": GRASS_LEAF, "dry_color": [0.36, 0.28, 0.12]},
     "tuft": {"seed_heads": 0.0, "blades": 40, "height": [0.06, 0.16], "width": 0.003, "taper": 0.9, "curvature": 0.6, "lean": 40.0, "spread": 0.02, "twist": 60.0, "fold": 0.0, "dry_tips": 0.15, "dry_length": [0.1, 0.3], "color": GRASS_LEAF, "dry_color": [0.36, 0.28, 0.12]},
     "sedge": {"seed_heads": 0.0, "blades": 14, "height": [0.3, 0.6], "width": 0.008, "taper": 0.95, "curvature": 0.2, "lean": 14.0, "spread": 0.03, "twist": 15.0, "fold": 0.45, "dry_tips": 0.35, "dry_length": [0.1, 0.35], "color": GRASS_LEAF, "dry_color": [0.33, 0.27, 0.14]},
+    "reed": {"seed_heads": 0.6, "blades": 5, "height": [1.2, 2.6], "width": 0.02, "taper": 0.9, "curvature": 0.55, "lean": 8.0, "spread": 0.12, "twist": 10.0, "fold": 0.1, "dry_tips": 0.25, "dry_length": [0.1, 0.3], "leaves": 7, "dead": 0.0, "shed": 0.0, "color": [0.06, 0.13, 0.05], "dry_color": [0.33, 0.27, 0.15]},
     "flower": {"height": [0.2, 0.45], "petals": 13, "petal_length": 0.012, "petal_width": 0.006, "centre_radius": 0.005, "cup": 20.0, "head_tilt": 45.0, "stem_width": 0.0025, "leaves": 3, "leaf_width": 0.006, "color": [0.06, 0.14, 0.03], "petal_color": [0.82, 0.82, 0.76], "centre_color": [0.62, 0.4, 0.02]},
     "twig": {"length": [0.08, 0.3], "thickness": 0.003, "branches": 2, "color": [0.12, 0.085, 0.055]},
     "leaf": {"length": [0.04, 0.09], "aspect": 0.6, "curl": 0.6, "arch": 0.5, "color": [0.2, 0.1, 0.035]},
     "pebble": {"size": [0.008, 0.03], "flatness": 0.4, "elongation": 0.4, "roughness": 0.5, "color": [0.3, 0.28, 0.25]},
     "mound": {"size": [0.15, 0.3], "flatness": 0.6, "elongation": 0.3, "roughness": 0.7, "color": [0.085, 0.058, 0.038]},
 }
-DEFAULT_TRIANGLES = {"grass": 400, "tuft": 400, "sedge": 300, "flower": 300, "twig": 200, "leaf": 48, "pebble": 320, "mound": 320}
-CARD_TRIANGLES = {"grass": 12, "tuft": 12, "sedge": 12, "flower": 32, "twig": 6, "leaf": 2, "pebble": 2, "mound": 2}
-MIN_TRIANGLES = {"geometry": {"flower": 14, "twig": 12, "leaf": 8, "pebble": 20, "mound": 20}, "cards": {"flower": 12}}
+DEFAULT_TRIANGLES = {"grass": 400, "tuft": 400, "sedge": 300, "reed": 400, "flower": 300, "twig": 200, "leaf": 48, "pebble": 320, "mound": 320}
+CARD_TRIANGLES = {"grass": 12, "tuft": 12, "sedge": 12, "reed": 12, "flower": 32, "twig": 6, "leaf": 2, "pebble": 2, "mound": 2}
+MIN_TRIANGLES = {"geometry": {"reed": 16, "flower": 14, "twig": 12, "leaf": 8, "pebble": 20, "mound": 20}, "cards": {"flower": 12}}
 
 
 def element_params(kind, given):
@@ -116,6 +121,8 @@ def element_budget(kind, form, triangles):
 
 
 def build_geometry(kind, form, params, rng, budget):
+    if kind == "reed" and form == "geometry":
+        return reed_clump(params, rng, budget)
     if kind in BLADE_KINDS:
         return blade_clump(params, rng, budget) if form == "geometry" else blade_cards(params, rng, budget)
     builders = {
@@ -133,7 +140,7 @@ def scaled(values, factor):
 
 
 def blade_material(params, form, report):
-    overrides = {"color": params["color"], "root_color": scaled(params["color"], 0.45), "tip_color": [min(1.0, value * gain) for value, gain in zip(params["color"][:3], TIP_GAIN)], "dry_color": params["dry_color"], "variation": 0.7, "card": form == "cards", "dry_tips": params["dry_tips"], "bump": 0.0 if form == "cards" else BLADE_BUMP}
+    overrides = {"color": params["color"], "root_color": scaled(params["color"], 0.45), "tip_color": [min(1.0, value * gain) for value, gain in zip(params["color"][:3], TIP_GAIN)], "dry_color": params["dry_color"], "variation": 0.7, "card": form == "cards", "dry_tips": params["dry_tips"], "dry_shortest": params["dry_length"][0], "dry_longest": params["dry_length"][1], "bump": 0.0 if form == "cards" else BLADE_BUMP}
     if form == "cards":
         columns = int(min(32, max(4, round(params["blades"] / 2))))
         column_width = report["card_width"] / columns

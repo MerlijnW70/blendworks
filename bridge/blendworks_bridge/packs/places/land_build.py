@@ -11,6 +11,7 @@ STONE_MATERIAL = "rock"
 def world(site):
     site.call.working_on("world")
     site.call("new_scene")
+    site.call("phenology", **site.plan["phenology"])
 
 
 def weather(site):

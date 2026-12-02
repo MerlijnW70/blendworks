@@ -1,7 +1,7 @@
 """Shared helpers of the natural material presets: scaling, tones and vectors."""
 
 from .procedural import AXES, Preset, preset_vector, stretched
-from . import leaf_optics
+from . import leaf_optics, leaf_pigments
 from . import tree_leaf_shader as leaf_shader
 from ...core.limits import (FEWEST_NEEDLES, FEWEST_VEIN_PAIRS, FRACTION, MAX_LENGTH, MAX_RELIEF, NEEDLES,
                      SMALLEST_CRUMB, SMALLEST_PATTERN_SPACING, VEIN_PAIRS)
@@ -167,6 +167,7 @@ def leaf(graph, p):
     opacity, edge = leaf_shader.leaf_opacity(graph, p["shape"], p["petiole"], across, along, blade, values["leaf_shape"], p["needles"], side)
     holes, browned = leaf_shader.damage_masks(graph, vector, values, edge)
     colour = leaf_shader.aged(graph, colour, values, p)
+    colour = leaf_shader.turned(graph, colour, values, p)
     colour = graph.mix(browned, colour, leaf_shader.DAMAGE_COLOR)
     colour = leaf_shader.two_sided(graph, leaf_shader.toned(graph, colour, values), p)
     cutout = graph.math("MULTIPLY", opacity, graph.math("SUBTRACT", 1.0, holes)) if p["cutout"] else None
@@ -291,6 +292,8 @@ def natural_presets():
             "leaf_type": string("Leaf optics (leaf_optics, cited reflectance and transmittance): auto picks needle for the needle, tuft and brush shapes, else broadleaf.", ["auto"] + list(leaf_optics.LEAF_TYPES), "auto"),
             "underside_color": color("Colour of the paler underside, seen on back faces, linear RGB.", [0.09, 0.15, 0.05], False),
             "young_color": color("Colour of young leaves (attribute leaf_age below 0), linear RGB.", list(leaf_shader.YOUNG_COLOR), False),
+            "turning_color": color("Colour of a leaf halfway through its autumn colouring (attribute leaf_autumn 0.5), linear RGB; the tree species give theirs from their pigments.", leaf_pigments.species_colour([0.045, 0.15, 0.025], 0.5, 0.0, 0.3), False),
+            "autumn_color": color("Colour of a fully coloured autumn leaf (attribute leaf_autumn 1), linear RGB.", leaf_pigments.species_colour([0.045, 0.15, 0.025], 1.0, 0.0, 0.3), False),
             "roughness": amount("Average roughness.", 0.5),
             "coordinates": string("uv: the UV square holds one leaf, midrib at u 0.5, tip at v 1; object: one metre of local space, midrib at x 0; use scale to size it.", ["object", "uv"], "uv"),
         }, leaf),

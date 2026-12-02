@@ -318,6 +318,8 @@
   {"id":"clouds-2","text":"Thin wispy cirrus high in the sky, drifting east","kind":"single","split":"tune","expect":["blender_clouds"]},
   {"id":"weather-1","text":"Turn the meadow into a grey rainy day with wet ground and rain streaks","kind":"near-miss","split":"tune","expect":["blender_weather"],"confusable":"blender_clouds"},
   {"id":"weather-2","text":"Make it a dark thunderstorm with a lightning bolt over the hills","kind":"single","split":"tune","expect":["blender_weather"]},
+  {"id":"phenology-1","text":"Set the plants to late October in northern Germany so the oaks turn and the reeds stand in plume","kind":"near-miss","split":"tune","expect":["blender_phenology"],"confusable":"blender_weather"},
+  {"id":"phenology-2","text":"Make the vegetation look like mid January at 48 degrees north with bare trees and straw grass","kind":"single","split":"tune","expect":["blender_phenology"]},
   {"id":"distant_land-1","text":"Surround the lake scene with land all the way to the horizon","kind":"single","split":"tune","expect":["blender_distant_land"]},
   {"id":"distant_land-2","text":"Add distant mountains, ranges behind ranges, beyond the valley","kind":"single","split":"tune","expect":["blender_distant_land"]},
   {"id":"distant_forest-1","text":"Put forest in the distance on the far hills","kind":"single","split":"tune","expect":["blender_distant_forest"]},

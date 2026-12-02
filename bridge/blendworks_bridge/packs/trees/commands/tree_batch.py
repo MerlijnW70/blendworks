@@ -4,7 +4,7 @@ import time
 
 import bpy
 
-from ....core import blendfile, workers
+from ....core import blendfile, workers, world as world_state
 from ....core.errors import BridgeError, bad_args
 from ....core.registry import COMMANDS, command
 from ....core.schema import array, boolean, described, integer, obj, validate
@@ -49,7 +49,7 @@ def made_names(steps):
         elif name == "tree_mesh":
             bark = cleaned.get("mesh_name") or f"{cleaned['name']}_bark"
             found.append(bark)
-            if cleaned["twigs"] == "cards":
+            if cleaned["twigs"] in ("cards", "season"):
                 found.append(f"{bark}_twigs")
         elif cleaned.get("layout") != "single" or cleaned.get("realize", True) or cleaned["group"]:
             found.append(cleaned.get("leaves_name") or f"{cleaned['name']}_leaves")
@@ -88,9 +88,16 @@ def tree_entry(steps, results, built):
     return {"name": steps[0][1]["name"], "built": built, "results": {name: result for (name, _), result in zip(steps, results)}}
 
 
+def world_prelude(scene):
+    """The world's phenology goes to every worker first, so a tree grown in a child session keeps the scene's season."""
+    section = world_state.read(scene.world).phenology if scene.world is not None else None
+    return [["phenology", section]] if section else []
+
+
 def build_parallel(ctx, batch, layout, report):
     trees = []
-    with workers.Pool(batch, ctx.workspace.root, layout["threads"], seed_blocks(batch)) as pool:
+    prelude = world_prelude(ctx.scene)
+    with workers.Pool([prelude + steps for steps in batch], ctx.workspace.root, layout["threads"], seed_blocks(batch)) as pool:
         pool.start(layout["workers"])
         for index, steps in enumerate(batch):
             record = pool.wait(index)
@@ -106,7 +113,7 @@ def build_parallel(ctx, batch, layout, report):
             for key in ("materials_reused", "images_merged", "node_groups_merged"):
                 report[key] += merged[key]
             report["materials_differing"].extend(name for name in merged["materials_differing"] if name not in report["materials_differing"])
-            trees.append(tree_entry(steps, record["results"], "worker"))
+            trees.append(tree_entry(steps, record["results"][len(prelude):], "worker"))
             report["tasks"].append({"tree": index, "worker": record["worker"], **record["seconds"], "merge": round(merge, 3)})
             report["worker_peak_memory"] = max(report["worker_peak_memory"] or 0, record["peak_memory"] or 0) or None
         report["worker_startup_seconds"] = pool.startup_seconds()

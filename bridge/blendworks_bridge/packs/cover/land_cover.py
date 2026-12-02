@@ -180,18 +180,26 @@ def classify(fields, xy, rank, seed=0):
     return found
 
 
-def class_colour(name, sun_elevation=leaf_optics.REFERENCE_SUN):
+CLASS_GROUPS = {"meadow": "meadow_grass", "dry_grass": "steppe_grass", "wet_meadow": "tall_grass", "shrub": "tall_grass"}
+
+
+def seasonal_dead(field):
+    return {name: field.grass(group)["standing_dead"] for name, group in CLASS_GROUPS.items()}
+
+
+def class_colour(name, sun_elevation=leaf_optics.REFERENCE_SUN, dead=None):
     look = APPEARANCE[name]
     if look["leaf"] is None:
         return tuple(BARE_SOIL)
     soil = leaf_optics.OPTICS[look["soil"]]["reflectance"] if "soil" in look else leaf_optics.MEADOW_SOIL
     green = leaf_optics.canopy_reflectance(look["leaf"], look["lai"], soil, sun_elevation, look["inclination"])
     straw = leaf_optics.canopy_reflectance("straw", look["lai"], soil, sun_elevation, look["inclination"])
-    return tuple(float(value) for value in green * (1.0 - look["dry"]) + straw * look["dry"])
+    dry = 1.0 - (1.0 - look["dry"]) * (1.0 - (dead or {}).get(name, 0.0))
+    return tuple(float(value) for value in green * (1.0 - dry) + straw * dry)
 
 
-def colours(codes):
-    table = numpy.array([class_colour(name) for name in CLASSES])
+def colours(codes, dead=None):
+    table = numpy.array([class_colour(name, dead=dead) for name in CLASSES])
     return table[numpy.asarray(codes, dtype=int)]
 
 

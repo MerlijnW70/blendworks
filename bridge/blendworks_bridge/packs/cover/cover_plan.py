@@ -6,6 +6,7 @@ import numpy
 from mathutils import Vector
 
 from ...core import world as world_state
+from .cover_season import straw_share
 from .cover_kinds import BLADE_KINDS
 from .cover_wind import lean_in_wind
 from .cover_lod import density_for_cover, drawn_share
@@ -181,7 +182,7 @@ def field_shares(population, candidates, context, rng):
     if context.get("fields") is None or not uses_fields(population) or count == 0:
         return numpy.ones(count), numpy.zeros(count), None
     height, dryness, maturity = instance_shares(population, context["fields"].at(candidates), rng)
-    return height, dryness, maturity if has_effect(population, "maturity") else None
+    return height, straw_share(dryness, population), maturity if has_effect(population, "maturity") else None
 
 
 def lean_on_stones(rotations, points, population, context):
@@ -275,6 +276,8 @@ def population_report(population, draw, placed, view, factor, surface_area):
     if view.origin is not None:
         report["near"] = round(factor * view.near, 6)
         report["farthest"] = round(float(placed.distances.max()), 6) if len(placed) else 0.0
+    if "season" in population:
+        report["season"] = population["season"]
     return report
 
 

@@ -14,7 +14,7 @@ from blendworks_bridge.packs.places.place_stages import Stage, ordered
 
 VARIED = [
     ({"place": "lake"}, []),
-    ({"place": "pond", "season": "autumn", "time": "morning", "location": {"latitude": 48.0}}, [("season", "turning foliage in autumn", "full foliage")]),
+    ({"place": "pond", "season": "autumn", "time": "morning", "location": {"latitude": 48.0}}, []),
     ({"place": "woodland", "time": "dusk", "weather": "light_rain", "elements": [{"what": "a stream through the wood"}, {"what": "ferns"}]},
      [("element", "ferns", "no alternative")]),
     ({"place": "workshop", "elements": [{"what": "a workbench"}, {"what": "the inline-4 engine on the workbench"}]}, [("element", "a workbench", "table")]),
@@ -23,7 +23,7 @@ VARIED = [
     ({"place": "coast", "elements": [{"what": "waves on the sea"}, {"what": "a lighthouse"}]},
      [("place", "coast", "lake"), ("element", "waves on the sea", "lake"), ("element", "a lighthouse", "no alternative")]),
     ({"place": "meadow", "season": "winter", "weather": "snow", "elements": [{"what": "a snowman"}, {"what": "oak"}]},
-     [("weather", "snow", "overcast"), ("season", "bare foliage in winter", "full foliage"), ("element", "a snowman", "no alternative")]),
+     [("weather", "snow", "overcast"), ("element", "a snowman", "no alternative")]),
     ({"place": "machine", "elements": [{"what": "a car"}]}, [("element", "a car", "engine")]),
     ({"place": "kitchen", "elements": [{"what": "a table with a teapot"}, {"what": "a stairs"}]},
      [("element", "a teapot", "no alternative"), ("element", "a stairs", "no alternative")]),
@@ -46,11 +46,11 @@ def test_the_plan_schema_takes_only_the_place_type_and_refuses_bad_fields(bridge
 
 def test_completion_fills_every_field_and_names_the_rule_that_chose_it(bridge):
     plan = complete(bridge, {"place": "pond"})["plan"]
-    for field in ("place", "location.climate", "location.latitude", "season", "date", "time", "sun", "weather", "foliage", "camera.views",
+    for field in ("place", "location.climate", "location.latitude", "season", "date", "time", "sun", "weather", "phenology", "camera.views",
                   "camera.mood", "quality", "seed", "elements", "species", "extent"):
         assert field in plan["rules"], field
     assert plan["location"] == {"latitude": 52.0, "longitude": 0.0, "climate": "temperate"}
-    assert plan["season"] == "summer" and plan["date"] == "2026-07-10" and plan["foliage"] == "full"
+    assert plan["season"] == "summer" and plan["date"] == "2026-07-10" and plan["phenology"] == {"date": "2026-07-10", "latitude": 52.0, "climate": "temperate"}
     assert plan["sun"] == {"time_of_day": "afternoon"}
     assert plan["extent"] == place_rules.LANDSCAPE_RULES["pond"]["extent"]
     assert plan["camera"]["views"] == place_rules.LANDSCAPE_RULES["pond"]["views"]
@@ -73,7 +73,7 @@ def test_named_species_narrow_the_trees_and_relations_are_read_from_the_phrase(b
     plan = complete(bridge, {"place": "lake", "elements": [{"what": "birch"}, {"what": "reeds along the shore"}, {"what": "a forest at the far bank"}]})["plan"]
     assert plan["species"]["near"] == ["birch"]
     reeds = next(item for item in plan["elements"] if item["element"] == "reeds")
-    assert (reeds["relation"], reeds["target"], reeds["args"]) == ("along", "shore", {"element": "sedge"})
+    assert (reeds["relation"], reeds["target"], reeds["args"]) == ("along", "shore", {"element": "reed"})
 
 
 def test_the_catalog_lists_every_element_a_pack_declares_with_its_command(bridge):
@@ -108,6 +108,7 @@ def test_ten_varied_plans_report_each_gap_with_its_nearest_alternative(bridge):
         reported = {(gap["kind"], gap["asked"], gap["nearest"]) for gap in result["gaps"]}
         assert reported >= set(expected), (plan, sorted(reported))
         assert len(result["gaps"]) >= len(expected)
+        assert not [gap for gap in result["gaps"] if gap["kind"] == "season"], (plan, result["gaps"])
         built = {item.get("instead_of") for item in result["plan"]["elements"]}
         for kind, asked, nearest in expected:
             if kind == "element" and nearest != "no alternative":

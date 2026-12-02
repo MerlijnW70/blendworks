@@ -9,7 +9,7 @@ from .tree_sprays import frame_of, turned
 from .tree_frames import first_normal
 
 OUTER_START = 0.45
-ATTRIBUTES = ("leaf_hue", "leaf_saturation", "leaf_value", "leaf_age", "leaf_damage", "leaf_shape", "leaf_seed")
+ATTRIBUTES = ("leaf_hue", "leaf_saturation", "leaf_value", "leaf_age", "leaf_damage", "leaf_shape", "leaf_seed", "leaf_autumn")
 DAMAGED_SHARE = 0.18
 SHARED_SHARE = 0.5
 OUTER_VALUE = 0.6
@@ -166,4 +166,5 @@ def leaf_attributes(rng, outer, leaves, variation, shapes, shared=SHARED_SHARE):
         "leaf_damage": damage,
         "leaf_shape": (leaves.shape + 0.5) / max(shapes, 1),
         "leaf_seed": rng.uniform(0.0, 1.0, count),
+        "leaf_autumn": numpy.zeros(count),
     }

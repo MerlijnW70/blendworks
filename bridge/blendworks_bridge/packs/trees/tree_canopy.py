@@ -9,7 +9,7 @@ from ...core.edge_order import canonical_edges
 from ...core.errors import bad_args
 from ...core.limits import MAX_MESH_VERTICES
 from .tree_foliage import ATTRIBUTES, leaf_attributes, spray_matrix
-from .tree_sprays import build_sprays
+from .tree_sprays import Batch, build_sprays
 from ...core.util import link_object, require_free_name
 
 
@@ -50,12 +50,17 @@ def with_materials(mesh, leaf_material, twig_material):
         mesh.materials.append(material)
 
 
-def realized(ctx, name, style, args, sprays, leaf_material, twig_material):
+def realized(ctx, name, style, args, sprays, leaf_material, twig_material, crown=None):
     require_free_name(name)
     matrices = numpy.array([spray_matrix(spray) for spray in sprays])
     batch, leaves = build_sprays(style, numpy.random.default_rng([args["seed"], 12]), matrices)
+    if crown is not None and crown.fallen.any():
+        batch = without_fallen(batch, leaves, crown.fallen)
     outer = numpy.array([spray.outer for spray in sprays])
     attributes = leaf_attributes(numpy.random.default_rng([args["seed"], 13]), outer, leaves, args["variation"], args["shapes"])
+    if crown is not None:
+        attributes["leaf_autumn"] = crown.autumn[leaves.spray]
+        attributes["leaf_age"] = attributes["leaf_age"] - crown.young
     mesh = write_mesh(name, batch, attributes)
     with_materials(mesh, leaf_material, twig_material)
     return link_object(ctx, name, mesh), leaves, attributes, matrices
@@ -105,3 +110,19 @@ def leaf_area_report(leaves, matrices, card_width, shape):
         "leaf_area_density": round(area / volume, 4) if volume else 0.0,
         "leaf_area_index": round(area / footprint, 4) if footprint else 0.0,
     }
+
+
+def bare_crown(ctx, name, leaf_material, twig_material):
+    require_free_name(name)
+    mesh = bpy.data.meshes.new(name)
+    mesh.uv_layers.new(name="UVMap")
+    with_materials(mesh, leaf_material, twig_material)
+    return link_object(ctx, name, mesh)
+
+
+def without_fallen(batch, leaves, fallen):
+    leafy = batch.leaf_of >= 0
+    dropped = numpy.zeros(len(batch.triangles), dtype=bool)
+    dropped[leafy] = fallen[leaves.spray[batch.leaf_of[leafy]]]
+    kept = ~dropped
+    return Batch(batch.points, batch.triangles[kept], batch.uvs.reshape(-1, 3, 2)[kept].reshape(-1, 2), batch.materials[kept], batch.leaf_of[kept])

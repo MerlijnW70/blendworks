@@ -45,7 +45,7 @@ PLAN = obj(
     {
         "place": string(f"Place type: {', '.join(place_rules.PLACE_TYPES)}; another is reported as a gap with its nearest type.", max_length=PHRASE_LENGTH),
         "location": LOCATION,
-        "season": string("Season; it gives the foliage and the date.", place_rules.SEASONS),
+        "season": string("Season; it gives the date when the plan has none.", place_rules.SEASONS),
         "date": string("Date YYYY-MM-DD.", max_length=DATE_LENGTH),
         "time": string(f"Time of day: a name ({', '.join(place_rules.CLOCK)}) or a clock time HH:MM.", max_length=TIME_LENGTH),
         "sun": SUN,

@@ -10,13 +10,14 @@ from ....core.limits import (ASPECT_RATIO, FEWEST_LEAVES_PER_METRE, BRANCH_ORDER
                       VARIATION as SHARE_EITHER_WAY)
 from ....core.registry import command
 from ....core.schema import CREATES, array, boolean, described, integer, length, number, obj, ref, string, vector3
-from ..tree_canopy import leaf_area_report, realized, variation_report
+from ..tree_canopy import bare_crown, leaf_area_report, realized, variation_report
 from ..tree_crown import crown_report
 from ..tree_foliage import place_sprays
 from ..tree_instances import instanced
+from ..tree_season import crown_state, seasonal_crown
 from ..tree_leaves import leaf_card, place_leaves
 from ..tree_skeleton import from_property
-from ..tree_species import FOLIAGE_DEFAULTS as DEFAULTS, LEAF_MATERIALS, SPECIES_NAMES, foliage_settings, form_of, species_material, species_of
+from ..tree_species import FOLIAGE_DEFAULTS as DEFAULTS, LEAF_MATERIALS, SPECIES_NAMES, TWIG_BARK, species_twig_material, foliage_settings, form_of, species_material, species_of
 from ..tree_sprays import ARRANGEMENTS, SprayStyle
 from ....core.util import get_mesh_object, get_object
 from ...modelling.commands.placement import place_copies
@@ -149,6 +150,8 @@ def twig_material(ctx, args, source_object, species):
         if material is None:
             raise bad_args(f"no material named {args['twig_material']}")
         return material
+    if species in TWIG_BARK:
+        return species_twig_material(ctx, species)
     if source_object.type == "MESH" and source_object.data.materials and source_object.data.materials[0] is not None:
         return source_object.data.materials[0]
     return species_material(ctx, "bark", species, f"{species}_bark" if species else "bark")
@@ -191,14 +194,23 @@ def cluster_leaves(ctx, args, skeleton, source_object, name, material, twigs, sp
     sprays = place_sprays(skeleton, args)
     if not sprays:
         raise bad_args("no leafy branch or tip to put clusters on")
+    crown = seasonal_crown(sprays, crown_state(ctx.scene, species), args["seed"])
+    if not args["realize"]:
+        crown = crown.hanging()
+    if not crown.sprays:
+        made = bare_crown(ctx, name, material, twigs)
+        made.matrix_world = source_object.matrix_world.copy()
+        return {"name": made.name, "realized": args["realize"], "triangles": 0, "count": 0, "clusters": 0, "leaves": 0, "tip_clusters": 0, "twig_material": twigs.name,
+                "season": {"bare": True, "grown_clusters": len(sprays)}}
+    grown, sprays = len(sprays), crown.sprays
     style = SprayStyle(args)
     if args["realize"]:
-        made, built, attributes, matrices = realized(ctx, name, style, args, sprays, material, twigs)
+        made, built, attributes, matrices = realized(ctx, name, style, args, sprays, material, twigs, crown)
         report = {"name": made.name, "realized": True, "triangles": len(made.data.polygons)}
     else:
         if len(sprays) > MAX_LEAF_CLUSTERS:
             raise bad_args(f"{len(sprays)} leaf clusters; the cap is {MAX_LEAF_CLUSTERS} instances (leaf_clusters, from the scene memory), so raise clusters.spacing or lower per_tip or orders")
-        made, prototypes, choice, built, attributes, matrices = instanced(ctx, name, style, args, sprays, material, twigs)
+        made, prototypes, choice, built, attributes, matrices = instanced(ctx, name, style, args, sprays, material, twigs, crown)
         report = {"name": made.name, "realized": False, "prototypes": int(len(prototypes.counts)), "prototype_triangles": int(prototypes.triangles.sum()),
                   "triangles": int(prototypes.triangles[choice].sum())}
     made.matrix_world = source_object.matrix_world.copy()
@@ -206,6 +218,8 @@ def cluster_leaves(ctx, args, skeleton, source_object, name, material, twigs, sp
     report.update({"variation": variation_report(built, attributes, matrices), "foliage": leaf_area_report(built, matrices, args["card"]["width"], shape)})
     ctx.view_layer.update()
     report.update({"count": len(sprays), "clusters": len(sprays), "leaves": int(built.count), "tip_clusters": sum(1 for spray in sprays if spray.tip), "twig_material": twigs.name})
+    if grown != len(sprays) or crown.fallen.any() or crown.autumn.any() or crown.young:
+        report["season"] = {"bare": bool(crown.fallen.all()), "grown_clusters": grown, "hanging": int((~crown.fallen).sum()), "autumn": round(float(crown.autumn.mean()), 4), "young": round(float(crown.young), 4)}
     return report
 
 

@@ -60,6 +60,7 @@ COVER = {"near": 120.0, "most": 5_000_000, "least": 1000}
 SMALL_COVER = {"near": 30.0, "most": 6_000_000, "least": 1000}
 POPULATIONS = {
     "sedge": {"density": 25.0, "shore": 1.2, "clumping": {"radius": 0.6, "per_clump": 12.0}},
+    "reed": {"density": 8.0, "shore": 1.2, "clumping": {"radius": 1.2, "per_clump": 18.0}},
     "leaf": {"density": 60.0},
     "flower": {"density": 6.0, "clumping": {"radius": 1.5, "per_clump": 8.0}},
     "tuft": {"density": 4.0},

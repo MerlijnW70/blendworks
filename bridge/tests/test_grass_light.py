@@ -13,7 +13,8 @@ import numpy as np
 from final_helpers import EXACT
 from harness import close, run
 
-from blendworks_bridge.packs.cover import cover_blades, cover_ground, cover_kinds, cover_presets, meadow_rules
+from blendworks_bridge.packs.cover import cover_blades, cover_ground, cover_kinds, cover_presets, cover_season, meadow_rules
+from blendworks_bridge.packs.materials import phenology
 from blendworks_bridge.packs.materials import leaf_optics
 from blendworks_bridge.packs.render import exr_read
 from blendworks_bridge.packs.materials import natural
@@ -32,7 +33,8 @@ NEAR_FAR_RATIO = (0.75, 1.33)
 NEAR_FAR_HUE = 15.0
 WATER_IOR = 1.333
 WATER_TOLERANCE = 0.05
-LAWN = [{"name": "lawn", "element": "grass", "density": 400.0, "params": {"blades": 16, "height": [0.1, 0.3], "dry_tips": 0.0}}]
+SUMMER = phenology.field(None)
+LAWN = [{"name": "lawn", "element": "grass", "density": 400.0, "params": {"blades": 16, "height": [0.1, 0.3], "dry_tips": 0.0, "seed_heads": 0.0}}]
 
 
 def exr(bridge, name):
@@ -106,6 +108,11 @@ def de_wit_erectophile(degrees):
     return 2.0 / math.pi * (1.0 - np.cos(2.0 * theta)) * math.pi / 180.0
 
 
+def grown_params(population):
+    params = cover_kinds.element_params("grass", population.get("params", {}))
+    return cover_season.blade_params(params, SUMMER.grass(cover_season.group_of(population)), sorted(population.get("params", {})))
+
+
 def blade_angles(params, clumps=40):
     p = cover_kinds.element_params("grass", params)
     rng = np.random.default_rng(1)
@@ -129,7 +136,7 @@ def test_blades_are_erectophile_with_a_grassland_leaf_area_index(bridge):
     for population in cover_presets.MEADOW_LAND:
         if population["element"] != "grass" or population["name"] == "thatch":
             continue
-        angles, areas, per_clump = blade_angles(population.get("params", {}))
+        angles, areas, per_clump = blade_angles(grown_params(population))
         mean = float((angles * areas).sum() / areas.sum())
         assert abs(mean - leaf_optics.ERECTOPHILE_MEAN) < ERECTOPHILE_TOLERANCE, (population["name"], mean)
         measured = np.cumsum(np.histogram(angles, bins, weights=areas)[0]) / areas.sum()
@@ -224,7 +231,7 @@ def test_far_ground_dries_by_the_near_meadow_rules(bridge):
     short = next(population for population in cover_presets.MEADOW if population["name"] == "short_grass")
     for moisture in (0.2, 0.45):
         fields = {name: np.array([value]) for name, value in {"moisture": moisture, "soil": 0.5, "disturbance": 0.0, "shade": 0.0, "grazing": 0.5}.items()}
-        dry = float(np.clip(meadow_rules.effect(short, fields, "dryness")[0], 0.0, 1.0))
+        dry = float(cover_season.ground_straw(np.clip(meadow_rules.effect(short, fields, "dryness")[0], 0.0, 1.0), SUMMER.grass(cover_ground.GROUND_GROUP)["standing_dead"]))
         expected = (1.0 - dry) * np.asarray(cover_ground.LUSH) + dry * np.asarray(cover_ground.STRAW)
         found = meadow_ground_colour(bridge, moisture)
         assert abs(hue(found) - hue(expected)) < NEAR_FAR_HUE, (moisture, dry, found, expected)

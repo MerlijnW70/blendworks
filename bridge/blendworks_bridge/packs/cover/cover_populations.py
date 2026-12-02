@@ -5,6 +5,8 @@ from ..modelling import stone_contact
 from ..modelling.commands.scatter import NOISE
 from .cover_kinds import BLADE_KINDS, ELEMENT, KINDS, LITTER_KINDS, element_params
 from .cover_presets import PRESET_POPULATIONS
+from .cover_season import GROUP_CHOICES, seasonal
+from ..materials.phenology import of_scene, scene_species
 from ...core.errors import bad_args
 from ...core.ground import MASK_MODES
 from ...core.limits import (BASE_NAME_LENGTH, FRACTION, HALF_TURN, HEIGHT_BAND, LEAST_CLUMP_SIZE, LEAST_WIDENING,
@@ -43,6 +45,7 @@ POPULATION = described(
             "name": string("Name of the population, unique in this call; with a preset, a preset population of this name is changed instead of a new one added.", max_length=BASE_NAME_LENGTH),
             "element": string("Element kind.", list(KINDS)),
             "params": described(ELEMENT, "Element parameters; each kind takes its own fields and has its own defaults."),
+            "phenology": string("Plant group whose phenology sets the dry share, seed heads, lodging or litter on the world's date: meadow_grass, tall_grass, wet_grass, steppe_grass, sedge, reed, moss, dead, leaf_litter, or none for a fixed look. Default: by the element kind.", list(GROUP_CHOICES)),
             "variants": integer("Different element meshes, each from its own seed; every instance picks one.", 1, MAX_ELEMENT_VARIANTS),
             "triangles": integer("Triangle budget per element; the generator fits its detail into it.", 1, MAX_ELEMENT_TRIANGLES),
             "form": string("geometry: real blades, petals and leaves; cards: alpha-mapped cards; auto: geometry up to card_distance from the camera or point, cards beyond.", list(FORM_CHOICES)),
@@ -95,6 +98,7 @@ def complete(entry):
         raise bad_args(f"population {population['name']} needs element and density")
     filled = dict(KIND_POPULATION[kind_group(population["element"])], **population)
     filled["params"] = element_params(filled["element"], population.get("params", {}))
+    filled["given_params"] = sorted(population.get("params", {}))
     for key in ("scale_range", "slope", "height_range"):
         if key in filled and filled[key][0] > filled[key][1]:
             raise bad_args(f"population {filled['name']}: {key} must be [smallest, largest]")
@@ -170,4 +174,12 @@ def resolved_populations(args):
         populations.append(population)
     if not populations:
         raise bad_args("every population was skipped: they need trees or obstacles that were not given")
-    return populations, skipped
+    return in_season(populations), skipped
+
+
+def in_season(populations):
+    import bpy
+
+    field = of_scene(bpy.context.scene)
+    species = scene_species()
+    return [seasonal(population, field, species) for population in populations]

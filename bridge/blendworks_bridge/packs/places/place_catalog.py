@@ -50,15 +50,23 @@ def expanded(pack, declared, command):
 
 
 def catalog(commands, found=None):
-    elements, missing = [], []
+    elements, missing, named, chosen = [], [], [], []
     for manifest in manifests() if found is None else found:
         for declared in manifest.get("elements", []):
             command = commands.get(declared["command"])
             if command is None:
                 missing.append({"pack": manifest["id"], "element": declared["name"], "command": declared["command"]})
                 continue
-            elements.extend(expanded(manifest["id"], declared, command))
-    return {"elements": elements, "unregistered": missing}
+            made = expanded(manifest["id"], declared, command)
+            (chosen if "choices" in declared else named).extend(made)
+            elements.extend(made)
+    named_calls = {call_of(item) for item in named}
+    shadowed = [item for item in chosen if call_of(item) in named_calls]
+    return {"elements": [item for item in elements if not any(item is other for other in shadowed)], "unregistered": missing}
+
+
+def call_of(item):
+    return item["command"], repr(sorted(item["args"].items()))
 
 
 def fits(element, place, kind):

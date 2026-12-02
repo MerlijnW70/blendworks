@@ -12,7 +12,7 @@ import numpy
 
 from blendworks_bridge.packs.materials import leaf_optics
 from blendworks_bridge.packs.trees.tree_presets import SHRUBS, SPECIES
-from blendworks_bridge.packs.trees.tree_species import BARK_MATERIALS, FOLIAGE, LEAF_MATERIALS, SPECIES_NAMES, SPECIES_PROPERTY
+from blendworks_bridge.packs.trees.tree_species import BARK_MATERIALS, FOLIAGE, LEAF_MATERIALS, SPECIES_NAMES, SPECIES_PROPERTY, twig_material_name
 
 SMALL = {"oak": {"points": 900}, "maple": {"points": 700}, "olive": {"points": 700}, "birch": {"branches": [10, 8, 3]}, "pine": {"branches": [12, 8, 3]}, "willow": {"branches": [6, 16, 2]},
          "hazel": {"points": 600}, "hawthorn": {"points": 600}, "elder": {"points": 600}, "sallow": {"points": 600}}
@@ -41,14 +41,14 @@ def test_every_species_preset_combines_skeleton_bark_leaves_and_twigs(bridge):
         assert any(node.type == "TEX_NOISE" for node in bpy.data.materials[f"{species}_bark"].node_tree.nodes)
         leaves = bridge.ok("tree_leaves", name=mesh["name"])
         assert leaves["species"] == species and leaves["layout"] == "clusters"
-        assert leaves["material"] == f"{species}_leaf" and leaves["twig_material"] == f"{species}_bark"
+        assert leaves["material"] == f"{species}_leaf" and leaves["twig_material"] == twig_material_name(species)
         material = bpy.data.materials[f"{species}_leaf"]
         shader = principled(material)
         assert leaf_optics.MIX_NODE in material.node_tree.nodes and shader.inputs["Transmission Weight"].default_value == 0.0
         assert shader.inputs["Alpha"].is_linked
         assert {"leaf_hue", "leaf_saturation", "leaf_value", "leaf_age", "leaf_damage", "leaf_shape", "leaf_seed"} <= attribute_names(material)
         foliage = bpy.data.objects[leaves["name"]]
-        assert [slot.material.name for slot in foliage.material_slots] == [f"{species}_leaf", f"{species}_bark"]
+        assert [slot.material.name for slot in foliage.material_slots] == [f"{species}_leaf", twig_material_name(species)]
         shapes = numpy.zeros(len(foliage.data.polygons), dtype=numpy.float32)
         foliage.data.attributes["leaf_shape"].data.foreach_get("value", shapes)
         assert len(numpy.unique(shapes[shapes > 0.0])) >= 3, species

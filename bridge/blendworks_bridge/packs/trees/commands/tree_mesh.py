@@ -14,9 +14,11 @@ from ....core.topology import mesh_report
 from ..tree_bark import build_bark, triangle_count
 from ..tree_rings import BARK, ROOTS, WOOD
 from ..tree_skeleton import FORMAT, PROPERTY, VERSION, from_property, plain
-from ..tree_species import FORM_PROPERTY, MESH as SPECIES_MESH, SPECIES_PROPERTY, form_of, species_material, species_of
+from ..tree_species import FORM_PROPERTY, MESH as SPECIES_MESH, SPECIES_PROPERTY, TWIG_BARK, form_of, species_material, species_of, species_twig_material
 from ..tree_surface import bark_noise, drop_helpers, face_materials, mark_sharp, self_overlaps, separate_touching, shell_count
 from ..tree_twigs import twig_cards
+from ..tree_lod import LOD_PROPERTY, dropped_area, sibling_twigs
+from ..tree_season import seasonal_twigs
 from ....core.util import get_object, link_object, mesh_counts, require_free_name
 from ...materials.commands.procedural import ensure_material
 
@@ -78,7 +80,7 @@ FIELDS = {
     "collar": number("Branch collar: a branch swells by up to this share where it leaves a thicker parent, less the closer their radii.", 0.0, SWELLING, 0.5),
     "bark_noise": BARK_NOISE,
     "min_radius": number(f"Twigs thinner than this, in metres, are dropped (or made into cards); a branch cut short ends in fresh wood. Default {DEFAULT_MIN_RADIUS}, or the species' (birch, pine and willow keep their fine twigs).", 0.0, MAX_LENGTH),
-    "twigs": string("drop leaves out the twigs under min_radius; cards adds them as crossed bark cards in a separate object name_twigs.", ["drop", "cards"], "drop"),
+    "twigs": string("drop leaves out the twigs under min_radius; cards adds them as crossed bark cards in a separate object name_twigs; season makes cards while the world's date leaves the crown less than fully leafed, so the fine twig mass shows where no leaves hide it, and drops them otherwise.", ["drop", "cards", "season"], "season"),
     "lod": integer("Target triangle budget; ring density (and if needed min_radius, or the voxel size) is chosen to meet it within 10 %.", FEWEST_TRIANGLES, MAX_BUDGET),
     "keep_skeleton": boolean("Keep the skeleton object (hidden) after building the mesh; false deletes it. The mesh carries the skeleton either way.", True),
     "view": vector3("Direction from the tree towards the viewer; UV seams go on the far side.", [0.0, -1.0, 0.0]),
@@ -120,8 +122,8 @@ def check_args(args, species=None):
         raise bad_args("voxel_size works only with junction voxel")
 
 
-def twig_object(ctx, name, skeleton, twigs, material, matrix):
-    cards = twig_cards(skeleton, twigs)
+def twig_object(ctx, name, skeleton, twigs, material, matrix, siblings=()):
+    cards = twig_cards(skeleton, twigs, siblings)
     if cards is None:
         return None
     points, corners, uvs = cards
@@ -135,7 +137,7 @@ def twig_object(ctx, name, skeleton, twigs, material, matrix):
     mesh.materials.append(material)
     twigs_object = link_object(ctx, name, mesh)
     twigs_object.matrix_world = matrix
-    return {"name": twigs_object.name, "cards": len(corners) // 2 if len(corners) else 0, "twigs": len(twigs)}
+    return {"name": twigs_object.name, "cards": len(corners) // 2 if len(corners) else 0, "twigs": len(twigs), "siblings": len(siblings)}
 
 
 def finish_mesh(mesh, args):
@@ -163,6 +165,8 @@ def plan_tree_mesh(args, state):
     state.add("object", bark)
     if args["twigs"] == "cards":
         state.add("object", f"{bark}_twigs")
+    if args["twigs"] == "season":
+        state.unknown(("object",))
     if not args["keep_skeleton"]:
         state.remove("object", args["name"])
     if "bark_material" not in args:
@@ -186,9 +190,12 @@ def plan_tree_mesh(args, state):
     plan=plan_tree_mesh,
 )
 def tree_mesh(ctx, args):
+    given = set(args)
     source = get_object(args["name"])
     species = species_of(source)
     check_args(args, species)
+    if args["twigs"] == "season":
+        args["twigs"] = seasonal_twigs(ctx.scene, species)
     if "bark_material" not in args:
         args["bark_material"] = f"{species}_bark" if species else "bark"
         if species:
@@ -213,8 +220,10 @@ def tree_mesh(ctx, args):
     if form_of(source):
         bark[FORM_PROPERTY] = form_of(source)
     twigs = None
-    if args["twigs"] == "cards" and built.twigs:
-        twigs = twig_object(ctx, f"{name}_twigs", skeleton, built.twigs, material_for(names[BARK], PLACEHOLDERS[BARK]), source.matrix_world.copy())
+    siblings = sibling_twigs(skeleton, dropped_area(plain(source[LOD_PROPERTY])) if LOD_PROPERTY in source.keys() else 0.0, len(skeleton.positions)) if args["twigs"] == "cards" else []
+    if args["twigs"] == "cards" and (built.twigs or siblings):
+        twig_bark = species_twig_material(ctx, species) if species in TWIG_BARK and "bark_material" not in given else material_for(names[BARK], PLACEHOLDERS[BARK])
+        twigs = twig_object(ctx, f"{name}_twigs", skeleton, built.twigs, twig_bark, source.matrix_world.copy(), siblings)
     if args["keep_skeleton"]:
         source.hide_set(True)
         source.hide_render = True

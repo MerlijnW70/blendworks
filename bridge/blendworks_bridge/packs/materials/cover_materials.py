@@ -47,7 +47,8 @@ def card_blades(graph, p, u, v):
     inside = graph.map_range(graph.math("SUBTRACT", half, graph.math("ABSOLUTE", offset)), 0.0, 0.02)
     below_tip = graph.math("LESS_THAN", along, 1.0)
     alpha = graph.math("MULTIPLY", inside, below_tip)
-    dry_start = graph.math("SUBTRACT", 2.0, graph.math("MULTIPLY", graph.math("LESS_THAN", third, p["dry_tips"]), graph.math("MULTIPLY_ADD", second, 0.3, 1.15)))
+    reach = graph.math("MULTIPLY_ADD", second, p["dry_longest"] - p["dry_shortest"], 1.0 + p["dry_shortest"])
+    dry_start = graph.math("SUBTRACT", 2.0, graph.math("MULTIPLY", graph.math("LESS_THAN", third, p["dry_tips"]), reach))
     return along, first, dry_start, alpha
 
 
@@ -130,6 +131,8 @@ def cover_presets():
             "dry_color": color("Colour of a dry tip, linear RGB.", [0.36, 0.29, 0.13], False),
             "variation": amount("Colour change from blade to blade.", 0.5),
             "dry_tips": amount("cards: share of the drawn blades with a dry tip (blade geometry carries its own share in gc_dry).", 0.25),
+            "dry_shortest": amount("cards: the shortest dry part of a drawn blade, as a share of its length.", 0.15),
+            "dry_longest": amount("cards: the longest dry part of a drawn blade, as a share of its length.", 0.45),
             "card": boolean("Draw blades into the alpha of a card, u across and v up, instead of colouring blade geometry.", False),
             "card_blades": integer("cards: blades across one card.", LEAST_CARD_BLADES, MAX_CARD_BLADES, 12),
             "card_blade_width": amount("cards: width of a blade at its root as a share of its column.", 0.7),

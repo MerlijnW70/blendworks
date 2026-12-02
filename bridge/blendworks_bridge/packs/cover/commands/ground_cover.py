@@ -9,12 +9,13 @@ from ..cover_far import NEAR_ATTRIBUTE, write_far
 from ..cover_far_probe import calibrate
 from ..cover_far_shading import far_shading, set_colour
 from ..cover_lod import EdgeFade
-from ..cover_kinds import ELEMENT, FORMS, KINDS, MAX_ELEMENT_TRIANGLES, element_budget, element_params, make_element, material_names, require_free_materials
+from ..cover_kinds import BLADE_KINDS, ELEMENT, FORMS, KINDS, MAX_ELEMENT_TRIANGLES, element_budget, element_params, make_element, material_names, require_free_materials
 from ..cover_masks import camera_object, view_mask
 from ...modelling.instance_nodes import points_object, realized_vertices
 from ..cover_plan import plan_cover
 from ..cover_populations import KIND_POPULATION, MAX_POPULATIONS, POPULATION, kind_group, merged, resolved_populations, split_stones
 from ..cover_presets import PRESET_POPULATIONS
+from ..cover_form import FORM_SEED, varied_params
 from ..cover_sampling import View, surface_tree
 from ..cover_shading import CONTACT_DEFAULT
 from ..cover_structure import PROPERTIES as STRUCTURE_PROPERTIES, Structure, wanted
@@ -106,6 +107,8 @@ def build_elements(ctx, population, holder, prefix, seed, wind, cache):
             name = f"{prefix}_e{index:03d}"
             require_free_name(name)
             params = ladder_params(population["params"], variant, population["variants"]) if ladder else population["params"]
+            if population["element"] in BLADE_KINDS and form == "geometry":
+                params = varied_params(params, population["element"], numpy.random.default_rng([seed, variant, FORM_SEED]))
             data, mesh, _ = make_element(name, population["element"], form, params, seed * 7919 + variant, budget, wind, prefix, cache)
             obj = bpy.data.objects.new(name, data)
             collection.objects.link(obj)

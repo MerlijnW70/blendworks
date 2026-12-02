@@ -84,4 +84,5 @@ def cover(site, cameras):
     extra = {"populations": list(site.cover_populations)} if site.cover_populations else {}
     made = site.call("ground_cover", target=LAND, preset=preset(site), cameras=cameras, near=rule["near"], view_only=True, budget=budget,
                      seed=site.seed("cover"), **obstacles, **extra)
-    return {"cover": {entry["name"]: entry["count"] for entry in made["populations"]}, "structure": made.get("structure")}
+    return {"cover": {entry["name"]: entry["count"] for entry in made["populations"]}, "structure": made.get("structure"),
+            "season": {entry["name"]: entry["season"] for entry in made["populations"] if "season" in entry}}

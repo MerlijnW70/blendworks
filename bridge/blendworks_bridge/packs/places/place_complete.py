@@ -96,11 +96,9 @@ class Completion:
         self.gaps.append({"kind": "weather", "asked": self.plan["weather"], "reason": "the sky pack has no such weather", "nearest": known})
         return self.decide("weather", known, f"nearest weather to {self.plan['weather']}")
 
-    def foliage(self, season):
-        state = rules.SEASON_RULES[season]["foliage"]
-        if state not in rules.FOLIAGE_BUILT:
-            self.gaps.append({"kind": "season", "asked": f"{state} foliage in {season}", "reason": "the tree packs grow summer foliage only", "nearest": "full foliage"})
-        return self.decide("foliage", state, f"foliage of {season}")
+    def phenology(self, date, location):
+        return self.decide("phenology", {"date": date, "latitude": location["latitude"], "climate": location["climate"]},
+                           "the plants follow the phenology of the date at the place")
 
     def camera(self, place, kind):
         given = dict(self.plan.get("camera", {}))
@@ -158,7 +156,7 @@ class Completion:
         seed = self.decide("seed", self.plan.get("seed", rules.DEFAULT_SEED), "plan" if "seed" in self.plan else "default seed")
         found = self.resolved(self.element_list(place, kind), place, kind)
         completed = {"place": place, "kind": kind, "location": location, "season": season, "date": date, "time": time,
-                     "sun": self.sun(kind, time, location, date), "weather": self.weather(kind), "foliage": self.foliage(season),
+                     "sun": self.sun(kind, time, location, date), "weather": self.weather(kind), "phenology": self.phenology(date, location),
                      "camera": self.camera(place, kind), "quality": quality, "seed": seed, "elements": found,
                      "species": self.species(location["climate"], found), "cover": rules.CLIMATE_RULES[location["climate"]]["cover"]}
         if kind == "landscape":

@@ -1,12 +1,11 @@
-"""The world contract: the sky, clouds and weather air kept under one key of the scene's world, the weather and wind read
-from them, and the scene's liquids, each from the pack that registers it."""
+"""The world contract: sky, clouds, air and phenology kept under one key of the scene's world, and what packs provide from them."""
 
 import json
 from dataclasses import dataclass
 
 KEY = "blendworks_world"
 VERSION = 1
-SECTIONS = ("sky", "clouds", "air")
+SECTIONS = ("sky", "clouds", "air", "phenology")
 OLD_KEYS = {"sky": "blendworks_sky", "clouds": "blendworks_clouds", "air": "blendworks_weather_air"}
 PROVIDERS = {}
 
@@ -36,6 +35,7 @@ class World:
     sky: dict | None = None
     clouds: dict | None = None
     air: dict | None = None
+    phenology: dict | None = None
 
     @property
     def sun(self):
@@ -58,7 +58,7 @@ def parsed(text):
 
 
 def old_section(block, name):
-    text = block.get(OLD_KEYS[name])
+    text = block.get(OLD_KEYS[name]) if name in OLD_KEYS else None
     return json.loads(text) if isinstance(text, str) else None
 
 
@@ -77,7 +77,7 @@ def write(block, **sections):
     state = {name: getattr(read(block), name) for name in SECTIONS}
     state.update(sections)
     block[KEY] = json.dumps({"version": VERSION, **{name: value for name, value in state.items() if value is not None}}, sort_keys=True)
-    for name in SECTIONS:
+    for name in OLD_KEYS:
         if OLD_KEYS[name] in block:
             del block[OLD_KEYS[name]]
 

@@ -16,6 +16,8 @@ from ..tree_shapes import SHAPES
 from ..tree_skeleton import FORMAT, PROPERTY, VERSION, from_property, preview_curve
 from ..tree_species import FORM_PROPERTY, PRESET_SPECIES, SPECIES_NAMES, SPECIES_PROPERTY
 from ..tree_habit import habit_statistics
+from ..tree_lod import LOD_PROPERTY, lod_record
+from ..tree_season import seasonal_twigs
 from ..tree_strands import HEM_DEFAULTS, strand_statistics
 from ....core.util import get_object, link_object, require_free_name
 
@@ -160,6 +162,8 @@ FIELDS = {
     "tip_radius": length(f"Radius at every tip (levels: at the trunk tip), in metres; the pipe model sums towards the base. Default {BASE_DEFAULTS['tip_radius']}, or the preset's."),
     "exponent": number("Pipe model exponent n in r^n = sum of the children's r^n; 2 is Leonardo's rule.", SMALLEST_PIPE_EXPONENT, PIPE_EXPONENT, 2.0),
     "max_nodes": integer("Most nodes the skeleton may have, checked before growth.", PAIR, MAX_TREE_NODES, 20_000),
+    "full_detail": described(obj({"points": integer("colonization: attraction points at full detail.", 1, MAX_TREE_POINTS), "branches": array({"type": "integer", "minimum": 0, "maximum": STEM_CHILDREN}, "levels: children per stem at full detail.", 1, BRANCH_ORDERS)}),
+                            "The fields of this tree at full detail when points or branches were lowered for speed: while the world's date leaves the crown leafless, the woody silhouette the lower detail drops is measured against the full skeleton, and tree_mesh restores it as sibling twigs."),
     "preview_resolution": integer("Bevel resolution of the preview curve.", 0, PREVIEW_BEVEL_RESOLUTION, 2),
     "offset": integer("First node of the page in the reply.", 0, MAX_TREE_NODES, 0),
     "limit": integer("Nodes in the page in the reply.", 0, MAX_QUERY_PAGE, DEFAULT_QUERY_PAGE),
@@ -173,6 +177,11 @@ def growth_report(grown):
     if grown.envelope is not None:
         report["envelope"] = grown.envelope.describe()
     return report
+
+
+def species_of_preset(args):
+    preset = args.get("preset", "default")
+    return preset if preset in SPECIES_NAMES else PRESET_SPECIES.get(preset)
 
 
 @command(
@@ -198,6 +207,9 @@ def grow_tree(ctx, args):
     preview = link_object(ctx, args["name"], curve)
     preview.location = location
     preview[PROPERTY] = skeleton.to_property()
+    if "full_detail" in args and seasonal_twigs(ctx.scene, species_of_preset(args)) == "cards":
+        reference, _ = grow(ctx, {**args, **args["full_detail"]}, location)
+        preview[LOD_PROPERTY] = lod_record(reference, skeleton)
     preset = args.get("preset", "default")
     species = preset if preset in SPECIES_NAMES else PRESET_SPECIES.get(preset)
     if species:

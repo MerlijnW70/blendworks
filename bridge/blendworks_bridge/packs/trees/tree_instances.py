@@ -61,14 +61,17 @@ def build_prototypes(style, args, rng):
     return Prototypes(parts)
 
 
-def instance_tints(rng, outer, variation):
-    """Per-cluster tints: the shared colour of a cluster's leaves, darker inside the crown, and a seasonal age shift."""
+def instance_tints(rng, outer, variation, crown=None):
+    """Per-cluster tints: the shared colour of a cluster's leaves, darker inside the crown, its age shifted by the season's
+    young leaves, and how far it has coloured in autumn."""
     tone = rng.uniform(-1.0, 1.0, (len(outer), 4))
+    young = 0.0 if crown is None else crown.young
     return {
         "crown_hue": variation["hue"] * SHARED_SHARE * tone[:, 0],
         "crown_saturation": variation["saturation"] * SHARED_SHARE * tone[:, 1],
         "crown_value": variation["value"] * (SHARED_SHARE * tone[:, 2] + OUTER_VALUE * (outer - 0.5)),
-        "crown_age": variation["age"] * AGE_SHIFT * tone[:, 3],
+        "crown_age": variation["age"] * AGE_SHIFT * tone[:, 3] - young,
+        "crown_autumn": numpy.zeros(len(outer)) if crown is None else crown.autumn,
     }
 
 
@@ -212,7 +215,7 @@ def expanded_leaves(prototypes, choice):
     return leaves, rows
 
 
-def instanced(ctx, name, style, args, sprays, leaf_material, twig_material):
+def instanced(ctx, name, style, args, sprays, leaf_material, twig_material, crown=None):
     """The crown object with its prototypes and cluster points, the drawn leaves, their attributes and the matrices."""
     require_free_name(name)
     rng = numpy.random.default_rng([args["seed"], 12])
@@ -220,7 +223,7 @@ def instanced(ctx, name, style, args, sprays, leaf_material, twig_material):
     choice = rng.integers(0, args["variants"], len(sprays))
     matrices = numpy.array([spray_matrix(spray) for spray in sprays], dtype=float).reshape(-1, 4, 4)
     outer = numpy.array([spray.outer for spray in sprays], dtype=float)
-    tints = instance_tints(numpy.random.default_rng([args["seed"], 14]), outer, args["variation"])
+    tints = instance_tints(numpy.random.default_rng([args["seed"], 14]), outer, args["variation"], crown)
     mesh = crown_mesh(name, prototypes, matrices.astype(numpy.float32), choice, tints)
     with_materials(mesh, leaf_material, twig_material)
     obj = link_object(ctx, name, mesh)

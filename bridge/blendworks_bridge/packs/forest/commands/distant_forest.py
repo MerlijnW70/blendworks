@@ -184,10 +184,13 @@ def grown_variants(ctx, args, collection):
             growth = {"name": skeleton, "preset": species, "seed": seed, "location": [0.0, 0.0, 0.0], "limit": 0}
             if TREE_PRESETS[species].get("method") == "colonization":
                 growth["points"] = points
+                if points < GROWN_POINTS:
+                    growth["full_detail"] = {"points": GROWN_POINTS}
             call(ctx, "grow_tree", growth)
             bark = call(ctx, "tree_mesh", {"name": skeleton, "lod": DISTANT_BARK_TRIANGLES.plain()})["name"]
             leaves = call(ctx, "tree_leaves", {"name": bark, "leaves_name": f"{skeleton}_leaves", "seed": seed, "detail": "low", "realize": True})["name"]
-            call(ctx, "join", {"names": [bark, leaves], "target": bark})
+            twigs = [f"{bark}_twigs"] if f"{bark}_twigs" in bpy.data.objects else []
+            call(ctx, "join", {"names": [bark, leaves] + twigs, "target": bark})
             obj = bpy.data.objects[bark]
             call(ctx, "delete", {"names": [skeleton]})
             obj.name = f"{args['name']}_tree_{index:02d}"

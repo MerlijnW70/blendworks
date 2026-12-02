@@ -20,6 +20,7 @@ grass and straw are the canopy reflectance of cited green and dry leaves (leaf_o
 away matches the blades near the camera."""
 from . import cover_presets, meadow_rules, riparian
 from ..materials import leaf_optics
+from ..materials.phenology import of_scene
 from ...core.errors import BAD_ARGS, BridgeError, bad_args
 from ..terrain.grain_scale import SEDIMENT_CLASSES, grain_field
 from .meadow_fields import FIELDS, PREFIX, PRESENCE, SEDIMENT_BAND
@@ -28,6 +29,7 @@ from ...core.nodes import Graph, find_socket
 BLOOM_ATTRIBUTE = "meadow_bloom"
 BLOOM_SHARE = "meadow_bloom_share"
 MIX_NAME = "meadow_ground_mix"
+GROUND_GROUP = "meadow_grass"
 LUSH = tuple(leaf_optics.meadow_colour("grass"))
 STRAW = tuple(leaf_optics.meadow_colour("straw"))
 MOSS = (0.035, 0.07, 0.015)
@@ -80,6 +82,11 @@ def scaled(graph, colour, factor):
     return graph.mix(1.0, colour, graph.node("ShaderNodeCombineXYZ", {"X": factor, "Y": factor, "Z": factor}).outputs[0], blend="MULTIPLY")
 
 
+def standing_dead():
+    import bpy
+    return of_scene(bpy.context.scene).grass(GROUND_GROUP)["standing_dead"]
+
+
 def meadow_colour(graph, position, values):
     moisture, soil, disturbance, shade = (values[name] for name in ("moisture", "soil", "disturbance", "shade"))
     meso_broad = graph.noise(position, 1.0 / MESO[0], detail=2.0).outputs["Fac"]
@@ -89,6 +96,9 @@ def meadow_colour(graph, position, values):
     dry = graph.math("MULTIPLY_ADD", graph.math("SUBTRACT", meso_fine, 0.5), 0.25, dry)
     tufts = graph.noise(position, 1.0 / MICRO, detail=2.0).outputs["Fac"]
     dry = graph.math("MULTIPLY_ADD", graph.math("SUBTRACT", tufts, 0.5), meadow_rules.INSTANCE_JITTER / NOISE_SPREAD, dry, clamp=True)
+    dead = standing_dead()
+    dry = graph.math("MINIMUM", graph.math("MULTIPLY", dry, 1.0 + dead), 1.0)
+    dry = graph.math("MULTIPLY_ADD", dry, 1.0 - dead, dead)
     grass = scaled(graph, graph.mix(dry, list(LUSH), list(STRAW)), graph.math("MULTIPLY_ADD", moisture, -DARKER_WHEN_MOIST, 1.1))
     moss = graph.math("MULTIPLY", smooth(graph, moisture, 0.45, 0.8), smooth(graph, shade, 0.25, 0.7))
     ground = graph.mix(moss, grass, list(MOSS))

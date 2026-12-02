@@ -4713,7 +4713,7 @@
       },
       "season": {
        "type": "string",
-       "description": "Season; it gives the foliage and the date.",
+       "description": "Season; it gives the date when the plan has none.",
        "enum": [
         "spring",
         "summer",
@@ -8307,7 +8307,8 @@
          "twig",
          "leaf",
          "pebble",
-         "mound"
+         "mound",
+         "reed"
         ]
        },
        "params": {
@@ -8392,7 +8393,7 @@
          },
          "seed_heads": {
           "type": "number",
-          "description": "grass, tuft, sedge: share of the blades that are flowering stems with a seed head, taller, narrow and dry towards the top; geometry only.",
+          "description": "grass, tuft, sedge: flowering stems with a seed head added to the leaf blades, as a share of the blades, taller, narrow and dry towards the top; geometry only.",
           "minimum": 0,
           "maximum": 1
          },
@@ -8440,9 +8441,21 @@
          },
          "leaves": {
           "type": "integer",
-          "description": "flower: leaves at the base.",
+          "description": "flower: leaves at the base; reed: leaves along each culm.",
           "minimum": 0,
           "maximum": 8
+         },
+         "dead": {
+          "type": "number",
+          "description": "reed: share of the shoots that are dead straw, culm and leaves.",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "shed": {
+          "type": "number",
+          "description": "reed: share of the leaves a dead culm has lost.",
+          "minimum": 0,
+          "maximum": 1
          },
          "leaf_width": {
           "type": "number",
@@ -8566,6 +8579,22 @@
          }
         },
         "additionalProperties": false
+       },
+       "phenology": {
+        "type": "string",
+        "description": "Plant group whose phenology sets the dry share, seed heads, lodging or litter on the world's date: meadow_grass, tall_grass, wet_grass, steppe_grass, sedge, reed, moss, dead, leaf_litter, or none for a fixed look. Default: by the element kind.",
+        "enum": [
+         "meadow_grass",
+         "tall_grass",
+         "steppe_grass",
+         "wet_grass",
+         "sedge",
+         "reed",
+         "moss",
+         "dead",
+         "leaf_litter",
+         "none"
+        ]
        },
        "variants": {
         "type": "integer",
@@ -9314,7 +9343,8 @@
       "twig",
       "leaf",
       "pebble",
-      "mound"
+      "mound",
+      "reed"
      ]
     },
     "form": {
@@ -9408,7 +9438,7 @@
       },
       "seed_heads": {
        "type": "number",
-       "description": "grass, tuft, sedge: share of the blades that are flowering stems with a seed head, taller, narrow and dry towards the top; geometry only.",
+       "description": "grass, tuft, sedge: flowering stems with a seed head added to the leaf blades, as a share of the blades, taller, narrow and dry towards the top; geometry only.",
        "minimum": 0,
        "maximum": 1
       },
@@ -9456,9 +9486,21 @@
       },
       "leaves": {
        "type": "integer",
-       "description": "flower: leaves at the base.",
+       "description": "flower: leaves at the base; reed: leaves along each culm.",
        "minimum": 0,
        "maximum": 8
+      },
+      "dead": {
+       "type": "number",
+       "description": "reed: share of the shoots that are dead straw, culm and leaves.",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "shed": {
+       "type": "number",
+       "description": "reed: share of the leaves a dead culm has lost.",
+       "minimum": 0,
+       "maximum": 1
       },
       "leaf_width": {
        "type": "number",
@@ -10280,6 +10322,30 @@
      "maximum": 50000,
      "default": 20000
     },
+    "full_detail": {
+     "type": "object",
+     "description": "The fields of this tree at full detail when points or branches were lowered for speed: while the world's date leaves the crown leafless, the woody silhouette the lower detail drops is measured against the full skeleton, and tree_mesh restores it as sibling twigs.",
+     "properties": {
+      "points": {
+       "type": "integer",
+       "description": "colonization: attraction points at full detail.",
+       "minimum": 1,
+       "maximum": 50000
+      },
+      "branches": {
+       "type": "array",
+       "description": "levels: children per stem at full detail.",
+       "minItems": 1,
+       "maxItems": 8,
+       "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 200
+       }
+      }
+     },
+     "additionalProperties": false
+    },
     "preview_resolution": {
      "type": "integer",
      "description": "Bevel resolution of the preview curve.",
@@ -10971,6 +11037,30 @@
           "maximum": 50000,
           "default": 20000
          },
+         "full_detail": {
+          "type": "object",
+          "description": "The fields of this tree at full detail when points or branches were lowered for speed: while the world's date leaves the crown leafless, the woody silhouette the lower detail drops is measured against the full skeleton, and tree_mesh restores it as sibling twigs.",
+          "properties": {
+           "points": {
+            "type": "integer",
+            "description": "colonization: attraction points at full detail.",
+            "minimum": 1,
+            "maximum": 50000
+           },
+           "branches": {
+            "type": "array",
+            "description": "levels: children per stem at full detail.",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 200
+            }
+           }
+          },
+          "additionalProperties": false
+         },
          "preview_resolution": {
           "type": "integer",
           "description": "Bevel resolution of the preview curve.",
@@ -11221,12 +11311,13 @@
          },
          "twigs": {
           "type": "string",
-          "description": "drop leaves out the twigs under min_radius; cards adds them as crossed bark cards in a separate object name_twigs.",
+          "description": "drop leaves out the twigs under min_radius; cards adds them as crossed bark cards in a separate object name_twigs; season makes cards while the world's date leaves the crown less than fully leafed, so the fine twig mass shows where no leaves hide it, and drops them otherwise.",
           "enum": [
            "drop",
-           "cards"
+           "cards",
+           "season"
           ],
-          "default": "drop"
+          "default": "season"
          },
          "lod": {
           "type": "integer",
@@ -15793,6 +15884,38 @@
         "maximum": 1
        }
       },
+      "turning_color": {
+       "type": "array",
+       "description": "Colour of a leaf halfway through its autumn colouring (attribute leaf_autumn 0.5), linear RGB; the tree species give theirs from their pigments.",
+       "minItems": 3,
+       "maxItems": 3,
+       "default": [
+        0.1179,
+        0.2193,
+        0.0325
+       ],
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "autumn_color": {
+       "type": "array",
+       "description": "Colour of a fully coloured autumn leaf (attribute leaf_autumn 1), linear RGB.",
+       "minItems": 3,
+       "maxItems": 3,
+       "default": [
+        0.364,
+        0.3046,
+        0.0432
+       ],
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
       "roughness": {
        "type": "number",
        "description": "Average roughness.",
@@ -16230,6 +16353,20 @@
        "minimum": 0,
        "maximum": 1,
        "default": 0.25
+      },
+      "dry_shortest": {
+       "type": "number",
+       "description": "cards: the shortest dry part of a drawn blade, as a share of its length.",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0.15
+      },
+      "dry_longest": {
+       "type": "number",
+       "description": "cards: the longest dry part of a drawn blade, as a share of its length.",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0.45
       },
       "card": {
        "type": "boolean",
@@ -19536,6 +19673,38 @@
         "maximum": 1
        }
       },
+      "turning_color": {
+       "type": "array",
+       "description": "Colour of a leaf halfway through its autumn colouring (attribute leaf_autumn 0.5), linear RGB; the tree species give theirs from their pigments.",
+       "minItems": 3,
+       "maxItems": 3,
+       "default": [
+        0.1179,
+        0.2193,
+        0.0325
+       ],
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "autumn_color": {
+       "type": "array",
+       "description": "Colour of a fully coloured autumn leaf (attribute leaf_autumn 1), linear RGB.",
+       "minItems": 3,
+       "maxItems": 3,
+       "default": [
+        0.364,
+        0.3046,
+        0.0432
+       ],
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
       "roughness": {
        "type": "number",
        "description": "Average roughness.",
@@ -19973,6 +20142,20 @@
        "minimum": 0,
        "maximum": 1,
        "default": 0.25
+      },
+      "dry_shortest": {
+       "type": "number",
+       "description": "cards: the shortest dry part of a drawn blade, as a share of its length.",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0.15
+      },
+      "dry_longest": {
+       "type": "number",
+       "description": "cards: the longest dry part of a drawn blade, as a share of its length.",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0.45
       },
       "card": {
        "type": "boolean",
@@ -21923,6 +22106,62 @@
    },
    "required": [
     "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_phenology",
+  "description": "Set the date, latitude and climate plants grow in; grass, reeds, trees and litter then follow the season, and the report gives each group's state. Instead: blender_weather for the sky and the sun on that date.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "date": {
+     "type": "string",
+     "description": "Date YYYY-MM-DD.",
+     "minLength": 1,
+     "maxLength": 10
+    },
+    "latitude": {
+     "type": "number",
+     "description": "Latitude in degrees, north positive; it sets the day length and the hemisphere.",
+     "minimum": -90,
+     "maximum": 90,
+     "default": 52
+    },
+    "climate": {
+     "type": "string",
+     "description": "Climate whose monthly temperature normals drive the plants.",
+     "enum": [
+      "temperate",
+      "boreal",
+      "mediterranean",
+      "alpine",
+      "arid",
+      "tropical"
+     ],
+     "default": "temperate"
+    },
+    "temperatures": {
+     "type": "array",
+     "description": "Measured monthly mean temperatures in C, January first, used instead of the climate's normals.",
+     "minItems": 12,
+     "maxItems": 12,
+     "items": {
+      "type": "number",
+      "minimum": -60,
+      "maximum": 45
+     }
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "date"
    ],
    "additionalProperties": false
   }
@@ -27289,12 +27528,13 @@
     },
     "twigs": {
      "type": "string",
-     "description": "drop leaves out the twigs under min_radius; cards adds them as crossed bark cards in a separate object name_twigs.",
+     "description": "drop leaves out the twigs under min_radius; cards adds them as crossed bark cards in a separate object name_twigs; season makes cards while the world's date leaves the crown less than fully leafed, so the fine twig mass shows where no leaves hide it, and drops them otherwise.",
      "enum": [
       "drop",
-      "cards"
+      "cards",
+      "season"
      ],
-     "default": "drop"
+     "default": "season"
     },
     "lod": {
      "type": "integer",

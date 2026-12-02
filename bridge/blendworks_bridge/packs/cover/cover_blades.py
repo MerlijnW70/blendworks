@@ -25,10 +25,11 @@ def blade_triangles(segments, folded):
 def blade_plan(p, budget):
     folded = p["fold"] > 0.0
     blades = p["blades"]
-    segments = segments_for(budget, blades, lambda count: blade_triangles(count, folded), 1, MAX_BLADE_SEGMENTS)
+    heads = p.get("seed_heads", 0.0)
+    segments = segments_for(budget, blades, lambda count: blade_triangles(count, folded) + heads * culm_triangles(count), 1, MAX_BLADE_SEGMENTS)
     if segments is None and folded:
         folded = False
-        segments = segments_for(budget, blades, lambda count: blade_triangles(count, False), 1, MAX_BLADE_SEGMENTS)
+        segments = segments_for(budget, blades, lambda count: blade_triangles(count, False) + heads * culm_triangles(count), 1, MAX_BLADE_SEGMENTS)
     if segments is None:
         segments = 1
         blades = max(1, budget // blade_triangles(1, folded))
@@ -150,15 +151,14 @@ def blade_clump(p, rng, budget):
     blades, segments, folded = blade_plan(p, budget)
     mesh = ElementMesh()
     spare = budget - blades * blade_triangles(segments, folded)
-    extra = culm_triangles(segments) - blade_triangles(segments, folded)
     culms = 0
     for _ in range(blades):
-        if p.get("seed_heads", 0.0) > 0.0 and rng.uniform() < p["seed_heads"] and spare >= extra:
+        add_blade(mesh, p, rng, segments, folded)
+    for _ in range(blades):
+        if p.get("seed_heads", 0.0) > 0.0 and rng.uniform() < p["seed_heads"] and spare >= culm_triangles(segments):
             add_culm(mesh, p, rng, segments)
-            spare -= extra
+            spare -= culm_triangles(segments)
             culms += 1
-        else:
-            add_blade(mesh, p, rng, segments, folded)
     return mesh, {"blades": blades, "segments": segments, "folded": folded, "seed_heads": culms}
 
 

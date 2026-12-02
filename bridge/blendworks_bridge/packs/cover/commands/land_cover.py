@@ -7,6 +7,7 @@ from .. import land_cover as rules
 from ..cover_far import NEAR_ATTRIBUTE
 from ..cover_far_colour import BLADE_ROUGHNESS
 from ..cover_far_shading import FAR_MIX, LAND_COVER_KNOWN, apply_far, continuing
+from ...materials.phenology import of_scene
 from ....core.errors import bad_args
 from ....core.ground import LAND_COVER_RECORD, Site, sample
 from ....core.limits import MAX_SEED
@@ -30,8 +31,13 @@ def write_colour(mesh, colours):
     attribute.data.foreach_set("color", rgba.ravel())
 
 
+def season_dead():
+    import bpy
+    return rules.seasonal_dead(of_scene(bpy.context.scene))
+
+
 def cover_layers(targets):
-    look = {"colour": rules.class_colour("meadow"), "roughness": BLADE_ROUGHNESS, "share": 1.0}
+    look = {"colour": rules.class_colour("meadow", dead=season_dead()), "roughness": BLADE_ROUGHNESS, "share": 1.0}
     added = []
     for obj in targets:
         for slot in obj.material_slots:
@@ -83,7 +89,7 @@ def land_cover(ctx, args):
         fields = sample(points, list(NEEDS), site, {"height": points[:, 2]})
         codes = fields["land_cover"]
         write_point_attribute(obj.data, CODE_ATTRIBUTE, codes.astype(float))
-        write_colour(obj.data, rules.colours(codes))
+        write_colour(obj.data, rules.colours(codes, season_dead()))
         write_point_attribute(obj.data, LAND_COVER_KNOWN, numpy.ones(len(codes)))
         obj.data.update()
         obj[RECORD_PROPERTY] = record

@@ -36,7 +36,7 @@ DESIGN_COMMANDS = {
     "cloth_drape", "cloth_item", "drape_test",
     "room", "window", "door", "floor_finish", "wall_finish", "trim", "stairs", "daylight", "surroundings",
     "engine", "display_stand",
-    "compose_place",
+    "compose_place", "phenology",
 }
 ASSET_LIBRARY_COMMANDS = {"set_world_hdri"}
 SLOW = {"slow": True, "timeout": 300, "max_timeout": 1800}

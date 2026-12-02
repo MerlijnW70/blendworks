@@ -12,8 +12,8 @@ BRUSH_HALF_WIDTH = 0.013
 BRUSH_COUNTS = (0.8, 1.0, 1.25)
 BRUSH_TIP = 0.85
 VARIANTS = 3
-ATTRIBUTE_NAMES = ("leaf_hue", "leaf_saturation", "leaf_value", "leaf_age", "leaf_damage", "leaf_shape", "leaf_seed")
-INSTANCE_ATTRIBUTES = {"leaf_hue": "crown_hue", "leaf_saturation": "crown_saturation", "leaf_value": "crown_value", "leaf_age": "crown_age"}
+ATTRIBUTE_NAMES = ("leaf_hue", "leaf_saturation", "leaf_value", "leaf_age", "leaf_damage", "leaf_shape", "leaf_seed", "leaf_autumn")
+INSTANCE_ATTRIBUTES = {"leaf_hue": "crown_hue", "leaf_saturation": "crown_saturation", "leaf_value": "crown_value", "leaf_age": "crown_age", "leaf_autumn": "crown_autumn"}
 STALK_HALF_WIDTH = 0.025
 EDGE_SOFTNESS = 0.012
 TEETH = {"ovate": (0.012, 22.0), "deltoid": (0.022, 16.0), "lanceolate": (0.008, 30.0), "lobed": (0.0, 1.0), "palmate": (0.02, 14.0)}
@@ -27,6 +27,9 @@ OUTLINES = {
     "palmate": {"width": (0.88, 1.0, 1.1), "lobes": (2.0, 2.5, 3.2), "reach": (0.9, 1.0, 1.12)},
 }
 YOUNG_COLOR = (0.2, 0.32, 0.05)
+LEAF_TIMING = {"first": 0.1, "spread": 0.8, "width": 0.1,
+               "source": "each leaf of a crown turns on its own date, the first when a tenth of the crown has coloured; one leaf loses its chlorophyll within about a week (Lee et al. 2003; Keskitalo et al. 2005, Plant Physiology 139)"}
+LUMINANCE = (0.2126, 0.7152, 0.0722)
 OLD_COLOR = (0.05, 0.055, 0.018)
 DAMAGE_COLOR = (0.13, 0.075, 0.03)
 SEED_STRETCH = (31.7, 17.3, 11.9)
@@ -183,6 +186,21 @@ def aged(graph, colour, values, p):
     old = graph.math("MULTIPLY", graph.math("MAXIMUM", age, 0.0), 0.35)
     colour = graph.mix(young, colour, p["young_color"])
     return graph.mix(old, colour, OLD_COLOR)
+
+
+def luminance(colour):
+    return sum(weight * value for weight, value in zip(LUMINANCE, colour[:3]))
+
+
+def turned(graph, colour, values, p):
+    first, spread, width = LEAF_TIMING["first"], LEAF_TIMING["spread"], LEAF_TIMING["width"]
+    threshold = graph.math("MULTIPLY_ADD", values["leaf_seed"], spread, first)
+    progress = graph.map_range(graph.math("SUBTRACT", values["leaf_autumn"], threshold), -width, width)
+    tone = graph.math("DIVIDE", graph.node("ShaderNodeRGBToBW", {"Color": colour}).outputs["Val"], max(luminance(p["color"]), 1e-4))
+    half = graph.mix(1.0, p["turning_color"], tone, blend="MULTIPLY")
+    full = graph.mix(1.0, p["autumn_color"], tone, blend="MULTIPLY")
+    colour = graph.mix(graph.map_range(progress, 0.0, 0.5), colour, half)
+    return graph.mix(graph.map_range(progress, 0.5, 1.0), colour, full)
 
 
 def toned(graph, colour, values):

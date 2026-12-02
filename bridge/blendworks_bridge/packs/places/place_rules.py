@@ -63,13 +63,12 @@ CLIMATE_RULES = {
 CLIMATE_BANDS = ((23.5, "tropical"), (35.0, "arid"), (44.0, "mediterranean"), (58.0, "temperate"), (90.0, "boreal"))
 
 SEASON_RULES = {
-    "spring": {"date": "04-25", "foliage": "fresh"},
-    "summer": {"date": "07-10", "foliage": "full"},
-    "autumn": {"date": "10-15", "foliage": "turning"},
-    "winter": {"date": "01-20", "foliage": "bare"},
+    "spring": {"date": "04-25"},
+    "summer": {"date": "07-10"},
+    "autumn": {"date": "10-15"},
+    "winter": {"date": "01-20"},
 }
 SOUTHERN_SEASON = {"spring": "autumn", "summer": "winter", "autumn": "spring", "winter": "summer"}
-FOLIAGE_BUILT = ("fresh", "full")
 CLOCK = {"dawn": "06:00", "morning": "09:00", "noon": "13:00", "afternoon": "15:30", "golden_hour": "19:30", "evening": "19:00",
          "sunset": "20:30", "dusk": "21:00"}
 LIT_INTERIOR_TIMES = ("morning", "noon", "afternoon")
