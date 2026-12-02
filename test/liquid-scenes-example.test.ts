@@ -76,13 +76,17 @@ describe("the liquid scene examples", workBudget(900_000), () => {
     expect(report.cover.cover.reeds).toBeGreaterThan(0);
     expect(report.cover.structure.materials).toContain("ground");
     for (const image of ["lake.png", "rocks.png", "meadow.png", "edge.png"]) expect(statSync(join(out, image)).size).toBeGreaterThan(500);
-    const render = (summary as unknown as { renders: Record<string, Summary["render"]> }).renders.wide;
+    const renders = (summary as unknown as { renders: Record<string, Summary["render"] & { samples: { rendered: number } }> }).renders;
+    expect(Object.keys(renders).sort(), "every composed view goes through render_final").toEqual(["edge", "meadow", "shore", "wide"]);
+    for (const view of Object.values(renders)) expect(view.samples.rendered).toBeGreaterThan(0);
+    const render = renders.wide;
     expect(render).toBeDefined();
     expect(render!.liquids!.caustics).toBe(false);
     expect(render!.liquids!.objects).toEqual(expect.arrayContaining(["lake", "river"]));
     expect(report.trees.layers.trees).toBeGreaterThan(20);
     expect(report.trees.layers.shrubs).toBeGreaterThan(20);
     expect(report.trees.stands.map((stand) => stand.kind)).toEqual(expect.arrayContaining(["forest", "copse", "hedgerow"]));
+    expect(existsSync(join(out, "liquid-lake.blend"))).toBe(true);
     const traced = new Set(place.objects.map((entry) => entry.element));
     for (const element of ["a river flowing into the lake", "boulders along the shore", "woodland", "ground"]) expect(traced.has(element), element).toBe(true);
   });
