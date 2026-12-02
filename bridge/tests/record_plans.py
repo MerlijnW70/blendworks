@@ -12,8 +12,10 @@ import sys
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
+sys.path.insert(0, HERE)
 
 from blendworks_bridge.core import Handler
+from plan_arrays import compact, write_plans
 
 EXAMPLE, OUT, PLANS = ARGS[0], ARGS[1], ARGS[2]
 SKIPPED = ("validate", "describe")
@@ -36,7 +38,7 @@ def handle(self, request):
     sent = copy.deepcopy(request.get("args") or {})
     tiny(name, request.setdefault("args", {}))
     reply = original(self, request)
-    recorded.append({"cmd": name, "args": sent, "ok": bool(reply.get("ok"))})
+    recorded.append({"cmd": name, "args": compact(sent), "ok": bool(reply.get("ok"))})
     return reply
 
 
@@ -52,5 +54,5 @@ if os.path.exists(PLANS):
         plans = json.load(handle_file)
 plans[os.path.basename(EXAMPLE)] = recorded
 with open(PLANS, "w", encoding="utf-8", newline="\n") as handle_file:
-    json.dump(plans, handle_file, separators=(",", ":"), sort_keys=True)
+    write_plans(plans, handle_file)
 print(f"recorded {len(recorded)} calls of {EXAMPLE}")
