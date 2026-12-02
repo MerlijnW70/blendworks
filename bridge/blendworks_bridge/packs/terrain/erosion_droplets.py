@@ -51,7 +51,9 @@ class Brush:
         centre_row = numpy.rint(position[:, 1] / self.spacing[1]).astype(numpy.int64)
         rows = centre_row[:, None] + self.offsets[0][None, :]
         columns = centre_column[:, None] + self.offsets[1][None, :]
-        distance = numpy.hypot(columns * self.spacing[0] - position[:, 0:1], rows * self.spacing[1] - position[:, 1:2])
+        across = columns * self.spacing[0] - position[:, 0:1]
+        along = rows * self.spacing[1] - position[:, 1:2]
+        distance = numpy.sqrt(across * across + along * along)
         weights = numpy.maximum(0.0, 1.0 - distance / self.radius)
         weights /= weights.sum(axis=1, keepdims=True)
         valid = (rows >= 0) & (rows < shape[0]) & (columns >= 0) & (columns < shape[1])
@@ -105,7 +107,7 @@ class Droplets:
                 break
             old_height, gradient = height_and_gradient(self.heights, self.spacing, position[index])
             heading = direction[index] * settings["inertia"] - gradient * (1.0 - settings["inertia"])
-            length = numpy.linalg.norm(heading, axis=1)
+            length = numpy.sqrt(heading[:, 0] * heading[:, 0] + heading[:, 1] * heading[:, 1])
             still = length < 1e-12
             if still.any():
                 self.finish(position[index[still]], sediment[index[still]])
@@ -125,7 +127,7 @@ class Droplets:
                 continue
             new_height, _ = height_and_gradient(self.heights, self.spacing, moved)
             change = new_height - old_height
-            sine = -change / numpy.hypot(settings["step"], change)
+            sine = -change / numpy.sqrt(settings["step"] * settings["step"] + change * change)
             capacity = numpy.maximum(settings["capacity"] * sine * speed[index] * water[index], settings["min_capacity"])
             carrying = sediment[index]
             deposits = (carrying > capacity) | (change > 0.0)

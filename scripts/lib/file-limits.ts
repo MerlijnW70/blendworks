@@ -9,7 +9,6 @@ export const EXEMPT_FILES: Record<string, string> = {
 };
 
 export const STATED_LIMITS_S: Record<string, { seconds: number; reason: string }> = {
-  "test/prop-families.test.ts": { seconds: 1200, reason: "exports and checks 11 prop families; about 850 s on CI runners" },
 };
 
 export function statedLimitMs(file: string): number {

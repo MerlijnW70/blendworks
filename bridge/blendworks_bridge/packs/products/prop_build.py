@@ -177,7 +177,7 @@ def build(ctx, prop, plan, location):
     names = [obj.name for obj in objects.values()]
     for name in names:
         run(ctx, "uv_smart_project", name=name, angle_limit=UNWRAP_ANGLE, island_margin=0.002)
-    packed = run(ctx, "uv_pack", names=names, shared=True, uniform_density=True, margin=0.004)
+    packed = run(ctx, "uv_pack", names=names, shared=True, uniform_density=True, margin=0.004, rotate=False)
     root.location = Vector(location)
     ctx.view_layer.update()
     return {"root": root, "objects": objects, "offset": offset, "worn": worn, "uv": packed}

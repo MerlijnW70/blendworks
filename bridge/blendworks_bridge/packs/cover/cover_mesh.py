@@ -13,6 +13,7 @@ DRY_ATTRIBUTE = "gc_dry"
 NEVER_DRY = 2.0
 BASE_BAND = 0.002
 FLAT_EXTENT = 0.001
+GRID = 2.0 ** -30
 
 
 class ElementMesh:
@@ -99,26 +100,30 @@ class ElementMesh:
 
     def to_mesh(self, name, materials, wind):
         mesh = bpy.data.meshes.new(name)
-        mesh.from_pydata(self.points, [], self.faces)
+        mesh.from_pydata([on_grid(point) for point in self.points], [], self.faces)
         mesh.validate(verbose=False)
         canonical_edges(mesh)
         layer = mesh.uv_layers.new(name="UVMap")
-        flat = [value for corners in self.uvs for uv in corners for value in uv]
+        flat = on_grid(value for corners in self.uvs for uv in corners for value in uv)
         layer.uv.foreach_set("vector", flat)
         mesh.polygons.foreach_set("material_index", self.slots)
         mesh.polygons.foreach_set("use_smooth", self.smooth)
         for attribute_name, values in ((BLADE_ATTRIBUTE, self.blade), (DRY_ATTRIBUTE, self.dry)):
             attribute = mesh.attributes.new(attribute_name, "FLOAT", "POINT")
-            attribute.data.foreach_set("value", values)
+            attribute.data.foreach_set("value", on_grid(values))
         if wind:
             colors = mesh.color_attributes.new(WIND_LAYER, "FLOAT_COLOR", "POINT")
-            colors.data.foreach_set("color", [value for entry in self.wind for value in entry])
+            colors.data.foreach_set("color", on_grid(value for entry in self.wind for value in entry))
             mesh.color_attributes.active_color = colors
             mesh.color_attributes.render_color_index = mesh.color_attributes.active_color_index
         for material in materials:
             mesh.materials.append(material)
         mesh.update()
         return mesh
+
+
+def on_grid(values):
+    return [round(float(value) / GRID) * GRID for value in values]
 
 
 def rotate_about(vector, axis, angle):

@@ -7,6 +7,7 @@ import bmesh
 from ....core.errors import bad_args, failed
 from ....core.limits import BEVEL_SEGMENTS, EDGE_CUTS, FRACTION, HALF_TURN, MAX_INDICES, MAX_LENGTH, MAX_MESH_VERTICES
 from ....core.registry import command
+from .. import bevel_uvs
 from ..normals import hardened_loop_normals
 from ....core.schema import boolean, indices, integer, length, number, ref, string
 from ....core.selection import EXTENDED_FACE_PROPERTIES, has_selector, select_faces
@@ -144,6 +145,8 @@ def bevel(ctx, args):
         bm.verts.index_update()
         verts = sorted({vert for edge in edges for vert in edge.verts}, key=lambda vert: vert.index)
         check_vertex_cap(least_bevel_vertices(len(bm.verts), len(verts), args["segments"]))
+        bm.faces.index_update()
+        corners = bevel_uvs.corner_faces(bm, verts)
         created = bmesh.ops.bevel(
             bm,
             geom=edges + verts,
@@ -154,13 +157,15 @@ def bevel(ctx, args):
             affect="EDGES",
             clamp_overlap=args["clamp"],
         )
+        bm.verts.index_update()
+        settled = bevel_uvs.settle(bm, {vert for face in created["faces"] for vert in face.verts}, corners)
         if args["harden_normals"]:
             normals = hardened_loop_normals(bm, created["faces"])
             for face in bm.faces:
                 face.smooth = True
     if normals is not None:
         obj.data.normals_split_custom_set(normals)
-    return edit_result(obj, {"bevelled_edges": len(edges)})
+    return edit_result(obj, {"bevelled_edges": len(edges), "settled_uvs": settled})
 
 
 def least_bevel_vertices(vertices, bevelled, segments):

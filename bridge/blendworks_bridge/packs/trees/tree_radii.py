@@ -2,6 +2,8 @@
 
 import numpy
 
+from .tree_power import power
+
 
 def children_lists(parents):
     children = [[] for _ in range(len(parents))]
@@ -34,7 +36,7 @@ def pipe_radii(parents, tip_radii, exponent, taper=None):
             child = below[0]
             radii[node] = radii[child] * (taper.factor(node, child) if taper is not None else 1.0)
         else:
-            radii[node] = float(numpy.sum(radii[below] ** exponent)) ** (1.0 / exponent)
+            radii[node] = power(sum(power(float(radii[child]), exponent) for child in below), 1.0 / exponent)
     return radii
 
 
