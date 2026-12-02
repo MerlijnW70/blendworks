@@ -24,7 +24,7 @@ function asMap(value: Yaml | undefined): { [key: string]: Yaml } {
 }
 
 describe("prebuilt native kernels", () => {
-  it("name the core of each supported platform and architecture and nothing else", () => {
+  it("name the kernel library of each supported platform and architecture and nothing else", () => {
     expect(platformKey("win32", "x64")).toBe("win32-x64");
     expect(platformKey("linux", "x64")).toBe("linux-x64");
     expect(platformKey("darwin", "arm64")).toBe("darwin-arm64");
@@ -57,7 +57,7 @@ describe("prebuilt native kernels", () => {
     expect(checkDist(artifacts([]), true).ok).toBe(false);
   });
 
-  it("refuse a staged core whose bytes no longer match the manifest", () => {
+  it("refuse a staged kernel library whose bytes no longer match the manifest", () => {
     const folder = artifacts(["win32-x64"]);
     writeManifest(folder, COMMIT);
     writeFileSync(join(folder, "win32-x64", "blendworks_kernels.dll"), "swapped");

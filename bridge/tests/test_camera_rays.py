@@ -55,7 +55,7 @@ def check(engine):
 
 def test_native_scene_rays_match_scene_ray_cast(bridge):
     scene(bridge)
-    check("core")
+    check("kernels")
 
 
 def test_python_scene_rays_match_scene_ray_cast(bridge):

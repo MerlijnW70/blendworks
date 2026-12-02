@@ -63,7 +63,7 @@ def describe(ctx, args):
 )
 def scene_info(ctx, args):
     report = scene_report(ctx, args["detail"], args.get("names"), args["limit"], args["offset"], list_checkpoints(ctx.workspace))
-    report["native_core"] = kernel_loader.report()
+    report["native_kernels"] = kernel_loader.report()
     return report
 
 

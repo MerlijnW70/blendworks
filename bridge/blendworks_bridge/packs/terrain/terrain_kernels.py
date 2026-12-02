@@ -10,7 +10,7 @@ from .terrain_grid import EDGE_ALL, TerrainGrid
 from .terrain_lakes import Lakes
 from .terrain_order import Ordering
 
-ENGINES = ("auto", "core", "python")
+ENGINES = ("auto", "kernels", "python")
 WIDTH_MFD = 8
 DEFAULT_MAX_RATIO = 0.99
 DEFAULT_PICARD = 3
@@ -20,13 +20,13 @@ def default_threads():
     return max(1, min(4, os.cpu_count() or 1))
 
 
-def chosen_core(engine):
+def chosen_kernels(engine):
     if engine not in ENGINES:
         raise ValueError(f"engine must be one of {', '.join(ENGINES)}, got {engine!r}")
     if engine == "python":
         return None
-    found = kernel_loader.core()
-    if found is None and (engine == "core" or kernel_loader.required()):
+    found = kernel_loader.kernels()
+    if found is None and (engine == "kernels" or kernel_loader.required()):
         return kernel_loader.require()
     return found
 
@@ -56,7 +56,7 @@ def index_buffer(values, size):
 def d8(heights, spacing=(1.0, 1.0), edges=EDGE_ALL, threads=None, engine="auto"):
     heights = heights_of(heights)
     grid = TerrainGrid.of(heights, spacing, edges)
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_flow.d8(grid, heights)
     receivers = numpy.empty(grid.count, dtype=numpy.int32)
@@ -68,7 +68,7 @@ def d8(heights, spacing=(1.0, 1.0), edges=EDGE_ALL, threads=None, engine="auto")
 def mfd(heights, exponent, spacing=(1.0, 1.0), edges=EDGE_ALL, threads=None, engine="auto"):
     heights = heights_of(heights)
     grid = TerrainGrid.of(heights, spacing, edges)
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_flow.mfd(grid, heights, exponent)
     receivers = numpy.empty(grid.count * WIDTH_MFD, dtype=numpy.int32)
@@ -80,7 +80,7 @@ def mfd(heights, exponent, spacing=(1.0, 1.0), edges=EDGE_ALL, threads=None, eng
 
 def order(receivers, shape, width=1, threads=None, engine="auto"):
     grid = TerrainGrid(shape[0], shape[1])
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_order.order(grid, receivers, width)
     table = index_buffer(receivers, grid.count * int(width))
@@ -96,7 +96,7 @@ def order(receivers, shape, width=1, threads=None, engine="auto"):
 def accumulate(ordering, weights, shares=None, threads=None, engine="auto"):
     count = len(ordering.order)
     weights = numpy.ascontiguousarray(weights, dtype=numpy.float64).ravel()
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_order.accumulate(ordering, weights, shares)
     shares = numpy.zeros(0) if shares is None else numpy.ascontiguousarray(shares, dtype=numpy.float64).ravel()
@@ -111,7 +111,7 @@ def incise(heights, receivers, ordering, area, erodibility, area_exponent, slope
     grid = TerrainGrid.of(heights, spacing)
     area = field(area, grid)
     erodibility = field(erodibility, grid)
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_incision.incise(grid, heights, receivers, ordering, area, erodibility, area_exponent, slope_exponent, dt).reshape(grid.shape)
     receivers = index_buffer(receivers, grid.count)
@@ -123,7 +123,7 @@ def incise(heights, receivers, ordering, area, erodibility, area_exponent, slope
 def route_lakes(heights, receivers, ordering, carve=True, spacing=(1.0, 1.0), edges=EDGE_ALL, threads=None, engine="auto"):
     heights = heights_of(heights)
     grid = TerrainGrid.of(heights, spacing, edges)
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_lakes.route(grid, heights, receivers, ordering, carve)
     receivers = index_buffer(receivers, grid.count)
@@ -139,7 +139,7 @@ def route_lakes(heights, receivers, ordering, carve=True, spacing=(1.0, 1.0), ed
 def priority_flood(heights, epsilon=True, edges=EDGE_ALL, engine="auto"):
     heights = heights_of(heights)
     grid = TerrainGrid.of(heights, (1.0, 1.0), edges)
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_flood.priority_flood(grid, heights, epsilon)
     filled = numpy.empty(grid.shape)
@@ -152,7 +152,7 @@ def dinf(heights, spacing=(1.0, 1.0), edges=EDGE_ALL, threads=None, engine="auto
     """D-infinity receivers (Tarboton 1997): a table of eight slots per cell with at most two receivers, and shares."""
     heights = heights_of(heights)
     grid = TerrainGrid.of(heights, spacing, edges)
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_dinf.dinf(grid, heights)
     receivers = numpy.empty(grid.count * WIDTH_MFD, dtype=numpy.int32)
@@ -168,7 +168,7 @@ def incise_many(heights, table, shares, ordering, area, erodibility, area_expone
     area = field(area, grid)
     erodibility = field(erodibility, grid)
     width = ordering.width
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_dinf.incise_many(grid, heights, table, shares, width, ordering, area, erodibility, area_exponent, dt)
     table = numpy.ascontiguousarray(table, dtype=numpy.int32).ravel()
@@ -184,7 +184,7 @@ def threshold(heights, tangent, spacing=(1.0, 1.0), edges=EDGE_ALL, engine="auto
     heights = heights_of(heights)
     grid = TerrainGrid.of(heights, spacing, edges)
     tangent = field(tangent, grid)
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_threshold.threshold(grid, heights, tangent)
     out = numpy.empty(grid.shape)
@@ -200,7 +200,7 @@ def diffuse(heights, diffusivity, dt, spacing=(1.0, 1.0), edges=EDGE_ALL, critic
     critical = None if critical_slope is None else (float(critical_slope), float(max_ratio), int(iterations))
     if critical is not None and not (numpy.isfinite(critical[0]) and critical[0] > 0.0):
         raise ValueError(f"the critical slope must be finite and above 0, got {critical_slope}")
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_diffusion.diffuse(grid, heights, diffusivity, float(dt), critical)
     out = numpy.empty(grid.shape)
@@ -213,7 +213,7 @@ def slide(heights, tangent, rate=0.5, iterations=1, spacing=(1.0, 1.0), edges=ED
     heights = heights_of(heights)
     grid = TerrainGrid.of(heights, spacing, edges)
     tangent = field(tangent, grid)
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_thermal.slide(grid, heights, tangent, float(rate), int(iterations))
     out = numpy.empty(grid.shape)
@@ -228,7 +228,7 @@ def settle(heights, tangent, weight, margin, rate=0.5, iterations=1, spacing=(1.
     grid = TerrainGrid.of(heights, spacing, edges)
     tangent = field(tangent, grid)
     weight = field(weight, grid)
-    found = chosen_core(engine)
+    found = chosen_kernels(engine)
     if found is None:
         return terrain_thermal.settle(grid, heights, tangent, float(rate), int(iterations), weight, float(margin), None if sweep is None else float(sweep))
     out = numpy.empty(grid.shape)

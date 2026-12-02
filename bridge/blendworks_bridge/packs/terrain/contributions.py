@@ -1,4 +1,4 @@
-"""Terrain contributions to the core: the height and sediment fields of the ground contract."""
+"""Terrain contributions: the height and sediment fields of the ground contract, and ground relief for final renders."""
 
 import numpy
 from mathutils import Vector
@@ -6,7 +6,8 @@ from mathutils.bvhtree import BVHTree
 
 from ...core import ground
 from ..modelling.ground_surface import Ground
-from . import relief_fields
+from ..render.render_details import RENDER_DETAILS
+from . import ground_relief, relief_fields
 from .relief_fields import Relief
 from .sediment import Flow
 
@@ -108,3 +109,10 @@ ground.provide("slope", "terrain", slope)
 ground.provide("aspect", "terrain", aspect)
 ground.provide("wetness", "terrain", wetness)
 ground.provide("soil_depth", "terrain", soil_depth)
+
+
+def ground_detail(scene, view_layer, camera, active):
+    return ground_relief.RenderDetail(scene, camera, active)
+
+
+RENDER_DETAILS.add(20, ground_detail)

@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import run
 
 from fluvial_speed import SLOWDOWN_FACTOR, measured_ratio, recorded_ratio, slowed
-from terrain_helpers import core_ready
+from terrain_helpers import kernels_ready
 
 
 def test_the_guard_flags_only_ratios_beyond_the_stated_factor(bridge):
@@ -17,7 +17,7 @@ def test_the_guard_flags_only_ratios_beyond_the_stated_factor(bridge):
 
 
 def test_a_fluvial_run_is_not_slower_than_its_calibrated_time_by_the_stated_factor(bridge):
-    if not core_ready():
+    if not kernels_ready():
         return
     ratio, recorded = measured_ratio(), recorded_ratio()
     print("fluvial run against calibration:", round(ratio / recorded, 2))

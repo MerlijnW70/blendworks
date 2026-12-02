@@ -4,6 +4,7 @@ layer = "domain"
 core = ">=1,<2"
 requires = [
   "render",
+  "terrain",
 ]
 hooks = ["contributions"]
 commands = [
@@ -13,3 +14,6 @@ commands = [
   "valley_mist",
   "weather",
 ]
+
+[reasons]
+terrain = "valley_mist fills the measured land region below the mist ceiling, sized by the land limits"

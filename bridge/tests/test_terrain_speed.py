@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import run, skip_on_ci
 
-from terrain_helpers import core_ready
+from terrain_helpers import kernels_ready
 from terrain_speed import SLOWDOWN_FACTOR, measured_ratios, recorded_ratios, slowed
 
 
@@ -20,7 +20,7 @@ def test_the_guard_flags_only_ratios_beyond_the_stated_factor(bridge):
 
 @skip_on_ci("compares wall-clock times with a calibration made on one machine")
 def test_no_kernel_is_slower_than_its_calibrated_time_by_the_stated_factor(bridge):
-    if not core_ready():
+    if not kernels_ready():
         return
     recorded = recorded_ratios()
     ratios = measured_ratios()
@@ -31,7 +31,7 @@ def test_no_kernel_is_slower_than_its_calibrated_time_by_the_stated_factor(bridg
 
 @skip_on_ci("compares wall-clock times with a calibration made on one machine")
 def test_the_guard_catches_a_kernel_slowed_to_the_python_reference(bridge):
-    if not core_ready():
+    if not kernels_ready():
         return
     recorded = recorded_ratios()
     ratios = measured_ratios({"accumulation": "python", "lake routing": "python"})

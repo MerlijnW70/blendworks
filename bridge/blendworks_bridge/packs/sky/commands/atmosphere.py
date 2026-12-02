@@ -5,7 +5,7 @@ from mathutils import Vector
 
 from .. import atmosphere_haze as haze
 from .. import weather_build, weather_continuum
-from ...terrain.ground_level import low_ground
+from ..ground_level import low_ground
 from ....core.errors import bad_args
 from ....core.limits import MAX_ANISOTROPY, MAX_COORDINATE, MAX_RELIEF
 from ....core.registry import command

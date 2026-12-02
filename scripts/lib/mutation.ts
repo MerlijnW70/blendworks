@@ -70,3 +70,9 @@ export function target(module: string): { file: string; only: Set<string> | unde
   const [file, names] = module.split(TARGET) as [string, string | undefined];
   return { file, only: names === undefined ? undefined : new Set(names.split("+")) };
 }
+
+export function functionTargets(files: string[], count: number, read: (file: string) => string | undefined): string[] {
+  const all = files.filter((file) => file.endsWith(".py")).sort().flatMap((file) => pythonShape(read(file) ?? "").functions.filter((fn) => fn.body.length > 0).map((fn) => `${file}${TARGET}${fn.name}`));
+  const take = Math.min(count, all.length);
+  return Array.from({ length: take }, (_, at) => all[Math.floor(((at + 0.5) * all.length) / take)] as string);
+}

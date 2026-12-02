@@ -2,7 +2,7 @@ id = "modelling"
 version = "1.0.0"
 layer = "foundation"
 core = ">=1,<2"
-requires = []
+requires = ["materials"]
 commands = [
   "add_empty",
   "add_modifier",

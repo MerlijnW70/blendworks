@@ -34,7 +34,7 @@ def workload():
     corner = (rows[:-1, :-1] * side + columns[:-1, :-1]).astype(int).ravel()
     faces = numpy.concatenate([numpy.stack([corner, corner + 1, corner + side + 1], axis=1), numpy.stack([corner, corner + side + 1, corner + side], axis=1)])
     near = numpy.column_stack([rng.uniform(0.0, 30.0, (20_000, 2)), rng.uniform(-1.0, 1.5, 20_000)])
-    trees = {engine: kernels.TriangleTree(surface, faces, engine) for engine in ("core", "python")}
+    trees = {engine: kernels.TriangleTree(surface, faces, engine) for engine in ("kernels", "python")}
     trees["python"].blender_tree()
     under = numpy.column_stack([rng.uniform(0.0, 30.0, (100_000, 2)), rng.uniform(-1.0, 1.5, 100_000)])
     above = under + [0.0, 0.0, 2.0]
@@ -65,8 +65,8 @@ def measured_ratios():
     """Per kernel, the native time over the reference time, each the fastest of REPEATS runs."""
     ratios = {}
     for name, function in workload().items():
-        function("core")
-        ratios[name] = fastest(lambda: function("core")) / fastest(lambda: function("python"))
+        function("kernels")
+        ratios[name] = fastest(lambda: function("kernels")) / fastest(lambda: function("python"))
     return ratios
 
 

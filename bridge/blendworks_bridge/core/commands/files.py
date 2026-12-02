@@ -215,7 +215,7 @@ def import_command(ctx, args):
     imported = [obj for obj in ctx.scene.objects if obj.as_pointer() not in before]
     if not imported:
         raise failed(f"{args['path']} holds no objects to import")
-    for mesh in {obj.data for obj in imported if obj.type == "MESH"}:
+    for mesh in dict.fromkeys(obj.data for obj in imported if obj.type == "MESH"):
         canonical_edges(mesh)
     if not args["select"]:
         for obj in imported:

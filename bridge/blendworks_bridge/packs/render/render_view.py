@@ -2,7 +2,7 @@
 
 import bpy
 
-from ..materials import view_materials, view_surfaces, wire_edges
+from . import view_materials, view_surfaces, wire_edges
 from . import pixel_footprint
 from ...core.errors import bad_args
 

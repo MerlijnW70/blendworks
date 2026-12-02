@@ -120,6 +120,6 @@ def erode(ctx, args):
     result["height_range"] = [rounded(float(heights.min()), 9), rounded(float(heights.max()), 9)]
     ctx.view_layer.update()
     result["attributes"] = {tile.obj.name: refresh_attributes(tile) for tile in tiles.tiles if any(name in tile.obj.data.attributes for name in ATTRIBUTES)}
-    result["native_core"] = kernel_loader.report()
+    result["native_kernels"] = kernel_loader.report()
     result["seconds"] = rounded(time.perf_counter() - started, 3)
     return result

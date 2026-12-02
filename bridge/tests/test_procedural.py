@@ -11,8 +11,8 @@ from texture_helpers import graph_signature, linked_from, principled, world_stat
 from blendworks_bridge.packs.materials.commands import procedural as procedural_command
 from blendworks_bridge.core.nodes import find_socket
 from blendworks_bridge.packs.materials.presets import PRESETS
-from blendworks_bridge.packs.products.product_catalog import PRODUCT_NAMES
-from blendworks_bridge.packs.cover import leaf_optics
+from blendworks_bridge.packs.materials.product_catalog import PRODUCT_NAMES
+from blendworks_bridge.packs.materials import leaf_optics
 from blendworks_bridge.packs.materials.procedural import surface_principled
 
 SIZE = 16

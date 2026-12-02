@@ -2,7 +2,7 @@ id = "materials"
 version = "1.0.0"
 layer = "foundation"
 core = ">=1,<2"
-requires = []
+requires = ["render"]
 hooks = ["contributions"]
 commands = [
   "add_material",

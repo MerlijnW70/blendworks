@@ -5,6 +5,8 @@ import { FIXTURE_SCRIPT } from "./fixtures.js";
 import { COMMAND_MODULE, HUB, hubModules } from "./pack-hub.js";
 import { type HookLink, hookLinks } from "./hook-edges.js";
 import { nativeCrates } from "./native-crates.js";
+import { BRIDGE_TEST_NAME, bridgeTestFile, nameLinks } from "./name-links.js";
+import { anchoredPaths, searchRootsOf } from "./python-paths.js";
 import { repoRoot } from "./paths.js";
 
 export type Edge = "import" | "path" | "command" | "every command" | "loads" | "fixture" | "native library" | "hook" | "symbol";
@@ -28,7 +30,6 @@ const ITERATES_COMMANDS = /for\s+\w+(?:\s*,\s*\w+)?\s+in\s+[^:\n]*(?:COMMANDS|re
 const RUNS_ANY = /\.run\(|\.handle\(|\b(?:ok|call|refuse)\(\s*[a-z_]\w*\s*[,)]/;
 const DISPATCH = "bridge/blendworks_bridge/";
 const CATALOGUE = 20;
-const BRIDGE_TEST_NAME = /^test_\w+$/;
 const BY_COMPUTED_NAME = /\bCOMMANDS\[\s*[A-Za-z_]\w*\s*\]/;
 const DISPATCH_CORE = [`${DISPATCH}core/handler.py`, `${DISPATCH}core/registry.py`, HUB];
 const STRING = /"""([\s\S]*?)"""|'''([\s\S]*?)'''|"((?:\\.|[^"\\\n])*)"|'((?:\\.|[^'\\\n])*)'|`((?:\\.|[^`\\])*)`/g;
@@ -37,6 +38,7 @@ const CODE = /\.(ts|mts|mjs|js|cjs|py|sh|awk)$/;
 const WALKS = /\bwalk\(|os\.walk|readdirSync\([^;\n]*recursive:\s*true|rglob|\*\*\//;
 const RELATIVE_PATH = /^(\.\.?\/)*[\w@.-]*\w[\w@.-]*(\/[\w@.-]*\w[\w@.-]*)+\/?$/;
 const JOIN_CALL =/\b(?:join|resolve|new URL)\(/g;
+const PATHLIB_CHAIN = /(?:\s*\/\s*["'][\w.-]+["'])+/g;
 
 export function repoSource(root: string = repoRoot): Source {
   const listed = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
@@ -217,14 +219,16 @@ function joinedPaths(text: string, python: boolean): Joined[] {
     }
     flush();
   }
+  if (python) for (const chain of text.matchAll(PATHLIB_CHAIN)) out.push({ segments: [...chain[0].matchAll(/["']([^"'\n]+)["']/g)].map((part) => part[1] ?? ""), searchRoot: false });
   return out;
 }
 
-function pathReferences(file: string, text: string, index: Index): string[] {
+function pathReferences(file: string, text: string, index: Index, imported: string[] = []): string[] {
   const python = file.endsWith(".py");
   const recursive = WALKS.test(text);
   const out = new Set<string>();
   const here = posix.dirname(file);
+  const folders = [...referencedFolders(file, text, index), ...imported, ...(python ? searchRoots(file, text, index) : [])];
   for (const literal of stringLiterals(text, python)) {
     if (literal.length === 0 || literal.length > 200 || /\s/.test(literal)) continue;
     if (literal.includes("/")) {
@@ -233,18 +237,44 @@ function pathReferences(file: string, text: string, index: Index): string[] {
       const distAt = parts.indexOf("dist");
       if (distAt >= 0 && distAt < parts.length - 1) for (const found of index.fromDist(parts.slice(distAt + 1))) out.add(found);
       for (const found of [...index.path(posix.join(here, literal), recursive), ...index.path(literal, recursive)]) out.add(found);
-    } else if (/^[\w.-]+\.[A-Za-z]\w*$/.test(literal)) {
-      for (const found of index.byName.get(literal) ?? []) out.add(found);
     } else if (BRIDGE_TEST_NAME.test(literal)) {
-      for (const found of index.byName.get(`${literal}.py`) ?? []) out.add(found);
+      const test = bridgeTestFile(literal);
+      if (index.fileSet.has(test)) out.add(test);
+    } else if (/^[\w.-]+\.[A-Za-z]\w*$/.test(literal)) {
+      for (const folder of [here, ".", ...folders]) if (index.fileSet.has(posix.join(folder, literal))) out.add(posix.join(folder, literal));
     }
   }
   for (const joined of joinedPaths(text, python)) {
     if (joined.searchRoot) continue;
     for (const item of joinedTargets(here, joined.segments, index, recursive)) out.add(item);
   }
+  if (python) for (const path of anchoredPaths(file, text)) if (index.fileSet.has(path)) out.add(path);
   out.delete(file);
   return [...out];
+}
+
+function folderOf(here: string, segments: string[], index: Index): string[] {
+  const joined = segments.join("/");
+  const parts = joined.split("/").filter((part) => part !== "" && part !== ".");
+  if (parts.length === 0 || parts.every((part) => part === "..")) return [];
+  const inFolder = (path: string): string[] => (index.dirs.has(path) ? [path] : index.fileSet.has(path) ? [posix.dirname(path)] : []);
+  if (/^\.\.?\//.test(joined) || parts[0] === "..") return inFolder(posix.normalize(posix.join(here, joined)).replace(/\/$/, ""));
+  const tail = parts.join("/");
+  if (parts.length < 2) return inFolder(tail);
+  return [...new Set([...index.dirs.keys()].filter((dir) => dir === tail || dir.endsWith(`/${tail}`)).concat(index.files.filter((path) => path === tail || path.endsWith(`/${tail}`)).map((path) => posix.dirname(path))))];
+}
+
+function referencedFolders(file: string, text: string, index: Index): string[] {
+  const python = file.endsWith(".py");
+  const here = posix.dirname(file);
+  const literal = stringLiterals(text, python).filter((value) => value.includes("/") && RELATIVE_PATH.test(value)).map((value) => [value]);
+  const joined = joinedPaths(text, python).filter((entry) => !entry.searchRoot).map((entry) => entry.segments);
+  return [...new Set([...literal, ...joined].flatMap((segments) => folderOf(here, segments, index)))];
+}
+
+function importedFolders(file: string, text: string, index: Index, read: (file: string) => string | undefined): string[] {
+  const imports = SCRIPT.test(file) ? scriptImports(file, text, index) : file.endsWith(".py") ? pythonImports(file, text, index) : [];
+  return imports.flatMap((target) => referencedFolders(target, read(target) ?? "", index));
 }
 
 function joinedTargets(here: string, segments: string[], index: Index, recursive: boolean): string[] {
@@ -256,15 +286,17 @@ function joinedTargets(here: string, segments: string[], index: Index, recursive
 }
 
 function searchRoots(file: string, text: string, index: Index): string[] {
-  const roots = new Set<string>();
-  for (const joined of joinedPaths(text, true)) {
-    if (!joined.searchRoot) continue;
-    for (const found of joinedTargets(posix.dirname(file), joined.segments, index, false)) roots.add(posix.dirname(found));
-    const parts = joined.segments.join("/").split("/").filter((part) => part !== "" && part !== "." && part !== "..");
-    const tail = parts.join("/");
-    for (const dir of index.dirs.keys()) if (tail !== "" && (dir === tail || dir.endsWith(`/${tail}`))) roots.add(dir);
-  }
-  return [...roots];
+  return searchRootsOf(file, text).flatMap((root) => (root.folder !== undefined && index.dirs.has(root.folder) ? [root.folder] : []));
+}
+
+export function searchRootProblems(source: Source): string[] {
+  const index = new Index(source.files);
+  return source.files.filter((name) => name.endsWith(".py")).flatMap((file) =>
+    searchRootsOf(file, source.read(file) ?? "").flatMap((root) => {
+      if (root.folder === undefined || root.folder === "." || index.dirs.has(root.folder)) return [];
+      return [`${file}:${root.line}: puts ${root.expression} on sys.path, which ${root.folder === ".." ? "leaves the repository" : `names ${root.folder}, no folder of the repository`}`];
+    }),
+  );
 }
 
 export function commandNames(files: string[], read: (file: string) => string | undefined): Map<string, string> {
@@ -308,7 +340,7 @@ export function buildGraph(source: Source = repoSource()): Graph {
     if (text === undefined) continue;
     if (SCRIPT.test(file)) for (const target of scriptImports(file, text, index)) link(file, target, "import");
     if (file.endsWith(".py")) for (const target of pythonImports(file, text, index)) link(file, target, "import");
-    if (CODE.test(file)) for (const target of pathReferences(file, text, index)) link(file, target, "path");
+    if (CODE.test(file)) for (const target of pathReferences(file, text, index, importedFolders(file, text, index, source.read))) link(file, target, "path");
     const viaDispatcher = file.endsWith(".py") && file.startsWith(DISPATCH) && pythonImports(file, text, index).some((target) => dispatchers.has(target));
     const callsByName = !file.startsWith(DISPATCH) || (!DISPATCH_CORE.includes(file) && (/\bCOMMANDS\b/.test(text) || viaDispatcher));
     const used = callsByName && (CODE.test(file) || /\.jsonl?$/.test(file)) ? commandUses(text, commands, file.endsWith(".py")) : [];
@@ -319,6 +351,7 @@ export function buildGraph(source: Source = repoSource()): Graph {
     }
     if (ITERATES_COMMANDS.test(text) && RUNS_ANY.test(text) && !file.startsWith(DISPATCH)) for (const target of commandModules) link(file, target, "every command");
   }
+  for (const [file, targets] of nameLinks(source)) for (const target of targets) link(file, target, "command");
   const hub = new Map<string, Map<string, Edge>>([[HUB, new Map(hubModules(index, source.read).map((file) => [file, "loads" as Edge]))]]);
   const crates = nativeCrates(source);
   for (const file of source.files) {

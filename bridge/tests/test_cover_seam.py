@@ -8,7 +8,7 @@ from harness import run
 import bpy
 import numpy
 
-from blendworks_bridge.packs.cover import leaf_optics
+from blendworks_bridge.packs.materials import leaf_optics
 from blendworks_bridge.packs.cover.cover_far import far_look
 from blendworks_bridge.packs.cover.cover_far_shading import FAR_COLOUR, FAR_MIX
 from blendworks_bridge.packs.cover.cover_populations import resolved_populations

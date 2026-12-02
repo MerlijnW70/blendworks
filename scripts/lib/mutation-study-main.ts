@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { repoSource } from "./dep-graph.js";
 import { buildFixtures, groupedStudy } from "./mutation-groups.js";
 import { chooseModules, fullSuite, runStudy, saveStudy, studyLines } from "./mutation-study.js";
+import { functionTargets } from "./mutation.js";
 import { cacheRoot, repoRoot } from "./paths.js";
 
 export const DEFAULT_COUNT = 30;
@@ -15,7 +16,8 @@ export async function studyMain(argv: string[]): Promise<number> {
   const source = repoSource();
   const listed = option(argv, "--modules");
   const count = Number(option(argv, "--count") ?? DEFAULT_COUNT);
-  const modules = listed !== undefined ? listed.split(",").filter((item) => item !== "") : chooseModules(source.files, count, source.read);
+  const folder = option(argv, "--functions-in");
+  const modules = listed !== undefined ? listed.split(",").filter((item) => item !== "") : folder !== undefined ? functionTargets(source.files.filter((file) => file.startsWith(`${folder}/`)), count, source.read) : chooseModules(source.files, count, source.read);
   const grouped = argv.includes("--grouped");
   console.log(`breaking ${modules.length} modules, ${grouped ? "all at once, then rerunning each failing test file with the mutants that do not select it" : "one at a time, and running the full suite for each"}: ${modules.join(", ")}`);
   if (argv.includes("--list")) return 0;

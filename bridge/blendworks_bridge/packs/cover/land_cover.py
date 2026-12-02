@@ -4,7 +4,7 @@ import math
 
 import numpy
 
-from . import leaf_optics
+from ..materials import leaf_optics
 
 CLASSES = ("meadow", "dry_grass", "wet_meadow", "shrub", "forest", "hedgerow", "bare")
 CODE = {name: index for index, name in enumerate(CLASSES)}

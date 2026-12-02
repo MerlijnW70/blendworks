@@ -12,8 +12,8 @@ import bpy
 from harness import close, run
 from texture_helpers import principled
 
-from blendworks_bridge.packs.products import product_optics
-from blendworks_bridge.packs.products.product_catalog import PRODUCT_NAMES
+from blendworks_bridge.packs.materials import product_optics
+from blendworks_bridge.packs.materials.product_catalog import PRODUCT_NAMES
 from product_helpers import VARIANTS, ROUGHNESS_CLASSES, bake_swatch, roughness_class
 
 COSINES = (1.0, 0.8, 0.5, 0.25, 1.0 / 7.0)

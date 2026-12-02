@@ -13,7 +13,7 @@ from final_helpers import EXACT
 from harness import run
 
 from blendworks_bridge.packs.render import exr_read
-from blendworks_bridge.packs.products import product_optics
+from blendworks_bridge.packs.materials import product_optics
 from product_helpers import bake_swatch
 
 GREY_CARD = 0.18

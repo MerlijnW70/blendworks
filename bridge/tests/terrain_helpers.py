@@ -10,8 +10,8 @@ ORDER_FIELDS = ("order", "level_start", "donor_start", "donors")
 LAKE_FIELDS = ("receivers", "basin", "lake", "water", "spill", "spill_to", "basins", "lakes")
 
 
-def core_ready():
-    if kernel_loader.core() is not None:
+def kernels_ready():
+    if kernel_loader.kernels() is not None:
         return True
     reason = kernel_loader.STATE.get("reason")
     assert not kernel_loader.required(), f"the native kernel library is required here and did not load: {reason}"

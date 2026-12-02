@@ -51,7 +51,7 @@ Blender is heavy, and a developer machine froze once under parallel load. At mos
 | An example script, a doc, a data file, a judge or package script | The tests that name it by path or file name, or run it |
 | Shared infrastructure: `package.json` and the lock file, `tsconfig*.json`, `vitest.config.ts`, `docker/`, `test/setup/`, the bridge harness, the runner in `scripts/`, `src/blender.ts`, the bridge handler, registry, schema, limits and command package, `schemas/`; a deleted or renamed file; a data file no test names | Everything |
 
-A change inside one module selects little: a body change in `bridge/blendworks_bridge/packs/terrain/stone_shape.py` selects 4 Blender vitest files and 5 bridge test files (about 25 s of Blender work), one in `tree_bark.py` about 160 s, one in `src/mcp/results.ts` about 70 s, besides the unit tests that need no Blender (about 44 s). A change that touches shared infrastructure runs everything, as long as the full check. `npm run study:mutation` proves the selection safe, and `npm run check:watch` keeps running the full check on each new `main` commit in the background.
+A change inside one module selects little: a body change in `bridge/blendworks_bridge/packs/rocks/stone_shape.py` selects 4 Blender vitest files and 5 bridge test files (about 25 s of Blender work), one in `tree_bark.py` about 160 s, one in `src/mcp/results.ts` about 70 s, besides the unit tests that need no Blender (about 44 s). A change that touches shared infrastructure runs everything, as long as the full check. `npm run study:mutation` proves the selection safe, and `npm run check:watch` keeps running the full check on each new `main` commit in the background.
 
 ### Writing tests
 

@@ -1,7 +1,7 @@
 import bpy
 import numpy
 
-from blendworks_bridge.packs.products.product_optics import ROUGHNESS_CLASSES
+from blendworks_bridge.packs.materials.product_optics import ROUGHNESS_CLASSES
 
 VARIANTS = [
     ("glass", {}),

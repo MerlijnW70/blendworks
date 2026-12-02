@@ -101,7 +101,7 @@ def stays_sound(face, moved, position, limits):
 
 def moves_safely(moved, position, limits, skip=()):
     before_worst = after_worst = 0.0
-    for face in {face for vert in moved for face in vert.link_faces}:
+    for face in dict.fromkeys(face for vert in moved for face in vert.link_faces):
         if len(face.verts) == 3:
             before_worst = max(before_worst, aspect_of(*(vert.co for vert in face.verts)))
         if face in skip or sum(1 for vert in face.verts if vert in moved) > 1:

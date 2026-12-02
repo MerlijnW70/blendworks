@@ -85,7 +85,7 @@ def test_strahler_orders_a_known_tree(bridge):
     links = {1: 3, 2: 3, 3: 7, 4: 6, 5: 6, 6: 7, 8: 7, 7: 0}
     for cell, target in links.items():
         receivers[cell] = target
-    ordering = kernels.order(receivers, (3, 4), 1, 1, "core")
+    ordering = kernels.order(receivers, (3, 4), 1, 1, "kernels")
     channel = numpy.ones((3, 4), dtype=bool)
     channel.ravel()[[9, 10, 11]] = False
     order = fluvial_measure.strahler(ordering, channel).ravel()
@@ -130,7 +130,7 @@ def test_hillslope_length_and_drainage_density_on_a_known_tree(bridge):
 
     receivers = -numpy.ones(12, dtype=numpy.int32)
     receivers[[1, 2, 3, 5, 6, 7, 9, 10, 11]] = [0, 1, 2, 1, 2, 3, 5, 6, 7]
-    ordering = kernels.order(receivers, (3, 4), 1, 1, "core")
+    ordering = kernels.order(receivers, (3, 4), 1, 1, "kernels")
     channel = numpy.zeros((3, 4), dtype=bool)
     channel.ravel()[[1, 2, 3]] = True
     outlets = numpy.zeros((3, 4), dtype=bool)

@@ -6,7 +6,7 @@ import bpy
 from ...core.nodes import Graph
 from ..materials.presets import PRESETS
 from ..materials.procedural import wire_channels
-from .rock_relief import ROCK_FLAG, is_rock_material
+from ..materials.rock_relief import ROCK_FLAG, is_rock_material
 
 FRESH_SUFFIX = "_fresh"
 FRESH_FLAG = "blendworks_fresh"

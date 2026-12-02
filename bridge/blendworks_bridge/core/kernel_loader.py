@@ -30,7 +30,7 @@ class NativeError(Exception):
         self.detail = message
 
 
-class CoreMissing(RuntimeError):
+class KernelsMissing(RuntimeError):
     pass
 
 
@@ -187,31 +187,31 @@ def locate(environ=None):
     return "bundled", chosen
 
 
-def core():
-    if "core" not in STATE:
+def kernels():
+    if "kernels" not in STATE:
         source, chosen = locate()
         found, reason = (None, chosen["reason"]) if chosen["check"] != "loaded" else load(chosen["path"], chosen["data"])
         check = "loaded" if found else "mismatched" if chosen["check"] == "mismatched" else "missing"
-        STATE.update(core=found, reason=reason, source=source, check=check, expected=chosen["expected"], actual=chosen["actual"])
+        STATE.update(kernels=found, reason=reason, source=source, check=check, expected=chosen["expected"], actual=chosen["actual"])
         if reason:
             print(f"blendworks: {reason}; using the Python reference kernels ({terrain_bundle.SLOWDOWN})", file=sys.stderr, flush=True)
-    return STATE["core"]
+    return STATE["kernels"]
 
 
 def require():
-    found = core()
+    found = kernels()
     if found is None:
-        raise CoreMissing(f"the native kernel library is required here but did not load: {STATE['reason']}")
+        raise KernelsMissing(f"the native kernel library is required here but did not load: {STATE['reason']}")
     return found
 
 
 def status():
-    found = core()
+    found = kernels()
     return {"loaded": found is not None, "path": str(found.path if found else configured_path()), "reason": STATE["reason"], "required": required(), "source": STATE["source"] if found else None, "check": STATE["check"], "platform": terrain_bundle.platform_key()}
 
 
 def report():
-    found = core()
+    found = kernels()
     if found is not None:
         return {"engine": "native", "source": STATE["source"], "check": "loaded", "path": str(found.path)}
     return {"engine": "python", "check": STATE["check"], "reason": STATE["reason"], "slowdown": terrain_bundle.SLOWDOWN}

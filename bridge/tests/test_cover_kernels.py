@@ -13,8 +13,8 @@ from blendworks_bridge.core import kernel_loader
 THREADS = (1, 4)
 
 
-def core_loaded():
-    assert kernel_loader.core() is not None, "the native kernel library is not loaded; build it with npm run build:kernels"
+def kernels_loaded():
+    assert kernel_loader.kernels() is not None, "the native kernel library is not loaded; build it with npm run build:kernels"
 
 
 def points(rng, count, scale=40.0):
@@ -22,28 +22,28 @@ def points(rng, count, scale=40.0):
 
 
 def test_view_distances_equal_the_reference_to_the_bit(bridge):
-    core_loaded()
+    kernels_loaded()
     rng = numpy.random.default_rng(3)
     for count, origins in ((1, 1), (1000, 1), (50_001, 3)):
         given, centres = points(rng, count), points(rng, origins, 10.0)
         expected = kernels.view_distances(given, centres, engine="python")
         for threads in THREADS:
-            assert numpy.array_equal(kernels.view_distances(given, centres, threads, "core"), expected), (count, origins, threads)
+            assert numpy.array_equal(kernels.view_distances(given, centres, threads, "kernels"), expected), (count, origins, threads)
 
 
 def test_triangle_gaps_equal_the_reference_to_the_bit(bridge):
-    core_loaded()
+    kernels_loaded()
     rng = numpy.random.default_rng(5)
     corners = points(rng, 3 * 40_000).reshape(-1, 3, 3)
     corners[::7] = corners[::7, :1]
     centres = points(rng, 2, 15.0)
     expected = kernels.triangle_gaps(corners, centres, engine="python")
     for threads in THREADS:
-        assert numpy.array_equal(kernels.triangle_gaps(corners, centres, threads, "core"), expected), threads
+        assert numpy.array_equal(kernels.triangle_gaps(corners, centres, threads, "kernels"), expected), threads
 
 
 def test_box_gaps_equal_the_reference_to_the_bit(bridge):
-    core_loaded()
+    kernels_loaded()
     rng = numpy.random.default_rng(7)
     given = points(rng, 30_000, 5.0)
     lows = points(rng, 4, 3.0)
@@ -51,19 +51,19 @@ def test_box_gaps_equal_the_reference_to_the_bit(bridge):
     gaps, enclosed = kernels.box_gaps(given, lows, highs, engine="python")
     assert enclosed.any() and (~enclosed).any()
     for threads in THREADS:
-        found_gaps, found_enclosed = kernels.box_gaps(given, lows, highs, threads, "core")
+        found_gaps, found_enclosed = kernels.box_gaps(given, lows, highs, threads, "kernels")
         assert numpy.array_equal(found_gaps, gaps) and numpy.array_equal(found_enclosed, enclosed), threads
 
 
 def test_nearest_distances_equal_a_kdtree_to_the_bit(bridge):
-    core_loaded()
+    kernels_loaded()
     rng = numpy.random.default_rng(13)
     samples = numpy.concatenate([rng.normal(0.0, 30.0, (5000, 2)), rng.uniform(-200.0, -150.0, (50, 2))])
     queries = numpy.concatenate([rng.normal(0.0, 60.0, (40_000, 2)), rng.uniform(500.0, 900.0, (200, 2)), samples[:100]])
     expected = kernels.nearest_distances(samples, queries, engine="python")
     for threads in THREADS:
-        assert numpy.array_equal(kernels.nearest_distances(samples, queries, threads, "core"), expected), threads
-    one = kernels.nearest_distances(samples[:1], queries[:500], 2, "core")
+        assert numpy.array_equal(kernels.nearest_distances(samples, queries, threads, "kernels"), expected), threads
+    one = kernels.nearest_distances(samples[:1], queries[:500], 2, "kernels")
     assert numpy.array_equal(one, kernels.nearest_distances(samples[:1], queries[:500], engine="python"))
 
 
@@ -96,19 +96,19 @@ def closed_ball(centre, radius, rings=24, segments=40):
 
 
 def test_triangle_distances_equal_a_bvh_tree_to_the_bit(bridge):
-    core_loaded()
+    kernels_loaded()
     rng = numpy.random.default_rng(17)
     coords, triangles, _ = terrain_and_soup(rng)
     queries = numpy.concatenate([coords[rng.integers(0, len(coords), 3000)] + rng.normal(0.0, 0.05, (3000, 3)), coords[:500], rng.uniform([110.0, -90.0, -5.0], [150.0, -50.0, 8.0], (20_000, 3)), [[400.0, 300.0, 50.0]]])
     expected = kernels.triangle_distances(coords, triangles, queries, engine="python")
-    tree = kernels.TriangleTree(coords, triangles, "core")
+    tree = kernels.TriangleTree(coords, triangles, "kernels")
     for threads in THREADS:
-        for found in (kernels.triangle_distances(coords, triangles, queries, threads, "core"), tree.distances(queries, threads), tree.distances(queries[::-1], threads)[::-1]):
+        for found in (kernels.triangle_distances(coords, triangles, queries, threads, "kernels"), tree.distances(queries, threads), tree.distances(queries[::-1], threads)[::-1]):
             assert numpy.array_equal(found, expected), (threads, int(numpy.count_nonzero(found != expected)))
 
 
 def test_ray_hits_equal_a_bvh_tree_to_the_bit(bridge):
-    core_loaded()
+    kernels_loaded()
     rng = numpy.random.default_rng(23)
     coords, triangles, grid = terrain_and_soup(rng)
     vertices = coords[:grid] + [0.0, 0.0, 3.0]
@@ -118,7 +118,7 @@ def test_ray_hits_equal_a_bvh_tree_to_the_bit(bridge):
     down = numpy.tile([0.0, 0.0, -1.0], (len(vertices) + len(edges), 1))
     tilted = down[: len(vertices)] + rng.normal(0.0, 0.2, (len(vertices), 3))
     wild = rng.normal(0.0, 1.0, (len(scattered) + 1, 3))
-    tree = kernels.TriangleTree(coords, triangles, "core")
+    tree = kernels.TriangleTree(coords, triangles, "kernels")
     reference = kernels.TriangleTree(coords, triangles, "python")
     cases = ((numpy.concatenate([down, wild]), None), (numpy.concatenate([tilted, -down[len(vertices):], wild]), rng.uniform(0.0, 8.0, len(origins))))
     for directions, lengths in cases:
@@ -130,14 +130,14 @@ def test_ray_hits_equal_a_bvh_tree_to_the_bit(bridge):
 
 
 def test_crossings_equal_a_bvh_tree_to_the_bit(bridge):
-    core_loaded()
+    kernels_loaded()
     rng = numpy.random.default_rng(29)
     ball, faces = closed_ball(numpy.array([3.0, -2.0, 1.5]), 2.5)
     other, more = closed_ball(numpy.array([3.4, -1.8, 1.2]), 1.0, 12, 20)
     coords = numpy.concatenate([ball, other])
     triangles = numpy.concatenate([faces, len(ball) + more])
     points = numpy.concatenate([rng.uniform(-0.5, 6.5, (6000, 3)) + [0.0, -5.0, -2.0], ball[:200], ball[:200] - [0.0, 0.0, 1e-6], [[3.0, -2.0, 1.5]]])
-    tree = kernels.TriangleTree(coords, triangles, "core")
+    tree = kernels.TriangleTree(coords, triangles, "kernels")
     expected = kernels.TriangleTree(coords, triangles, "python").crossings(points, (0.0, 0.0, 1.0), 1e-5, 64)
     assert set(numpy.unique(expected).tolist()) >= {0, 1, 2, 3}
     for threads in THREADS:
@@ -145,7 +145,7 @@ def test_crossings_equal_a_bvh_tree_to_the_bit(bridge):
 
 
 def test_walk_times_and_paths_equal_the_reference_to_the_bit(bridge):
-    core_loaded()
+    kernels_loaded()
     rng = numpy.random.default_rng(11)
     rows, columns = 90, 70
     row, column = numpy.mgrid[0:rows, 0:columns].astype(float)
@@ -156,7 +156,7 @@ def test_walk_times_and_paths_equal_the_reference_to_the_bit(bridge):
     walk = kernels.Walk(4.0, 1.0, 0.5, 6.0, 3.5, 0.05)
     for worn in (None, trodden):
         times, previous = kernels.walk_times(heights, water, worn, (5, 7), walk, "python")
-        found_times, found_previous = kernels.walk_times(heights, water, worn, (5, 7), walk, "core")
+        found_times, found_previous = kernels.walk_times(heights, water, worn, (5, 7), walk, "kernels")
         assert numpy.isinf(times).any() and numpy.isfinite(times).sum() > rows * columns // 2
         assert numpy.array_equal(found_times, times) and numpy.array_equal(found_previous, previous)
 

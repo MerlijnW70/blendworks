@@ -160,7 +160,7 @@ def run(settings, side, cell, schedule=None):
     table, shares, _, area = fluvial_model.spread_flow(heights, spacing, final_law)
     area = numpy.asarray(area).reshape(heights.shape)
     receivers = fluvial_measure.dominant_receivers(table, shares)
-    tree = kernels.order(receivers, heights.shape, 1, settings["threads"], "core")
+    tree = kernels.order(receivers, heights.shape, 1, settings["threads"], "kernels")
     water = numpy.asarray(routed_lakes.water, dtype=numpy.float64).reshape(heights.shape)
     channel = fluvial_model.channel_mask(final_law, heights, spacing, area) & ~outlets
     measured = fluvial_measure.measure(heights, spacing, receivers, tree, area, outlets, NETWORK_AREA)

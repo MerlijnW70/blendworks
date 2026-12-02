@@ -7,7 +7,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 from . import render_view
-from ..materials import view_materials
+from . import view_materials
 from ...core.limits import MAX_LISTED_NAMES
 from .rig import LENS, SENSOR, TEMPORARY_PREFIX, VIEW_DIRECTIONS
 

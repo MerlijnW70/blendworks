@@ -3,7 +3,7 @@
 import bpy
 import numpy
 
-from . import leaf_optics
+from ..materials import leaf_optics
 from .cover_blades import blade_cards, blade_clump
 from .cover_flowers import flower_cards, flower_geometry
 from .cover_litter import leaf_cards, leaf_geometry, pebble_cards, pebble_geometry, twig_cards, twig_geometry

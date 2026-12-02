@@ -11,7 +11,7 @@ from ...core import kernel_loader
 
 GEOMETRY = ("MESH", "CURVE", "FONT", "SURFACE", "META")
 BOX_TRIANGLES = ((0, 1, 2), (0, 2, 3), (4, 7, 6), (4, 6, 5), (0, 4, 5), (0, 5, 1), (1, 5, 6), (1, 6, 2), (2, 6, 7), (2, 7, 3), (3, 7, 4), (3, 4, 0))
-ENGINES = ("auto", "core", "python")
+ENGINES = ("auto", "kernels", "python")
 SIGNATURES = {
     "bw_scene_open": [kernel_loader.BUFFER, kernel_loader.BUFFER, kernel_loader.OUT],
     "bw_scene_rays": [kernel_loader.I64, kernel_loader.I64, kernel_loader.BUFFER, kernel_loader.BUFFER, kernel_loader.BUFFER, kernel_loader.BUFFER],
@@ -110,8 +110,8 @@ class SceneRays:
         self.coords = numpy.ascontiguousarray(numpy.concatenate(coords), dtype=numpy.float64)
         self.triangles = numpy.ascontiguousarray(numpy.concatenate(triangles), dtype=numpy.int32)
         self.owners = numpy.concatenate(owners)
-        self.core = None if engine == "python" else kernel_loader.core()
-        if self.core is None and (engine == "core" or kernel_loader.required()):
+        self.core = None if engine == "python" else kernel_loader.kernels()
+        if self.core is None and (engine == "kernels" or kernel_loader.required()):
             self.core = kernel_loader.require()
         if self.core is not None:
             bound(self.core)

@@ -239,7 +239,7 @@ def shade_smooth(ctx, args):
         for face in faces:
             face.smooth = True
         threshold = math.radians(args["angle"]) if "angle" in args else None
-        for edge in {edge for face in faces for edge in face.edges}:
+        for edge in dict.fromkeys(edge for face in faces for edge in face.edges):
             edge.smooth = threshold is None or not (len(edge.link_faces) == 2 and edge.calc_face_angle(0.0) > threshold)
     return edit_result(obj, {"smooth_faces": len(faces)})
 

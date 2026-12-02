@@ -152,7 +152,7 @@ class Shoreline:
         xy = numpy.ascontiguousarray(numpy.asarray(points, dtype=numpy.float64)[:, :2])
         if self.empty:
             return numpy.full(len(xy), numpy.inf)
-        native = kernel_loader.core()
+        native = kernel_loader.kernels()
         if native is None and kernel_loader.required():
             native = kernel_loader.require()
         if native is None or not len(xy):

@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import close, run
 
 import numpy
-from terrain_helpers import core_ready
+from terrain_helpers import kernels_ready
 
 from blendworks_bridge.packs.terrain import erosion_thermal, terrain_kernels
 
@@ -43,7 +43,7 @@ def eroded(iterations, engine):
 
 
 def test_thermal_erosion_keeps_its_recorded_results_to_the_bit_on_both_engines(bridge):
-    engines = ("core", "python") if core_ready() else ("python",)
+    engines = ("kernels", "python") if kernels_ready() else ("python",)
     for engine in engines:
         for iterations, (done, total, moment, middle, steepest) in RECORDED.items():
             heights, weight, found = eroded(iterations, engine)

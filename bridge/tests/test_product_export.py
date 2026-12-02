@@ -12,7 +12,7 @@ import numpy
 from harness import close, run
 from texture_helpers import principled
 
-from blendworks_bridge.packs.products import product_optics
+from blendworks_bridge.packs.materials import product_optics
 from blendworks_bridge.core.gltf_extras import read_glb
 from blendworks_bridge.packs.materials.procedural import OPTICS_PROPERTY
 from product_helpers import VARIANTS

@@ -86,12 +86,12 @@ class Step:
 def route(heights, spacing, law):
     """The D8 graph after lake routing (Cordonnier, Bovy & Braun 2019) with its order and area: the routed receivers,
     lakes and lake depths of the outputs and the network measures. With law.flow "d8" the incision follows it too."""
-    receivers, _ = kernels.d8(heights, spacing, law.edges, law.threads, "core")
-    ordering = kernels.order(receivers, heights.shape, 1, law.threads, "core")
-    lakes = kernels.route_lakes(heights, receivers, ordering, law.carve, spacing, law.edges, law.threads, "core")
-    routed = kernels.order(lakes.receivers, heights.shape, 1, law.threads, "core")
+    receivers, _ = kernels.d8(heights, spacing, law.edges, law.threads, "kernels")
+    ordering = kernels.order(receivers, heights.shape, 1, law.threads, "kernels")
+    lakes = kernels.route_lakes(heights, receivers, ordering, law.carve, spacing, law.edges, law.threads, "kernels")
+    routed = kernels.order(lakes.receivers, heights.shape, 1, law.threads, "kernels")
     weights = numpy.full(heights.size, spacing[0] * spacing[1])
-    area = kernels.accumulate(routed, weights, threads=law.threads, engine="core")
+    area = kernels.accumulate(routed, weights, threads=law.threads, engine="kernels")
     return lakes, routed, area
 
 
@@ -101,11 +101,11 @@ def spread_flow(heights, spacing, law):
     lake to its spill point. Each cell sends its flow to the one or two neighbours bracketing its true downslope
     direction, so channels follow the slope instead of the eight grid directions. Returns the receiver table, the
     shares, their order and the drainage area in m^2."""
-    filled, _ = kernels.priority_flood(heights, True, law.edges, "core")
-    table, shares = kernels.dinf(filled, spacing, law.edges, law.threads, "core")
-    ordering = kernels.order(table, heights.shape, 8, law.threads, "core")
+    filled, _ = kernels.priority_flood(heights, True, law.edges, "kernels")
+    table, shares = kernels.dinf(filled, spacing, law.edges, law.threads, "kernels")
+    ordering = kernels.order(table, heights.shape, 8, law.threads, "kernels")
     weights = numpy.full(heights.size, spacing[0] * spacing[1])
-    area = kernels.accumulate(ordering, weights, shares, law.threads, "core")
+    area = kernels.accumulate(ordering, weights, shares, law.threads, "kernels")
     return table, shares, ordering, area
 
 def channel_mask(law, heights, spacing, area):
@@ -146,20 +146,20 @@ def step(heights, uplift, spacing, law, dt, index=0):
         table, shares, spread, area = spread_flow(heights, spacing, law)
         channel = channel_mask(law, heights, spacing, area)
         incised = kernels.incise_many(lifted, table, shares, spread, area, erodibility_grid(law, heights.shape, channel),
-                                      law.area_exponent, dt, spacing, law.threads, "core")
+                                      law.area_exponent, dt, spacing, law.threads, "kernels")
     else:
         channel = channel_mask(law, heights, spacing, area)
         incised = kernels.incise(lifted, lakes.receivers, routed, area, erodibility_grid(law, heights.shape, channel),
-                                 law.area_exponent, law.slope_exponent, dt, spacing, law.threads, "core")
+                                 law.area_exponent, law.slope_exponent, dt, spacing, law.threads, "kernels")
     shaped = incised
     if law.diffusivity > 0.0:
         shaped = kernels.diffuse(shaped, law.diffusivity, dt, spacing, law.edges, critical_slope=law.critical_slope,
-                                 max_ratio=law.max_ratio, threads=law.threads, engine="core")
+                                 max_ratio=law.max_ratio, threads=law.threads, engine="kernels")
     area = numpy.asarray(area).reshape(heights.shape)
     surface = numpy.where(channel, numpy.minimum(incised, shaped), shaped)
     tangent = law.threshold_of(heights.shape, index) if law.threshold_of is not None else law.threshold_slope
     if tangent is not None:
-        surface, _ = kernels.threshold(surface, tangent, spacing, law.edges, "core")
+        surface, _ = kernels.threshold(surface, tangent, spacing, law.edges, "kernels")
     water = numpy.asarray(lakes.water, dtype=numpy.float64).reshape(heights.shape)
     return Step(heights=surface, receivers=numpy.asarray(lakes.receivers), ordering=routed, area=area, water=water,
                 lake=numpy.asarray(lakes.lake).reshape(heights.shape), eroded=lifted - surface, basins=lakes.basins,

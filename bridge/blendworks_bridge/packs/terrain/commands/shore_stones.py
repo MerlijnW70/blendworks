@@ -5,7 +5,8 @@ import numpy
 
 from ....core import world as world_state
 from .. import sediment, stone_plan
-from ...rocks import stone_contact, stone_shape
+from ...rocks import stone_shape
+from ...modelling import stone_contact
 from ...modelling.copies import realized_copy
 from ....core.errors import bad_args
 from ....core.ground import corner_depth

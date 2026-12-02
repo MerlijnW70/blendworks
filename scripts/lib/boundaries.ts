@@ -121,7 +121,7 @@ export function layerProblems(modules: Module[], layers: Layer[]): string[] {
 
 export function ruleBroken(from: Layer, to: Layer): string | undefined {
   if (from.id === to.id || to.kind === "core" || (from.kind === "domain" && to.kind === "foundation")) return undefined;
-  if (from.kind === "domain" && to.kind === "domain" && from.requires.includes(to.id)) return undefined;
+  if (from.kind === to.kind && from.requires.includes(to.id)) return undefined;
   return `${from.kind}-imports-${to.kind}`;
 }
 

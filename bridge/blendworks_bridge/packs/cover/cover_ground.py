@@ -18,7 +18,8 @@ wet, at and below the water line and up the capillary fringe of 0.15 m (Lekner a
 half). Green
 grass and straw are the canopy reflectance of cited green and dry leaves (leaf_optics.meadow_colour), so the ground far
 away matches the blades near the camera."""
-from . import cover_presets, leaf_optics, meadow_rules, riparian
+from . import cover_presets, meadow_rules, riparian
+from ..materials import leaf_optics
 from ...core.errors import BAD_ARGS, BridgeError, bad_args
 from ..terrain.grain_scale import SEDIMENT_CLASSES, grain_field
 from .meadow_fields import FIELDS, PREFIX, PRESENCE, SEDIMENT_BAND

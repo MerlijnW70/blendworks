@@ -9,7 +9,7 @@ import math
 
 import numpy
 
-from . import leaf_optics
+from ..materials import leaf_optics
 from .cover_kinds import BLADE_KINDS
 
 BLADE_ROUGHNESS = 0.55

@@ -189,7 +189,7 @@ def test_linked_copies_share_their_levels(bridge):
     assert bpy.data.objects["Box_LOD1"].data is bpy.data.objects["Twin_LOD1"].data
 
 
-def test_the_add_on_ships_the_level_core_beside_the_bridge(bridge):
+def test_the_add_on_ships_the_level_library_beside_the_bridge(bridge):
     sys.path.insert(0, os.path.dirname(HERE))
     from build_addon import addon_files
 

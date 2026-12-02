@@ -18,12 +18,12 @@ def workload():
     rng = numpy.random.default_rng(31)
     row, column = numpy.mgrid[0:SIZE, 0:SIZE].astype(float)
     heights = 0.02 * row + numpy.abs(((column * 0.37 + row * 0.11) % 23.0) - 11.5) * 0.3 + rng.random((SIZE, SIZE)) * 0.5
-    receivers, _ = kernels.d8(heights, SPACING, EDGE_SOUTH, 1, "core")
-    ordering = kernels.order(receivers, heights.shape, 1, 1, "core")
-    routed = kernels.route_lakes(heights, receivers, ordering, True, SPACING, EDGE_SOUTH, 1, "core")
-    routed_order = kernels.order(routed.receivers, heights.shape, 1, 1, "core")
+    receivers, _ = kernels.d8(heights, SPACING, EDGE_SOUTH, 1, "kernels")
+    ordering = kernels.order(receivers, heights.shape, 1, 1, "kernels")
+    routed = kernels.route_lakes(heights, receivers, ordering, True, SPACING, EDGE_SOUTH, 1, "kernels")
+    routed_order = kernels.order(routed.receivers, heights.shape, 1, 1, "kernels")
     weights = numpy.full(heights.size, SPACING[0] * SPACING[1])
-    area = kernels.accumulate(routed_order, weights, threads=1, engine="core")
+    area = kernels.accumulate(routed_order, weights, threads=1, engine="kernels")
     erodibility = numpy.full(heights.size, 2e-5)
     diffusivity = numpy.full(heights.shape, 0.01)
     tangent = numpy.full(heights.shape, 0.7)
@@ -61,7 +61,7 @@ def measured_ratios(engines=None):
     engines = engines or {}
     ratios = {}
     for name, function in workload().items():
-        engine = engines.get(name, "core")
+        engine = engines.get(name, "kernels")
         function(engine)
         calibration = min(calibration_seconds() for _ in range(REPEATS))
         ratios[name] = fastest(lambda: function(engine)) / calibration

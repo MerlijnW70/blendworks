@@ -15,7 +15,7 @@ import numpy
 from ..modelling.instance_nodes import get_input, named, set_input, socket_key, switch
 from .tree_canopy import built_mesh, with_materials
 from .tree_foliage import ATTRIBUTES, OUTER_VALUE, SHARED_SHARE, leaf_attributes, spray_matrix
-from .tree_leaf_shader import INSTANCE_ATTRIBUTES
+from ..materials.tree_leaf_shader import INSTANCE_ATTRIBUTES
 from .tree_sprays import Batch, Leaves, build_sprays
 from ...core.util import link_object, require_free_name
 

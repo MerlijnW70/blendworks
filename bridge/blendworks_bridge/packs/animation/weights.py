@@ -53,7 +53,7 @@ def smoothed(weights, linked, iterations, factor, locked):
             for other in around:
                 for name, weight in current[other].items():
                     mean[name] = mean.get(name, 0.0) + weight / len(around)
-            names = set(entry) | set(mean)
+            names = dict.fromkeys([*entry, *mean])
             blended = {name: (1.0 - factor) * entry.get(name, 0.0) + factor * mean.get(name, 0.0) for name in names}
             following.append({name: weight for name, weight in blended.items() if weight > 1e-6})
         current = following

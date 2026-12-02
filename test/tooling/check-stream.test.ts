@@ -214,6 +214,15 @@ describe("the per-file limit", () => {
     expect(progress.overdue().map((late) => [late.file, late.seconds])).toEqual([["test/queued.test.ts", 100.001]]);
   });
 
+  it("keeps a wait the timing log shows before the file's start reaches the check, and applies it once the file starts", () => {
+    const { clock, progress } = fakeProgress(100_000);
+    progress.stepStarted("test");
+    progress.waiting({ kind: "wait", file: "test/queued.test.ts", state: "begin" });
+    progress.event("test", { event: "start", file: "test/queued.test.ts", limited: true });
+    clock.now = 400_000;
+    expect(progress.overdue()).toEqual([]);
+  });
+
   it("reads the waits other processes append to the timing log, whole lines only", () => {
     const log = join(scratch("wait-log"), "timings.jsonl");
     const reader = new WaitLog(log);

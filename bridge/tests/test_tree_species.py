@@ -10,7 +10,7 @@ from natural_stats import baked_pixels
 import bpy
 import numpy
 
-from blendworks_bridge.packs.cover import leaf_optics
+from blendworks_bridge.packs.materials import leaf_optics
 from blendworks_bridge.packs.trees.tree_presets import SHRUBS, SPECIES
 from blendworks_bridge.packs.trees.tree_species import BARK_MATERIALS, FOLIAGE, LEAF_MATERIALS, SPECIES_NAMES, SPECIES_PROPERTY
 

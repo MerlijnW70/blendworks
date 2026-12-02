@@ -34,7 +34,7 @@ describe("the native terrain kernels", () => {
     expect(nativeRequired({}, (path) => path === REQUIRED_MARKER)).toBe(true);
   });
 
-  it("falls back only when the toolchain is missing and the core is not required", () => {
+  it("falls back only when the toolchain is missing and the kernels are not required", () => {
     expect(nativeVerdict(build({ ok: true }), true).code).toBe(0);
     const fallback = nativeVerdict(build({ missingToolchain: true, output: "cannot run cargo" }), false);
     expect(fallback.code).toBe(0);
@@ -83,7 +83,7 @@ describe("the native terrain kernels", () => {
     expect(dockerfile).toMatch(/snapshot\.debian\.org/);
   });
 
-  it("exports only kernels the terrain core binds", () => {
+  it("exports only kernels the terrain kernels bind", () => {
     const exported = [...readFileSync(join(NATIVE_DIR, "src", "ffi", "entries.rs"), "utf8").matchAll(/pub extern "C" fn (bw_\w+)/g)].map((match) => match[1]!);
     expect(exported.length).toBeGreaterThanOrEqual(9);
     const loader = readFileSync(join(repoRoot, "bridge", "blendworks_bridge", "core", "kernel_loader.py"), "utf8");

@@ -8,7 +8,7 @@ import os
 import bpy
 import numpy
 
-from blendworks_bridge.packs.rocks.stone_contact import FLAG
+from blendworks_bridge.packs.modelling.stone_contact import FLAG
 
 RECORD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "cover_record.json")
 POINT_ATTRIBUTES = (("gc_transform", "FLOAT4X4", 16), ("gc_pick", "INT", 1), ("gc_card", "INT", 1), ("gc_tint", "FLOAT", 1), ("gc_key", "FLOAT", 1), ("gc_straw", "FLOAT", 1))

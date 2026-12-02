@@ -1,7 +1,7 @@
 """Ground cover populations: merging presets with the caller's kind groups."""
 
 from . import riparian
-from ..rocks import stone_contact
+from ..modelling import stone_contact
 from ..modelling.commands.scatter import NOISE
 from .cover_kinds import BLADE_KINDS, ELEMENT, KINDS, LITTER_KINDS, element_params
 from .cover_presets import PRESET_POPULATIONS

@@ -8,7 +8,7 @@ import numpy
 
 from ...core import kernel_loader
 from ...core.grid_steps import ROW_MAJOR
-from ..terrain.terrain_kernels import chosen_core, threads_of
+from ..terrain.terrain_kernels import chosen_kernels, threads_of
 
 
 def points_of(values):
@@ -39,7 +39,7 @@ def box_gaps_reference(points, lows, highs):
 def view_distances(points, origins, threads=None, engine="auto"):
     """The distance of every point to the nearest origin."""
     points, origins = points_of(points), points_of(origins)
-    core = chosen_core(engine)
+    core = chosen_kernels(engine)
     if core is None or not len(points):
         return view_distances_reference(points, origins)
     out = numpy.zeros(len(points))
@@ -51,7 +51,7 @@ def triangle_gaps(corners, origins, threads=None, engine="auto"):
     """Per triangle (n, 3, 3), the distance from the nearest origin to its centre less its bounding sphere's radius."""
     corners = numpy.ascontiguousarray(numpy.asarray(corners, dtype=numpy.float64).reshape(-1, 3, 3))
     origins = points_of(origins)
-    core = chosen_core(engine)
+    core = chosen_kernels(engine)
     if core is None or not len(corners):
         return triangle_gaps_reference(corners, origins)
     out = numpy.zeros(len(corners))
@@ -63,7 +63,7 @@ def box_gaps(points, lows, highs, threads=None, engine="auto"):
     """Per point, the distance to the nearest box [low, high] and whether it lies in one."""
     points = points_of(points)
     lows, highs = points_of(lows), points_of(highs)
-    core = chosen_core(engine)
+    core = chosen_kernels(engine)
     if core is None or not len(points):
         return box_gaps_reference(points, lows, highs)
     gaps = numpy.zeros(len(points))
@@ -92,7 +92,7 @@ def nearest_distances(samples, points, threads=None, engine="auto"):
     samples, points = plane_points(samples), plane_points(points)
     if not len(samples):
         raise ValueError("nearest_distances needs at least one sample")
-    core = chosen_core(engine)
+    core = chosen_kernels(engine)
     if core is None or not len(points):
         return nearest_distances_reference(samples, points)
     out = numpy.zeros(len(points))
@@ -116,7 +116,7 @@ class TriangleTree:
         self.triangles = numpy.ascontiguousarray(numpy.asarray(triangles).reshape(-1, 3), dtype=numpy.int32)
         if not len(self.triangles):
             raise ValueError("a triangle tree needs at least one triangle")
-        self.core = chosen_core(engine)
+        self.core = chosen_kernels(engine)
         if self.core is None:
             return
         room = 2 * len(self.triangles)
@@ -254,7 +254,7 @@ def walk_times_reference(heights, water, trodden, start, walk):
 def walk_times(heights, water, trodden, start, walk, engine="auto"):
     """Least walking time from start to every cell (Dijkstra) and each cell's predecessor (row, column), -1 where none."""
     heights = numpy.ascontiguousarray(heights, dtype=numpy.float64)
-    core = chosen_core(engine)
+    core = chosen_kernels(engine)
     if core is None:
         return walk_times_reference(heights, water, trodden, start, walk)
     rows, columns = heights.shape

@@ -5,13 +5,14 @@ import numpy
 from mathutils import Vector
 
 from ....core import kit_limits
-from .. import rock_breaks, rock_exposure, rock_lithology, rock_rounding, rock_uv
+from .. import rock_breaks, rock_exposure, rock_rounding, rock_uv
+from ...materials import rock_lithology
 from ..abrasion import vertex_normals
 from ..abrasion import EDGE_DIVISOR, MAX_VOLUME_LOSS, abrade_points, convexity_of, edge_table, mesh_triangles, refine
 from ....core.errors import bad_args
 from ..fragments import require_convex, solid_from_object
 from ..rock_fresh import FRESH_FLAG, rock_params
-from ..rock_relief import is_rock_material
+from ...materials.rock_relief import is_rock_material
 from ....core.meshdata import MeshData
 from ....core.registry import command
 from ....core.limits import FRACTION, LEAST_CONVEXITY, MAX_SEED

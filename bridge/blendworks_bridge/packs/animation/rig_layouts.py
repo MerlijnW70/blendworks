@@ -104,13 +104,13 @@ class Frame:
 
 def landmark_names(template):
     if template == "humanoid":
-        names = set(HUMANOID_POINTS) | set(HUMANOID_ARM_POINTS)
+        names = dict.fromkeys([*HUMANOID_POINTS, *HUMANOID_ARM_POINTS])
     elif template == "quadruped":
-        names = set(QUADRUPED_POINTS)
+        names = dict.fromkeys(QUADRUPED_POINTS)
     else:
-        return set(PROP_POINTS[template])
-    names |= {"right" + name[4:] for name in names if name.startswith("left")}
-    return names
+        return dict.fromkeys(PROP_POINTS[template]).keys()
+    names.update(dict.fromkeys("right" + name[4:] for name in names if name.startswith("left")))
+    return names.keys()
 
 
 def check_landmarks(template, landmarks):

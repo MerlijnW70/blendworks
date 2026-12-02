@@ -52,25 +52,21 @@ describe("relative imports are read without importing Blender", () => {
     ]);
   });
 
-  it("finds the imports of the real bridge, a command module and a bridge module alike", () => {
-    const check = checkBoundaries();
-    expect(check.result.violations.some((violation) => violation.importer.includes("/commands/"))).toBe(true);
-    expect(check.result.violations.some((violation) => !violation.importer.includes("/commands/"))).toBe(true);
+  it("finds the imports of the real bridge across packs, from a command module and a bridge module alike", () => {
+    const across = bridgeModules().filter((module) => module.imports.some((target) => target.split("/")[1] !== module.id.split("/")[1] && target.startsWith("packs/")));
+    expect(across.some((module) => module.id.includes("/commands/"))).toBe(true);
+    expect(across.some((module) => !module.id.includes("/commands/"))).toBe(true);
   });
 });
 
 describe("the layers keep to their import rules", () => {
-  it("passes on the real bridge with the committed baseline, and reports totals per rule and per pack pair", () => {
+  it("passes on the real bridge with no violation and an empty committed baseline", () => {
     const check = checkBoundaries();
-    console.log(check.text);
     expect(check.problems).toEqual([]);
     expect(check.stale).toEqual([]);
-    expect(check.text).toMatch(/per rule:\n {2}\S+: \d+/);
-    expect(check.text).toMatch(/per pack pair:\n {2}\S+ -> \S+: \d+/);
-    const baseline = readBaseline();
-    const total = [...check.result.rules.values()].reduce((sum, count) => sum + count, 0);
-    expect(total).toBe(baseline?.violations.length);
-    expect([...check.result.pairs.values()].reduce((sum, count) => sum + count, 0)).toBe(total);
+    expect(check.result.violations).toEqual([]);
+    expect(readBaseline()?.violations).toEqual([]);
+    expect(check.text).toMatch(/^violations: 0\n/);
   });
 
   it("gives every real module the layer of its folder, core/ or packs/<id>/, and every pack a manifest with its layer", () => {
@@ -88,13 +84,18 @@ describe("the layers keep to their import rules", () => {
     expect(check.result.pairs.get("vegetation -> terrain")).toBe(1);
   });
 
-  it("fails on a new forbidden import: the core into a pack, a foundation into a domain, a domain into a domain", () => {
+  it("fails on a new forbidden import: the core into a pack, a foundation into a domain, a pack into a pack of its layer it does not require", () => {
     const core = checkBoundaries(tree({ ...FILES, "core/util.py": `${FILES["core/util.py"]}\nfrom ..packs.terrain.terrain import ground\n` }, TODAY));
     expect(core.problems).toContainEqual(expect.stringContaining("new violation: core/util -> packs/terrain/terrain (core-imports-domain)"));
     const foundation = checkBoundaries(tree({ ...FILES, "packs/modelling/shapes.py": `${FILES["packs/modelling/shapes.py"]}from ..terrain.terrain import ground\n` }, TODAY));
     expect(foundation.problems).toContainEqual(expect.stringContaining("new violation: packs/modelling/shapes -> packs/terrain/terrain (foundation-imports-domain)"));
     const domain = checkBoundaries(tree({ ...FILES, "packs/terrain/terrain.py": `${FILES["packs/terrain/terrain.py"]}from ..vegetation.tree import oak\n` }, TODAY));
     expect(domain.problems).toContainEqual(expect.stringContaining("new violation: packs/terrain/terrain -> packs/vegetation/tree (domain-imports-domain)"));
+    const rig = '"""Rig."""\n\nfrom ..modelling.shapes import build\n';
+    const foundations = checkBoundaries(tree({ ...FILES, "packs/render/pack.toml": MANIFEST("render", "foundation"), "packs/render/rig.py": rig }, TODAY));
+    expect(foundations.problems).toContainEqual(expect.stringContaining("new violation: packs/render/rig -> packs/modelling/shapes (foundation-imports-foundation)"));
+    const declared = checkBoundaries(tree({ ...FILES, "packs/render/pack.toml": MANIFEST("render", "foundation", ["modelling"]), "packs/render/rig.py": rig }, TODAY));
+    expect(declared.problems).toEqual([]);
     const sideways = checkBoundaries(tree({ ...FILES, "packs/modelling/shapes.py": `${FILES["packs/modelling/shapes.py"]}from .extra import more\n`, "packs/modelling/extra.py": '"""Extra."""\n' }, TODAY));
     expect(sideways.problems).toEqual([]);
   });
@@ -191,7 +192,7 @@ describe("domain packs declare the domain packs they import", () => {
     const layers = readLayers();
     const kinds = new Map(layers.map((layer) => [layer.id, layer.kind]));
     const edges = layers.flatMap((layer) => layer.requires.filter((other) => layer.kind === "domain" && kinds.get(other) === "domain").map((other) => [layer, other] as const));
-    expect(edges.map(([layer, other]) => `${layer.id} -> ${other}`).sort()).toEqual(["cover -> rocks", "cover -> terrain", "forest -> terrain", "forest -> trees", "terrain -> rocks"]);
+    expect(edges.map(([layer, other]) => `${layer.id} -> ${other}`).sort()).toEqual(["cover -> terrain", "forest -> terrain", "forest -> trees", "liquids -> sky", "liquids -> terrain", "sky -> terrain", "terrain -> rocks"]);
     for (const [layer, other] of edges) expect(layer.reasons[other], `${layer.id} -> ${other}`).toMatch(/^\S+( \S+){4,}/);
     expect(checkBoundaries().problems).toEqual([]);
   });

@@ -1,9 +1,10 @@
-"""Tree contributions to the core: instanced crowns kept or realized for an export and tree skeletons as glTF extras."""
+"""Tree contributions to the core: instanced crowns kept or realized for an export and tree skeletons as glTF extras, and realized crowns for level-of-detail builds."""
 
 import contextlib
 
 from ...core import hooks
 from ...core.gltf_extras import add_skeleton_extras
+from ..modelling.lod_sources import LOD_PREPARATIONS
 from .tree_instances import crown_modifier, crowns_realized
 from .tree_skeleton import PROPERTY, plain
 
@@ -31,3 +32,4 @@ def skeleton_report(result, path, objects, args, kept):
 hooks.EXPORT_PREPARATIONS.add(20, crowns_for_export)
 hooks.GLB_ARGUMENTS.add(10, instance_arguments)
 hooks.GLB_FINISH.add(10, skeleton_report)
+LOD_PREPARATIONS.add(10, crowns_realized)

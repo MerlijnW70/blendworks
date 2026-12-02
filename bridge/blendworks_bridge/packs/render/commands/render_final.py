@@ -4,11 +4,9 @@ import os
 import shutil
 import tempfile
 
-from .. import camera_device, camera_exposure, camera_meter, camera_reach, camera_truth, exr_read, final_outputs, light_paths, render_gate, render_outputs, render_view, scene_probes
+from .. import camera_device, camera_exposure, camera_meter, camera_reach, camera_truth, exr_read, final_outputs, light_paths, render_details, render_gate, render_outputs, render_view, scene_probes
 from ....core import device
-from ...terrain import ground_relief
-from ...rocks import rock_relief
-from ...materials import view_materials
+from .. import view_materials
 from ....core.errors import bad_args
 from ....core.limits import (FINAL_RESOLUTION, FINAL_SAMPLES, FRACTION, LEAST_BIT_DEPTH, MAX_BIT_DEPTH, MAX_FRAME, MAX_SEED,
                       PATH_LENGTH, RENDER_SECONDS, SHORTEST_RENDER_SECONDS, SHORTEST_SHUTTER_FRAMES, SHUTTER_FRAMES,
@@ -164,7 +162,7 @@ def render_final(ctx, args):
 
         with render_view.RenderView(scene, ctx.view_layer, shading, camera, args["wire_width"], args["wire_triangles"]) as view:
             with scene_probes.clouds().final_form(scene) as cloud_form, camera_reach.ClipCovers(scene, ctx.view_layer, camera) as clip:
-                with rock_relief.RenderDetail(scene, ctx.view_layer, camera, shading == "shaded") as detail, ground_relief.RenderDetail(scene, camera, shading == "shaded") as ground:
+                with render_details.entered(scene, ctx.view_layer, camera, shading == "shaded") as details:
                     (layers_path, passes_path), choice = render_outputs.on_device(scene, choice, args.get("device"), work, args.get("gpu_wait"))
             result = final_outputs.write_outputs(ctx, scene, camera, args, outputs, passes, haze, (layers_path, passes_path), folder, counter.most, lens)
         result["shading"] = shading
@@ -173,8 +171,8 @@ def render_final(ctx, args):
         result["samples"]["min_samples"] = scene.cycles.adaptive_min_samples
         result.update(clip.report)
         result.update(view.report)
-        result.update(detail.report)
-        result.update(ground.report)
+        for detail in details:
+            result.update(detail.report)
         result["overwritten"] = [ctx.workspace.relative(name) for name in taken]
         result["device"] = choice.report()
         if result["denoise"] is not None:

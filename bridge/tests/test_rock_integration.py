@@ -8,7 +8,7 @@ import bpy
 from harness import run
 from liquid_helpers import dimple
 
-from blendworks_bridge.packs.rocks import rock_relief
+from blendworks_bridge.packs.materials import rock_relief
 from blendworks_bridge.packs.rocks.fragments import FRESH_FLAG
 
 

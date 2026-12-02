@@ -25,7 +25,7 @@ def storm_of(layers):
     for step in range(201):
         storm = step / 200.0
         expected = {layer["genus"]: layer.get("coverage", 1.0) for layer in weather_continuum.state(storm, 0)["layers"]}
-        error = sum((stored.get(genus, 0.0) - expected.get(genus, 0.0)) ** 2 for genus in set(stored) | set(expected))
+        error = sum((stored.get(genus, 0.0) - expected.get(genus, 0.0)) ** 2 for genus in dict.fromkeys([*stored, *expected]))
         if error < best - 1e-12:
             best, chosen = error, storm
     return chosen, best

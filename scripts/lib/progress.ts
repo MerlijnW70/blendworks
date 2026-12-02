@@ -51,6 +51,7 @@ export type ProgressOptions = { now: () => number; print: (line: string) => void
 
 export class Progress {
   private readonly steps = new Map<string, StepState>();
+  private readonly early = new Map<string, WaitTiming[]>();
   private readonly startedAt: number;
 
   constructor(private readonly options: ProgressOptions) {
@@ -70,10 +71,14 @@ export class Progress {
     if (state === undefined) return;
     if (event.event === "start") {
       state.running.set(event.file, { startedAt: this.options.now(), limited: event.limited ?? false, waitedMs: 0, waitingSince: undefined });
+      const early = this.early.get(event.file) ?? [];
+      this.early.delete(event.file);
+      for (const wait of early) this.waiting(wait);
       return;
     }
     const started = state.running.get(event.file);
     state.running.delete(event.file);
+    this.early.delete(event.file);
     state.done += 1;
     const seconds = event.seconds ?? (started === undefined ? 0 : (this.options.now() - started.startedAt) / 1000);
     this.options.print(`${event.passed === false ? "FAIL" : "ok  "} [${step}] ${event.file} ${seconds.toFixed(1)} s`);
@@ -81,6 +86,10 @@ export class Progress {
 
   waiting(wait: WaitTiming): void {
     const now = this.options.now();
+    if (![...this.steps.values()].some((state) => state.running.has(wait.file))) {
+      this.early.set(wait.file, [...(this.early.get(wait.file) ?? []), wait]);
+      return;
+    }
     for (const state of this.steps.values()) {
       const entry = state.running.get(wait.file);
       if (entry === undefined) continue;

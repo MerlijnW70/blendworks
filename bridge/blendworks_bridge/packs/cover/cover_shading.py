@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import leaf_optics
+from ..materials import leaf_optics
 from ...core.errors import bad_args
 from ...core.limits import MAX_CONTACT_DARKENING
 from ...core.nodes import Graph, find_socket

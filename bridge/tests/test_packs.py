@@ -109,16 +109,16 @@ def test_a_pack_needing_another_core_or_requiring_no_pack_fails_at_load(bridge):
     copy.edit("render", 'core = ">=1,<2"', 'core = ">=2"')
     assert copy.load_error().startswith("pack render: needs core API >=2, the core is 1")
     copy = Copy()
-    copy.edit("liquids", "requires = []", 'requires = ["vegetation"]')
-    assert copy.load_error().startswith("pack liquids: requires vegetation, which is no pack")
+    copy.edit("animation", "requires = []", 'requires = ["vegetation"]')
+    assert copy.load_error().startswith("pack animation: requires vegetation, which is no pack")
 
 
 def test_a_domain_pack_loads_with_the_domain_packs_it_declares(bridge):
     declared = {manifest["id"]: manifest["requires"] for manifest in commands.manifests()}
-    assert "trees" in declared["forest"] and {"terrain", "rocks"} <= set(declared["cover"]) and "rocks" in declared["terrain"]
+    assert "trees" in declared["forest"] and "terrain" in declared["cover"] and {"sky", "terrain"} <= set(declared["liquids"]) and "rocks" in declared["terrain"]
     copy = Copy()
     try:
-        copy.edit("liquids", "requires = []", 'requires = ["sky"]')
+        copy.edit("animation", "requires = []", 'requires = ["sky"]')
         copy.loader().load()
     finally:
         copy.close()

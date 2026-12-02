@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import run
 
 import numpy
-from terrain_helpers import core_ready, grid_cases, raises, same_bits
+from terrain_helpers import kernels_ready, grid_cases, raises, same_bits
 
 from blendworks_bridge.core import kernel_loader
 from blendworks_bridge.packs.terrain import terrain_kernels as kernels
@@ -51,12 +51,12 @@ def test_the_library_is_looked_up_where_npm_run_build_puts_it_or_where_either_va
     assert kernel_loader.configured_path({"BLENDWORKS_KERNELS_LIB": "/x/new.so", "BLENDWORKS_NATIVE_LIB": "/x/old.so"}) == Path("/x/new.so")
 
 
-def test_a_missing_core_falls_back_to_the_python_reference_with_one_stated_reason(bridge):
+def test_a_missing_kernel_library_falls_back_to_the_python_reference_with_one_stated_reason(bridge):
     missing = missing_library()
     errors = io.StringIO()
     heights, spacing, edges = grid_cases()["pits"]
     with fresh_state(BLENDWORKS_KERNELS_LIB=missing, BLENDWORKS_KERNELS="off"), contextlib.redirect_stderr(errors):
-        assert kernel_loader.core() is None and kernel_loader.core() is None
+        assert kernel_loader.kernels() is None and kernel_loader.kernels() is None
         receivers, _ = kernels.d8(heights, spacing, edges)
         filled, _ = kernels.priority_flood(heights, True, edges)
         status = kernel_loader.status()
@@ -75,34 +75,34 @@ def test_a_file_that_is_not_a_library_is_reported_with_its_cause(bridge):
     assert found is None and str(broken) in reason and "failed to load" in reason
 
 
-def test_where_the_core_is_required_a_missing_core_is_an_error_not_a_fallback(bridge):
+def test_where_the_kernel_library_is_required_a_missing_kernel_library_is_an_error_not_a_fallback(bridge):
     heights = numpy.arange(12.0).reshape(3, 4)
     with fresh_state(BLENDWORKS_KERNELS_LIB=missing_library(), BLENDWORKS_KERNELS="require"), contextlib.redirect_stderr(io.StringIO()):
         assert kernel_loader.required()
         error = raises(kernels.d8, heights)
-        assert isinstance(error, kernel_loader.CoreMissing) and "required" in str(error)
+        assert isinstance(error, kernel_loader.KernelsMissing) and "required" in str(error)
         kernels.d8(heights, engine="python")
     with fresh_state(BLENDWORKS_KERNELS_LIB=missing_library(), BLENDWORKS_KERNELS="off"), contextlib.redirect_stderr(io.StringIO()):
         assert not kernel_loader.required()
-        assert isinstance(raises(kernels.d8, heights, engine="core"), kernel_loader.CoreMissing)
+        assert isinstance(raises(kernels.d8, heights, engine="kernels"), kernel_loader.KernelsMissing)
     assert kernel_loader.required({"BLENDWORKS_KERNELS": "require"}, Path(missing_library()))
     assert not kernel_loader.required({}, Path(missing_library()))
 
 
-def test_the_image_marker_makes_the_core_mandatory_and_it_loads(bridge):
+def test_the_image_marker_makes_the_kernel_library_mandatory_and_it_loads(bridge):
     if kernel_loader.REQUIRED_MARKER.is_file():
         assert kernel_loader.required()
-        assert kernel_loader.core() is not None, f"the judge image requires the native kernel library: {kernel_loader.STATE.get('reason')}"
+        assert kernel_loader.kernels() is not None, f"the judge image requires the native kernel library: {kernel_loader.STATE.get('reason')}"
     else:
         print(f"skip: {kernel_loader.REQUIRED_MARKER} exists only in the judge image")
-    assert kernels.chosen_core("python") is None
-    assert isinstance(raises(kernels.chosen_core, "fast"), ValueError)
+    assert kernels.chosen_kernels("python") is None
+    assert isinstance(raises(kernels.chosen_kernels, "fast"), ValueError)
 
 
-def test_the_core_reads_and_writes_the_callers_numpy_buffers_in_place(bridge):
-    if not core_ready():
+def test_the_kernel_library_reads_and_writes_the_callers_numpy_buffers_in_place(bridge):
+    if not kernels_ready():
         return
-    found = kernel_loader.core()
+    found = kernel_loader.kernels()
     heights = numpy.ascontiguousarray(grid_cases()["random"][0])
     grid = TerrainGrid.of(heights)
     receivers = numpy.full(grid.count, -7, dtype=numpy.int32)

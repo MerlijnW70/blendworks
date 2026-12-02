@@ -7,7 +7,7 @@ from ....core.errors import bad_args
 from ....core.limits import MAX_LOD_LEVELS, MAX_LOD_RATIO
 from ....core.registry import command
 from ....core.schema import EXISTS, array, boolean, integer, names, number, ref
-from ...trees.tree_instances import crowns_realized
+from ..lod_sources import prepared
 from ....core.util import GEOMETRY_TYPES, get_mesh_object
 
 PACKAGE_FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))), "package")
@@ -90,7 +90,7 @@ def generate_lods(ctx, args):
         if field in args:
             config[key] = args[field]
     try:
-        with crowns_realized(sources):
+        with prepared(sources):
             built = levels.build_lods(sources, config, rename_source=args["rename_source"])
     except levels.LodError as error:
         raise bad_args(error.message) from None
