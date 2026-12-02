@@ -8,8 +8,8 @@ import os
 import sys
 
 PROFILES = {
-    "smoke": {"width": 320, "height": 180, "samples": 16, "seconds": 600.0, "device": "cpu", "cover": 0.05, "render": {"exr": True}},
-    "final": {"width": 1600, "height": 900, "samples": 256, "seconds": 600.0, "device": "auto", "cover": 1.0, "render": {}},
+    "smoke": {"width": 320, "height": 180, "samples": 16, "seconds": 600.0, "device": "cpu", "cover": 0.05, "render": {"exr": True}, "quality": "test"},
+    "final": {"width": 1600, "height": 900, "samples": 256, "seconds": 600.0, "device": "auto", "cover": 1.0, "render": {}, "quality": "final"},
 }
 TREES = {"smoke": {"BLENDWORKS_TREE_DETAIL": "0.25", "BLENDWORKS_TREE_VARIANTS": "1", "BLENDWORKS_TREE_PARALLEL": "0",
                    "BLENDWORKS_HORIZON_TREES": "0.1", "BLENDWORKS_HORIZON_FRAMES": "4", "BLENDWORKS_HORIZON_DETAIL": "64"}, "final": {}}
@@ -27,6 +27,7 @@ class Profile:
         self.device = os.environ.get("BLENDWORKS_DEVICE", values["device"])
         self.cover = values["cover"]
         self.render = dict(values["render"])
+        self.quality = values["quality"]
 
     def choose(self, smoke, final):
         return smoke if self.name == "smoke" else final

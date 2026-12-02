@@ -10,3 +10,20 @@ limits = ["limits_props"]
 commands = [
   "prop_family",
 ]
+
+[[elements]]
+name = "prop"
+command = "prop_family"
+choices = "family"
+stage = "props"
+places = ["dining_room", "living_room", "kitchen", "bedroom", "workshop", "hall", "product"]
+aliases = []
+
+[[elements]]
+name = "table"
+command = "prop_family"
+args = { family = "furniture/table" }
+stage = "props"
+places = ["dining_room", "living_room", "kitchen", "bedroom", "workshop", "hall", "product"]
+aliases = ["tables", "dining table"]
+nearest_for = ["workbench", "work bench", "desk", "counter", "bench", "sideboard", "chest of drawers", "dresser"]

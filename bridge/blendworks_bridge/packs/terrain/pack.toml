@@ -19,3 +19,18 @@ commands = [
 
 [reasons]
 rocks = "the ground relief dices by rock relief's measure, and shore_stones lays the rock pack's stones along the terrain's sediment flow"
+
+[[elements]]
+name = "shore stones"
+command = "shore_stones"
+stage = "rocks"
+places = ["lake", "pond", "river", "valley", "woodland"]
+aliases = ["boulders", "stones", "rocks", "pebbles", "cobbles"]
+targets = ["shore", "water", "bank", "lake", "river", "stream", "pond"]
+
+[[elements]]
+name = "distant land"
+command = "distant_land"
+stage = "horizon"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = ["hills", "horizon", "far hills", "mountains"]

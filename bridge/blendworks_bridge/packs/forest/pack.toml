@@ -18,3 +18,50 @@ commands = [
 [reasons]
 terrain = "distant_forest grows on the mesh distant_land makes and recognises it by distant_land's property"
 trees = "a forest is grown from the tree species and their presets"
+
+[[elements]]
+name = "tree"
+command = "woodland"
+choices = "species"
+stage = "trees"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = ["trees"]
+
+[[elements]]
+name = "shrub"
+command = "woodland"
+choices = "shrubs"
+stage = "trees"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = ["shrubs", "bushes", "undergrowth"]
+
+[[elements]]
+name = "forest"
+command = "woodland"
+args = { stand = "forest" }
+stage = "trees"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = ["wood", "woods", "woodland", "forest edge"]
+
+[[elements]]
+name = "copses"
+command = "woodland"
+args = { stand = "copses" }
+stage = "trees"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = ["copse", "grove", "groves", "clumps of trees", "spinney"]
+
+[[elements]]
+name = "hedgerow"
+command = "woodland"
+args = { stand = "hedgerow" }
+stage = "trees"
+places = ["lake", "pond", "river", "meadow", "valley"]
+aliases = ["hedge", "hedges", "field edge"]
+
+[[elements]]
+name = "distant forest"
+command = "distant_forest"
+stage = "horizon"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = ["forest on the hills", "far forest"]

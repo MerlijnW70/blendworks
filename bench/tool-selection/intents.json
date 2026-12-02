@@ -294,6 +294,8 @@
   {"id":"camera_setup-2","text":"Expose the shot like a real camera at 1/500 s and ISO 200","kind":"single","split":"tune","expect":["blender_camera_setup"]},
   {"id":"compose_camera-1","text":"Find a good spot to photograph the old oak from, with the grass in front not blocking the view","kind":"single","split":"tune","expect":["blender_compose_camera"]},
   {"id":"compose_camera-2","text":"Stand the camera where a photographer would shoot the birches across the pond with the sun behind them","kind":"single","split":"tune","expect":["blender_compose_camera"]},
+  {"id":"compose_place-1","text":"Make me a whole scene: a misty mountain lake at sunrise in late spring with pines and boulders on the shore","kind":"single","split":"tune","expect":["blender_compose_place"]},
+  {"id":"compose_place-2","text":"I need a complete cosy kitchen interior on a rainy afternoon, just tell me what you can and cannot build","kind":"single","split":"tune","expect":["blender_compose_place"]},
   {"id":"prop_family-1","text":"Furnish the kitchen with a sturdy wooden dining table and four matching chairs","kind":"single","split":"tune","expect":["blender_prop_family"]},
   {"id":"prop_family-2","text":"Put a claw hammer, a screwdriver and a spanner on the workbench, each a slightly different one","kind":"single","split":"tune","expect":["blender_prop_family"]},
   {"id":"cloth_item-1","text":"Lay a linen tablecloth over the dining table and put two plump velvet cushions on the sofa","kind":"single","split":"tune","expect":["blender_cloth_item"]},

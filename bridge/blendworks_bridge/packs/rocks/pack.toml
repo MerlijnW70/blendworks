@@ -11,3 +11,10 @@ commands = [
   "chip",
   "fracture",
 ]
+
+[[elements]]
+name = "boulder"
+command = "fracture"
+stage = "rocks"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = ["boulders", "stone", "rock", "outcrop", "erratic"]

@@ -192,7 +192,7 @@ describe("domain packs declare the domain packs they import", () => {
     const layers = readLayers();
     const kinds = new Map(layers.map((layer) => [layer.id, layer.kind]));
     const edges = layers.flatMap((layer) => layer.requires.filter((other) => layer.kind === "domain" && kinds.get(other) === "domain").map((other) => [layer, other] as const));
-    expect(edges.map(([layer, other]) => `${layer.id} -> ${other}`).sort()).toEqual(["cover -> terrain", "forest -> terrain", "forest -> trees", "liquids -> sky", "liquids -> terrain", "sky -> terrain", "terrain -> rocks"]);
+    expect(edges.map(([layer, other]) => `${layer.id} -> ${other}`).sort()).toEqual(["cover -> terrain", "forest -> terrain", "forest -> trees", "liquids -> sky", "liquids -> terrain", "places -> sky", "sky -> terrain", "terrain -> rocks"]);
     for (const [layer, other] of edges) expect(layer.reasons[other], `${layer.id} -> ${other}`).toMatch(/^\S+( \S+){4,}/);
     expect(checkBoundaries().problems).toEqual([]);
   });

@@ -4666,6 +4666,229 @@
   }
  },
  {
+  "name": "blender_compose_place",
+  "description": "Describe a place (type, location, season, time, weather, elements, camera) and get the whole scene built from rules, with every decision and gap. Instead: blender_new_scene to start an empty scene and build it call by call; blender_compose_camera to stand one camera in a scene you built.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "plan": {
+     "type": "object",
+     "description": "A place plan: the place type and what the agent wants of it; the composer completes every missing field from rules.",
+     "properties": {
+      "place": {
+       "type": "string",
+       "description": "Place type: lake, pond, river, meadow, woodland, valley, dining_room, living_room, kitchen, bedroom, workshop, hall, product, machine; another is reported as a gap with its nearest type.",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "location": {
+       "type": "object",
+       "properties": {
+        "latitude": {
+         "type": "number",
+         "description": "Latitude in degrees, north positive.",
+         "minimum": -90,
+         "maximum": 90
+        },
+        "longitude": {
+         "type": "number",
+         "description": "Longitude in degrees, east positive.",
+         "minimum": -180,
+         "maximum": 180
+        },
+        "climate": {
+         "type": "string",
+         "description": "Climate zone; it gives the tree species and the ground cover.",
+         "enum": [
+          "temperate",
+          "boreal",
+          "mediterranean",
+          "alpine",
+          "arid",
+          "tropical"
+         ]
+        }
+       },
+       "additionalProperties": false
+      },
+      "season": {
+       "type": "string",
+       "description": "Season; it gives the foliage and the date.",
+       "enum": [
+        "spring",
+        "summer",
+        "autumn",
+        "winter"
+       ]
+      },
+      "date": {
+       "type": "string",
+       "description": "Date YYYY-MM-DD.",
+       "minLength": 1,
+       "maxLength": 10
+      },
+      "time": {
+       "type": "string",
+       "description": "Time of day: a name (dawn, morning, noon, afternoon, golden_hour, evening, sunset, dusk) or a clock time HH:MM.",
+       "minLength": 1,
+       "maxLength": 12
+      },
+      "sun": {
+       "type": "object",
+       "properties": {
+        "elevation": {
+         "type": "number",
+         "description": "Sun height above the horizon in degrees.",
+         "minimum": -20,
+         "maximum": 90
+        },
+        "azimuth": {
+         "type": "number",
+         "description": "Compass direction of the sun, clockwise from north.",
+         "minimum": 0,
+         "maximum": 360
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "elevation",
+        "azimuth"
+       ]
+      },
+      "weather": {
+       "type": "string",
+       "description": "Weather: clear, hazy, fair_cumulus, scattered, broken, overcast, light_rain, heavy_rain, thunderstorm; another is reported as a gap with its nearest weather.",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "extent": {
+       "type": "number",
+       "description": "Size of the near land in metres (landscapes).",
+       "exclusiveMinimum": 0,
+       "maximum": 1000
+      },
+      "camera": {
+       "type": "object",
+       "properties": {
+        "views": {
+         "type": "array",
+         "description": "Views to stand cameras for; the place type names its own.",
+         "minItems": 1,
+         "maxItems": 8,
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         }
+        },
+        "eye_height": {
+         "type": "number",
+         "description": "Eye height in metres for the main view.",
+         "minimum": 0.05,
+         "maximum": 500
+        },
+        "mood": {
+         "type": "string",
+         "description": "wide shows the whole place, close-up its subject, detail a part of it.",
+         "enum": [
+          "wide",
+          "close-up",
+          "detail"
+         ]
+        }
+       },
+       "additionalProperties": false
+      },
+      "elements": {
+       "type": "array",
+       "description": "What must be in the place.",
+       "minItems": 0,
+       "maxItems": 48,
+       "items": {
+        "type": "object",
+        "properties": {
+         "what": {
+          "type": "string",
+          "description": "What must be in the place, as a short phrase: 'oak', 'boulders along the shore', 'a table with a tablecloth'.",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "where": {
+          "type": "string",
+          "description": "Where it stands, as a relation: 'along the shore', 'on the table', 'under the oak', 'at the forest edge'. Default: read from what.",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "count": {
+          "type": "integer",
+          "description": "How many, for counted elements such as chairs or boulders.",
+          "minimum": 1,
+          "maximum": 64
+         },
+         "with": {
+          "type": "object",
+          "description": "Parameters of the element's command, as the catalog lists them.",
+          "properties": {},
+          "additionalProperties": true
+         },
+         "turn": {
+          "type": "number",
+          "description": "Turn about the vertical in degrees, for a subject seen from a side.",
+          "minimum": -180,
+          "maximum": 180
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "what"
+        ]
+       }
+      },
+      "seed": {
+       "type": "integer",
+       "description": "Seed of every stage.",
+       "minimum": 0,
+       "maximum": 2147483647
+      },
+      "quality": {
+       "type": "string",
+       "description": "Quality profile: test is small and fast, final the full scene.",
+       "enum": [
+        "test",
+        "preview",
+        "final"
+       ]
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "place"
+     ]
+    },
+    "action": {
+     "type": "string",
+     "description": "build composes the scene; complete only returns the completed plan and the gaps; catalog lists what the packs can build.",
+     "enum": [
+      "build",
+      "complete",
+      "catalog"
+     ],
+     "default": "build"
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "plan"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_curve_from_points",
   "description": "Build a curve through points in metres, optionally with a round thickness (bevel_depth). Instead: blender_sweep for a mesh pipe with fillets and UVs.",
   "inputSchema": {

@@ -13,3 +13,35 @@ commands = [
 [reasons]
 sky = "the liquid shader builds its node tree with the shader graph helper of the sky pack"
 terrain = "a river shapes its banks and lips with bank_form, the bank model of the terrain pack"
+
+[[elements]]
+name = "lake"
+command = "liquid_body"
+args = { kind = "lake" }
+stage = "water"
+places = ["lake", "valley"]
+aliases = ["mere", "loch", "reservoir"]
+
+[[elements]]
+name = "pond"
+command = "liquid_body"
+args = { kind = "pond" }
+stage = "water"
+places = ["pond", "meadow", "woodland"]
+aliases = ["pool", "tarn"]
+
+[[elements]]
+name = "river"
+command = "liquid_body"
+args = { kind = "river" }
+stage = "water"
+places = ["lake", "river", "valley", "meadow", "woodland", "pond"]
+aliases = ["stream", "brook", "creek", "beck"]
+
+[[elements]]
+name = "ocean"
+command = "liquid_body"
+args = { kind = "ocean" }
+stage = "water"
+places = []
+aliases = ["sea", "surf", "beach", "coast", "waves"]

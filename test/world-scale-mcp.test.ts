@@ -17,6 +17,7 @@ type Checked = { valid: boolean; problems: Problem[]; ran: number };
 const OPEN_OBJECTS: Record<string, string> = {
   "blender_validate.calls[].args": "a call of any tool, checked against that tool's own schema when validate runs",
   "blender_compose_camera.cover.populations[]": "a ground_cover population, checked at call time against the one population schema ground_cover lists, which a typed copy would repeat in the listing (about 21 000 characters)",
+  "blender_compose_place.plan.elements[].with": "parameters of the element's own command, as the catalog lists them, checked against that command's schema when the composer calls it",
 };
 
 function openObjects(schema: unknown, path: string, found: string[]): string[] {

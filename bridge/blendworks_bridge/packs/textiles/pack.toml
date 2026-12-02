@@ -11,3 +11,27 @@ commands = [
   "cloth_item",
   "drape_test",
 ]
+
+[[elements]]
+name = "tablecloth"
+command = "cloth_item"
+args = { item = "tablecloth" }
+stage = "props"
+places = ["dining_room", "living_room", "kitchen", "workshop", "product"]
+aliases = ["table cloth", "table linen"]
+
+[[elements]]
+name = "cushion"
+command = "cloth_item"
+args = { item = "cushion" }
+stage = "props"
+places = []
+aliases = ["cushions", "pillow"]
+
+[[elements]]
+name = "rug"
+command = "cloth_item"
+args = { item = "rug" }
+stage = "props"
+places = []
+aliases = ["carpet", "mat"]

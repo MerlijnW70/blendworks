@@ -1,0 +1,12 @@
+id = "places"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = ["sky"]
+limits = ["limits_places"]
+commands = [
+  "compose_place",
+]
+
+[reasons]
+sky = "a room's sun for a named time or a clock time comes from the weather's typical suns and the sky's solar position"

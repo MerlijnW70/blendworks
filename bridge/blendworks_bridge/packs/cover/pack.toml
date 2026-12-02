@@ -21,3 +21,44 @@ commands = [
 
 [reasons]
 terrain = "meadow_fields writes the formed ground's relief by its sediment class, and the cover kernels run on the terrain kernel engine"
+
+[[elements]]
+name = "ground cover"
+command = "ground_cover"
+choices = "preset"
+stage = "cover"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = ["grass", "grassland", "pasture", "field"]
+
+[[elements]]
+name = "cover plant"
+command = "ground_cover"
+choices = "populations.element"
+stage = "cover"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = []
+
+[[elements]]
+name = "reeds"
+command = "ground_cover"
+args = { element = "sedge" }
+stage = "cover"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = ["reed", "rushes", "sedges", "reed bed", "bulrushes"]
+grown_by = { meadow = "reeds" }
+
+[[elements]]
+name = "leaf litter"
+command = "ground_cover"
+args = { element = "leaf" }
+stage = "cover"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = ["fallen leaves", "leaves on the ground", "litter"]
+
+[[elements]]
+name = "wildflowers"
+command = "ground_cover"
+args = { element = "flower" }
+stage = "cover"
+places = ["lake", "pond", "river", "meadow", "valley"]
+aliases = ["flowers", "wild flowers"]

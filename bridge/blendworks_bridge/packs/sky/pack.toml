@@ -17,3 +17,10 @@ commands = [
 
 [reasons]
 terrain = "valley_mist fills the measured land region below the mist ceiling, sized by the land limits"
+
+[[elements]]
+name = "mist"
+command = "valley_mist"
+stage = "mist"
+places = ["lake", "pond", "river", "meadow", "woodland", "valley"]
+aliases = ["valley mist", "fog", "morning mist", "low mist"]

@@ -28,8 +28,9 @@ STEMS_ON_SUBJECT = 0
 REFLECTION_SHOWN = 0.6
 SEDGE_BAND = {"name": "sedge_band", "element": "sedge", "density": 40.0, "params": {"blades": 28, "height": [1.0, 1.3], "width": 0.008},
               "responses": riparian.band(0.0, 0.8)}
-SHOWCASES = ("dawn_pond.py", "river_closeup.py", "golden_hour_oak.py", "liquid_lake.py")
-HELPERS = ("lake_woodland.py", "scene_kit.py")
+SHOWCASES = ("dawn_pond.py", "river_closeup.py", "golden_hour_oak.py")
+HELPERS = ("scene_kit.py",)
+COMPOSED_VIEWS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blendworks_bridge", "packs", "places", "land_views.py")
 RENDERED = {}
 STEMS = {"name": "stems", "element": "sedge", "density": 0.6, "params": {"blades": 4, "height": [3.0, 4.0], "width": 0.015, "lean": 0.0},
          "noise": {"scale": 12.0, "octaves": 2, "hurst": 0.6, "threshold": 0.5, "softness": 0.05, "seed": 9}}
@@ -110,7 +111,7 @@ def object_mask(layers, name):
 
 
 def test_the_showcase_scenes_compose_their_cameras(bridge):
-    """The showcase examples stand every camera with compose_camera, none by hand, and their helpers place none."""
+    """The showcase examples and the composed landscapes stand every camera with compose_camera, none by hand, and their helpers place none."""
     examples = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scenes")
     for script in SHOWCASES:
         with open(os.path.join(examples, script), encoding="utf-8") as handle:
@@ -119,6 +120,9 @@ def test_the_showcase_scenes_compose_their_cameras(bridge):
     for script in HELPERS:
         with open(os.path.join(examples, script), encoding="utf-8") as handle:
             assert "add_camera" not in handle.read(), script
+    with open(COMPOSED_VIEWS, encoding="utf-8") as handle:
+        source = handle.read()
+    assert "compose_camera" in source and "add_camera" not in source
 
 
 def test_the_schema_and_its_refusals(bridge):

@@ -19,3 +19,55 @@ commands = [
   "wall_finish",
   "window",
 ]
+
+[[elements]]
+name = "room"
+command = "room"
+stage = "structures"
+places = ["dining_room", "living_room", "kitchen", "bedroom", "workshop", "hall"]
+aliases = ["walls", "house"]
+
+[[elements]]
+name = "window"
+command = "window"
+stage = "structures"
+places = ["dining_room", "living_room", "kitchen", "bedroom", "workshop", "hall"]
+aliases = ["windows", "sash window"]
+
+[[elements]]
+name = "door"
+command = "door"
+stage = "structures"
+places = ["dining_room", "living_room", "kitchen", "bedroom", "workshop", "hall"]
+aliases = ["doors", "doorway"]
+
+[[elements]]
+name = "stairs"
+command = "stairs"
+stage = "structures"
+places = []
+aliases = ["staircase", "steps"]
+
+[[elements]]
+name = "view outside"
+command = "surroundings"
+stage = "structures"
+places = ["dining_room", "living_room", "kitchen", "bedroom", "workshop", "hall"]
+aliases = ["garden", "street", "houses across the street", "view from the window"]
+
+[[elements]]
+name = "tiled floor"
+command = "floor_finish"
+args = { pattern = "tiles" }
+stage = "structures"
+places = ["dining_room", "living_room", "kitchen", "bedroom", "workshop", "hall"]
+aliases = ["tiles", "floor tiles"]
+nearest_for = ["concrete floor", "screed floor", "stone floor", "concrete", "screed"]
+
+[[elements]]
+name = "wooden floor"
+command = "floor_finish"
+args = { pattern = "planks" }
+stage = "structures"
+places = ["dining_room", "living_room", "kitchen", "bedroom", "workshop", "hall"]
+aliases = ["floorboards", "parquet", "plank floor"]

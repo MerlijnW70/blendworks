@@ -11,3 +11,18 @@ commands = [
   "display_stand",
   "engine",
 ]
+
+[[elements]]
+name = "engine"
+command = "engine"
+stage = "props"
+places = ["machine", "workshop"]
+aliases = ["motor", "inline-4 engine", "v8", "v8 engine", "inline engine", "piston engine"]
+nearest_for = ["car", "truck", "motorbike", "tractor", "vehicle"]
+
+[[elements]]
+name = "display stand"
+command = "display_stand"
+stage = "props"
+places = ["machine", "product"]
+aliases = ["stand", "plinth", "plaque"]

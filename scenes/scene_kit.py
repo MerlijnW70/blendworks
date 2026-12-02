@@ -1,6 +1,9 @@
 """Helpers the showcase scenes share: a command runner that raises on an error, world points of an object, the ground
 height under a spot, and a weathered stone cut from a jointed block."""
 
+import json
+import os
+
 import bpy
 import numpy
 
@@ -60,3 +63,12 @@ def stone(cmd, name, size, at, z, seed, yaw, wear, sink=0.0, joints=True):
     cmd("shade_smooth", name=name, angle=35.0)
     cmd("set_origin", name=name, to="bottom_centre")
     cmd("transform", name=name, location=[at[0], at[1], z - sink * size[2]], rotation=[0.0, 0.0, yaw])
+
+
+def render_shots(cmd, profile, place, files, blend):
+    cmd("save_blend", path=blend)
+    shots = {shot["view"]: shot["camera"] for shot in place["shots"]}
+    renders = {view: cmd("render_final", **profile.shot(path, shots[view])) for view, path in files.items() if view in shots}
+    with open(os.path.join(profile.out, "summary.json"), "w", encoding="utf-8") as handle:
+        json.dump({"place": place, "renders": renders}, handle, indent=1, default=str)
+    return renders
