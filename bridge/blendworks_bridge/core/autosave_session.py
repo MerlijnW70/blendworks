@@ -8,7 +8,7 @@ import time
 import uuid
 
 from .errors import BridgeError
-from .host_locks import process_alive
+from .host_locks import age_seconds, process_alive
 
 SESSIONS = "sessions"
 OWNER = "owner.json"
@@ -48,13 +48,6 @@ def read_owner(path):
     if isinstance(record, dict) and isinstance(record.get("pid"), int) and isinstance(record.get("owner"), int):
         return record
     return "unreadable"
-
-
-def age_seconds(path):
-    try:
-        return time.time() - os.stat(path).st_mtime
-    except OSError:
-        return 0.0
 
 
 def session_alive(record):

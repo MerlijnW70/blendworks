@@ -1,3 +1,5 @@
+from collections import Counter
+
 import bpy
 import bmesh
 import numpy
@@ -14,11 +16,13 @@ from ..prop_checks import Solid, pair_fit
 from ..wood_bark import with_bark
 from ..wood_build import centre_origin, wood_part, wood_parts
 from ..wood_grain import frame_of, write_grain
-from ..wood_joinery import JOINTS_PROPERTY, ring_distance
+from ..wood_joinery import ring_distance
+from ..wood_joinery_records import joints_of
 from ..wood_contacts import USE_SOURCE, inferred_contacts
 from ..wood_use import refine, CONTACTS, aged, board_shrink, checks_of, dent_sites, dented, dose_sources, finish_age, obstacles, seasoned, summary, unit_rows
 
 GLUE_REACH = 0.004
+SLIVER_AREA = 1e-12
 ROUND_MOUTHS = ("tapered", "round")
 WELDS = (2e-6, 6e-6, 2e-5)
 BOARDS = ("board", "sawn", "carved")
@@ -30,18 +34,6 @@ CONTACT = obj({
     "per_day": number("Touches per day.", 0.0, TOUCHES, 2.0),
     "facing": vector3("Direction the touch comes from; only surfaces facing it are touched. Omit for a grip that goes all round."),
 }, ["kind"])
-
-
-def joints_of(parts):
-    seen, out = set(), []
-    for part in parts:
-        for entry in filter(None, str(part.get(JOINTS_PROPERTY, "")).split(";")):
-            if entry in seen:
-                continue
-            seen.add(entry)
-            kind, host, member, mouth, radius = entry.split(":")
-            out.append({"kind": kind, "host": host, "member": member, "mouth": [float(v) for v in mouth.split(",")], "radius": float(radius)})
-    return out
 
 
 def point_attribute(obj, name, values):
@@ -63,18 +55,55 @@ def world_normals(obj):
     return unit_rows(normals.reshape(-1, 3) @ numpy.array(obj.matrix_world.to_3x3()).T)
 
 
+def straight_corner(face):
+    for loop in face.loops:
+        here = loop.vert.co
+        if (loop.link_loop_next.vert.co - here).cross(loop.link_loop_prev.vert.co - here).length <= 2.0 * SLIVER_AREA:
+            return True
+    return False
+
+
+def restore(bm, triangles, corners, material, smooth):
+    chords = list(dict.fromkeys(edge for triangle in triangles for edge in triangle.edges))
+    bmesh.ops.delete(bm, geom=triangles, context="FACES_ONLY")
+    bmesh.ops.delete(bm, geom=[edge for edge in chords if edge.is_valid and not edge.link_faces], context="EDGES")
+    restored = bm.faces.new(corners)
+    restored.material_index, restored.smooth = material, smooth
+
+
+def split_faces(bm, faces):
+    kept = {face: (list(face.verts), face.material_index, face.smooth) for face in faces}
+    made = bmesh.ops.triangulate(bm, faces=faces, quad_method="BEAUTY", ngon_method="BEAUTY")
+    groups = {}
+    for triangle, source in made["face_map"].items():
+        groups.setdefault(source, []).append(triangle)
+    for source, triangles in groups.items():
+        if any(len(edge.link_faces) > 2 for triangle in triangles for edge in triangle.edges):
+            restore(bm, triangles, *kept[source])
+
+
 def split_ngons(obj):
-    bm = bmesh.new()
-    try:
-        bm.from_mesh(obj.data)
-        bmesh.ops.triangulate(bm, faces=[face for face in bm.faces if len(face.verts) > 4], quad_method="BEAUTY", ngon_method="BEAUTY")
-        bm.to_mesh(obj.data)
-    finally:
-        bm.free()
     for distance in WELDS:
         if welded(obj, distance):
             break
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(obj.data)
+        split_faces(bm, [face for face in bm.faces if len(face.verts) > 4 and not straight_corner(face)])
+        bm.to_mesh(obj.data)
+    finally:
+        bm.free()
     obj.data.update()
+
+
+def folded(bm):
+    uses = Counter()
+    bm.verts.index_update()
+    for triangle in bm.calc_loop_triangles():
+        corners = [loop.vert.index for loop in triangle]
+        for a, b in zip(corners, corners[1:] + corners[:1]):
+            uses[(min(a, b), max(a, b))] += 1
+    return any(count > 2 for count in uses.values())
 
 
 def welded(obj, distance):
@@ -83,7 +112,7 @@ def welded(obj, distance):
         bm.from_mesh(obj.data)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=distance)
         bmesh.ops.dissolve_degenerate(bm, dist=distance, edges=bm.edges[:])
-        if any(len(edge.link_faces) != 2 for edge in bm.edges):
+        if any(len(edge.link_faces) != 2 for edge in bm.edges) or any(not vert.is_manifold for vert in bm.verts) or folded(bm):
             return False
         bm.to_mesh(obj.data)
         return True

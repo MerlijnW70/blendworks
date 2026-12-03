@@ -79,8 +79,9 @@ def test_a_non_manifold_result_is_refused_when_manifold_is_asked_for(bridge):
     message = bridge.refuse("boolean", "failed", name="Box", cutters=["B"], operation="union", manifold=True)
     assert "not manifold" in message and "edge" in message
     assert settled_snapshot() == before
-    allowed = bridge.ok("boolean", name="Box", cutters=["B"], operation="union")
-    assert allowed["manifold"] is False and allowed["volume"] is None
+    refused = bridge.call("boolean", name="Box", cutters=["B"], operation="union")
+    assert not refused["ok"] and refused["error"]["detail"]["code"] == "topology" and refused["error"]["detail"]["got"]["manifold"] == 1
+    assert settled_snapshot() == before
 
 
 def test_single_cutter_can_also_demand_a_manifold_result(bridge):

@@ -64,6 +64,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -145,6 +153,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -248,6 +264,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -367,6 +391,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -438,6 +470,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -1226,6 +1266,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -1344,6 +1392,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -1530,6 +1586,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -1562,6 +1626,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -1602,6 +1674,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -1711,6 +1791,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -1779,6 +1867,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -1840,6 +1936,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -2024,8 +2128,112 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_attach",
+  "description": "Place a part by relation: its anchor on the target's anchor, axis splayed and raked from the face; warns about overlaps with unrelated parts. Instead: blender_transform to move by coordinates; blender_wood_joint to cut the joint once the parts touch.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "The part to place.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "anchor": {
+     "type": "string",
+     "description": "The part's anchor: a box face, edge or corner (top, underside, left, bottom-left-front, center) or an axis end (start, end, axis).",
+     "minLength": 1,
+     "maxLength": 255,
+     "default": "center"
+    },
+    "target": {
+     "type": "string",
+     "description": "The part it goes on.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "target_anchor": {
+     "type": "string",
+     "description": "The target's anchor, named the same way; the first word is the face its normal leaves (underside-left-front: the underside).",
+     "minLength": 1,
+     "maxLength": 255,
+     "default": "center"
+    },
+    "splay": {
+     "type": "number",
+     "description": "Sideways lean of the part's axis from the face normal, degrees, away from the target's middle.",
+     "minimum": -90,
+     "maximum": 90,
+     "default": 0
+    },
+    "rake": {
+     "type": "number",
+     "description": "Front-to-back lean of the part's axis from the face normal, degrees, away from the target's middle.",
+     "minimum": -90,
+     "maximum": 90,
+     "default": 0
+    },
+    "align": {
+     "type": "boolean",
+     "description": "Turn the part so its axis leaves the target face along the normal (plus splay and rake); only for start or end on a face.",
+     "default": true
+    },
+    "depth": {
+     "type": "number",
+     "description": "How far the anchor goes into the target past its face, metres (a tenon's length).",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 0
+    },
+    "offset": {
+     "type": "array",
+     "description": "Extra move in metres after placing.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "name",
+    "target"
+   ],
    "additionalProperties": false
   }
  },
@@ -2272,6 +2480,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 660, at most 1200.",
      "exclusiveMinimum": 0,
      "maximum": 1200
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -2445,6 +2661,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -2518,6 +2742,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -2612,6 +2844,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -2759,6 +2999,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -2859,6 +3107,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -2905,6 +3161,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -3000,6 +3264,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -3246,6 +3518,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -3271,6 +3551,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -3328,6 +3616,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -3367,6 +3663,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -3431,6 +3735,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -3456,6 +3768,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -3549,6 +3869,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -3588,6 +3916,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -3750,6 +4086,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -4160,6 +4504,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -4340,6 +4692,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -4379,6 +4739,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -4420,6 +4788,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -4457,6 +4833,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -4674,6 +5058,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -4897,6 +5289,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -5007,6 +5407,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -5110,6 +5518,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -5146,6 +5562,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -5157,7 +5581,7 @@
  },
  {
   "name": "blender_delete",
-  "description": "Delete objects by name; their children keep their place in the world. Instead: blender_new_scene to clear everything.",
+  "description": "Delete or remove objects by name; their children keep their place in the world. Instead: blender_new_scene to clear everything.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -5177,6 +5601,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -5353,6 +5785,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -5415,6 +5855,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -5600,6 +6048,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -5871,6 +6327,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -5964,6 +6428,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -6019,6 +6491,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -6068,6 +6548,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -6235,6 +6723,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -6746,6 +7242,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -7052,6 +7556,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -7210,6 +7722,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -7327,6 +7847,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -7373,6 +7901,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -7511,6 +8047,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -7658,6 +8202,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -7878,6 +8430,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -8085,6 +8645,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -8180,6 +8748,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -8335,6 +8911,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -8403,6 +8987,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -8459,6 +9051,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -8497,6 +9097,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -8688,6 +9296,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -8767,6 +9383,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -8859,6 +9483,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -8948,6 +9580,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -9065,6 +9705,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -9120,6 +9768,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -9170,6 +9826,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -9275,6 +9939,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -9345,6 +10017,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -9414,6 +10094,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -9475,6 +10163,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -9525,6 +10221,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -9618,6 +10322,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -9689,6 +10401,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -9721,6 +10441,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -10763,6 +11491,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -10831,6 +11567,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -11205,6 +11949,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -11911,6 +12663,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -13352,6 +14112,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -13536,6 +14304,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -13610,6 +14386,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -13641,6 +14425,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -13678,6 +14470,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -13753,6 +14553,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -13803,6 +14611,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -13834,6 +14650,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -13978,6 +14802,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -14430,6 +15262,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -14466,6 +15306,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -14525,6 +15373,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -14588,6 +15444,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -14718,6 +15582,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -14806,6 +15678,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -15052,6 +15932,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -15296,6 +16184,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -15323,6 +16219,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -15524,6 +16428,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -15566,6 +16478,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -15825,6 +16745,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -15847,6 +16775,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -19283,6 +20219,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -19419,6 +20363,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -19495,7 +20447,17 @@
          "ambient_occlusion",
          "attribute",
          "fresnel",
-         "layer_weight"
+         "layer_weight",
+         "vector_rotate",
+         "tangent",
+         "uv_map",
+         "object_info",
+         "camera_data",
+         "light_path",
+         "bevel",
+         "translucent_bsdf",
+         "transparent_bsdf",
+         "volume_absorption"
         ]
        },
        "inputs": {
@@ -19731,6 +20693,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -19957,6 +20927,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -23223,6 +24201,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -23322,6 +24308,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -23594,6 +24588,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -23629,6 +24631,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -23655,6 +24665,16 @@
      "description": "JSON file in the workspace holding vertices, faces and the optional fields below, instead of giving them here.",
      "minLength": 1,
      "maxLength": 1024
+    },
+    "form": {
+     "type": "string",
+     "description": "What the mesh claims to be, checked after the call: solid (closed, outward, positive volume), surface (open sheet, at most two faces per edge), cards (loose faces) or points. Default: what it is.",
+     "enum": [
+      "solid",
+      "surface",
+      "cards",
+      "points"
+     ]
     },
     "vertices": {
      "type": "array",
@@ -23854,6 +24874,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -23990,6 +25018,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -24055,6 +25091,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -24074,6 +25118,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -24309,6 +25361,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -24346,6 +25406,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -24402,6 +25470,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -24502,6 +25578,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -25064,6 +26148,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -25094,6 +26186,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -25138,6 +26238,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -25170,6 +26278,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -25387,6 +26503,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 900, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -25538,6 +26662,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -25565,6 +26697,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -25590,6 +26730,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -25723,6 +26871,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -25882,6 +27038,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -26070,6 +27234,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -26249,6 +27421,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -26274,6 +27454,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -26299,6 +27487,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -26657,6 +27853,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -26706,6 +27910,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -26749,6 +27961,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -26794,6 +28014,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -26831,6 +28059,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -26867,6 +28103,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -26993,6 +28237,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -27125,6 +28377,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -27192,6 +28452,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -27437,6 +28705,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -27616,6 +28892,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -27752,6 +29036,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -27895,6 +29187,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -27940,6 +29240,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -28080,6 +29388,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -28212,6 +29528,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -28349,6 +29673,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -28460,6 +29792,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -28918,6 +30258,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -29003,6 +30351,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -29066,6 +30422,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -29268,6 +30632,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -29712,6 +31084,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -30014,6 +31394,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -30053,6 +31441,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -30143,6 +31539,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -30182,6 +31586,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -30268,6 +31680,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -30327,6 +31747,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -30393,6 +31821,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -30444,6 +31880,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -30611,6 +32055,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -30680,6 +32132,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -30830,6 +32290,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -30990,6 +32458,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -31184,6 +32660,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "additionalProperties": false
@@ -31294,6 +32778,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -31440,6 +32932,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -31486,6 +32986,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -31559,6 +33067,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -31669,6 +33185,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -31723,6 +33247,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -31830,6 +33362,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -31922,6 +33462,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -31932,7 +33480,7 @@
  },
  {
   "name": "blender_wood_joint",
-  "description": "Cut a joint between two wood parts: bore or ream the socket in the host and fit the member's tenon (tapered, round, through or square), wedged if asked. Instead: blender_boolean for a cut that is not a joint.",
+  "description": "Cut a joint between two wood parts: bore or ream the socket in the host and fit the member's tenon (tapered, round, through or square), wedged if asked. Instead: blender_boolean for a cut that is not a joint; blender_attach to bring the member's end to the host's face first.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -31971,13 +33519,25 @@
     },
     "diameter": {
      "type": "number",
-     "description": "Tenon diameter (or square tenon width) at the mouth; default the member's own size there, shoulderless.",
+     "description": "Round or tapered tenon diameter at the mouth; default the member's own size there, shoulderless.",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "across_width": {
+     "type": "number",
+     "description": "Square tenon size along the member's own width, metres; default the member's width there.",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "across_thickness": {
+     "type": "number",
+     "description": "Square tenon size along the member's own thickness, metres; default a third of the member's thickness.",
      "minimum": 0.002,
      "maximum": 1000000
     },
     "thickness": {
      "type": "number",
-     "description": "Thickness of a square tenon, metres; default a third of its width, or the member's thickness if thinner.",
+     "description": "Old name, refused: use across_thickness.",
      "minimum": 0.002,
      "maximum": 1000000
     },
@@ -32030,6 +33590,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -32324,6 +33892,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -32378,6 +33954,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -32427,6 +34011,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -32544,6 +34136,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -32679,6 +34279,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -32790,6 +34398,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
      "exclusiveMinimum": 0,
      "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -32939,6 +34555,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [
@@ -33336,6 +34960,14 @@
      "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
      "exclusiveMinimum": 0,
      "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
    "required": [

@@ -30,6 +30,7 @@ pub mod incision;
 pub mod lakes;
 pub mod nearest;
 pub mod levels;
+pub mod mesh_laws;
 pub mod order;
 pub mod parts;
 pub mod paths;

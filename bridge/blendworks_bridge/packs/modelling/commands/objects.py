@@ -6,6 +6,7 @@ import re
 import bmesh
 import bpy
 
+from .. import part_hooks as hooks
 from ....core.errors import bad_args
 from ....core.kit_limits import MAX_SEGMENTS
 from ....core.limits import FEWEST_SIDES, ICO_SUBDIVISIONS, MAX_LENGTH, PAIR
@@ -207,7 +208,11 @@ def duplicate(ctx, args):
     if "new_name" in args:
         copy.name = args["new_name"]
     copy.location = source.location + type(source.location)(args["offset"])
-    return {"name": copy.name}
+    ctx.view_layer.update()
+    carried = {}
+    for carry in hooks.DUPLICATED.contributions():
+        carried.update(carry(source, copy) or {})
+    return dict({"name": copy.name}, **carried)
 
 
 def plan_join(args, state):

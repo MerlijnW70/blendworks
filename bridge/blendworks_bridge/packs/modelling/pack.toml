@@ -3,6 +3,7 @@ version = "1.0.0"
 layer = "foundation"
 core = ">=1,<2"
 requires = ["materials"]
+hooks = ["call_guards"]
 commands = [
   "add_empty",
   "add_modifier",
@@ -20,6 +21,7 @@ commands = [
   "curve_from_points",
   "decimate",
   "duplicate",
+  "attach",
   "engrave",
   "engrave_scale",
   "extrude",

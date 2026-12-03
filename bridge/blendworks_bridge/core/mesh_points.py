@@ -4,6 +4,8 @@ import hashlib
 
 import numpy
 
+from .mesh_attributes import write_float_attribute as write_point_attribute
+
 
 def vertex_points(obj, depsgraph=None):
     """World-space vertices of obj: of its evaluated mesh (modifiers, shape keys) when a depsgraph is given."""
@@ -21,11 +23,3 @@ def signature(points, extra=""):
     digest.update(numpy.ascontiguousarray(points, dtype=numpy.float32).tobytes())
     digest.update(extra.encode())
     return digest.hexdigest()
-
-
-def write_point_attribute(mesh, name, values):
-    existing = mesh.attributes.get(name)
-    if existing is not None:
-        mesh.attributes.remove(existing)
-    attribute = mesh.attributes.new(name, "FLOAT", "POINT")
-    attribute.data.foreach_set("value", numpy.ascontiguousarray(values, dtype=numpy.float32))

@@ -49,6 +49,16 @@ KINDS = {
     "attribute": NodeKind("ShaderNodeAttribute", ("attribute_type", "attribute_name")),
     "fresnel": NodeKind("ShaderNodeFresnel"),
     "layer_weight": NodeKind("ShaderNodeLayerWeight"),
+    "vector_rotate": NodeKind("ShaderNodeVectorRotate", ("rotation_type", "invert")),
+    "tangent": NodeKind("ShaderNodeTangent", ("direction_type", "axis", "uv_map")),
+    "uv_map": NodeKind("ShaderNodeUVMap", ("uv_map", "from_instancer")),
+    "object_info": NodeKind("ShaderNodeObjectInfo"),
+    "camera_data": NodeKind("ShaderNodeCameraData"),
+    "light_path": NodeKind("ShaderNodeLightPath"),
+    "bevel": NodeKind("ShaderNodeBevel", ("samples",)),
+    "translucent_bsdf": NodeKind("ShaderNodeBsdfTranslucent"),
+    "transparent_bsdf": NodeKind("ShaderNodeBsdfTransparent"),
+    "volume_absorption": NodeKind("ShaderNodeVolumeAbsorption"),
 }
 
 BY_IDNAME = {kind.idname: name for name, kind in KINDS.items()}

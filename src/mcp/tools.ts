@@ -7,6 +7,12 @@ import type { Workspace } from "./workspace.js";
 export const TOOL_PREFIX = "blender_";
 export const RUN_PYTHON = "run_python";
 export const TIMEOUT_FIELD = "timeout_seconds";
+export const DRY_FIELD = "dry";
+export const EXPECT_FIELD = "expect";
+const GUARD_FIELDS: Record<string, unknown> = {
+  [DRY_FIELD]: { type: "boolean", description: "true: check the call and report what would change, changing nothing." },
+  [EXPECT_FIELD]: { type: "string", description: "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since." },
+};
 
 export const RUN_PYTHON_WARNING =
   "DANGEROUS: runs arbitrary Python code inside Blender, with the same access to files, network and programs as the user running it. Use it only when no other blender_ tool can do the step.";
@@ -56,6 +62,10 @@ function withTimeoutField(command: BridgeCommand): Tool["inputSchema"] {
     exclusiveMinimum: 0,
     maximum: wholeSeconds(command.maxTimeoutMs),
   };
+  for (const [field, schema] of Object.entries(GUARD_FIELDS)) {
+    if (field in properties) throw new Error(`${command.name} already has a ${field} field`);
+    properties[field] = schema;
+  }
   return { ...command.inputSchema, properties } as Tool["inputSchema"];
 }
 

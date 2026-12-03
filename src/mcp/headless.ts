@@ -1,5 +1,5 @@
 import { type Session, SessionError, type SessionExit, startSession } from "../session.js";
-import { type BridgeArgs, BridgeError, type BridgeLink } from "./protocol.js";
+import { type BridgeArgs, BridgeError, type BridgeLink, failureError, withReceipt } from "./protocol.js";
 import type { HeadlessOptions } from "./start.js";
 
 const NO_SESSION_TIMEOUT_MS = 2_147_483_647;
@@ -37,8 +37,8 @@ class SessionLink implements BridgeLink {
       this.log(`blendworks: ${this.exitReason ?? "Blender exited"}; its last output:\n${this.session.stderrTail().slice(-2000)}`);
       throw new BridgeError("disconnected", this.exitReason ?? (error instanceof Error ? error.message : String(error)));
     }
-    if (!reply.ok) throw new BridgeError(reply.error.code, reply.error.message);
-    return reply.result;
+    if (!reply.ok) throw failureError(reply.error);
+    return withReceipt(reply);
   }
 
   async close(): Promise<void> {

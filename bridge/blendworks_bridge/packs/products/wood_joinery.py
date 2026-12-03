@@ -12,6 +12,7 @@ from .prop_build import make_object, run
 from .prop_checks import Solid, pair_fit
 from .prop_shapes import aligned, turned
 from .wood_grain import frame_of
+from .wood_joinery_records import record
 
 SEGMENTS = 48
 SMOOTH_ANGLE = 35.0
@@ -20,7 +21,6 @@ WEDGE_PROUD = 0.02
 HALF_SPACE = 0.4
 CHAMFER = 0.001
 APPROACH = 0.12
-JOINTS_PROPERTY = "wood_joints"
 JOINT_SOURCES = {
     "tapered": "reamed tapered socket and tenon, 6-12.8 degrees included (Galbert's reamer, Fine Woodworking; Veritas tapered tenon cutter)",
     "round": "round tenon in a bored socket, shoulderless or shouldered (Langsner, The Chairmaker's Workshop, 1997)",
@@ -181,8 +181,8 @@ def duplicate(ctx, obj, name):
     return copy
 
 
-def cut(ctx, target, cutter, operation="difference", keep=True):
-    run(ctx, "boolean", name=target, cutter=cutter, operation=operation, solver=SOLVER, cutter_action="keep" if keep else "delete", manifold=True, clean=False)
+def cut(ctx, target, cutter, operation="difference", keep=True, clean=False):
+    run(ctx, "boolean", name=target, cutter=cutter, operation=operation, solver=SOLVER, cutter_action="keep" if keep else "delete", manifold=True, clean=clean)
     reshade(bpy.data.objects[target])
 
 
@@ -208,13 +208,6 @@ def remove(name):
 def fit_of(host, member):
     gap, deepest = pair_fit(Solid(host), Solid(member))
     return {"gap": None if gap is None else round(gap, 6), "penetration": round(deepest, 6)}
-
-
-def record(host, member, entry):
-    for obj in (host, member):
-        joints = list(obj.get(JOINTS_PROPERTY, "").split(";")) if obj.get(JOINTS_PROPERTY) else []
-        joints.append(f"{entry['kind']}:{host.name}:{member.name}:{','.join(f'{v:.5f}' for v in entry['mouth'])}:{entry.get('radius', 0.0):.5f}")
-        obj[JOINTS_PROPERTY] = ";".join(joints)
 
 
 def grain_across(host, point, axis):

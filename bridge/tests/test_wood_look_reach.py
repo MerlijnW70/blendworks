@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
 import numpy as np
+from mathutils import Matrix
 
 from harness import run
 from timber_look_helpers import albedo_image, board, delta_e2000, fake_scan, to_lab
@@ -218,7 +219,8 @@ def test_a_scrubbed_pine_top_is_pale_straw_and_reads_as_one_wood_with_its_aged_b
     worn = to_lab(albedo_image("plank_1", (0.3, 0.0, 0.756), 0.04, pixels=16).reshape(-1, 3).mean(axis=0))
     for lab in (top, worn):
         assert STRAW["L"][0] <= lab[0] <= STRAW["L"][1] and STRAW["b"][0] <= lab[2] <= STRAW["b"][1], ("pale straw, not white", top, worn)
-    bpy.data.objects[legs[0]].rotation_euler = (0.0, np.pi / 2.0, 0.0)
+    leg = bpy.data.objects[legs[0]]
+    leg.matrix_world = Matrix.Rotation(np.pi / 2.0, 4, "Y") @ leg.matrix_world
     side = albedo_image(legs[0], (0.4, -0.22, 0.6 + 0.036), 0.05, pixels=24)
     base = to_lab(side.reshape(-1, 3).mean(axis=0))
     assert base[0] < top[0] and delta_e2000(top, base) < ONE_WOOD, (top, base)

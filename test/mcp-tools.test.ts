@@ -51,6 +51,8 @@ describe("tools built from the bridge's describe", () => {
         segments: { type: "integer", description: "Segments around.", minimum: 3, maximum: 256 },
         location: { type: "array", description: "Location in metres.", items: { type: "number", minimum: -1000, maximum: 1000 }, minItems: 3, maxItems: 3 },
         timeout_seconds: { type: "number", description: "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.", exclusiveMinimum: 0, maximum: 600 },
+        dry: { type: "boolean", description: "true: check the call and report what would change, changing nothing." },
+        expect: { type: "string", description: "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since." },
       },
     });
     const exporter = tools.find((tool) => tool.name === "blender_export");
@@ -72,6 +74,24 @@ describe("tools built from the bridge's describe", () => {
     const result = await call(harness.client, "blender_add_primitive", { type: "cube", size: 0 });
     expect(result.isError).toBe(true);
     expect(texts(result)).toBe("bad_args: size must be at least 0.001");
+  });
+
+  it("shows a refusal's code, place, value, rule and fix", async () => {
+    harness = await headlessHarness();
+    const detail = { code: "constraint", at: "across_thickness", got: { across_thickness: 0.22 }, required: "across_thickness at most 20 mm", hint: "give across_thickness of at most 20 mm" };
+    harness.bridge.answer = (request) => ({ id: request.id, ok: false, error: { code: "bad_args", message: "the tenon does not fit", detail } });
+    const result = await call(harness.client, "blender_add_primitive", { type: "cube", size: 1 });
+    expect(result.isError).toBe(true);
+    expect(texts(result)).toBe(`bad_args: the tenon does not fit ${JSON.stringify(detail)}`);
+  });
+
+  it("passes dry and expect to the bridge and shows the receipt with the result", async () => {
+    harness = await headlessHarness();
+    const receipt = { fingerprint: "0x1", changed_fingerprint: "0x2", changed_count: 1, changed: ["cube.0"] };
+    harness.bridge.answer = (request) => ({ id: request.id, ok: true, result: { object: "cube.0" }, receipt });
+    const result = await call(harness.client, "blender_add_primitive", { type: "cube", size: 1, dry: false, expect: "0x0" });
+    expect(JSON.parse(texts(result))).toEqual({ object: "cube.0", receipt });
+    expect(harness.bridge.requests.at(-1)).toMatchObject({ cmd: "add_primitive", args: { type: "cube", size: 1, dry: false, expect: "0x0" } });
   });
 
   it("refuses a tool the bridge does not offer", async () => {

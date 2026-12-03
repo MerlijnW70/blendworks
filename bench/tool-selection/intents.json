@@ -131,6 +131,8 @@
   {"id":"image_load-2","text":"Load my basecolor and normal PNGs and build a PBR material from them","kind":"multi-step","split":"heldout","expect":["blender_image_load","blender_material_pbr"]},
   {"id":"transform-3","text":"Rotate the Door 30 degrees around Z so it stands ajar","kind":"single","split":"tune","expect":["blender_transform"]},
   {"id":"duplicate-2","text":"Copy the Window object as a linked duplicate that shares its mesh","kind":"single","split":"tune","expect":["blender_duplicate"]},
+  {"id":"attach-1","text":"Seat the back leg's top end against the underside of the seat at its rear corner, leaning out 10 degrees","kind":"single","split":"tune","expect":["blender_attach"]},
+  {"id":"attach-2","text":"Stand the lamp on the table top by its bottom face instead of typing coordinates","kind":"near-miss","split":"tune","expect":["blender_attach"],"confusable":"blender_transform"},
   {"id":"delete-2","text":"Get rid of the helper object Cutter after the cut","kind":"single","split":"heldout","expect":["blender_delete"]},
   {"id":"scene_info-5","text":"Find all objects whose names start with Bolt","kind":"single","split":"tune","expect":["blender_scene_info"]},
   {"id":"mesh_query-2","text":"How many islands does the Rock mesh have and where are they?","kind":"single","split":"tune","expect":["blender_mesh_query"]},

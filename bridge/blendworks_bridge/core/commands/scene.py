@@ -147,7 +147,7 @@ def plan_delete(args, state):
 
 @command(
     "delete",
-    "Delete objects by name; their children keep their place in the world.",
+    "Delete or remove objects by name; their children keep their place in the world.",
     {"names": ref(names("Objects to delete."), "object")},
     ["names"],
     destructive=True,

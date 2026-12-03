@@ -6,23 +6,47 @@ export interface BridgeRequest {
   args: BridgeArgs;
 }
 
+export interface FailureDetail {
+  code: string;
+  at: unknown;
+  got: unknown;
+  required: unknown;
+  hint: unknown;
+}
+
 export interface BridgeFailure {
   code: string;
   message: string;
+  detail?: FailureDetail;
 }
 
 export type BridgeReply =
-  | { id: number; ok: true; result: Record<string, unknown> }
+  | { id: number; ok: true; result: Record<string, unknown>; receipt?: Record<string, unknown> }
   | { id: number; ok: false; error: BridgeFailure };
 
 export class BridgeError extends Error {
   readonly code: string;
+  readonly detail: FailureDetail | undefined;
 
-  constructor(code: string, message: string) {
+  constructor(code: string, message: string, detail?: FailureDetail) {
     super(message);
     this.name = "BridgeError";
     this.code = code;
+    this.detail = detail;
   }
+}
+
+export function withReceipt(reply: { result: Record<string, unknown>; receipt?: Record<string, unknown> }): Record<string, unknown> {
+  return reply.receipt === undefined ? reply.result : { ...reply.result, receipt: reply.receipt };
+}
+
+export function failureError(failure: BridgeFailure): BridgeError {
+  return new BridgeError(failure.code, failure.message, failure.detail);
+}
+
+function detailOf(value: unknown): FailureDetail | undefined {
+  if (!isRecord(value) || typeof value["code"] !== "string") return undefined;
+  return { code: value["code"], at: value["at"] ?? null, got: value["got"] ?? null, required: value["required"] ?? null, hint: value["hint"] ?? null };
 }
 
 export interface BridgeLink {
@@ -48,13 +72,15 @@ export function parseReply(line: string): BridgeReply {
   }
   const id = message["id"];
   if (message["ok"]) {
-    const result = message["result"];
-    return { id, ok: true, result: isRecord(result) ? result : {} };
+    const result = isRecord(message["result"]) ? message["result"] : {};
+    const receipt = message["receipt"];
+    return isRecord(receipt) ? { id, ok: true, result, receipt } : { id, ok: true, result };
   }
   const error = message["error"];
   const code = isRecord(error) && typeof error["code"] === "string" ? error["code"] : "failed";
   const text = isRecord(error) && typeof error["message"] === "string" ? error["message"] : "the bridge reported a failure";
-  return { id, ok: false, error: { code, message: text } };
+  const detail = isRecord(error) ? detailOf(error["detail"]) : undefined;
+  return { id, ok: false, error: detail === undefined ? { code, message: text } : { code, message: text, detail } };
 }
 
 const ID_IN_LINE = /"id"\s*:\s*(\d+)/;

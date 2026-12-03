@@ -64,7 +64,7 @@ function progressReporter(token: ProgressToken | undefined, notify: Notify): ((p
 
 function explain(error: unknown): string {
   if (error instanceof WorkspaceError) return `Refused: ${error.message}`;
-  if (error instanceof BridgeError) return `${error.code}: ${error.message}`;
+  if (error instanceof BridgeError) return error.detail === undefined ? `${error.code}: ${error.message}` : `${error.code}: ${error.message} ${JSON.stringify(error.detail)}`;
   return `failed: ${error instanceof Error ? error.message : String(error)}`;
 }
 

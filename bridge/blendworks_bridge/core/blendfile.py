@@ -9,6 +9,7 @@ import bpy
 import numpy
 
 from .errors import failed
+from .workers import write_json as write_json_atomically
 
 BLEND_MAGIC = b"BLENDER"
 COMPRESSED_MAGICS = (b"\x28\xb5\x2f\xfd", b"\x1f\x8b")
@@ -105,13 +106,6 @@ def open_snapshot(path, unused):
         block = collection.get(block_name) if collection is not None else None
         if block is not None and block.use_fake_user:
             block.use_fake_user = False
-
-
-def write_json_atomically(path, value):
-    partial = f"{path}.partial"
-    with open(partial, "w", encoding="utf-8") as handle:
-        json.dump(value, handle)
-    os.replace(partial, path)
 
 
 def read_json(path):

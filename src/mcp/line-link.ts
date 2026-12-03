@@ -1,6 +1,6 @@
 import type { Readable, Writable } from "node:stream";
 import { createInterface } from "node:readline";
-import { type BridgeArgs, BridgeError, type BridgeLink, readLine } from "./protocol.js";
+import { type BridgeArgs, BridgeError, type BridgeLink, failureError, readLine, withReceipt } from "./protocol.js";
 
 interface Pending {
   resolve: (result: Record<string, unknown>) => void;
@@ -69,8 +69,8 @@ export class LineLink implements BridgeLink {
       return;
     }
     this.pending.delete(reply.id);
-    if (reply.ok) waiting.resolve(reply.result);
-    else waiting.reject(new BridgeError(reply.error.code, reply.error.message));
+    if (reply.ok) waiting.resolve(withReceipt(reply));
+    else waiting.reject(failureError(reply.error));
   }
 
   private markClosed(reason: string): void {

@@ -9,6 +9,7 @@ from mathutils import Vector
 from ....core import kit_limits, limits
 from ....core.errors import bad_args, not_found
 from ....core.meshdata import MeshData
+from ..laws import FORMS, declare
 from ....core.registry import command
 from ....core.schema import CREATES, EXISTS, array, boolean, integer, length, names, number, obj as object_schema, ref, string, validate, vector3
 from ....core.util import link_object, mesh_counts, place, require_free_name, vec
@@ -153,6 +154,8 @@ def mesh_data_from(data):
         {
             "name": ref(string("Object name; must be unused.", default="Mesh"), "object", CREATES),
             "path": string("JSON file in the workspace holding vertices, faces and the optional fields below, instead of giving them here.", max_length=limits.PATH_LENGTH),
+            "form": string("What the mesh claims to be, checked after the call: solid (closed, outward, positive volume), surface (open sheet, at most two faces per edge), "
+                           "cards (loose faces) or points. Default: what it is.", list(FORMS)),
             **DATA_FIELDS,
         }
     ),
@@ -182,6 +185,8 @@ def mesh_from_data(ctx, args):
         mesh.materials.append(material)
     obj = link_object(ctx, args["name"], mesh)
     place(obj, args["location"], args["rotation"])
+    if "form" in args:
+        declare(obj, args["form"])
     return {"name": obj.name, "mesh": mesh_counts(mesh), "corrected": bool(corrected), "dimensions": vec(obj.dimensions)}
 
 

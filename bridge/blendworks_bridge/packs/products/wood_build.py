@@ -57,8 +57,17 @@ def wood_parts(names):
     return found
 
 
+def data_centre(data):
+    points = numpy.array([tuple(point) for point in data.verts], dtype=float).reshape(-1, 3)
+    return Vector(tuple((points.min(axis=0) + points.max(axis=0)) / 2.0)) if len(points) else Vector((0.0, 0.0, 0.0))
+
+
 def new_part(ctx, name, data, frame):
+    centre = data_centre(data)
+    data.transform(Matrix.Translation(-centre))
+    frame["path"] = [list(map(float, Vector(point) - centre)) for point in frame["path"]]
     obj = make_object(ctx, name, data, None)
+    obj.matrix_world = Matrix.Translation(centre)
     store_frame(obj, frame)
     write_grain(obj)
     sync_bark(obj, data, frame)

@@ -89,9 +89,10 @@ class Handler:
             request_id = None
         try:
             name, args = parse_request(request)
-            return {"id": request_id, "ok": True, "result": self.run(name, args)}
+            result = self.run(name, args)
+            return {"id": request_id, "ok": True, "result": result, **{key: value for extra in hooks.REPLY_EXTRAS.contributions() for key, value in extra().items()}}
         except BridgeError as error:
-            return error_reply(request_id, error)
+            return error_reply(request_id, error, request.get("cmd") if isinstance(request, dict) else None)
 
     def run(self, name, args):
         command = self.registry.get(name)
@@ -99,6 +100,10 @@ class Handler:
             if name == PYTHON_COMMAND:
                 raise forbidden("run_python is off; start the bridge with --allow-python to enable it")
             raise bad_args(f"unknown command {name}; call describe for the list")
+        for guard in hooks.CALL_GUARDS.contributions():
+            args, answer = guard(self, command, args)
+            if answer is not None:
+                return answer
         cleaned = self.cleaned(command, args)
         if command.mutates and self.desktop:
             ensure_object_mode()
@@ -187,8 +192,8 @@ def valid_id(value):
     return value is None or isinstance(value, (int, str)) or (isinstance(value, float) and value.is_integer())
 
 
-def error_reply(request_id, error):
-    return {"id": request_id, "ok": False, "error": {"code": error.code, "message": error.message}}
+def error_reply(request_id, error, where=None):
+    return {"id": request_id, "ok": False, "error": {"code": error.code, "message": error.message, **{"detail": describe(error, where) for describe in hooks.ERROR_DETAIL.contributions()}}}
 
 
 def encode(reply):

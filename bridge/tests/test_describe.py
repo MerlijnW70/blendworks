@@ -10,7 +10,7 @@ from blendworks_bridge.core.registry import COMMANDS
 
 DESIGN_COMMANDS = {
     "describe", "validate", "scene_info", "new_scene", "select", "delete",
-    "add_primitive", "transform", "apply_transform", "set_origin", "duplicate", "join", "rename", "parent",
+    "add_primitive", "transform", "apply_transform", "set_origin", "duplicate", "attach", "join", "rename", "parent",
     "extrude", "inset", "bevel", "subdivide", "decimate", "boolean", "mirror", "array", "solidify",
     "shade_smooth", "shade_flat", "recalc_normals", "merge_by_distance", "apply_modifier",
     "mesh_from_data", "curve_from_points", "text_object",

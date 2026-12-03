@@ -66,6 +66,14 @@ def wood_shave(ctx, args):
     return report
 
 
+def in_part(obj, args):
+    inverse = numpy.array(obj.matrix_world.inverted())
+    form = [inverse[:3, :3] @ numpy.asarray(point, dtype=float) + inverse[:3, 3] for point in args["form"]]
+    if args.get("up") is None:
+        return form, args
+    return form, dict(args, up=[float(value) for value in inverse[:3, :3] @ numpy.asarray(args["up"], dtype=float)])
+
+
 @command(
     "wood_bend",
     "Steam-bend or laminate any wood part over a form curve; the grain follows the bend, it springs back a little and the least radius for its species or plies is checked.",
@@ -88,7 +96,7 @@ def wood_bend(ctx, args):
         return rebuilt
     obj = wood_part(args["name"])
     frame = frame_of(obj)
-    form = [numpy.asarray(point, dtype=float) for point in args["form"]]
+    form, args = in_part(obj, args)
     if args["closed"]:
         return closed_bend(obj, frame, form, args)
     straight = float(numpy.linalg.norm(numpy.asarray(frame["path"][-1]) - numpy.asarray(frame["path"][0])))

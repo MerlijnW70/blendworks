@@ -65,7 +65,7 @@ function message(error: unknown): string {
 
 function withNotices(error: unknown, notices: string[]): unknown {
   if (notices.length === 0 || !(error instanceof BridgeError)) return error;
-  return new BridgeError(error.code, `${notices.join(" ")} ${error.message}`);
+  return new BridgeError(error.code, `${notices.join(" ")} ${error.message}`, error.detail);
 }
 
 function seconds(ms: number): string {
