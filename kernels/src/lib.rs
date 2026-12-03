@@ -6,6 +6,9 @@
 
 pub mod accumulate;
 pub mod basin_tree;
+pub mod cad_distance;
+pub mod cad_pairs;
+pub mod cad_volume;
 pub mod cloth_bending;
 pub mod cloth_contact;
 pub mod cloth_self;

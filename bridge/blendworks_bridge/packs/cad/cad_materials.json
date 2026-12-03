@@ -1,0 +1,27 @@
+{
+ "density_source": "Typical densities at room temperature, kg/m3: Engineering ToolBox tables of solids, woods and plastics; ASM Metals Handbook for steels, cast iron, aluminium, brass and copper",
+ "materials": {
+  "wood": {"density": 650, "wood": {"species": "oak", "finish": "oil"}},
+  "plywood": {"density": 600, "wood": {"species": "birch", "finish": "lacquer"}},
+  "mdf": {"density": 750, "preset": "paint", "params": {"color": [0.78, 0.77, 0.73], "finish": "satin", "substrate": "undercoat", "wear": 0.25, "dust": 0.05}, "painted": true},
+  "steel": {"density": 7850, "preset": "metal", "params": {"metal": "iron", "finish": "satin", "wear": 0.3, "dust": 0.05}, "paint_substrate": "steel"},
+  "stainless": {"density": 8000, "preset": "metal", "params": {"metal": "stainless", "finish": "brushed", "wear": 0.25, "dust": 0.03}},
+  "iron": {"density": 7200, "preset": "metal", "params": {"metal": "iron", "finish": "cast", "wear": 0.35, "dust": 0.08}, "paint_substrate": "steel"},
+  "aluminium": {"density": 2700, "preset": "metal", "params": {"metal": "aluminium", "finish": "satin", "wear": 0.25, "dust": 0.03}, "paint_substrate": "aluminium"},
+  "brass": {"density": 8500, "preset": "brass", "params": {}},
+  "copper": {"density": 8960, "preset": "metal", "params": {"metal": "copper", "finish": "satin", "wear": 0.3, "dust": 0.03}},
+  "plastic": {"density": 1050, "preset": "plastic", "params": {"color": [0.03, 0.03, 0.035], "finish": "matte", "polymer": "polystyrene", "wear": 0.25, "dust": 0.05}, "coloured": "color"},
+  "rubber": {"density": 1150, "preset": "rubber", "params": {"wear": 0.3, "dust": 0.08}},
+  "glass": {"density": 2500, "preset": "glass", "params": {"glass": "soda_lime"}, "prefix": "glass_"},
+  "stone": {"density": 2700, "preset": "stone", "params": {}},
+  "ceramic": {"density": 2400, "preset": "ceramic", "params": {"wear": 0.15, "dust": 0.03}, "coloured": "color"},
+  "fabric": {"density": 300, "preset": "fabric", "params": {"fabric": "denim"}, "coloured": "color", "soft": true},
+  "foam": {"density": 40, "preset": "plastic", "params": {"color": [0.05, 0.05, 0.055], "finish": "matte", "polymer": "polystyrene", "wear": 0.2, "dust": 0.05}, "coloured": "color", "soft": true},
+  "leather": {"density": 860, "preset": "leather", "params": {"wear": 0.3}, "coloured": "color"},
+  "paper": {"density": 800, "preset": "paper", "params": {}}
+ },
+ "kinds": ["glue", "screw", "bolt", "nail", "hinge", "slide", "pivot", "press_fit", "thread", "weld", "snap", "stitch", "rest", "dado", "interference_fit"],
+ "overlap_kinds": ["press_fit", "thread", "interference_fit"],
+ "flexible_words": ["cable", "cord", "wire", "rope", "string", "chain", "strap", "hose", "lace", "belt", "ribbon", "cables", "cords", "ropes", "straps", "hoses", "laces", "belts", "chains", "wires"],
+ "flexible_source": "Parts named as cables, cords, ropes, chains, straps, hoses, laces and belts bend under their own weight and carry no load in compression, so they cannot hold the object up as feet"
+}

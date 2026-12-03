@@ -1,0 +1,19 @@
+id = "cad"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = [
+  "materials",
+  "modelling",
+  "products",
+  "textiles",
+]
+limits = ["limits_cad"]
+commands = [
+  "cad_build",
+  "cad_soften",
+]
+
+[reasons]
+products = "wood parts become wood parts through wood_finish, and connections are kept as the joint records the assembly check and relations read"
+textiles = "soft parts are sewn and settled with the measured fabrics and the cloth solver of the textiles pack"

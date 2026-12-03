@@ -3,6 +3,8 @@ import { existsSync, statSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { homedir } from "node:os";
+import { resolveBlender } from "../blender.js";
 import { DEFAULT_WORKSPACE } from "./workspace.js";
 
 export const MCP_NAME = "blendworks";
@@ -116,6 +118,55 @@ export function installMain(): void {
       cwd: process.cwd(),
       serverPath: join(here, "index.js"),
       blender: process.env["BLENDER"],
+    });
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+}
+
+export const CAD_ENV_VARIABLE = "BLENDWORKS_CAD_ENV";
+export const CAD_SETUP_SCRIPT = fileURLToPath(new URL("../../bridge/blendworks_bridge/packs/cad/runner/cad_setup.py", import.meta.url));
+const PYTHON_MARK = "BLENDWORKS_PYTHON=";
+
+export function cadEnvironmentDir(env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform, home: string = homedir()): string {
+  const requested = env[CAD_ENV_VARIABLE]?.trim();
+  if (requested) return resolve(requested);
+  if (platform === "win32") return join(env["LOCALAPPDATA"] || join(home, "AppData", "Local"), "blendworks", "cad-env");
+  if (platform === "darwin") return join(home, "Library", "Caches", "blendworks", "cad-env");
+  const cache = env["XDG_CACHE_HOME"] ?? "";
+  return join(cache.startsWith("/") ? cache : join(home, ".cache"), "blendworks", "cad-env");
+}
+
+export function blenderPython(blender: string): string {
+  const probe = spawnSync(blender, ["--background", "--factory-startup", "--python-expr", `import sys; print(${JSON.stringify(PYTHON_MARK)} + sys.executable)`], { encoding: "utf8", timeout: 120_000 });
+  const line = (probe.stdout ?? "").split(/\r?\n/).find((text) => text.startsWith(PYTHON_MARK));
+  if (line === undefined) throw new Error(`could not ask ${blender} for its Python: ${(probe.stderr ?? "").slice(-400)}`);
+  return line.slice(PYTHON_MARK.length).trim();
+}
+
+export interface CadSetupDeps {
+  python: () => string;
+  run: (command: string, args: string[]) => number;
+  log: (line: string) => void;
+  target: string;
+}
+
+export function setupCad(deps: CadSetupDeps): number {
+  const python = deps.python();
+  deps.log(`Installing CadQuery into its own environment ${deps.target}, with Blender's Python ${python}; Blender's own Python is not changed.`);
+  const status = deps.run(python, [CAD_SETUP_SCRIPT, deps.target]);
+  if (status !== 0) deps.log(`The CAD environment setup failed with exit code ${status}.`);
+  return status;
+}
+
+export function cadSetupMain(): void {
+  try {
+    process.exitCode = setupCad({
+      python: () => blenderPython(resolveBlender().path),
+      run: (command, args) => spawnSync(command, args, { stdio: "inherit" }).status ?? 1,
+      log: (line) => console.log(line),
+      target: cadEnvironmentDir(),
     });
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

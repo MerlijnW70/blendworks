@@ -3281,6 +3281,182 @@
   }
  },
  {
+  "name": "blender_cad_build",
+  "description": "Make any made object or product as exact CadQuery parts: each part an object with materials and connections, a STEP file and a plausibility check. Instead: blender_wood_recipe for wooden furniture built joint by joint; blender_prop_family for a ready prop from a family; blender_sweep for a single bent tube or cable.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Root object of the build; building again under the same name replaces that build.",
+     "minLength": 1,
+     "maxLength": 40
+    },
+    "source": {
+     "type": "string",
+     "description": "CadQuery source (OpenCascade solids, metres, Z up, resting on z 0) defining parts() -> {name: Workplane or Shape}, materials() -> {name: material} for every part (wood, plywood, mdf, steel, stainless, iron, aluminium, brass, copper, plastic, rubber, glass, stone, ceramic, fabric, foam, leather, paper), connections() -> [{a, b, kind}] (glue, screw, bolt, nail, hinge, slide, pivot, press_fit, thread, weld, snap, stitch, rest, dado, interference_fit) and optionally colors() -> {name: [r, g, b]} (linear, paints metal and wood, dyes plastic, fabric, leather, ceramic).",
+     "minLength": 1,
+     "maxLength": 200000
+    },
+    "path": {
+     "type": "string",
+     "description": "Instead of source: a .py file in the workspace with the same contract.",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "location": {
+     "type": "array",
+     "description": "Where the model's origin goes in the scene, metres.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "tolerance": {
+     "type": "number",
+     "description": "Largest distance between a part's mesh and its exact surface, metres; small parts get finer meshes.",
+     "minimum": 0.00005,
+     "maximum": 0.005,
+     "default": 0.0005
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Seconds the CAD code may run before it is stopped.",
+     "minimum": 5,
+     "maximum": 240,
+     "default": 90
+    },
+    "memory_mb": {
+     "type": "number",
+     "description": "Memory the CAD process may use, MB.",
+     "minimum": 512,
+     "maximum": 8192,
+     "default": 3072
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_cad_soften",
+  "description": "Sew soft CAD parts (fabric, foam panels of one cover) into one cloth cover that settles under gravity and its contents over the solids around it. Instead: blender_cloth_drape to drop a flat cloth over objects; blender_cloth_item for a cushion or tablecloth of product size.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "description": "Soft parts of one cover of a cad_build (a bag's panels, or one cushion); they become one cloth object under the first name, keeping its material and connections.",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "fabric": {
+     "type": "string",
+     "description": "Fabric: its measured weight, KES-F bending, shear and tension, thickness and friction drive the cloth.",
+     "enum": [
+      "silk",
+      "cotton",
+      "linen",
+      "wool",
+      "denim",
+      "velvet",
+      "fleece"
+     ],
+     "default": "cotton"
+    },
+    "spacing": {
+     "type": "number",
+     "description": "Distance between cloth vertices in metres; finer gives smaller folds and costs more.",
+     "minimum": 0.003,
+     "maximum": 1000000,
+     "default": 0.015
+    },
+    "pressure": {
+     "type": "number",
+     "description": "Pressure of the contents in pascals: low lets the cover slump, high fills it out.",
+     "minimum": 10,
+     "maximum": 5000,
+     "default": 40
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the small start perturbation that breaks symmetry; the same seed gives the same mesh.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "age": {
+     "type": "number",
+     "description": "0 new, 0.35 lived-in (default), 1 old: fold creases, dents, uneven gathers and placement.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.35
+    },
+    "seconds": {
+     "type": "number",
+     "description": "Cloth time allowed to settle, in seconds.",
+     "minimum": 0.5,
+     "maximum": 30,
+     "default": 8
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Wall time allowed in seconds: a settle that would take longer is refused before it starts.",
+     "minimum": 1,
+     "maximum": 1200,
+     "default": 300
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 600, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "names"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_camera_setup",
   "description": "Set a camera's lens, sensor, depth of field (f-stop, focus distance or object), shift, exposure or metering, view, look and white balance. Instead: blender_add_camera to create the camera first; blender_render_final to render from it.",
   "inputSchema": {
