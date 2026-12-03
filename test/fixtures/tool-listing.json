@@ -19267,9 +19267,10 @@
       },
       "scan": {
        "type": "string",
-       "description": "Fine structure: auto takes the species' measured scan from the library when downloaded (else procedural), none keeps it procedural.",
+       "description": "Fine structure: auto takes the species' measured scan from the library when downloaded (else procedural), radial its straight-grained scan for a face cut along the rays, none keeps it procedural.",
        "enum": [
         "auto",
+        "radial",
         "none"
        ],
        "default": "auto"
@@ -23206,9 +23207,10 @@
       },
       "scan": {
        "type": "string",
-       "description": "Fine structure: auto takes the species' measured scan from the library when downloaded (else procedural), none keeps it procedural.",
+       "description": "Fine structure: auto takes the species' measured scan from the library when downloaded (else procedural), radial its straight-grained scan for a face cut along the rays, none keeps it procedural.",
        "enum": [
         "auto",
+        "radial",
         "none"
        ],
        "default": "auto"
@@ -31566,13 +31568,13 @@
  },
  {
   "name": "blender_wood_finish",
-  "description": "Finish wood parts with oil, wax, soap, scrub, varnish or lacquer and their optics, a stain in the wood, and a species per part role (all maple). Instead: blender_material_procedural for a wood look on a part that is not a wood part.",
+  "description": "Finish wood with oil, wax, soap, scrub, varnish or lacquer, a stain and a species per part role; any mesh part (lofted, bent, imported) can be made wood too. Instead: blender_material_procedural for a wood look without species or cut.",
   "inputSchema": {
    "type": "object",
    "properties": {
     "names": {
      "type": "array",
-     "description": "Wood parts to finish, or the root wood_assemble or wood_recipe made (all its parts).",
+     "description": "Wood parts to finish, the root wood_assemble or wood_recipe made (all its parts), or any mesh part to make wood (give species).",
      "minItems": 1,
      "maxItems": 1000,
      "items": {
@@ -31618,6 +31620,27 @@
      "description": "Species instead of the traditional mix: one species for every part (maple), or role=species pairs for the parts whose names carry the role (seat=elm,leg=ash,bow=ash); a role beats a bare species. Roles: seat, leg, stretcher, medial, rung, spindle, slat, bow, arm, stump, rail, back, splat, crest, top, apron, post, front, low, ring, inner, warp, stile, foot, plank, board, trestle, cleat, rocker, wedge, peg. Species: elm, ash, oak, beech, maple, hickory, walnut, pine, spruce, poplar, cherry, birch, white_oak, mahogany.",
      "minLength": 1,
      "maxLength": 400
+    },
+    "cut": {
+     "type": "string",
+     "description": "For a mesh part not made by wood_stock: how its board was cut from the log, which lays out the rings and rays (default flat_sawn).",
+     "enum": [
+      "riven",
+      "flat_sawn",
+      "quarter_sawn",
+      "rift_sawn"
+     ]
+    },
+    "grain": {
+     "type": "array",
+     "description": "For a mesh part not made by wood_stock: the grain direction in world space. Default: the part's longest axis.",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
     },
     "timeout_seconds": {
      "type": "number",

@@ -9,7 +9,7 @@ from mathutils import Vector
 from ...core.meshdata import MeshData
 from ..materials.uvlayout import pack_islands
 from .wood_grain import FRAME_PROPERTY, board_tone, grain_basis, write_grain
-from .wood_bark_shader import bark_scan, bark_shader, relief_attribute
+from .wood_bark_shader import LOOK_PROPERTY, bark_scan, bark_shader, relief_attribute
 from .wood_log import clamp_to_bound
 
 BARK_PROPERTY = "wood_bark"
@@ -22,9 +22,9 @@ FISSURE_SHARE = 0.35
 FISSURE_SOURCE = "the dead outer bark cannot stretch as the stem grows, so it splits into fissures along the grain about as far apart as the species' plates are wide (estimate)"
 LOOSE_SOURCE = "bark on a felled log dries and shrinks away from the wood, leaving a gap and lifting at the edges within a year or two (estimate, chairmakers' reports of bark-edge stools)"
 BARK = {
-    "elm": {"share": 0.1, "spacing": 0.018, "depth": 0.8, "color": [0.11, 0.085, 0.065], "lenticels": 0.0},
-    "ash": {"share": 0.07, "spacing": 0.012, "depth": 0.6, "color": [0.13, 0.115, 0.095], "lenticels": 0.0},
-    "oak": {"share": 0.11, "spacing": 0.02, "depth": 0.85, "color": [0.13, 0.11, 0.09], "lenticels": 0.0},
+    "elm": {"share": 0.1, "spacing": 0.018, "depth": 0.8, "color": [0.15, 0.12, 0.095], "lenticels": 0.0},
+    "ash": {"share": 0.07, "spacing": 0.012, "depth": 0.6, "color": [0.19, 0.175, 0.15], "lenticels": 0.0},
+    "oak": {"share": 0.11, "spacing": 0.02, "depth": 0.85, "color": [0.17, 0.145, 0.12], "lenticels": 0.0},
     "white_oak": {"share": 0.1, "spacing": 0.025, "depth": 0.6, "color": [0.2, 0.19, 0.17], "lenticels": 0.0},
     "beech": {"share": 0.03, "spacing": 0.06, "depth": 0.05, "color": [0.3, 0.3, 0.28], "lenticels": 0.0},
     "maple": {"share": 0.05, "spacing": 0.015, "depth": 0.45, "color": [0.18, 0.16, 0.14], "lenticels": 0.0},
@@ -92,10 +92,14 @@ def shell(verts, faces, live, outward, thickness, gap, relief=None):
 
 def bark_material(species_name, axis, root=None):
     scan = bark_scan(root, species_name)
-    name = f"bark_{species_name}" + (f"_{scan['id']}" if scan else "")
+    name = f"bark_{species_name}_{axis}" + (f"_{scan['id']}" if scan else "")
     if name not in bpy.data.materials:
-        bark_shader(bpy.data.materials.new(name), bark_of(species_name), scan)
+        bark_shader(bpy.data.materials.new(name), bark_of(species_name), axis, scan)
     return bpy.data.materials[name]
+
+
+def made_bark(material):
+    return material is not None and LOOK_PROPERTY in material
 
 
 def grain_axis(frame):

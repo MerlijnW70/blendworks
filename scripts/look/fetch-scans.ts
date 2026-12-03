@@ -12,6 +12,7 @@ interface Registry {
   resolution: string;
   species: Record<string, ScanEntry>;
   bark: Record<string, ScanEntry>;
+  radial: Record<string, ScanEntry>;
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -25,7 +26,7 @@ if (folder === undefined) {
 const workspace = Workspace.open(folder);
 const library = new Library({ workspace });
 const noBridge = { commands: new Set<string>(), request: async () => ({}) };
-const ids = [...new Set([...Object.values(registry.species), ...Object.values(registry.bark)].map((entry) => entry.id))];
+const ids = [...new Set([...Object.values(registry.species), ...Object.values(registry.radial), ...Object.values(registry.bark)].map((entry) => entry.id))];
 let failed = 0;
 for (const id of ids) {
   const result = await library.call("library_download", { id, resolution: registry.resolution, maps: ["Diffuse", "Rough", "Displacement"] }, noBridge as never);

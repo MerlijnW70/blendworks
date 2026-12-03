@@ -7,6 +7,7 @@ from .wood_cane import (BINDER_SHARE, CANE_THICKNESS, HOLE_SHARE, PITCH_SOURCE, 
 from .wood_grain import frame_of, new_frame
 from .wood_joinery import cut, temporary, world_axis
 from .wood_rush import FOUR_CORNER_SOURCE, PLY_SOURCE, cord_mesh, four_corner_paths
+from .wood_rush_shader import RUSH_SOURCE, tone_attribute
 from .wood_weave import sag_depth, seat_frame
 
 
@@ -35,11 +36,14 @@ def strand_width(pitch):
     return PITCH_STRANDS[min(PITCH_STRANDS, key=lambda value: abs(value - pitch))]
 
 
-def cane_part(ctx, name, data, path, years_look):
-    frame = new_frame([path[0], path[-1]], (0.0, 0.0, 1.0), "ash", "riven", 0.003, CANE_THICKNESS, 0)
-    frame["section"] = {"kind": "shaved", "shape": "rect", "width": 0.003, "thickness": CANE_THICKNESS, "facets": 12, "wander": 0.0, "edge": 0.0, "seed": 0}
-    frame["textile"] = "cane"
+def cane_part(ctx, name, data, path, years_look, strand=None):
+    textile, width, thickness, shape = strand or ("cane", 0.003, CANE_THICKNESS, "rect")
+    frame = new_frame([path[0], path[-1]], (0.0, 0.0, 1.0), "ash", "riven", width, thickness, 0)
+    frame["section"] = {"kind": "shaved", "shape": shape, "width": width, "thickness": thickness, "facets": 12, "wander": 0.0, "edge": 0.0, "seed": 0}
+    frame["textile"] = textile
     obj = new_part(ctx, name, data, frame)
+    if getattr(data, "tones", None):
+        tone_attribute(obj.data, data.tones)
     if years_look is not None:
         obj.data.materials.clear()
         obj.data.materials.append(years_look)
@@ -81,6 +85,7 @@ def rush_seat(ctx, args, spec, rails, look):
     made = []
     for name, paths in [(f"corner_{k}", group) for k, group in enumerate(groups)] + [("middle", middle)]:
         if paths:
-            made.append(cane_part(ctx, f"{args['name']}_{name}", cord_mesh(paths, spec["width"] / 2.0), paths[0], look).name)
+            strand = (args["material"], spec["width"], spec["thickness"], spec["shape"])
+            made.append(cane_part(ctx, f"{args['name']}_{name}", cord_mesh(paths, spec["width"] / 2.0, args["seed"] * 31 + len(made)), paths[0], look, strand).name)
     return {"strands": made, "rounds": rounds, "middle": len(middle), "sag": round(sag, 4), "material": args["material"], "pattern": "four_corner",
-            "source": [FOUR_CORNER_SOURCE, PLY_SOURCE, spec["source"]]}
+            "source": [FOUR_CORNER_SOURCE, PLY_SOURCE, spec["source"]] + ([RUSH_SOURCE] if args["material"] == "rush" else [])}

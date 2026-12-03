@@ -6,6 +6,7 @@ from mathutils import Vector
 from ...core.meshdata import MeshData
 from .prop_shapes import closed_tube
 from .wood_grain import transported_frames
+from .wood_rush_shader import strand_tones
 
 FOUR_CORNER_SOURCE = ("rush and Danish cord seats are worked round all four corners: each round wraps the front rail and a side rail at every corner, "
                       "so the cords build four triangles that meet in diagonal seams; when the side rails are full the middle of the front and back rails "
@@ -125,19 +126,23 @@ def four_corner_paths(frame, strand, sag):
     return groups, middle, rounds
 
 
-def twisted(path, radius, lay=PLY_LAY):
+def densified(path):
     points = [numpy.asarray(p, dtype=float) for p in path]
     dense = [points[0]]
     for a, b in zip(points, points[1:]):
         count = max(1, int(numpy.linalg.norm(b - a) / STEP))
         dense += [a + (b - a) * (k / count) for k in range(1, count + 1)]
+    travelled = numpy.concatenate([[0.0], numpy.cumsum([numpy.linalg.norm(b - a) for a, b in zip(dense, dense[1:])])])
+    return dense, travelled
+
+
+def twisted(path, radius, lay=PLY_LAY):
+    dense, travelled = densified(path)
     frames = transported_frames(dense, (0.0, 0.0, 1.0))
     frames.append(frames[-1])
-    rings, travelled = [], 0.0
-    for index, (point, (_, side, normal)) in enumerate(zip(dense, frames)):
-        if index:
-            travelled += float(numpy.linalg.norm(point - dense[index - 1]))
-        phase = math.tau * travelled / (lay * 2.0 * radius)
+    rings = []
+    for point, distance, (_, side, normal) in zip(dense, travelled, frames):
+        phase = math.tau * distance / (lay * 2.0 * radius)
         ring = []
         for k in range(SIDES):
             angle = math.tau * k / SIDES
@@ -147,8 +152,10 @@ def twisted(path, radius, lay=PLY_LAY):
     return closed_tube(rings)
 
 
-def cord_mesh(paths, radius):
+def cord_mesh(paths, radius, seed=0):
     data = MeshData()
-    for path in paths:
+    data.tones = []
+    for index, path in enumerate(paths):
         data.append(twisted(path, radius))
+        data.tones.extend(numpy.repeat(strand_tones(densified(path)[1], seed * 7919 + index), SIDES))
     return data

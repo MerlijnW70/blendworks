@@ -13,13 +13,15 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "timber_scans
 SCAN_SOURCE = REGISTRY["source"]
 SCANS = REGISTRY["species"]
 BARK_SCANS = REGISTRY["bark"]
+RADIAL_SCANS = REGISTRY["radial"]
+SCAN_CHOICES = ("auto", "radial", "none")
 SCAN_CONTRAST = (min(entry["contrast"] for entry in SCANS.values()), max(entry["contrast"] for entry in SCANS.values()))
 STATS_PROPERTY = "scan_mean"
 MAPS = {"diffuse": "Diffuse", "rough": "Rough", "height": "Displacement"}
 
 
-def scan_entry(species_name):
-    return SCANS.get(species_name)
+def scan_entry(species_name, wanted="auto"):
+    return (RADIAL_SCANS if wanted == "radial" else SCANS).get(species_name)
 
 
 def scan_folder(root, scan_id):
@@ -41,7 +43,7 @@ def cached_maps(root, scan_id):
 
 
 def scan_for(root, species_name, wanted="auto"):
-    entry = scan_entry(species_name)
+    entry = scan_entry(species_name, wanted)
     if wanted == "none" or entry is None or root is None:
         return None, ("procedural" if entry is None else "off")
     maps = cached_maps(root, entry["id"])

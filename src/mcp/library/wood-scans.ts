@@ -11,6 +11,7 @@ interface Registry {
   resolution: string;
   species: Record<string, ScanEntry>;
   bark: Record<string, ScanEntry>;
+  radial: Record<string, ScanEntry>;
 }
 
 const REGISTRY_PATH = fileURLToPath(new URL("../../../bridge/blendworks_bridge/packs/materials/timber_scans.json", import.meta.url));
@@ -31,16 +32,16 @@ export function wantedScans(command: string, args: Record<string, unknown>): str
   const bark = Object.values(known.bark).map((entry) => entry.id);
   if (command === "wood_stock") {
     const species = typeof args["species"] === "string" ? args["species"] : "oak";
-    const own = known.species[species];
-    return own === undefined ? bark : [own.id, ...bark];
+    const own = [known.species[species], known.radial[species]].filter((entry): entry is ScanEntry => entry !== undefined).map((entry) => entry.id);
+    return [...new Set([...own, ...bark])];
   }
   if (command === "material_procedural") {
     const timber = args["timber"];
     if (typeof timber !== "object" || timber === null) return [];
-    const own = known.species[String((timber as Record<string, unknown>)["species"] ?? "oak")];
-    return own === undefined ? [] : [own.id];
+    const species = String((timber as Record<string, unknown>)["species"] ?? "oak");
+    return [known.species[species], known.radial[species]].filter((entry): entry is ScanEntry => entry !== undefined).map((entry) => entry.id);
   }
-  return [...Object.values(known.species).map((entry) => entry.id), ...bark];
+  return [...new Set([...Object.values(known.species), ...Object.values(known.radial)].map((entry) => entry.id).concat(bark))];
 }
 
 export class WoodScans {

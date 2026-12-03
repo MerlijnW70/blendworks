@@ -1,5 +1,7 @@
 import numpy
 
+from .wood_contacts_case import case_contacts, enclosed, shelves
+
 UP_FACING = 0.8
 LEVEL_GAP = 0.03
 SOLID_TOP = 0.5
@@ -14,7 +16,9 @@ EDGE_IN = 0.12
 USE_SOURCE = ("when no contacts are given they follow the piece's form, the way it is used: a solid top 25-65 cm up and at most 55 cm deep is sat on "
               "(clothing); a solid top deeper than that, or 65-110 cm up, is a table and takes hands at its long edges; the highest rail of a seat's back takes "
               "hands, rails at least 10 cm under a seat take heels, a piece without a seat or table top is carried by its top ends, and the feet of a piece "
-              "standing on the floor rub it (seat, table and footrest heights after BS EN 1335 and BS EN 527 ranges; touches per day are estimates)")
+              "standing on the floor rub it (seat, table and footrest heights after BS EN 1335 and BS EN 527 ranges; touches per day are estimates); a case (sides "
+              "closing a top's ends, as a bookcase or cabinet) is used by its function: hands at its shelves' front edges, shoes at its plinth, nothing "
+              "at its back, and it is not dragged over the floor")
 
 
 def faces_of(parts):
@@ -123,6 +127,8 @@ def inferred_contacts(parts, floor_z):
     base = 0.0 if standing else floor_z
     found = levels(centres, normals, areas, base)
     top = solid_top(found)
+    if standing and top is not None and enclosed(top, (centres, normals, areas), base) and (top["height"] > SEAT_BAND[1] or len(shelves(found)) > 1):
+        return case_contacts(found, top, (centres, normals, areas), base)
     floor = [{"kind": "floor", "radius": 0.012, "per_day": 6.0}] if standing else []
     if top is None:
         return (held_ends(centres, base) if standing else []) + floor

@@ -7,7 +7,11 @@
   "ash": {"id": "ash_veneer", "grain": "x", "size": 1.0, "contrast": 0.079},
   "walnut": {"id": "walnut_veneer_02", "grain": "x", "size": 1.0, "contrast": 0.156},
   "cherry": {"id": "cherry_veneer", "grain": "x", "size": 1.0, "contrast": 0.036},
-  "maple": {"id": "white_maple_veneer", "grain": "x", "size": 1.0, "contrast": 0.033}
+  "maple": {"id": "white_maple_veneer", "grain": "x", "size": 1.0, "contrast": 0.033},
+  "birch": {"id": "white_maple_veneer", "grain": "x", "size": 1.0, "contrast": 0.033, "stand_in": "no CC0 birch scan exists; birch and hard maple are both pale diffuse-porous woods with fine even texture and faint growth rings (Hoadley, Understanding Wood, 2000), so maple's measured figure stands in, under birch's own cited colour"}
+ },
+ "radial": {
+  "oak": {"id": "plywood", "grain": "x", "size": 0.5, "contrast": 0.181, "face": "a straight-grained ring-porous face with open pore lines and no cathedral, the figure of oak cut along the rays (quarter, rift or riven); ray fleck is added by the measured ray field"}
  },
  "bark": {
   "broadleaf": {"id": "bark_brown_02", "grain": "y", "size": 1.0},

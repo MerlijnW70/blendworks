@@ -20,7 +20,8 @@ describe("wood scans fetched on demand", () => {
   it("asks for the species scan and the bark scans of a stock part, and every scan for a finish", () => {
     expect(wantedScans("wood_stock", { species: "walnut" })).toEqual(["walnut_veneer_02", "bark_brown_02", "pine_bark"]);
     expect(wantedScans("wood_stock", { species: "elm" })).toEqual(["bark_brown_02", "pine_bark"]);
-    expect(wantedScans("wood_finish", {}).length).toBe(8);
+    expect(wantedScans("wood_stock", { species: "oak" })).toEqual(["oak_veneer_01", "plywood", "bark_brown_02", "pine_bark"]);
+    expect(wantedScans("wood_finish", {}).length).toBe(9);
     expect(wantedScans("material_procedural", { brass: {} })).toEqual([]);
   });
 
@@ -32,7 +33,7 @@ describe("wood scans fetched on demand", () => {
     await scans.ensure("wood_recipe", {}, bridge);
     await scans.ensure("add_light", {}, bridge);
     expect(calls.length).toBe(new Set(calls).size);
-    expect(calls.length).toBe(8);
+    expect(calls.length).toBe(9);
   });
 
   it("stops waiting for a fetch that hangs once its wait is over and lets the call go on", async () => {

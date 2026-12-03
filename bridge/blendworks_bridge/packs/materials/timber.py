@@ -7,7 +7,7 @@ from .timber_figure import (LOG_RADIUS_ATTRIBUTE, CHECKS_ATTRIBUTE, FIBRE_ATTRIB
                             fibres_of, grain_frame, lathe_ridges, latewood_of, object_attribute, ply_lines, pores_of, rays_of, ring_field, surface_attribute, vec)
 from .timber_finish import (ABRASION_REFERENCE_UM, FINISHES, GRIME_ON_BARE, LATEWOOD_UPTAKE, PORE_UPTAKE, STAIN_SOURCE, STAINS, finish_help, internal_reflectance,
                             stain_transmittance, wetted)
-from .timber_scans import scan_for, scan_structure
+from .timber_scans import SCAN_CHOICES, scan_for, scan_structure
 from .timber_species import FIGURE_LIFT, SAPWOOD, SPECIES, lab_to_linear, species
 
 __all__ = ("LOG_RADIUS_ATTRIBUTE", "CHECKS_ATTRIBUTE", "FIBRE_ATTRIBUTE", "GRAIN_ATTRIBUTE", "LATHE_ATTRIBUTE", "LATHE_PITCH", "LATHE_SOURCE", "PIECE_ATTRIBUTE", "PLIES_ATTRIBUTE", "PLY_ATTRIBUTE", "STAIN_SOURCE")
@@ -32,8 +32,8 @@ OXIDISED_DEPTH_UM = 150.0
 DEPTH_SOURCE = "light darkens wood only 75-200 um deep (Hon and Minemura 2001), and drying oil oxidises where it soaked in, a few tenths of a millimetre; wear deeper than that shows fresh wood (estimates)"
 SAPWOOD_BLEND = 0.006
 CELL_WALL_SOURCE = "the cell wall of dry wood has a refractive index of about 1.53 (Hoadley 2000); a finish of nearly the same index on it leaves almost no reflection at that interface, only at the finish's own surface"
-AGED_FINISH = {"raw": (0.0, 0.0), "scrubbed": (0.0, 0.0), "soap": (-3.0, 2.0), "wax": (-8.0, 2.0), "oil": (-12.0, 3.0), "varnish": (-14.0, 8.0), "lacquer": (-10.0, 4.0)}
-AGED_FINISH_SOURCE = "drying oil and alkyd films keep oxidising for decades and darken from amber towards brown; wax gathers dust into its film (Flexner 2005; Hon and Minemura 2001)"
+AGED_FINISH = {"raw": (0.0, 0.0), "scrubbed": (0.0, 0.0), "soap": (-3.0, 2.0), "wax": (-5.0, -3.0), "oil": (-5.0, 6.0), "varnish": (-7.0, 9.0), "lacquer": (-5.0, 5.0)}
+AGED_FINISH_SOURCE = "drying oil and alkyd films keep oxidising for decades and yellow to amber far more than they darken (linseed oil films gain about 5-10 b* and lose a few L*); wax stays clear but gathers grey dust into its soft film, which darkens and dulls it (Flexner 2005; Hon and Minemura 2001)"
 SCUFF_LIGHTER = 9.0
 SCUFF_RELIEF = 0.25
 SCUFF_SOURCE = "grit under shoes and on the floor scratches the surface along the grain; the fine scratches scatter light, so scuffed wood reads lighter and duller (estimate; Flexner 2005 on worn finishes)"
@@ -57,8 +57,8 @@ def timber_schema():
         "finish": string("Finish: " + finish_help(), list(FINISHES), "oil"),
         "figure": number("How strongly the growth rings and rays show, 1 as measured.", 0.0, FIGURE, 1.0),
         "stain": string("Stain in the wood under the finish; wear shows the bare wood only where it has cut through film and stain.", list(STAINS), "none"),
-        "scan": string("Fine structure: auto takes the species' measured scan from the library when downloaded (else procedural), none keeps it procedural.",
-                       ["auto", "none"], "auto"),
+        "scan": string("Fine structure: auto takes the species' measured scan from the library when downloaded (else procedural), radial its straight-grained "
+                       "scan for a face cut along the rays, none keeps it procedural.", list(SCAN_CHOICES), "auto"),
     }
 
 
