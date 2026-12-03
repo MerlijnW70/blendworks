@@ -3,6 +3,7 @@ from collections import Counter
 import bpy
 import bmesh
 import numpy
+from mathutils import Vector
 
 from ..limits_wood import LEAST_PART_SIZE, MOST_CONTACTS, TOUCHES, YEARS
 from ....core.limits import MAX_LENGTH, FRACTION, MAX_SEED
@@ -15,20 +16,23 @@ from ..prop_build import run
 from ..prop_checks import Solid, pair_fit
 from ..wood_bark import with_bark
 from ..wood_build import centre_origin, wood_part, wood_parts
-from ..wood_grain import frame_of, write_grain
+from ..wood_grain import carry_piece, frame_of, write_grain
 from ..wood_joinery import ring_distance
 from ..wood_joinery_records import joints_of
 from ..wood_contacts import USE_SOURCE, inferred_contacts
-from ..wood_use import refine, CONTACTS, aged, board_shrink, checks_of, dent_sites, dented, dose_sources, finish_age, obstacles, seasoned, summary, unit_rows
+from ..wood_level import levelled_feet
+from ..wood_use import ROOM_LIGHT_SHARE, refine, CONTACTS, aged, board_shrink, checks_of, dent_sites, dented, dose_sources, exposure_of, finish_age, obstacles, seasoned, summary, unit_rows
 
 GLUE_REACH = 0.004
+SEAM_REACH = 0.0012
+SEAM_SOURCE = "wherever two parts meet, the joint line holds squeezed-out glue and the finish pools in the hairline gap, so every seam, the exit of a through tenon too, shows as a fine dark line (Flexner 2005; estimate of the width)"
 SLIVER_AREA = 1e-12
 ROUND_MOUTHS = ("tapered", "round")
 WELDS = (2e-6, 6e-6, 2e-5)
 BOARDS = ("board", "sawn", "carved")
 UV_ANGLE = 60.0
 CONTACT = obj({
-    "kind": string("What touches: hand, body (clothing), heel (shoes) or floor (the feet on the floor).", list(CONTACTS)),
+    "kind": string("What touches: hand, body (clothing), heel (shoes), object (things set down and slid on a top) or floor (the feet on the floor).", list(CONTACTS)),
     "point": vector3("Where, in metres (not for floor)."),
     "radius": number("How far the touch spreads, in metres.", LEAST_PART_SIZE, MAX_LENGTH, 0.05),
     "per_day": number("Touches per day.", 0.0, TOUCHES, 2.0),
@@ -55,6 +59,12 @@ def world_normals(obj):
     return unit_rows(normals.reshape(-1, 3) @ numpy.array(obj.matrix_world.to_3x3()).T)
 
 
+def mesh_edges(obj):
+    edges = numpy.empty(len(obj.data.edges) * 2, dtype=numpy.int64)
+    obj.data.edges.foreach_get("vertices", edges)
+    return edges.reshape(-1, 2)
+
+
 def straight_corner(face):
     for loop in face.loops:
         here = loop.vert.co
@@ -77,7 +87,8 @@ def split_faces(bm, faces):
     groups = {}
     for triangle, source in made["face_map"].items():
         groups.setdefault(source, []).append(triangle)
-    for source, triangles in groups.items():
+    for source in faces:
+        triangles = groups.get(source, [])
         if any(len(edge.link_faces) > 2 for triangle in triangles for edge in triangle.edges):
             restore(bm, triangles, *kept[source])
 
@@ -139,9 +150,32 @@ def joint_fits(parts, joints):
 def glue_lines(parts, joints):
     mouths = [joint["mouth"] for joint in joints]
     radii = [joint["radius"] for joint in joints]
-    for part in parts:
-        nearest = ring_distance(world_points(part), mouths, radii)
-        point_attribute(part, GLUE_ATTRIBUTE, numpy.clip(1.0 - nearest / GLUE_REACH, 0.0, 1.0))
+    placed = [(part, world_points(part)) for part in parts]
+    boxes = [(points.min(axis=0) - SEAM_REACH, points.max(axis=0) + SEAM_REACH) if len(points) else None for _, points in placed]
+    trees = {}
+    for index, (part, points) in enumerate(placed):
+        nearest = ring_distance(points, mouths, radii)
+        glue = numpy.maximum(numpy.clip(1.0 - nearest / GLUE_REACH, 0.0, 1.0), seam_share(points, index, placed, boxes, trees))
+        point_attribute(part, GLUE_ATTRIBUTE, glue)
+
+
+def seam_share(points, index, placed, boxes, trees):
+    gaps = numpy.full(len(points), SEAM_REACH)
+    for other, (part, _) in enumerate(placed):
+        if other == index or boxes[other] is None or not len(points):
+            continue
+        low, high = boxes[other]
+        inside = numpy.nonzero(numpy.all((points >= low) & (points <= high), axis=1))[0]
+        if not len(inside):
+            continue
+        if other not in trees:
+            trees[other] = obstacles([part])
+        tree = trees[other]
+        for vertex in inside:
+            found = tree.find_nearest(Vector(points[vertex]), SEAM_REACH)[3]
+            if found is not None and found < gaps[vertex]:
+                gaps[vertex] = found
+    return numpy.clip(1.0 - gaps / SEAM_REACH, 0.0, 1.0)
 
 
 @command(
@@ -164,6 +198,7 @@ def wood_assemble(ctx, args):
         raise bad_args(f"{args['name']} is already the root of assembled wood parts (wood_recipe assembles its piece); finish or age it by that name, or assemble under another name")
     require_free_name(args["name"])
     parts = with_bark([wood_part(name) for name in args["names"]])
+    feet = levelled_feet(ctx, parts)
     root = link_object(ctx, args["name"], None)
     for part in parts:
         centre_origin(part)
@@ -194,6 +229,7 @@ def wood_assemble(ctx, args):
         "size": [round(float(value), 4) for value in high - low],
         "bounds": {"min": [round(float(v), 4) for v in low], "max": [round(float(v), 4) for v in high]},
         "on_the_floor": [part.name for part in parts if world_points(part)[:, 2].min() < low[2] + 0.001],
+        "feet_levelled": feet,
         "joints": fits,
         "worst_gap": max((fit["gap"] or 0.0 for fit in fits), default=0.0),
         "worst_penetration": max((fit["penetration"] for fit in fits), default=0.0),
@@ -210,8 +246,9 @@ def wood_assemble(ctx, args):
         "years": number("Years of use.", 0.0, YEARS, 30.0),
         "contacts": array(CONTACT, "Where use touches the piece and how often. They add to the ones inferred from the piece's form (seat, table top, a back's top rail, low rails, the feet) unless only_given.", 0, MOST_CONTACTS),
         "light": described(obj({"direction": vector3("Direction towards the main light.", [0.4, -0.6, 0.7]),
-                                "share": number("Share of the day in strong light, 0 to 1.", 0.0, FRACTION, 0.3)}), "The light the piece stands in: patina follows it."),
+                                "share": number("Share of the day in strong window light, 0 to 1: about 0.05 standing in a room, 0.2-0.3 beside a window, 1 always in it.", 0.0, FRACTION, ROOM_LIGHT_SHARE)}), "The light the piece stands in: patina follows it."),
         "dents": boolean("Press small dents where knocks fall.", True),
+        "cleaned": boolean("The piece had its grime layer cleaned off (a conservator's surface clean): only wear, light patina, the aged finish and dirt soaked into worn spots stay.", False),
         "only_given": boolean("Use only the contacts given; by default they add to the ones inferred from the piece's form.", False),
         "seed": integer("Seed of the dents.", 0, MAX_SEED, 0),
     },
@@ -238,8 +275,9 @@ def wood_age(ctx, args):
         if frame.get("textile") or frame.get("bark_of") or frame.get("hardware"):
             continue
         points, normals = world_points(part), world_normals(part)
-        use = aged(points, normals, contacts, args.get("light", {}), args["years"], floor_z, frame["species"], frame.get("finish", "oil"), rings, tree)
-        part[CHECKS_ATTRIBUTE] = checks_of(args["years"])
+        exposure = exposure_of(points, normals, mesh_edges(part))
+        use = aged(points, normals, contacts, args.get("light", {}), args["years"], floor_z, frame["species"], frame.get("finish", "oil"), rings, tree, exposure=exposure, cleaned=args["cleaned"])
+        part[CHECKS_ATTRIBUTE] = max(float(part.get(CHECKS_ATTRIBUTE, 0.0)), checks_of(args["years"]))
         shrink = board_shrink(frame["species"], args["years"]) if frame["section"]["kind"] in BOARDS else 0.0
         if shrink > 0.0:
             up = numpy.array(part.matrix_world.to_3x3()) @ numpy.asarray(frame["up"], dtype=float)
@@ -250,6 +288,7 @@ def wood_age(ctx, args):
             set_world_points(part, dented(points, normals, dents))
         write_grain(part)
         part[FINISH_AGE_ATTRIBUTE] = finish_age(args["years"])
+        carry_piece(part)
         for attribute in (WEAR_ATTRIBUTE, GRIME_ATTRIBUTE, PATINA_ATTRIBUTE, ABRASION_ATTRIBUTE, SCUFF_ATTRIBUTE, DUST_ATTRIBUTE):
             point_attribute(part, attribute, getattr(use, attribute))
         report[part.name] = {"wear": summary(use.wear), "grime": summary(use.grime), "patina": summary(use.patina), "dust": summary(use.dust),

@@ -19,6 +19,7 @@ from ..wood_joinery import axis_hits_along, basis, box, cut, temporary
 
 STEEL_DENSITY = 7850.0
 FACE_TOLERANCE = 0.003
+SEAT_REACH = 0.012
 
 
 def metal_material(metal):
@@ -53,6 +54,16 @@ def slot(ctx, name, seat, axis, diameter, height):
     cut(ctx, name, cutter, keep=False)
 
 
+def head_on_surface(parts, point, axis):
+    back = 0.0
+    for part in parts:
+        hits = axis_hits_along(part, point - axis * SEAT_REACH, axis, 1.0)
+        depths = sorted((hit - point).dot(axis) for hit in hits)
+        if len(depths) >= 2 and -SEAT_REACH <= depths[0] < -FACE_TOLERANCE and depths[1] > 0.0:
+            back = min(back, depths[0])
+    return point + axis * back
+
+
 @command(
     "wood_fasten",
     "Screw or bolt wood parts together along an axis: drill pilot and clearance holes, countersink, set a slotted wood screw or a dome-head bolt with washer and nut.",
@@ -81,6 +92,7 @@ def wood_fasten(ctx, args):
     if args["size"] not in table:
         raise bad_args(f"a {args['kind']} comes in {', '.join(table)}")
     spec = table[args["size"]]
+    point = head_on_surface(parts, point, axis)
     spans = []
     for part in parts:
         hits = axis_hits_along(part, point - axis * 0.05, axis, 1.0)

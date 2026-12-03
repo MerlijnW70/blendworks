@@ -13,6 +13,7 @@ from ..wood_rebuild import rebuilt_by_recipe
 from ..wood_sections import shaped
 from .wood_recipe import replay
 
+SIZE_SAMPLES = 101
 STATION = point3("[t from 0 at the start to 1 at the end, width share, thickness share]")
 
 
@@ -104,7 +105,7 @@ def wood_bend(ctx, args):
     if len(frame["path"]) == 2 and form_length > straight * 1.02:
         raise bad_args(f"the blank is {straight:.3f} m long and the form needs {form_length:.3f} m; cut a longer blank")
     try:
-        path, report = bend(form, frame["section"]["thickness"], frame["species"], args["springback"], frame["section"].get("seed", 0), args["plies"])
+        path, report = bend(form, bent_size(frame["section"], "thickness"), frame["species"], args["springback"], frame["section"].get("seed", 0), args["plies"])
     except ValueError as error:
         raise bad_args(str(error)) from error
     up = args.get("up")
@@ -124,6 +125,16 @@ def wood_bend(ctx, args):
     return result
 
 
+def bent_size(section, side):
+    stations = section.get("stations")
+    if not stations:
+        return section[side]
+    share = -1 if side == "thickness" else 1
+    along = numpy.linspace(0.0, 1.0, SIZE_SAMPLES)
+    shares = numpy.interp(along, [station[0] for station in stations], [station[share] for station in stations])
+    return section[side] * float(numpy.median(shares))
+
+
 def closed_bend(obj, frame, form, args):
     if frame.get("straight") or len(frame["path"]) != 2:
         raise bad_args(f"{args['name']} is already bent; bend a straight part into a ring")
@@ -134,9 +145,9 @@ def closed_bend(obj, frame, form, args):
         raise bad_args(f"the blank is {straight:.3f} m long and the ring needs {around:.3f} m; cut a longer blank")
     up = numpy.asarray(args["up"], dtype=float) if args.get("up") else plane_normal(loop)
     flatwise = abs(float(numpy.dot(up / max(numpy.linalg.norm(up), 1e-12), plane_normal(loop)))) > 0.7
-    across = frame["section"]["width"] if flatwise else frame["section"]["thickness"]
+    across = bent_size(frame["section"], "width" if flatwise else "thickness")
     try:
-        path, report = bend(loop, across, frame["species"], 0.0, frame["section"].get("seed", 0))
+        path, report = bend(loop, across, frame["species"], 0.0, frame["section"].get("seed", 0), closed=True)
     except ValueError as error:
         raise bad_args(str(error)) from error
     frame["straight"] = {"path": frame["path"], "up": frame["up"]}

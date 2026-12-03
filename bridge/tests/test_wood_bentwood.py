@@ -62,7 +62,7 @@ def test_seven_step_caning_drills_a_hole_ring_and_weaves_seven_passes(bridge):
     bridge.ok("new_scene")
     ring(bridge, "seat")
     caned = bridge.ok("wood_weave", name="cane", ring="seat", material="cane", pattern="seven_step", pitch=0.0127, years=0.0)
-    assert caned["holes"] == round(math.tau * 0.19 / 0.0127) and caned["strand_width"] == 0.002
+    assert caned["holes"] == round(math.tau * 0.19 / 0.0127) and caned["strand_width"] == 0.00225
     assert len(caned["strands"]) == 7
     top = 0.44 + 0.013
     for name in caned["strands"][:6]:

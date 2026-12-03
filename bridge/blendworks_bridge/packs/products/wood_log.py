@@ -4,7 +4,8 @@ import random
 import numpy
 from mathutils import Vector
 
-from .wood_grain import STEM_TAPER, grain_basis, transported_frames
+from .wood_grain import STEM_TAPER, grain_basis, pith_track, transported_frames
+from .wood_stem import scaled_stem, stem_radius, stem_spec
 
 OVALITY = (0.012, 0.035)
 OVALITY_SOURCE = "estimate: stems are a few per cent out of round, mostly oval with smaller three- and four-lobed parts (reaction wood and buttress flare)"
@@ -24,15 +25,20 @@ SPLIT_SOURCE = "a split follows the fibres and rays, so the riven face wanders a
 PITH_CORE = 0.18
 
 
-def log_spec(diameter, bark, bark_share, seed):
+def log_spec(diameter, bark, bark_share, seed, length=None):
     rng = random.Random(f"log:{seed}")
     harmonics = [[k, rng.uniform(*OVALITY) / math.sqrt(k - 1.0), rng.uniform(0.0, math.tau), rng.uniform(-2.0, 2.0)] for k in (2, 3, 4)]
     radius = diameter / 2.0
-    return {"radius": radius, "harmonics": harmonics, "taper": rng.uniform(*STEM_TAPER) / 2.0, "bark": bark,
+    spec = {"radius": radius, "harmonics": harmonics, "taper": rng.uniform(*STEM_TAPER) / 2.0, "bark": bark,
             "bark_thickness": radius * bark_share if bark != "none" else 0.0}
+    if length is not None:
+        spec["stem"] = scaled_stem(stem_spec(length, seed))
+    return spec
 
 
 def log_radius(log, theta, along):
+    if log.get("stem"):
+        return stem_radius(log["stem"], log["radius"], theta, along)
     shape = numpy.ones_like(theta)
     for k, amount, phase, drift in log["harmonics"]:
         shape = shape + amount * numpy.cos(k * theta + phase + drift * along)
@@ -73,9 +79,7 @@ def ray_to_sector(section, origin, direction, along):
 
 
 def section_centre(frame, along):
-    pith = numpy.asarray(frame["pith"], dtype=float)
-    slope = numpy.asarray(frame.get("pith_slope", [0.0, 0.0]), dtype=float)
-    return -(pith[None, :] + slope[None, :] * along[:, None])
+    return -pith_track(frame, along)
 
 
 def clamp_to_log(verts, frame):
@@ -166,7 +170,7 @@ def riven_rings(frame, section):
         for k in range(INNER_POINTS):
             angle = a1 + (a0 - a1) * k / INNER_POINTS
             points.append((inner * math.cos(angle), inner * math.sin(angle)))
-        offset = numpy.asarray(frame["pith"], dtype=float) + numpy.asarray(frame.get("pith_slope", [0.0, 0.0])) * s
+        offset = pith_track(frame, numpy.array([s]))[0]
         centre = a + tangent * s
         rings.append([Vector(centre + side * (u + offset[0]) + normal * (v + offset[1])) for u, v in points])
     return rings

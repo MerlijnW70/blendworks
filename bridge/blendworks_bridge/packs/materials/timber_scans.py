@@ -17,6 +17,7 @@ RADIAL_SCANS = REGISTRY["radial"]
 SCAN_CHOICES = ("auto", "radial", "none")
 SCAN_CONTRAST = (min(entry["contrast"] for entry in SCANS.values()), max(entry["contrast"] for entry in SCANS.values()))
 STATS_PROPERTY = "scan_mean"
+STAMP_PROPERTY = "scan_file_stamp"
 MAPS = {"diffuse": "Diffuse", "rough": "Rough", "height": "Displacement"}
 
 
@@ -52,10 +53,29 @@ def scan_for(root, species_name, wanted="auto"):
     return dict(entry, maps=maps), entry["id"]
 
 
+def file_stamp(path):
+    try:
+        found = os.stat(path)
+    except OSError:
+        return ""
+    return f"{found.st_size}:{found.st_mtime_ns}"
+
+
 def loaded_image(path, colour):
     image = bpy.data.images.load(path, check_existing=True)
+    stamp = file_stamp(path)
+    if image.get(STAMP_PROPERTY) != stamp:
+        image.reload()
+        if STATS_PROPERTY in image:
+            del image[STATS_PROPERTY]
+        image[STAMP_PROPERTY] = stamp
     image.colorspace_settings.name = "sRGB" if colour else "Non-Color"
     return image
+
+
+def scan_stamp(root, species_name, wanted="auto"):
+    scan, _ = scan_for(root, species_name, wanted)
+    return "" if scan is None else file_stamp(scan["maps"]["diffuse"])
 
 
 def mean_of(image, luminance):

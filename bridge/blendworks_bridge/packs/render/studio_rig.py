@@ -12,6 +12,16 @@ LIGHTS = {
     "fill": {"azimuth": -55.0, "elevation": 12.0, "distance": 2.6, "size": 1.6, "share": None},
     "rim": {"azimuth": 130.0, "elevation": 58.0, "distance": 2.0, "size": 0.5, "share": None},
 }
+ROOM_LIGHTS = {
+    "key": {"azimuth": 60.0, "elevation": 40.0, "distance": 2.6, "size": 0.6, "share": 1.0},
+    "fill": {"azimuth": -60.0, "elevation": 15.0, "distance": 3.0, "size": 2.2, "share": None},
+}
+ROOM_RIG_SOURCE = ("a piece photographed in a room is lit by a window to one side, a broad source a little above it, and filled by the room's walls and a reflector "
+                   "on the camera's other side; the wall behind takes the place of a rim light (Hunter, Biver and Fuqua, Light: Science and Magic, 5th ed. 2015, "
+                   "ch. 5 and 9 on window light)")
+ROOM_AMBIENT_SHARE = 0.05
+ROOM_AMBIENT_SOURCE = ("a daylit room's walls and ceiling return a few to ten per cent of the window light deep in the room (daylight factors fall from 5-10 % near "
+                       "the window to 1-2 % at the back; CIBSE Lighting Guide 10), so the ambient is far brighter than a dark studio's")
 KEY_IRRADIANCE = 0.05
 AMBIENT_SHARE = 0.02
 AMBIENT_SOURCE = "a studio's walls and ceiling are dark: the ambient is about one fortieth of the key, two stops under the shadow side the fill leaves"
@@ -97,9 +107,9 @@ def irradiance(light, point, normal):
     return light["energy"] * max(float(numpy.dot(normal, towards / distance)), 0.0) / (math.pi * distance * distance)
 
 
-def light_rig(centre, size, camera_azimuth, ratio, rim):
+def light_rig(centre, size, camera_azimuth, ratio, rim, rules=None):
     lights = []
-    for name, rule in LIGHTS.items():
+    for name, rule in (rules or LIGHTS).items():
         toward = direction(camera_azimuth + rule["azimuth"], rule["elevation"])
         distance = rule["distance"] * size
         location = numpy.asarray(centre) + toward * distance

@@ -12,16 +12,30 @@ from ....core.schema import EXISTS, boolean, color, integer, names, number, ref,
 
 SKIRTING_THICKNESS = 0.018
 CONTACT_REACH = 0.9
+SHOE_STRIKE = 0.03
+SHOE_SOURCE = ("shoe soles and toe caps strike a skirting in its lowest few centimetres, chair and table legs a little higher; marks thin out "
+               "upwards with a scale of about 3 cm (estimate from shoe sole and toe-cap heights of 1-5 cm)")
+MARK_SOFTNESS = 0.09
+BACKGROUND_TRAFFIC = 0.3
+
+
+def strike_height(graph, base):
+    z = graph.node("ShaderNodeSeparateXYZ", {"Vector": interior_masks.position(graph)}).outputs["Z"]
+    above = graph.math("SUBTRACT", z, base + 0.001)
+    falling = graph.math("EXPONENT", graph.math("MULTIPLY", above, -1.0 / SHOE_STRIKE))
+    return graph.math("MULTIPLY", falling, graph.math("GREATER_THAN", above, 0.0))
 
 
 def streaks(graph, base, seed, threshold):
-    """Short horizontal marks a few centimetres long and millimetres high, sparse, on the lower part of the board."""
-    point = interior_masks.position(graph)
-    stretched = graph.vector_math("MULTIPLY", graph.vector_math("ADD", point, [seed * 0.73, seed * 1.31, 0.0]), [9.0, 9.0, 120.0])
-    noise = graph.noise(stretched, 1.0, detail=2.0, roughness=0.4)
-    marks = graph.map_range(noise.outputs["Factor"], threshold, threshold + 0.03)
-    z = graph.node("ShaderNodeSeparateXYZ", {"Vector": point}).outputs["Z"]
-    return graph.math("MULTIPLY", marks, graph.map_range(z, base + 0.005, base + 0.02))
+    point = graph.vector_math("ADD", interior_masks.position(graph), [seed * 0.73, seed * 1.31, seed * 0.29])
+    long_marks = graph.noise(graph.vector_math("MULTIPLY", point, [5.0, 5.0, 60.0]), 1.0, detail=3.0, roughness=0.55).outputs["Factor"]
+    short_marks = graph.noise(graph.vector_math("MULTIPLY", point, [18.0, 18.0, 110.0]), 1.0, detail=2.0, roughness=0.5).outputs["Factor"]
+    cluster = graph.noise(graph.vector_math("MULTIPLY", point, [1.2, 1.2, 1.2]), 1.0, detail=2.0).outputs["Factor"]
+    shift = graph.math("MULTIPLY_ADD", cluster, -0.2, threshold)
+    marks = graph.math("MAXIMUM", graph.math("SUBTRACT", long_marks, shift), graph.math("SUBTRACT", short_marks, graph.math("ADD", shift, 0.03)))
+    marks = graph.math("DIVIDE", marks, MARK_SOFTNESS, clamp=True)
+    pressure = graph.map_range(graph.noise(graph.vector_math("MULTIPLY", point, [7.0, 7.0, 7.0]), 1.0).outputs["Factor"], 0.3, 0.75, 0.2, 1.0)
+    return graph.math("MULTIPLY", graph.math("MULTIPLY", marks, pressure), strike_height(graph, base))
 
 
 def scuffs(material, base, contacts, colour, age, seed):
@@ -33,7 +47,7 @@ def scuffs(material, base, contacts, colour, age, seed):
     near = (lambda graph: interior_masks.points_mask(graph, contacts, CONTACT_REACH)) if contacts else (lambda graph: graph.value(0.0))
 
     def rubber(graph):
-        anywhere = graph.math("MULTIPLY", streaks(graph, base, seed, 0.74), 0.25)
+        anywhere = graph.math("MULTIPLY", streaks(graph, base, seed, 0.74), BACKGROUND_TRAFFIC)
         close = graph.math("MULTIPLY", streaks(graph, base, seed + 3, 0.66), near(graph))
         return graph.math("MAXIMUM", anywhere, close)
 

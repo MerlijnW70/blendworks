@@ -16,7 +16,7 @@ SOURCES = {
     "forests_14_1103": "Forests 14 (2023) 1103: CIELAB of planed Acer platanoides and Fagus sylvatica.",
     "forests_14_230": "Forests 14 (2023) 230: CIELAB of planed oak species, L 56.6-73.6, a up to 8.3, b 20.4-27.9.",
     "beech_colour": "Liu et al., Studies on European beech, part 1 (arXiv q-bio/0503033): L 76.0, a 6.6, b 17.6.",
-    "temperate_range": "Temperate hardwoods span L 20-90, a 0-20, b 10-30 (thermal modification studies of European hardwoods); elm and ash values are estimates inside it from the Dallwitz colour descriptions.",
+    "temperate_range": "Temperate hardwoods span L 20-90, a 0-20, b 10-30 (thermal modification studies of European hardwoods); elm and ash values are estimates inside it from the Dallwitz colour descriptions (elm a dull mid brown with a greyish cast, less yellow than oak).",
     "hon_minemura": "Hon and Minemura, Color and discoloration, in Wood and Cellulosic Chemistry (2001): lignin photo-oxidation yellows and darkens light woods; dark woods fade.",
     "cherry_light": "Black cherry darkens from pale pink to deep reddish brown within months of daylight and goes on for years (Hoadley, Understanding Wood, 2000; Flexner 2005); maple and birch only yellow slightly.",
     "peck": "Peck, Bending Solid Wood to Form, USDA Agriculture Handbook 125 (1957): least radius to thickness ratio of steamed, strapped stock.",
@@ -26,7 +26,7 @@ SOURCES = {
 }
 
 SPECIES = {
-    "elm": Species("elm", 560.0, (58.0, 9.0, 22.0), (74.0, 5.0, 18.0), "ring", 0.0035, 14.0, 0.00008, 0.0015, 0.04, 0.9, 0.00025, 3690.0,
+    "elm": Species("elm", 560.0, (55.0, 7.5, 18.0), (74.0, 5.0, 18.0), "ring", 0.0035, 14.0, 0.00008, 0.0015, 0.04, 0.9, 0.00025, 3690.0,
                    {"dL": -8.0, "db": 4.0}, 1.7, ("wood_database", "dallwitz", "temperate_range", "panshin", "hon_minemura", "peck"), 0.042),
     "ash": Species("ash", 680.0, (76.0, 4.0, 20.0), (80.0, 3.0, 17.0), "ring", 0.003, 16.0, 0.00006, 0.001, 0.1, 0.15, 0.0003, 6580.0,
                    {"dL": -7.0, "db": 6.0}, 1.2, ("wood_database", "dallwitz", "temperate_range", "panshin", "hon_minemura", "peck"), 0.049),
@@ -74,3 +74,14 @@ def lab_to_linear(lab):
     x, y, z = 0.95047 * inverse(fx), inverse(fy), 1.08883 * inverse(fz)
     rows = ((3.2406, -1.5372, -0.4986), (-0.9689, 1.8758, 0.0415), (0.0557, -0.2040, 1.0570))
     return [round(min(max(sum(m * v for m, v in zip(row, (x, y, z))), 0.0), 1.0), 5) for row in rows]
+
+
+def linear_to_lab(rgb):
+    rows = ((0.4124, 0.3576, 0.1805), (0.2126, 0.7152, 0.0722), (0.0193, 0.1192, 0.9505))
+    x, y, z = (sum(m * v for m, v in zip(row, rgb)) / white for row, white in zip(rows, (0.95047, 1.0, 1.08883)))
+
+    def forward(t):
+        return t ** (1.0 / 3.0) if t > 0.008856 else 7.787 * t + 16.0 / 116.0
+
+    fx, fy, fz = forward(x), forward(y), forward(z)
+    return (116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz))

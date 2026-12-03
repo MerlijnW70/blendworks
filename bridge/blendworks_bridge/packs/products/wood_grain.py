@@ -4,10 +4,17 @@ import random
 
 import numpy
 
-from ..materials.timber import LOG_RADIUS_ATTRIBUTE, FIBRE_ATTRIBUTE, GRAIN_ATTRIBUTE, PIECE_ATTRIBUTE, PLIES_ATTRIBUTE, PLY_ATTRIBUTE, TONE_ATTRIBUTE
+from ..materials.timber_knots import KNOT_ATTRIBUTE, KNOT_SIZE_ATTRIBUTE
+from ..materials.timber_live import LIVE_ATTRIBUTE
+from ..materials.timber_figure import LENGTH_ATTRIBUTE
+from ..materials.timber import (CHECKS_ATTRIBUTE, FINISH_AGE_ATTRIBUTE, FIBRE_ATTRIBUTE, GRAIN_ATTRIBUTE, LATHE_ATTRIBUTE, LOG_RADIUS_ATTRIBUTE, PIECE_ATTRIBUTE,
+                                PLIES_ATTRIBUTE, PLY_ATTRIBUTE, TONE_ATTRIBUTE)
 from ..materials.timber_species import SAPWOOD, lab_to_linear, species
+from .wood_stem import ring_coordinates, sweep_offset
 
 FRAME_PROPERTY = "wood_frame"
+PIECE_VALUES = (PIECE_ATTRIBUTE, LOG_RADIUS_ATTRIBUTE, LATHE_ATTRIBUTE, PLIES_ATTRIBUTE, CHECKS_ATTRIBUTE, FINISH_AGE_ATTRIBUTE, LENGTH_ATTRIBUTE)
+PIECE_SOURCE = "a part's board, log, turning and age travel on its own vertices, so a mesh joined from many parts keeps each part's figure, tone and age"
 CUTS = ("riven", "flat_sawn", "quarter_sawn", "rift_sawn", "slab", "round")
 LOG_RADIUS = (0.18, 0.35)
 STEM_TAPER = (0.01, 0.05)
@@ -99,6 +106,15 @@ def new_frame(path, up, species_name, cut, width, thickness, seed):
     }
 
 
+def pith_track(frame, along):
+    along = numpy.asarray(along, dtype=float)
+    pith = numpy.asarray(frame["pith"], dtype=float)
+    slope = numpy.asarray(frame.get("pith_slope", [0.0, 0.0]), dtype=float)
+    track = pith[None, :] + slope[None, :] * along[:, None]
+    stem = (frame.get("log") or {}).get("stem")
+    return track + sweep_offset(stem, along) if stem else track
+
+
 def grain_coordinates(points, frame):
     coordinates, tangents, _, _ = grain_basis(points, frame)
     return coordinates, tangents
@@ -121,9 +137,9 @@ def grain_basis(points, frame):
     side = numpy.array([frames[index][1] for index in choice])
     normal = numpy.array([frames[index][2] for index in choice])
     across = points - nearest[rows, choice]
-    slope = frame.get("pith_slope", [0.0, 0.0])
-    u = numpy.einsum("nk,nk->n", across, side) - frame["pith"][0] - slope[0] * along
-    v = numpy.einsum("nk,nk->n", across, normal) - frame["pith"][1] - slope[1] * along
+    pith = pith_track(frame, along)
+    u = numpy.einsum("nk,nk->n", across, side) - pith[:, 0]
+    v = numpy.einsum("nk,nk->n", across, normal) - pith[:, 1]
     tangents = numpy.array([frames[index][0] for index in choice])
     return numpy.stack([along, u, v], axis=1), tangents, side, normal
 
@@ -147,7 +163,9 @@ def store_frame(obj, frame):
     obj[FRAME_PROPERTY] = json.dumps(frame)
     obj[PIECE_ATTRIBUTE] = frame["piece"]
     obj[LOG_RADIUS_ATTRIBUTE] = log_radius(frame)
+    obj[LENGTH_ATTRIBUTE] = 0.0 if frame.get("closed") else float(sum(numpy.linalg.norm(numpy.subtract(b, a)) for a, b in zip(frame["path"], frame["path"][1:])))
     obj[TONE_ATTRIBUTE] = board_tone(frame)
+    carry_piece(obj)
 
 
 def board_tone(frame):
@@ -164,7 +182,15 @@ def write_grain(obj):
     points = numpy.empty(len(mesh.vertices) * 3)
     mesh.vertices.foreach_get("co", points)
     coordinates, fibres = grain_coordinates(points.reshape(-1, 3), frame)
-    vector_attribute(mesh, GRAIN_ATTRIBUTE, coordinates)
+    stem = (frame.get("log") or {}).get("stem")
+    if stem:
+        rings, knots, sizes, live = ring_coordinates(stem, frame["log"]["radius"], coordinates)
+        vector_attribute(mesh, GRAIN_ATTRIBUTE, rings)
+        vector_attribute(mesh, KNOT_ATTRIBUTE, knots)
+        float_attribute(mesh, KNOT_SIZE_ATTRIBUTE, sizes)
+        float_attribute(mesh, LIVE_ATTRIBUTE, live)
+    else:
+        vector_attribute(mesh, GRAIN_ATTRIBUTE, coordinates)
     vector_attribute(mesh, FIBRE_ATTRIBUTE, fibres)
     if frame.get("plies"):
         slope = frame.get("pith_slope", [0.0, 0.0])
@@ -172,7 +198,16 @@ def write_grain(obj):
         thickness = frame["section"].get("thickness", frame["thickness"])
         float_attribute(mesh, PLY_ATTRIBUTE, (across / thickness + 0.5) * frame["plies"])
         obj[PLIES_ATTRIBUTE] = float(frame["plies"])
+    carry_piece(obj)
     return coordinates
+
+
+def carry_piece(obj):
+    mesh = obj.data
+    count = len(mesh.vertices)
+    for name in PIECE_VALUES:
+        float_attribute(mesh, name, numpy.full(count, float(obj.get(name, 0.0))))
+    vector_attribute(mesh, TONE_ATTRIBUTE, numpy.tile(numpy.asarray(list(obj.get(TONE_ATTRIBUTE, (0.0, 0.0, 0.0))), dtype=float), (count, 1)))
 
 
 def float_attribute(mesh, name, values):

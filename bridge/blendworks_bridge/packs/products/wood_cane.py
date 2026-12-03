@@ -5,12 +5,17 @@ from mathutils import Vector
 
 from ...core.meshdata import MeshData
 from .prop_shapes import aligned, closed_tube, turned
-from .wood_grain import transported_frames
+from .wood_cane_shader import cane_tones
 
-PITCH_STRANDS = {0.0127: 0.002, 0.0159: 0.0025, 0.0191: 0.003}
-PITCH_SOURCE = "strand cane 2.0 mm for holes 1/2 in apart, 2.5 mm for 5/8 in, 3.0 mm for 3/4 in (Lee Valley strand cane kits; second-hand)"
+PITCH_STRANDS = {0.0064: 0.0015, 0.0079: 0.00175, 0.0095: 0.002, 0.0127: 0.00225, 0.0143: 0.0025, 0.0159: 0.00275, 0.0175: 0.003, 0.0191: 0.0035}
+PITCH_SOURCE = ("strand cane by centre-to-centre hole spacing: carriage superfine 1.50 mm for 1/4 in, carriage fine 1.75 mm for 5/16 in, superfine 2.00 mm "
+                "for 3/8 in, fine-fine 2.25 mm for 1/2 in, fine 2.50 mm for 9/16 in, narrow medium 2.75 mm for 5/8 in, medium 3.00 mm for 11/16 in, common "
+                "3.50 mm for 3/4 in (The Caning Shop, long strand chair cane size chart, caning.com)")
+SKIN_PROFILE = ((0.5, -0.5), (0.5, 0.2), (0.4, 0.42), (0.0, 0.5), (-0.4, 0.42), (-0.5, 0.2), (-0.5, -0.5))
+SKIN_SOURCE = "a cane strand is a flat strip, flat on its split back and only slightly crowned on its glossy skin side (strand cane as sold)"
 SEVEN_STEP_SOURCE = ("seven-step hand caning: front to back, side to side on top, front to back again, side to side woven through the pairs, two diagonals "
-                     "woven over one pair and under the other, and a binder over the holes; the diagonals cut the corners of the squares into octagons "
+                     "woven over one pair and under the other, crossing each other over the middle of the pairs, and a binder over the holes; so the diagonals cut "
+                     "the four corners of every square and leave one octagonal opening in it "
                      "(Fine Woodworking, weaving a cane seat; Minnesota State caning guide; the step list recalled)")
 CANE_THICKNESS = 0.0011
 HOLE_SHARE = 2.0
@@ -124,8 +129,8 @@ def seven_step(layout):
         "pass2": (0.0, layout.pitch, 0.0, flat(t * 1.5)),
         "pass3": (math.pi / 2.0, layout.pitch, gap, flat(t * 2.5)),
         "pass4": (0.0, layout.pitch, gap, lambda xy: t * 1.5 + t * 1.5 * (second_v(xy) - first_v(xy))),
-        "pass5": (math.pi / 4.0, layout.pitch / math.sqrt(2.0), gap / math.sqrt(2.0), lambda xy: t * 1.5 + t * 2.0 * (pair_v(xy) - pair_h(xy))),
-        "pass6": (-math.pi / 4.0, layout.pitch / math.sqrt(2.0), 0.0, lambda xy: t * 1.5 + t * 2.0 * (pair_h(xy) - pair_v(xy))),
+        "pass5": (math.pi / 4.0, layout.pitch / math.sqrt(2.0), (gap + layout.pitch / 2.0) / math.sqrt(2.0), lambda xy: t * 1.5 + t * 2.0 * pair_v(xy) - t * pair_h(xy)),
+        "pass6": (-math.pi / 4.0, layout.pitch / math.sqrt(2.0), layout.pitch / 2.0 / math.sqrt(2.0), lambda xy: t * 1.5 + t * 2.0 * pair_h(xy) - t * 1.5 * pair_v(xy)),
     }
     out = {}
     for name, (angle, spacing, shift, level) in passes.items():
@@ -139,20 +144,43 @@ def binder_path(layout):
     return loop + [loop[0]]
 
 
+def flat_frames(points):
+    up = numpy.array([0.0, 0.0, 1.0])
+    count = len(points)
+    tangents = [points[min(k + 1, count - 1)] - points[max(k - 1, 0)] for k in range(count)]
+    tangents = [t / max(numpy.linalg.norm(t), 1e-12) for t in tangents]
+    acrosses = [numpy.cross(up, t) for t in tangents]
+    lying = [k for k in range(count) if numpy.linalg.norm(acrosses[k]) > 0.2]
+    if not lying:
+        return [(numpy.array([1.0, 0.0, 0.0]), up) for _ in points]
+    frames = []
+    for k, tangent in enumerate(tangents):
+        across = acrosses[min(lying, key=lambda j: abs(j - k))]
+        side = across / numpy.linalg.norm(across)
+        normal = numpy.cross(tangent, side)
+        frames.append((side, normal / max(numpy.linalg.norm(normal), 1e-12)))
+    return frames
+
+
 def ribbon(path, width, thickness, closed=False):
     points = [numpy.asarray(p, dtype=float) for p in path]
-    frames = transported_frames(points, (0.0, 0.0, 1.0))
-    frames.append(frames[-1])
     rings = []
-    for point, (_, side, normal) in zip(points, frames):
-        rings.append([Vector(point + side * u + normal * v) for u, v in ((width / 2, thickness / 2), (-width / 2, thickness / 2), (-width / 2, -thickness / 2), (width / 2, -thickness / 2))])
+    for point, (side, normal) in zip(points, flat_frames(points)):
+        rings.append([Vector(point + side * u * width + normal * v * thickness) for u, v in SKIN_PROFILE])
     return closed_tube(rings[:-1] if closed else rings)
 
 
-def strand_mesh(paths, width, thickness):
+def travelled(path):
+    points = numpy.asarray(path, dtype=float)
+    return numpy.concatenate([[0.0], numpy.cumsum(numpy.linalg.norm(numpy.diff(points, axis=0), axis=1))])
+
+
+def strand_mesh(paths, width, thickness, seed=0):
     data = MeshData()
-    for path in paths:
+    data.tones = []
+    for index, path in enumerate(paths):
         data.append(ribbon(path, width, thickness))
+        data.tones.extend(numpy.repeat(cane_tones(travelled(path), seed * 7919 + index), len(SKIN_PROFILE)))
     return data
 
 

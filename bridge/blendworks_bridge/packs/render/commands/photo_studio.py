@@ -9,10 +9,10 @@ from ..limits_render import (STUDIO_HIGHEST_VIEW, STUDIO_LEAST_FILL, STUDIO_LEAS
                              STUDIO_WIDEST_LENS)
 from ....core.photometry import scene_unit
 from ....core.registry import COMMANDS, command
-from ....core.schema import names, number, string, validate
-from .. import camera_exposure
-from ..studio_rig import (AMBIENT_SHARE, AMBIENT_SOURCE, BACKDROP_SOURCE, BACKDROPS, GREY_CARD_SOURCE, KEY_IRRADIANCE, RIG_SOURCE, card_irradiance, framing,
-                          light_rig, subject_bounds, sweep)
+from ....core.schema import color, names, number, string, validate
+from .. import camera_exposure, studio_settings
+from ..studio_rig import (AMBIENT_SHARE, AMBIENT_SOURCE, BACKDROP_SOURCE, BACKDROPS, GREY_CARD_SOURCE, KEY_IRRADIANCE, RIG_SOURCE, ROOM_AMBIENT_SHARE,
+                          ROOM_AMBIENT_SOURCE, ROOM_LIGHTS, ROOM_RIG_SOURCE, card_irradiance, framing, light_rig, subject_bounds, sweep)
 
 STUDIO_PARTS = ("studio_sweep", "studio_key", "studio_fill", "studio_rim")
 PAPER_MATERIAL = "studio_paper"
@@ -31,7 +31,11 @@ def subjects(given):
             raise bad_args(f"no object {', '.join(missing)}")
         chosen = [bpy.data.objects[name] for name in given]
         return [obj for obj in chosen if obj.type == "MESH"] + [child for obj in chosen for child in obj.children_recursive if child.type == "MESH"]
-    return [obj for obj in bpy.context.scene.objects if obj.type == "MESH" and obj.visible_get() and obj.name not in STUDIO_PARTS]
+    return [obj for obj in bpy.context.scene.objects if obj.type == "MESH" and obj.visible_get() and obj.name not in set_parts()]
+
+
+def set_parts():
+    return list(dict.fromkeys([*STUDIO_PARTS, *studio_settings.SET_PARTS]))
 
 
 def cleared(names_to_clear):
@@ -68,7 +72,7 @@ def paper(reflectance):
 
 @command(
     "photo_studio",
-    "Calibrated photo studio around any object: seamless paper floor and backdrop, key, fill and rim softboxes, framing camera, grey-card exposure.",
+    "Calibrated photo set, camera and grey-card exposure: paper sweep with softboxes, or a room (worn floorboards, painted wall, window light) that reads as a real photo.",
     {
         "names": names("Objects to photograph. Default: every visible mesh.", min_items=0),
         "view": string("Camera side: three_quarter (front right), front, side or back_three_quarter.", list(VIEWS), "three_quarter"),
@@ -78,12 +82,16 @@ def paper(reflectance):
         "fill": number("Share of the frame the object fills (height or width, whichever is tighter).", STUDIO_LEAST_FILL, STUDIO_MOST_FILL, 0.82),
         "ratio": number("Key-to-fill lighting ratio: 2 soft, 4 product, 8 dramatic.", STUDIO_LEAST_RATIO, STUDIO_MOST_RATIO, 4.0),
         "rim": number("Rim light as a share of the key.", 0.0, STUDIO_MOST_RIM, 0.7),
+        "setting": string("Where the object stands: " + studio_settings.SETTING_HELP + ".", list(studio_settings.SETTINGS), studio_settings.PAPER),
         "backdrop": string("Paper: white, light_grey, grey or dark.", list(BACKDROPS), "light_grey"),
+        "floor": string("room: wood of the floorboards; auto takes the old oak or ash floor whose tone stands apart from the object's.", list(studio_settings.FLOORS),
+                        studio_settings.AUTO_FLOOR),
+        "wall_color": color("room: paint colour of the wall, linear RGB.", studio_settings.WALL_COLOUR, False),
         "camera": string("Name of the camera to make.", None, "studio_camera"),
     },
     [],
     family="render",
-    intents=("photo studio for a product shot", "seamless backdrop and studio lights", "studio lighting with key fill and rim", "neutral studio to render a chair",
+    intents=("photo studio for a product shot", "photograph furniture in a room", "realistic photo of a chair on a wooden floor against a wall", "seamless backdrop and studio lights", "studio lighting with key fill and rim", "neutral studio to render a chair",
              "catalogue photo of furniture"),
     nearest=(("render_final", "to render the photograph"), ("glass_studio", "for glass"),
              ("compose_place", "to generate a whole studio place (type product) with its own subject")),
@@ -95,18 +103,22 @@ def photo_studio(ctx, args):
     low, high = subject_bounds(objects)
     azimuth = args.get("azimuth", VIEWS[args["view"]])
     frame = framing(low, high, azimuth, args["elevation"], args["lens"], args["fill"])
-    replaced = cleared(list(STUDIO_PARTS) + [args["camera"]])
+    builder = None if args["setting"] == studio_settings.PAPER else studio_settings.builder_of(args["setting"])
+    replaced = cleared(sorted(set_parts()) + [args["camera"]])
     ctx.view_layer.objects.active = objects[0]
-    verts, faces = sweep(low, high, frame["distance"], azimuth)
-    sweep_object = sweep_mesh(ctx, verts, faces)
-    sweep_object.data.materials.clear()
-    sweep_object.data.materials.append(paper(BACKDROPS[args["backdrop"]]))
     centre = [(a + b) / 2.0 for a, b in zip(low, high)]
     size = max(frame["size"], 0.05)
-    lights = light_rig(centre, size, azimuth, args["ratio"], args["rim"])
+    if builder is None:
+        built = paper_set(ctx, low, high, frame, azimuth, args)
+        lights = light_rig(centre, size, azimuth, args["ratio"], args["rim"])
+        share, sources = AMBIENT_SHARE, {"lights": RIG_SOURCE, "ambient": AMBIENT_SOURCE, "backdrop": BACKDROP_SOURCE}
+    else:
+        built = builder(ctx, objects, low, high, frame, azimuth, args)
+        lights = light_rig(centre, size, azimuth, args["ratio"], args["rim"], ROOM_LIGHTS)
+        share, sources = ROOM_AMBIENT_SHARE, {"lights": ROOM_RIG_SOURCE, "ambient": ROOM_AMBIENT_SOURCE}
     for light in lights:
         run(ctx, "add_light", **light)
-    ambient = KEY_IRRADIANCE * AMBIENT_SHARE / math.pi
+    ambient = KEY_IRRADIANCE * share / math.pi
     run(ctx, "set_world", color=[1.0, 1.0, 1.0], strength=ambient)
     run(ctx, "add_camera", name=args["camera"], location=frame["location"], target=frame["target"], lens=args["lens"])
     camera = bpy.data.objects[args["camera"]]
@@ -120,5 +132,13 @@ def photo_studio(ctx, args):
         "camera": args["camera"], "replaced": replaced, "distance": round(frame["distance"], 4), "azimuth": azimuth, "elevation": args["elevation"],
         "lights": {light["name"]: round(light["energy"], 3) for light in lights},
         "grey_card": {"illuminance_lux": round(illuminance * scene_unit(), 1), "exposure": round(exposure, 3), "source": GREY_CARD_SOURCE},
-        "sources": {"lights": RIG_SOURCE, "ambient": AMBIENT_SOURCE, "backdrop": BACKDROP_SOURCE},
+        "sources": sources, "set": built,
     }
+
+
+def paper_set(ctx, low, high, frame, azimuth, args):
+    verts, faces = sweep(low, high, frame["distance"], azimuth)
+    sweep_object = sweep_mesh(ctx, verts, faces)
+    sweep_object.data.materials.clear()
+    sweep_object.data.materials.append(paper(BACKDROPS[args["backdrop"]]))
+    return {"parts": [sweep_object.name], "report": {"setting": studio_settings.PAPER, "backdrop": args["backdrop"]}}

@@ -91,7 +91,8 @@ def test_age_wears_only_where_use_and_light_reach(bridge):
     bridge.ok("new_scene")
     bridge.ok("wood_stock", name="rail", species="ash", cut="riven", start=[-0.4, 0, 0.7], end=[0.4, 0, 0.7], width=0.04, thickness=0.03, seed=2)
     bridge.ok("wood_finish", names=["rail"], finish="oil")
-    report = bridge.ok("wood_age", names=["rail"], years=30, dents=False, contacts=[{"kind": "hand", "point": [0.35, 0, 0.72], "radius": 0.04, "per_day": 10}])
+    report = bridge.ok("wood_age", names=["rail"], years=30, dents=False, light={"share": 0.3},
+                       contacts=[{"kind": "hand", "point": [0.35, 0, 0.72], "radius": 0.04, "per_day": 10}])
     points, wear, grime = world("rail"), attribute("rail", "wear"), attribute("rail", "grime")
     near, far = points[:, 0] > 0.3, points[:, 0] < -0.2
     assert grime[near].max() > 0.5 and grime[far].max() < 0.01, (grime[near].max(), grime[far].max())

@@ -10,7 +10,7 @@ from .natural import natural_presets
 from .product_catalog import product_presets
 from .rock_material import rock, rock_schema
 from .timber import timber_presets
-from .procedural import AXES, Preset, preset_vector, stretched
+from .procedural import AXES, AXIS_VECTORS, Preset, preset_vector, seed_offset, stretched
 from .scratches import DIRECTIONS, SCRATCH_DIRECTION_HELP, scratch_axis_schema, scratch_lines
 from ...core.schema import boolean, color, number, string
 
@@ -31,15 +31,38 @@ def threshold(graph, value, amount, width):
     return graph.map_range(value, middle - width, middle + width)
 
 
+PITH_SOURCE = ("a board is sawn a few centimetres to a log's radius from its pith, and the pith runs a little askew to the face as the stem tapers "
+               "(about 1 cm of diameter per metre), so the rings cut the face in arches on flat-sawn boards and in stripes near the pith (Hoadley, "
+               "Understanding Wood, 2000)")
+
+
+FIBRES = 0.35
+DEPTH_AXIS = {"x": [0.0, 0.0, 1.0], "y": [0.0, 0.0, 1.0], "z": [0.0, 1.0, 0.0]}
+
+
+def near_pith(graph, vector, p, axis):
+    offset = seed_offset(p["seed"] * 7919)
+    grain = AXIS_VECTORS[axis]
+    across = [0.0 if value else -shift for value, shift in zip(grain, offset)]
+    along = graph.math("SUBTRACT", graph.vector_math("DOT_PRODUCT", vector, list(grain)), sum(a * b for a, b in zip(grain, offset)))
+    depth = graph.math("MULTIPLY_ADD", along, p["pith_slope"], p["pith_distance"] * p["scale"])
+    return graph.vector_math("ADD", graph.vector_math("ADD", vector, across), graph.vector_math("SCALE", DEPTH_AXIS[axis], None, scale=depth))
+
+
 def wood(graph, p):
     vector = preset_vector(graph, p)
     axis = p["grain"]
+    if p["pith_distance"] > 0.0:
+        vector = near_pith(graph, vector, p, axis)
     rings = graph.wave(stretched(graph, vector, axis, 0.12, 1.0), p["ring_density"] / WAVE_FREQUENCY, p["ring_distortion"], 2.0, AXES[axis], kind="RINGS")
     latewood = graph.map_range(rings.outputs["Factor"], 0.62, 0.98)
     streaks = graph.noise(stretched(graph, vector, axis, 0.03, 1.0), 160.0, detail=6.0, roughness=0.6)
     fibres = graph.map_range(streaks.outputs["Factor"], 0.38, 0.62)
     patches = graph.map_range(graph.noise(stretched(graph, vector, axis, 0.25, 1.0), 4.0, detail=3.0).outputs["Factor"], 0.3, 0.7)
-    figure = graph.math("MULTIPLY_ADD", latewood, 0.5, graph.math("MULTIPLY_ADD", fibres, 0.35, graph.math("MULTIPLY", patches, 0.25)), clamp=True)
+    rest = graph.math("MULTIPLY", patches, 0.25)
+    if p["fibres"] != FIBRES:
+        rest = graph.math("ADD", rest, (FIBRES - p["fibres"]) * 0.5)
+    figure = graph.math("MULTIPLY_ADD", latewood, 0.5, graph.math("MULTIPLY_ADD", fibres, p["fibres"], rest), clamp=True)
     low, high = spread(p["roughness"], 0.06, 0.08)
     return {
         "base_color": graph.mix(figure, p["light_color"], p["dark_color"]),
@@ -158,6 +181,9 @@ PRESETS = {
             "ring_density": number("Growth rings per metre.", FEWEST_GROWTH_RINGS, TEXTURE_FREQUENCY, 45.0),
             "ring_distortion": number("How wavy the rings are.", 0.0, WAVE_DISTORTION, 7.0),
             "roughness": amount("Average roughness.", 0.68),
+            "fibres": amount("How strongly fine fibre streaks show beside the growth rings; the wood's mean tone stays.", FIBRES),
+            "pith_distance": number("Metres from the face to the log's pith: a few centimetres gives flat-sawn arches; 0 keeps the pith far off (straight stripes).", 0.0, FRACTION, 0.0),
+            "pith_slope": number("How far the pith runs askew to the face, metres per metre along the grain (stem taper about 0.005).", 0.0, FRACTION, 0.0),
         }, wood),
         Preset("worn_metal", "Bare metal with scratches, smudges and tarnish.", 0.15, {
             "color": color("Metal colour, linear RGB.", [0.56, 0.57, 0.58], False),

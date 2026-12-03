@@ -32,8 +32,9 @@ CREVICE = 0.006
 CREVICE_SOILING = 0.6
 CONTACTS = {
     "hand": {"abrasion": 0.3, "soiling": 1.0, "knocks": 0.0, "grit": 0.0, "source": "hands leave sebum and dirt and rub lightly: handled rails darken and polish (Hon and Minemura 2001; interior_age hand soiling)"},
-    "body": {"abrasion": 1.0, "soiling": 0.4, "knocks": 0.0, "grit": 0.15, "source": "clothing slides on the seat front and arm tops: the finish wears through first there"},
+    "body": {"abrasion": 1.0, "soiling": 0.2, "knocks": 0.0, "grit": 0.15, "source": "clothing slides on the seat front and arm tops: the finish wears through first there; cloth carries less dirt than a hand or a shoe and burnishes as it soils, so a sat-on seat goes paler and smoother (estimate: a fifth of a hand's soiling)"},
     "heel": {"abrasion": 1.0, "soiling": 0.6, "knocks": 1.0, "grit": 1.0, "source": "shoe heels rest and scrape on the front stretchers: grit wears and dents them"},
+    "object": {"abrasion": 0.15, "soiling": 0.05, "knocks": 0.4, "grit": 0.4, "source": "cups, books and keys are set down and slid across a top: grit under them cuts fine scratches and a dropped one dents it, with little skin grime (estimate)"},
     "floor": {"abrasion": 0.4, "soiling": 0.8, "knocks": 0.6, "grit": 1.0, "source": "feet drag on the floor and bump furniture"},
 }
 FINISH_WEAR = {"raw": 1.4, "scrubbed": 1.4, "soap": 1.3, "wax": 1.1, "oil": 1.0, "varnish": 0.7, "lacquer": 0.8}
@@ -55,6 +56,35 @@ SETTLING_SOURCE = ("dust settles and household grime is wiped into every surface
 WEAR_SPACING = 0.04
 REFINE_PASSES = 8
 WEAR_SPACING_SOURCE = "hands, seats and heels touch patches 5-20 cm across, so the surface that carries the doses is sampled at 40 mm or finer before they are written; finer sampling would multiply a chair's triangles; only edges between quads are split, so the grid stays closed"
+CONFORM = 0.006
+EXPOSURE_RANGE = (0.3, 3.0)
+RECESS_CURVATURE = 100.0
+RECESS_SOURCE = ("dust and the wax and polish rubbed over a piece pack into coves, quirks and inside corners that a cloth or hand cannot reach, so a "
+                 "recess as tight as 1 cm radius holds as much dirt as a joint's crevice (conservators' descriptions of old turnings; estimate of the radius)")
+EXPOSURE_SOURCE = ("skin, cloth and shoe leather give a few millimetres, so a rubbing contact presses hardest on what stands proud: arrises, rings of a turning "
+                   "and the crown of a rail wear through first while hollows and coves keep their finish and gather the dirt the rubbing pushes off the high "
+                   "spots (Flexner 2005 on wear through on edges; conservators' descriptions of handled chairs); the pressure grows as exp(curvature x 6 mm), "
+                   "an estimate of how far the contact gives; knocks land on what stands proud the same way, so arrises bruise")
+DEPOSIT_FULL = 1.0
+DEPOSIT_YEARS = 60.0
+DEPOSIT_SHELTER = 0.6
+DEPOSIT_RUBBED_UM = 20.0
+DEPOSIT_HELD = {"oil": 1.0, "wax": 0.5, "raw": 1.0, "soap": 0.2, "scrubbed": 0.05}
+FILM_HOLDS = 0.6
+DEPOSIT_SOURCE = ("a surface nobody cleans gathers a grime layer, soot and dust bound into the oxidising oil or wax with skin oil from handling, which "
+                  "conservators' surface cleaning of old furniture lifts as a brown-grey layer; over a century it darkens an oiled surface by roughly 10-20 L* "
+                  "(estimate from descriptions of cleaning tests on old finishes); undersides and recesses that no cloth reaches hold the most, and wherever use "
+                  "rubs the surface the layer is kept thin, so rubbed high spots stay lighter; a hard film holds less of it, wax is buffed and renewed, which lifts half of it, and soaped or scrubbed wood is washed clean")
+BEARING_BAND = 0.002
+BEARING_SOURCE = "a foot's bearing face presses on the floor and is worn flat by it, never knocked into a dent that would lift the piece off the floor"
+DAILY_USE_EVENTS = 4.0
+DAILY_USE_SOURCE = ("the cited wear-through of a seat front in eight years counts days of use, and a chair in daily use is sat on or its rails handled "
+                    "about four times a day, so four touches make one day of use; counting each touch as a day wore seats a millimetre or more deep in "
+                    "forty years and wore through even the corners nobody sits on (estimate of the touches per day)")
+ROOM_LIGHT_SHARE = 0.05
+ROOM_LIGHT_SOURCE = ("a lit room's daylight factor averages 2-5 % and reaches 10-20 % within a metre of the window (BRE Digest 309; CIBSE LG10 daylighting "
+                     "guide), and window glass and indoor lamps pass little of the ultraviolet that drives most of wood's colour change (Hon and Minemura "
+                     "2001), so a piece standing in a room takes about a twentieth of the light dose of one in a sunny window (estimate)")
 DENTS_PER_YEAR = 0.8
 DENT_DEPTH = (0.0002, 0.0006)
 DENT_RADIUS = (0.002, 0.005)
@@ -89,7 +119,25 @@ def reached(points, normals, weight, target, tree):
     return out
 
 
-def contact_doses(points, normals, contacts, years, floor_z, tree=None):
+def convexity(points, normals, edges):
+    total = numpy.zeros(len(points))
+    count = numpy.zeros(len(points))
+    if len(edges):
+        a, b = edges[:, 0], edges[:, 1]
+        span = points[a] - points[b]
+        length2 = numpy.maximum(numpy.einsum("ij,ij->i", span, span), 1e-12)
+        numpy.add.at(total, a, 2.0 * numpy.einsum("ij,ij->i", normals[a], span) / length2)
+        numpy.add.at(total, b, -2.0 * numpy.einsum("ij,ij->i", normals[b], span) / length2)
+        numpy.add.at(count, a, 1.0)
+        numpy.add.at(count, b, 1.0)
+    return total / numpy.maximum(count, 1.0)
+
+
+def exposure_of(points, normals, edges):
+    return numpy.clip(numpy.exp(convexity(points, normals, edges) * CONFORM), *EXPOSURE_RANGE)
+
+
+def contact_doses(points, normals, contacts, years, floor_z, tree=None, exposure=None):
     abrasion = numpy.zeros(len(points))
     soiling = numpy.zeros(len(points))
     knocks = numpy.zeros(len(points))
@@ -107,9 +155,9 @@ def contact_doses(points, normals, contacts, years, floor_z, tree=None):
                 source = numpy.asarray(contact["point"], dtype=float) + facing / max(numpy.linalg.norm(facing), 1e-9) * contact["radius"]
                 weight = reached(points, normals, weight, source, tree)
         events = contact.get("per_day", 1.0) * DAYS * years * weight
-        abrasion += events * kind["abrasion"]
+        abrasion += events * kind["abrasion"] * (1.0 if exposure is None else exposure)
         soiling += events * kind["soiling"]
-        knocks += events * kind["knocks"]
+        knocks += events * kind["knocks"] * (1.0 if exposure is None else exposure)
         grit += events * kind["abrasion"] * kind["grit"]
     return abrasion, soiling, knocks, grit
 
@@ -132,22 +180,33 @@ def light_share(normals, light):
     direction = direction / max(numpy.linalg.norm(direction), 1e-9)
     sky = 0.5 + 0.5 * normals[:, 2]
     sun = numpy.maximum(normals @ direction, 0.0)
-    return light.get("share", 0.3) * (0.4 * sky + 0.6 * sun)
+    return light.get("share", ROOM_LIGHT_SHARE) * (0.4 * sky + 0.6 * sun)
 
 
-def aged(points, normals, contacts, light, years, floor_z, species_name, finish, rings, tree=None, tolerance=1.0):
-    abrasion, soiling, knocks, grit = contact_doses(points, normals, contacts, years, floor_z, tree)
+def deposition(normals, recess, depth, years, finish):
+    sheltered = numpy.maximum(recess, numpy.clip(-normals[:, 2], 0.0, 1.0))
+    layer = DEPOSIT_FULL * (1.0 - math.exp(-max(years, 0.0) / DEPOSIT_YEARS)) * DEPOSIT_HELD.get(finish, FILM_HOLDS)
+    return layer * (1.0 - DEPOSIT_SHELTER + DEPOSIT_SHELTER * sheltered) * numpy.exp(-depth / DEPOSIT_RUBBED_UM)
+
+
+def aged(points, normals, contacts, light, years, floor_z, species_name, finish, rings, tree=None, tolerance=1.0, exposure=None, cleaned=False):
+    abrasion, soiling, knocks, grit = contact_doses(points, normals, contacts, years, floor_z, tree, exposure)
     sensitivity = REFERENCE_HARDNESS / species(species_name).hardness * FINISH_WEAR.get(finish, 1.0)
-    wear = numpy.array([saturating(dose * sensitivity, DAYS * LACQUER_WEAR_YEARS * tolerance) for dose in abrasion])
-    depth = abrasion * sensitivity / (DAYS * LACQUER_WEAR_YEARS * tolerance) * ABRASION_REFERENCE_UM
+    worn_days = abrasion * sensitivity / DAILY_USE_EVENTS
+    wear = numpy.array([saturating(dose, DAYS * LACQUER_WEAR_YEARS * tolerance) for dose in worn_days])
+    depth = worn_days / (DAYS * LACQUER_WEAR_YEARS * tolerance) * ABRASION_REFERENCE_UM
     scuff = grit / numpy.maximum(abrasion, 1e-9)
-    crevice = crevice_share(points, rings) * CREVICE_SOILING * min(years / HAND_SOILING_YEARS, 1.0)
+    recess = numpy.zeros(len(points)) if exposure is None else numpy.clip(-numpy.log(exposure) / (CONFORM * RECESS_CURVATURE), 0.0, 1.0)
+    crevice = numpy.maximum(crevice_share(points, rings), recess) * CREVICE_SOILING * min(years / HAND_SOILING_YEARS, 1.0)
     kept = soiling / numpy.maximum(soiling + abrasion * GRIME_REMOVAL * (1.0 if finish in SEALED else OPEN_REMOVAL), 1e-9)
     deposited = numpy.array([saturating(dose, DAYS * HAND_SOILING_YEARS) for dose in soiling]) * kept
     grime = numpy.clip((deposited + crevice) * WASHED.get(finish, 1.0), 0.0, 1.0)
     dust = numpy.clip(settled(normals, years, finish), 0.0, 1.0) * numpy.exp(-depth / DUST_RUBBED_UM)
+    if not cleaned:
+        dust = numpy.maximum(dust, deposition(normals, recess, depth, years, finish))
     patina = 1.0 - numpy.exp(-years * light_share(normals, light) / species(species_name).light_years)
-    return Use(wear, grime, patina, knocks, depth, scuff, dust)
+    bearing = (points[:, 2] - floor_z < BEARING_BAND) & (normals[:, 2] < -0.7)
+    return Use(wear, grime, patina, numpy.where(bearing, 0.0, knocks), depth, scuff, dust)
 
 
 def dent_sites(points, knocks, years, seed):
@@ -191,7 +250,7 @@ def board_shrink(species_name, years):
 
 
 def dose_sources():
-    return {kind: entry["source"] for kind, entry in CONTACTS.items()}
+    return dict({kind: entry["source"] for kind, entry in CONTACTS.items()}, exposure=EXPOSURE_SOURCE, recess=RECESS_SOURCE, deposit=DEPOSIT_SOURCE, daily_use=DAILY_USE_SOURCE, light=ROOM_LIGHT_SOURCE)
 
 
 def summary(values):

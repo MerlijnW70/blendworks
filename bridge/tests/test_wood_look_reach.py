@@ -51,18 +51,17 @@ def test_the_scan_is_used_as_soon_as_it_arrives_and_a_fallback_is_always_stated(
     assert "rebuilt" not in bridge.ok("wood_finish", names=["w"], finish="oil", figure=1.6)
 
 
-def test_a_quarter_sawn_part_takes_the_straight_grained_scan_not_the_crown_cut_one(bridge):
+def test_a_quarter_sawn_part_takes_its_own_species_ring_and_ray_field_not_the_crown_cut_scan_or_another_wood(bridge):
     bridge.ok("new_scene")
     fake_scan(bridge.workspace, "oak_veneer_01")
     flat = board(bridge, "flat", "oak", cut="flat_sawn", seed=2, finish="oil")
     quarter = board(bridge, "quarter", "oak", cut="quarter_sawn", seed=3, finish="oil")
     assert image_nodes(flat["materials"]["flat"]) and flat["scans"]["oak"] == "oak_veneer_01", flat
     assert not image_nodes(quarter["materials"]["quarter"]) and "radial_source" in quarter, quarter
-    assert any("library_download id plywood" in line for line in quarter["fallback"]), quarter
+    assert quarter["radial"]["quarter"] == "procedural ring and ray field" and "fallback" not in quarter, quarter
     fake_scan(bridge.workspace, "plywood")
     quarter = bridge.ok("wood_finish", names=["quarter"], finish="oil")
-    assert quarter["radial"]["quarter"] == "plywood" and "fallback" not in quarter, quarter
-    assert [node.image.name for node in image_nodes(quarter["materials"]["quarter"])] != [node.image.name for node in image_nodes(flat["materials"]["flat"])]
+    assert not image_nodes(quarter["materials"]["quarter"]), "a plywood face is not quarter-sawn oak"
     birch = board(bridge, "birch", "birch", cut="flat_sawn", seed=4, finish="lacquer")
     assert any("white_maple_veneer" in line for line in birch["fallback"]), "birch takes the maple scan as its measured stand-in"
 

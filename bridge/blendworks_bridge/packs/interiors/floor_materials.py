@@ -3,20 +3,50 @@ dents, dust along the foot of the walls, and wood bleached where the sun falls t
 
 import math
 
-from . import interior_age, interior_masks, interior_materials, joinery_materials
+from . import floor_features, interior_age, interior_masks, interior_materials, joinery_materials
 
 WOODS = {
     "oak": {"light_color": [0.36, 0.22, 0.11], "dark_color": [0.16, 0.085, 0.04]},
     "walnut": {"light_color": [0.17, 0.09, 0.045], "dark_color": [0.06, 0.03, 0.015]},
     "ash": {"light_color": [0.5, 0.38, 0.24], "dark_color": [0.28, 0.19, 0.1]},
+    "old_oak": {"light_color": [0.2, 0.145, 0.095], "dark_color": [0.1, 0.07, 0.046]},
+    "old_pine": {"light_color": [0.34, 0.22, 0.115], "dark_color": [0.19, 0.115, 0.055]},
 }
+OLD_SOURCE = ("an old oak floor has darkened and greyed under oxidised oil, wax and ground-in dirt to about L* 38-45, against 60-70 for new oak; "
+              "old pine and deal boards darken under oxidised linseed, shellac and wax polish and dirt to a honey brown of about L* 47-53 (Flexner, Understanding Wood Finishing, 2005); the grain's contrast drops as the light wood darkens most "
+              "(estimate after Forests 14 (2023) 230 for new oak and conservators' descriptions of old floors)")
+OLD_BOARDS = {"old_oak": {"width": 0.083, "length_min": 0.3, "length_max": 2.1}, "old_pine": {"width": 0.2, "length_min": 1.2, "length_max": 3.4}}
+OLD_FEATURES = {"old_pine": {"knots": 1.0, "nails": 0.4}}
+OLD_BOARDS_SOURCE = ("old oak floors are strip flooring of 2 1/4 to 3 1/4 in face width (57-83 mm) in random lengths from about 1 ft to 7 ft; old pine "
+                     "and deal floors are boards of 6-9 in (15-23 cm) in long random lengths (NOFMA strip grades; period house practice)")
+FILLED_JOINT = {"concrete": {"color": [0.075, 0.058, 0.04], "variation": 0.5, "pores": 0.2, "roughness": 0.7}}
+FILLED_JOINT_SOURCE = "the joints of a used floor fill with packed dirt, fluff and old wax: a dark grey-brown, matt filling a little below the faces, not an empty black slot (estimate)"
 TILE_COLORS = {"cream": [0.62, 0.58, 0.5], "terracotta": [0.45, 0.17, 0.08], "slate": [0.08, 0.085, 0.09], "white": [0.78, 0.78, 0.76]}
 WALKED_TONE = 1.05
 WALKED_ROUGHNESS = 0.8
 WALK_WIDTH = 0.6
 WALK_SPREAD = 0.5
 SUN_SWEEP = (-45.0, -22.5, 0.0, 22.5, 45.0)
-CORNER_REACH = 0.1
+CORNER_REACH = 0.025
+CORNER_SOURCE = "a broom or mop leaves dust only in the last centimetre or two against the skirting, where its edge cannot reach (estimate)"
+PITH_DISTANCE = 0.06
+PITH_SLOPE = 0.01
+PITH_SOURCE = ("flat-sawn floorboards lie 6-20 cm from the pith, and taper and sweep of the stem run the pith about 1 % askew to the face, so the rings "
+               "draw two to four cathedral arches along a board (Hoadley, Understanding Wood, 2000; estimate of the slope)")
+RINGS_PER_METRE = 250.0
+RING_WAVE = 2.5
+FIBRES = 0.12
+DARKER_BOARDS = 0.5
+LAID_SPREAD = ((0.72, 0.7), (1.18, 1.3))
+OLD_SPREAD = ((0.62, 0.62), (1.35, 1.35))
+BOARD_SPREAD = {"old_oak": OLD_SPREAD, "old_pine": OLD_SPREAD}
+BOARD_SPREAD_SOURCE = ("boards sorted for one new floor match within a few L*; an old floor patched and refinished over decades mixes boards across "
+                       "the whole range of its species, so its tones spread wider (estimate after the L* 57-74 range of oak boards)")
+BOARD_TONE_SOURCE = ("boards of one floor differ continuously in tone, oak boards from L* 57 to 74 (Forests 14 (2023) 230), so every board takes its own "
+                     "share between the darker and the lighter end of the species' range; all of one board's layers share its figure")
+RING_SOURCE = ("old oak and pine floorboards come from slow-grown stems with growth rings 2-6 mm wide (about 250 per metre here) that wander a ring width or so along the board; "
+               "one board's figure is the same under every layer of its finish and wear (Hoadley, Understanding Wood, 2000)")
+SAWN = {"pith_distance": PITH_DISTANCE, "pith_slope": PITH_SLOPE, "ring_density": RINGS_PER_METRE, "ring_distortion": RING_WAVE, "fibres": FIBRES}
 
 
 def scaled(colour, factor):
@@ -25,15 +55,50 @@ def scaled(colour, factor):
 
 def wood(ctx, name, species, age, seed):
     colours = WOODS[species]
-    material = interior_materials.preset(ctx, name, {"wood": dict(colours, ring_density=120.0, ring_distortion=9.0, roughness=0.42,
-                                                                  coordinates="uv", grain="x", seed=seed)})
-    interior_masks.layer(material, {"wood": {"light_color": scaled(colours["light_color"], 0.72), "dark_color": scaled(colours["dark_color"], 0.7),
-                                             "ring_density": 110.0, "coordinates": "uv", "seed": seed + 1, "roughness": 0.45}},
-                         lambda graph: graph.map_range(attribute(graph, "board_tone"), 0.45, 0.75), kind="finish")
-    interior_masks.layer(material, {"wood": {"light_color": scaled(colours["light_color"], 1.18), "dark_color": scaled(colours["dark_color"], 1.3),
-                                             "ring_density": 120.0, "coordinates": "uv", "seed": seed + 2, "roughness": 0.4}},
-                         lambda graph: graph.map_range(attribute(graph, "board_tone"), 0.8, 0.95), kind="finish")
+    material = interior_materials.preset(ctx, name, {"wood": dict(colours, roughness=0.42,
+                                                                  coordinates="uv", grain="x", seed=seed, **SAWN)})
+    darkest, lightest = BOARD_SPREAD.get(species, LAID_SPREAD)
+    interior_masks.layer(material, {"wood": {"light_color": scaled(colours["light_color"], darkest[0]), "dark_color": scaled(colours["dark_color"], darkest[1]),
+                                             "coordinates": "uv", "seed": seed, "roughness": 0.5, **SAWN}},
+                         lambda graph: graph.map_range(attribute(graph, "board_tone"), DARKER_BOARDS, 0.0), kind="finish")
+    interior_masks.layer(material, {"wood": {"light_color": scaled(colours["light_color"], lightest[0]), "dark_color": scaled(colours["dark_color"], lightest[1]),
+                                             "coordinates": "uv", "seed": seed, "roughness": 0.36, **SAWN}},
+                         lambda graph: graph.map_range(attribute(graph, "board_tone"), DARKER_BOARDS, 1.0), kind="finish")
+    if species in OLD_FEATURES:
+        knots(material, colours, seed)
     return material
+
+
+def knot_distance(graph):
+    uv = graph.node("ShaderNodeSeparateXYZ", {"Vector": graph.node("ShaderNodeTexCoord").outputs["UV"]}).outputs
+    radius = graph.math("MAXIMUM", attribute(graph, floor_features.KNOT_R), 1e-6)
+    du = graph.math("DIVIDE", graph.math("SUBTRACT", uv["X"], attribute(graph, floor_features.KNOT_U)), graph.math("MULTIPLY", radius, floor_features.KNOT_STRETCH))
+    dv = graph.math("DIVIDE", graph.math("SUBTRACT", uv["Y"], attribute(graph, floor_features.KNOT_V)), radius)
+    present = graph.math("GREATER_THAN", attribute(graph, floor_features.KNOT_R), 1e-5)
+    return graph.math("SQRT", graph.math("ADD", graph.math("MULTIPLY", du, du), graph.math("MULTIPLY", dv, dv))), present
+
+
+def knots(material, colours, seed):
+    dark = colours["dark_color"]
+    knot_wood = {"wood": {"light_color": scaled(dark, 0.75), "dark_color": scaled(dark, 0.4), "coordinates": "uv", "seed": seed, "roughness": 0.32,
+                          "ring_density": RINGS_PER_METRE * 2.0, "ring_distortion": RING_WAVE}}
+
+    def inside(graph):
+        distance, present = knot_distance(graph)
+        return graph.math("MULTIPLY", graph.map_range(distance, 1.05, 0.85), present)
+
+    def rim(graph):
+        distance, present = knot_distance(graph)
+        return graph.math("MULTIPLY", graph.map_range(graph.math("ABSOLUTE", graph.math("SUBTRACT", distance, 1.0)), 0.15, 0.0), present)
+
+    def halo(graph):
+        distance, present = knot_distance(graph)
+        return graph.math("MULTIPLY", graph.map_range(distance, 2.6, 1.0, 0.0, 0.5, "SMOOTHSTEP"), present)
+
+    interior_masks.layer(material, {"wood": dict(colours, light_color=scaled(colours["light_color"], 0.82), coordinates="uv", seed=seed, roughness=0.4, **SAWN)},
+                         halo, kind="finish")
+    interior_masks.layer(material, knot_wood, inside, kind="finish")
+    interior_masks.layer(material, {"paint": {"color": scaled(dark, 0.3), "finish": "satin", "substrate": "undercoat"}}, rim, 0.8, kind="finish")
 
 
 def tiles(ctx, name, colour, age, seed):
@@ -74,7 +139,7 @@ def sun_quads(window_openings, sun):
 def walked_wood(species_colours, seed):
     """The same wood with its lacquer walked off: matte, its tone shifted only slightly and evenly, its grain kept."""
     return {"wood": {"light_color": scaled(species_colours["light_color"], WALKED_TONE), "dark_color": scaled(species_colours["dark_color"], WALKED_TONE),
-                     "ring_density": 120.0, "ring_distortion": 9.0, "coordinates": "uv", "grain": "x", "seed": seed, "roughness": WALKED_ROUGHNESS}}
+                     "coordinates": "uv", "grain": "x", "seed": seed, "roughness": WALKED_ROUGHNESS, **SAWN}}
 
 
 def walked(graph, lines, seed):
@@ -104,7 +169,7 @@ def age_floor(material, species_colours, age, lines, quads, seed, edges=()):
         interior_masks.layer(material, matte, lambda graph: walked(graph, lines, seed + 4), min(1.0, traffic * 1.2))
     scratches = interior_age.amount("scratches", age)
     scratched = {"wood": {"light_color": scaled(species_colours["light_color"], 1.2), "dark_color": scaled(species_colours["dark_color"], 1.3),
-                          "ring_density": 120.0, "coordinates": "uv", "seed": seed + 5, "roughness": 0.8}}
+                          "coordinates": "uv", "seed": seed + 5, "roughness": 0.8, **SAWN}}
 
     def scratch_mask(graph):
         density = graph.value(0.35) if not lines else graph.math("ADD", 0.35, graph.math("MULTIPLY", walked(graph, lines, seed + 4), 0.65))
@@ -113,7 +178,7 @@ def age_floor(material, species_colours, age, lines, quads, seed, edges=()):
     interior_masks.layer(material, scratched, scratch_mask, scratches)
     if quads:
         bleached = {"wood": {"light_color": scaled([0.55, 0.42, 0.3], 1.0), "dark_color": scaled([0.4, 0.3, 0.2], 1.0),
-                             "ring_density": 120.0, "coordinates": "uv", "seed": seed + 6, "roughness": 0.55}}
+                             "coordinates": "uv", "seed": seed + 6, "roughness": 0.55, **SAWN}}
 
         def sunlit(graph):
             total = None

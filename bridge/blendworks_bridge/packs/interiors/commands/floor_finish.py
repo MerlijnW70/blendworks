@@ -14,6 +14,36 @@ from ....core.schema import EXISTS, array, integer, length, names, number, point
 STEP_IN = 0.5
 THICKNESS = {"planks": 0.015, "herringbone": 0.015, "chevron": 0.015, "tiles": 0.012}
 GRIMED_GROOVES = 0.05
+UNEVEN_GAPS = 1.0
+NAIL_IRON = {"worn_metal": {"color": [0.07, 0.062, 0.055], "roughness": 0.55, "wear": 0.7}}
+UNEVEN_GAPS_SOURCE = ("boards of one floor shrink unevenly: flat-sawn boards move about twice as much across their width as quarter-sawn ones, so an old "
+                      "floor's gaps range from closed to twice the mean (USDA Wood Handbook FPL-GTR-190, ch. 13 shrinkage)")
+
+
+BOARD_SETTLE = 0.0008
+
+
+def board_settle(age):
+    return BOARD_SETTLE * interior_age.amount("board_gap", age)
+
+
+def board_shrinkage(age, width=None):
+    wider = 1.0 if width is None else width / building_standards.value("plank_width")
+    return UNEVEN_GAPS * interior_age.amount("board_gap", age) * interior_age.BOARD_GAP_GROWTH * wider
+
+
+def board_features(ctx, name, material):
+    if material not in floor_materials.OLD_FEATURES:
+        return [], None
+    nail = interior_materials.preset(ctx, f"{name}_nail", NAIL_IRON)
+    return [nail], dict(floor_materials.OLD_FEATURES[material], nail_slot=2)
+
+
+def old_boards(params, material, args):
+    if material not in floor_materials.OLD_BOARDS:
+        return params
+    sizes = {key: value for key, value in floor_materials.OLD_BOARDS[material].items() if key not in args and not (key.startswith("length") and "length" in args)}
+    return dict(params, **sizes)
 
 
 def pattern_params(args):
@@ -99,7 +129,7 @@ def floor_finish(ctx, args):
         raise bad_args(f"{material_name} is not a {'tile colour' if tiled else 'wood'}")
     if "width" in args and not SMALLEST_FINISH_ELEMENT <= args["width"] <= LARGEST_FINISH_ELEMENT:
         raise bad_args(f"width {args['width']} m is outside {SMALLEST_FINISH_ELEMENT.plain()} to {LARGEST_FINISH_ELEMENT.plain()} m (limits {SMALLEST_FINISH_ELEMENT.key}, {LARGEST_FINISH_ELEMENT.key})")
-    params = pattern_params(args)
+    params = pattern_params(args) if tiled else old_boards(pattern_params(args), material_name, args)
     if not tiled:
         params["joint"] += interior_age.amount("board_gap", age) * interior_age.BOARD_GAP_GROWTH
     elements = floor_patterns.lay([tuple(point) for point in room["clear"]], pattern, params)
@@ -120,10 +150,12 @@ def floor_finish(ctx, args):
     if not tiled:
         floor_materials.age_floor(surface, floor_materials.WOODS[material_name], age, lines, quads, seed, edges)
     lift = 0.0 if tiled else interior_age.amount("board_lift", age) * interior_age.BOARD_LIFT
-    joint = interior_materials.preset(ctx, f"{args['room']}_floor_joint", {"concrete": {"color": [0.5, 0.48, 0.44] if tiled else [0.02, 0.016, 0.012],
-                                                                                      "variation": 0.2, "pores": 0.1, "roughness": 0.9}})
+    joint = interior_materials.preset(ctx, f"{args['room']}_floor_joint", {"concrete": {"color": [0.5, 0.48, 0.44], "variation": 0.2, "pores": 0.1,
+                                                                                      "roughness": 0.9}} if tiled else floor_materials.FILLED_JOINT)
     groove = 1 if not tiled and interior_age.amount("grime", age) > GRIMED_GROOVES else 0
-    obj, lifts = floor_build.build(ctx, name, elements, 0.0, THICKNESS[pattern], 0.12, lift, seed, [surface, joint], groove)
+    nails, features = board_features(ctx, name, material_name)
+    obj, lifts = floor_build.build(ctx, name, elements, 0.0, THICKNESS[pattern], 0.12, lift, seed, [surface, joint] + nails, groove,
+                                    0.0 if tiled else board_shrinkage(age, params.get("width")), features=features)
     floor = ctx.scene.objects.get(room["floor"])
     if floor is not None:
         if tiled:

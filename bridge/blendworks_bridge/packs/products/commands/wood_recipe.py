@@ -13,7 +13,9 @@ from ..limits_props import PROP_DIMENSION
 from ..limits_wood import STATIONS, YEARS
 from ..wood_rebuild import tag_made
 from ..wood_recipe import RECIPES, RecipeError, calls, load
-from ..wood_roles import chosen_species, species_schema
+from ..wood_roles import chosen_species, left_on_recipe_species, species_schema
+from ...materials.limits_timber import LEAST_STAIN_COATS, STAIN_COATS
+from ...materials.timber_finish import FINISHES, STAINS
 from ...materials.timber_scans import scan_for
 
 
@@ -54,13 +56,19 @@ def plan_wood_recipe(args, state):
             state.add("object", call_args["name"])
 
 
-def replay(ctx, recipe_name, prefix, params, seed, chosen=None):
+def finished(steps, finish):
+    if not finish:
+        return steps
+    return [(tool, dict(args, **finish) if tool == "wood_finish" else args) for tool, args in steps]
+
+
+def replay(ctx, recipe_name, prefix, params, seed, chosen=None, finish=None):
     recipe = load(recipe_name)
     unknown = sorted(set(params) - set(recipe.get("params", {})))
     if unknown:
         raise bad_args(f"{recipe_name} has no parameter {', '.join(unknown)}; it has {', '.join(sorted(recipe.get('params', {})))}")
     try:
-        steps = calls(recipe, prefix, params, seed, chosen)
+        steps = finished(calls(recipe, prefix, params, seed, chosen), finish)
     except RecipeError as error:
         raise bad_args(f"{recipe_name}: {error}") from error
     results = []
@@ -72,19 +80,22 @@ def replay(ctx, recipe_name, prefix, params, seed, chosen=None):
             results.append((tool, run(ctx, tool, **args)))
         except Exception as error:
             raise bad_args(f"{recipe_name} call {len(results) + 1} {tool} on {args.get('name') or args.get('member')}: {error}") from error
-    tag_made(before, recipe_name, prefix, params, seed, chosen)
+    tag_made(before, recipe_name, prefix, params, seed, chosen, finish)
     return recipe, results
 
 
 @command(
     "wood_recipe",
-    "Replay a woodworking recipe: the wood_ tool calls that make a piece (a Windsor chair, a ladder-back), with its cited dimensions or your own.",
+    "Replay a woodworking recipe (a Windsor, a bentwood chair) with its cited sizes or yours, and your finish, stain and stain coats before its years of use.",
     {
         "recipe": string("Recipe to replay.", recipe_names()),
         "name": ref(string("Prefix of the parts' names."), "object", CREATES),
         "params": described(obj(param_fields()), "Recipe parameters to set instead of the cited defaults (the result lists them with their ranges and sources)."),
         "seed": integer("Seed of the logs, boards and the makers' hand errors.", 0, MAX_SEED, 0),
         "species": species_schema(),
+        "finish": described(obj({"finish": string("Finish instead of the recipe's.", list(FINISHES)), "stain": string("Stain instead of the recipe's.", list(STAINS)),
+                                 "stain_coats": number("Coats of stain.", LEAST_STAIN_COATS, STAIN_COATS)}),
+                            "Finish the piece your way before the recipe ages it, so its years of use wear your finish; finishing afterwards with wood_finish lays an unworn new film."),
     },
     ["recipe", "name"],
     slow=True,
@@ -95,7 +106,7 @@ def replay(ctx, recipe_name, prefix, params, seed, chosen=None):
 )
 def wood_recipe(ctx, args):
     require_free_name(args["name"])
-    recipe, results = replay(ctx, args["recipe"], args["name"], args.get("params", {}), args["seed"], chosen_species(args.get("species")))
+    recipe, results = replay(ctx, args["recipe"], args["name"], args.get("params", {}), args["seed"], chosen_species(args.get("species")), args.get("finish"))
     assembled = [result for tool, result in results if tool == "wood_assemble"]
     joints = [{"host": fit["host"], "member": fit["member"], "kind": fit["kind"], "fit": {"gap": fit["gap"], "penetration": fit["penetration"]}}
               for fit in assembled[-1]["joints"]] if assembled else [result for tool, result in results if tool == "wood_joint"]
@@ -117,7 +128,21 @@ def wood_recipe(ctx, args):
         "woven": [name for tool, result in results if tool == "wood_weave" for name in result.get("strands", [])],
         "outside_cited_range": outside_range(recipe, args.get("params", {})),
         "scans": {name: scan_for(ctx.workspace.root, name)[1] for name in species_of_parts(parts)},
+        "finished": finish_report(results),
+        "species_kept": left_on_recipe_species(parts, chosen_species(args.get("species"))),
+        "aged": age_report(results),
     }
+
+
+def finish_report(results):
+    return [{"finish": result["finish"], "stain": result.get("stain", {}).get("name", "none"), "coats": result.get("stain", {}).get("coats", 1.0),
+             "parts": len(result.get("materials", {}))} for tool, result in results if tool == "wood_finish"]
+
+
+def age_report(results):
+    return [{"years": result["years"], "contacts": sorted({contact["kind"] for contact in result["contacts"]}),
+             "note": "wood_finish on these parts afterwards lays an unworn film; the wear in the wood stays, run wood_age again to wear the new film"}
+            for tool, result in results if tool == "wood_age"]
 
 
 def outside_range(recipe, given):

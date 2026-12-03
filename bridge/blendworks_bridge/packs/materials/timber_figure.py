@@ -17,6 +17,10 @@ RAY_SOURCE = ("a ray is a thin radial ribbon a few cells wide and up to several 
 CHECK_SOURCE = "end grain dries and shrinks faster than the wood behind it and splits along the rays into checks (Wood Handbook, FPL-GTR-282, ch. 4)"
 CHECK_COUNT = 9.0
 CHECK_WIDTH = 0.00035
+CHECK_REACH = (0.04, 0.15)
+CHECK_OPENING = 3.0
+LENGTH_ATTRIBUTE = "wood_length"
+CHECK_REACH_SOURCE = "a drying check opens widest at the end and runs a few centimetres to a hand's width into the face along a ray before it closes (Wood Handbook, FPL-GTR-282, ch. 4 on end checks; reach is an estimate)"
 LATHE_PITCH = 0.0008
 LATHE_SOURCE = "a skew or gouge fed along a spinning part leaves ridges at its feed per turn, about 0.5-1 mm on hand-fed spindle work (Raffan, Turning Wood, 2008)"
 PLY_LINE = 0.07
@@ -28,18 +32,14 @@ def vec(graph, x, y, z):
     return graph.node("ShaderNodeCombineXYZ", {"X": x, "Y": y, "Z": z}).outputs["Vector"]
 
 
-def surface_attribute(graph, name):
-    return graph.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=name).outputs["Fac"]
-
-
-def object_attribute(graph, name, output="Fac"):
-    return graph.node("ShaderNodeAttribute", attribute_type="OBJECT", attribute_name=name).outputs[output]
+def surface_attribute(graph, name, output="Fac"):
+    return graph.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=name).outputs[output]
 
 
 def grain_frame(graph):
     grain = graph.node("ShaderNodeAttribute", attribute_type="GEOMETRY", attribute_name=GRAIN_ATTRIBUTE).outputs["Vector"]
     parts = graph.node("ShaderNodeSeparateXYZ", {"Vector": grain}).outputs
-    shift = graph.math("MULTIPLY", object_attribute(graph, PIECE_ATTRIBUTE), PIECE_SPREAD)
+    shift = graph.math("MULTIPLY", surface_attribute(graph, PIECE_ATTRIBUTE), PIECE_SPREAD)
     return parts["X"], parts["Y"], parts["Z"], shift
 
 
@@ -112,20 +112,29 @@ def end_grain(graph):
 
 
 def end_checks(graph, along, u, v, radius, shift, ends):
-    amount = object_attribute(graph, CHECKS_ATTRIBUTE)
+    amount = surface_attribute(graph, CHECKS_ATTRIBUTE)
     _, angle = polar(graph, u, v)
     wobble = graph.noise(vec(graph, graph.math("MULTIPLY", radius, 60.0), shift, 0.0), 1.0, detail=2.0).outputs["Fac"]
     turns = graph.math("MULTIPLY_ADD", angle, CHECK_COUNT / math.tau, graph.math("MULTIPLY", wobble, 0.15))
     nearest = graph.math("ROUND", turns)
     arc = graph.math("MULTIPLY", graph.math("ABSOLUTE", graph.math("SUBTRACT", turns, nearest)), graph.math("MULTIPLY", radius, math.tau / CHECK_COUNT))
-    line = graph.map_range(arc, CHECK_WIDTH, 0.0)
     pick = graph.noise(vec(graph, nearest, shift, 1.7), 0.73, detail=0.0).outputs["Fac"]
+    near_end = towards_end(graph, along, pick)
+    width = graph.math("MULTIPLY", graph.math("MULTIPLY_ADD", near_end, CHECK_OPENING, 1.0), CHECK_WIDTH)
+    line = graph.map_range(arc, width, 0.0)
     chosen = graph.math("LESS_THAN", graph.map_range(pick, 0.35, 0.65), amount)
-    return graph.math("MULTIPLY", graph.math("MULTIPLY", line, chosen), ends)
+    return graph.math("MULTIPLY", graph.math("MULTIPLY", line, chosen), graph.math("MAXIMUM", ends, near_end))
+
+
+def towards_end(graph, along, pick):
+    length = surface_attribute(graph, LENGTH_ATTRIBUTE)
+    from_end = graph.math("MINIMUM", along, graph.math("SUBTRACT", length, along))
+    reach = graph.map_range(pick, 0.0, 1.0, CHECK_REACH[0], CHECK_REACH[1])
+    return graph.math("MULTIPLY", graph.map_range(from_end, reach, 0.0), graph.math("GREATER_THAN", length, 0.0))
 
 
 def lathe_ridges(graph, along):
-    pitch = object_attribute(graph, LATHE_ATTRIBUTE)
+    pitch = surface_attribute(graph, LATHE_ATTRIBUTE)
     turned = graph.math("GREATER_THAN", pitch, 0.0)
     phase = graph.math("DIVIDE", graph.math("MULTIPLY", along, math.tau), graph.math("MAXIMUM", pitch, 1e-4))
     return graph.math("MULTIPLY", graph.math("MULTIPLY", graph.math("SINE", phase), 0.35), turned)
@@ -135,7 +144,7 @@ def ply_lines(graph, colour, glue_line):
     ply = surface_attribute(graph, PLY_ATTRIBUTE)
     index = graph.math("FLOOR", ply)
     offset = graph.math("ABSOLUTE", graph.math("SUBTRACT", ply, graph.math("ROUND", ply)))
-    plies = object_attribute(graph, PLIES_ATTRIBUTE)
+    plies = surface_attribute(graph, PLIES_ATTRIBUTE)
     within = graph.math("MULTIPLY", graph.math("GREATER_THAN", ply, 0.5), graph.math("LESS_THAN", ply, graph.math("SUBTRACT", plies, 0.5)))
     inside = graph.math("MULTIPLY", within, graph.math("LESS_THAN", offset, PLY_LINE))
     tone = graph.math("MULTIPLY", graph.math("SUBTRACT", graph.math("FRACT", graph.math("MULTIPLY", graph.math("SINE", graph.math("MULTIPLY", index, 12.9898)), 43758.5453)), 0.5),

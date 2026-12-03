@@ -2,8 +2,9 @@ import numpy
 
 from ...core.errors import bad_args
 from .wood_build import new_part, wood_part
-from .wood_cane import (BINDER_SHARE, CANE_THICKNESS, HOLE_SHARE, PITCH_SOURCE, PITCH_STRANDS, SEVEN_STEP_SOURCE, Layout, binder_path, hole_cutters, holes_on, ribbon,
+from .wood_cane import (BINDER_SHARE, CANE_THICKNESS, HOLE_SHARE, PITCH_SOURCE, PITCH_STRANDS, SEVEN_STEP_SOURCE, SKIN_SOURCE, Layout, binder_path, hole_cutters, holes_on, ribbon,
                         seven_step, strand_mesh)
+from .wood_cane_shader import CANE_SOURCE
 from .wood_grain import frame_of, new_frame
 from .wood_joinery import cut, temporary, world_axis
 from .wood_rush import FOUR_CORNER_SOURCE, PLY_SOURCE, cord_mesh, four_corner_paths
@@ -67,13 +68,13 @@ def cane_seat(ctx, args, look):
     sag = sag_depth("cane", args["years"])
     layout = Layout(loop, holes, pitch, width, top, sag, radius)
     made = []
-    for name, paths in seven_step(layout).items():
+    for index, (name, paths) in enumerate(seven_step(layout).items()):
         if paths:
-            made.append(cane_part(ctx, f"{args['name']}_{name}", strand_mesh(paths, width, CANE_THICKNESS), paths[0], look).name)
+            made.append(cane_part(ctx, f"{args['name']}_{name}", strand_mesh(paths, width, CANE_THICKNESS, index), paths[0], look).name)
     binder = binder_path(layout)
     made.append(cane_part(ctx, f"{args['name']}_binder", ribbon(binder, width * BINDER_SHARE, CANE_THICKNESS, closed=True), binder, look).name)
     return {"strands": made, "holes": len(holes), "pitch": pitch, "strand_width": width, "sag": round(sag, 4), "material": "cane", "pattern": "seven_step",
-            "source": [SEVEN_STEP_SOURCE, PITCH_SOURCE]}
+            "source": [SEVEN_STEP_SOURCE, PITCH_SOURCE, SKIN_SOURCE, CANE_SOURCE]}
 
 
 def rush_seat(ctx, args, spec, rails, look):

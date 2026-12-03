@@ -8,8 +8,8 @@ from .wood_recipe import load
 TAG = "wood_recipe"
 
 
-def tag_made(before, recipe_name, prefix, params, seed, chosen):
-    record = json.dumps({"recipe": recipe_name, "prefix": prefix, "params": params, "seed": seed, "species": chosen})
+def tag_made(before, recipe_name, prefix, params, seed, chosen, finish=None):
+    record = json.dumps({"recipe": recipe_name, "prefix": prefix, "params": params, "seed": seed, "species": chosen, "finish": finish})
     for obj in bpy.data.objects:
         if obj.name not in before:
             obj[TAG] = record
@@ -50,7 +50,7 @@ def rebuilt_by_recipe(ctx, name, kind, value, replay):
         removed(obj)
     ctx.view_layer.update()
     params = dict(made["params"], **{key: [list(map(float, point)) for point in value]})
-    _, results = replay(ctx, made["recipe"], made["prefix"], params, made["seed"], made["species"])
+    _, results = replay(ctx, made["recipe"], made["prefix"], params, made["seed"], made["species"], made.get("finish"))
     if location is not None and made["prefix"] in bpy.data.objects:
         bpy.data.objects[made["prefix"]].location = location
     return {"name": name, "rebuilt": {"recipe": made["recipe"], "prefix": made["prefix"], "param": key, "parts": [f"{made['prefix']}_{part}" for part in entry["parts"]],

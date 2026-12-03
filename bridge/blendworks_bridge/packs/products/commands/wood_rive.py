@@ -9,12 +9,16 @@ from ....core.registry import command
 from ....core.schema import EXISTS, integer, number, ref, string
 from ..wood_build import part_report, set_mesh, wood_part
 from ..wood_grain import frame_of, store_frame, transported_frames
+from ..wood_stem import turned
 from ..wood_log import SPIRAL_SLOPE, SPIRAL_SOURCE, SPLIT_SOURCE, piece_layout
 from ..wood_sections import shaped
 
 
 def turned_log(log, delta):
-    return dict(log, harmonics=[[k, amount, phase + k * delta, drift] for k, amount, phase, drift in log["harmonics"]])
+    rotated = dict(log, harmonics=[[k, amount, phase + k * delta, drift] for k, amount, phase, drift in log["harmonics"]])
+    if log.get("stem"):
+        rotated["stem"] = turned(log["stem"], delta)
+    return rotated
 
 
 @command(

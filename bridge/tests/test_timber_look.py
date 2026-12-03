@@ -159,7 +159,7 @@ def test_omitted_contacts_follow_the_form_a_table_top_takes_hands_a_seat_takes_t
     bridge.ok("wood_stock", name="top", species="walnut", cut="flat_sawn", start=[-0.6, 0, 0.43], end=[0.6, 0, 0.43], width=0.62, thickness=0.04, seed=1)
     bridge.ok("wood_stock", name="leg", species="walnut", cut="riven", start=[-0.5, 0.2, 0.0], end=[-0.5, 0.2, 0.41], width=0.04, thickness=0.04, seed=3)
     low = bridge.ok("wood_age", names=["top", "leg"], years=20)["contacts"]
-    assert {contact["kind"] for contact in low} == {"hand", "floor"}, low
+    assert {contact["kind"] for contact in low} == {"hand", "object", "floor"}, low
     assert all(abs(contact["point"][2] - 0.45) < 0.01 for contact in low if contact["kind"] == "hand"), low
     given = bridge.ok("wood_age", names=["top", "leg"], years=20, contacts=[{"kind": "heel", "point": [0.0, 0.0, 0.45], "radius": 0.05}])["contacts"]
     assert len(given) == len(low) + 1

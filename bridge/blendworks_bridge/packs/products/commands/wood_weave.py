@@ -11,6 +11,7 @@ from ..prop_build import run
 from ..wood_build import new_part, wood_part
 from ..wood_caning import cane_seat, rush_seat
 from ..wood_rush_shader import rush_shader
+from ..wood_cane_shader import cane_shader
 from ..wood_tape import TAPE_SOURCE, loop_tube, tape_seat
 from ....core.meshdata import MeshData
 from ..wood_grain import frame_of, new_frame
@@ -23,7 +24,7 @@ LOOKS = {
     "cane": {"paper": {"color": [0.62, 0.44, 0.2], "roughness": 0.35}},
     "rush": {"paper": {"color": [0.36, 0.33, 0.16], "roughness": 0.85}},
 }
-LEAF_STRANDS = ("rush",)
+STRAND_SHADERS = {"rush": rush_shader, "cane": cane_shader}
 YEARS_AT_FULL_AGE = 25.0
 NATURAL_FIBRE_DARKENING = 0.3
 STRAND_COLOUR_SOURCE = "unbleached cotton tape is cream, about L 80, b 15; natural kraft paper cord a light tan, about L 70, a 3, b 20 (makers' samples; estimates)"
@@ -54,8 +55,8 @@ def strand_look(ctx, material, tint, years):
             params["color"] = [params["color"][0] * darken, params["color"][1] * darken ** 1.15, params["color"][2] * darken ** 1.4]
         if key == "fabric":
             params["age"] = min(years / YEARS_AT_FULL_AGE, 1.0)
-        if material in LEAF_STRANDS:
-            rush_shader(bpy.data.materials.new(name), params["color"])
+        if material in STRAND_SHADERS:
+            STRAND_SHADERS[material](bpy.data.materials.new(name), params["color"])
         else:
             run(ctx, "material_procedural", name=name, **{key: params})
     return bpy.data.materials.get(name)

@@ -83,6 +83,8 @@ def set_mesh(obj, data):
         bm.from_mesh(mesh)
         if manifold_report(bm)["manifold"]:
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        for edge in bm.edges:
+            edge.smooth = True
         apply_shading(bm, "auto", SMOOTH_ANGLE)
         bm.normal_update()
         bm.to_mesh(mesh)

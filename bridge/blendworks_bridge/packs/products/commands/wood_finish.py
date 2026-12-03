@@ -3,14 +3,14 @@ import bpy
 from ....core.errors import bad_args
 from ....core.registry import command
 from ....core.schema import names, number, string, vector3
-from ...materials.limits_timber import FIGURE
+from ...materials.limits_timber import FIGURE, LEAST_STAIN_COATS, STAIN_COATS
 from ...materials.timber import STAIN_SOURCE
-from ...materials.timber_finish import FINISHES, STAINS, finish_help
+from ...materials.timber_finish import COATS_SOURCE, FINISHES, STAINS, finish_help
 from ..wood_bark import bark_material, grain_axis, made_bark, with_bark
 from ..wood_bark_shader import BARK_SHADER_SOURCE
 from ..wood_build import wood_parts
 from ..wood_finish_adopt import ADOPT_CUTS, ADOPTED_SECTION, GRAIN_SOURCE, adopt, is_wood
-from ..wood_finish_history import REFINISH_SOURCE, STAIN_KEY, refinish
+from ..wood_finish_history import REFINISH_SOURCE, STAIN_KEY, aged, refinish
 from ..wood_finish_look import RADIAL_NOTE, RADIAL_SOURCE, fallback_of, finished_material
 from ..wood_grain import frame_of, respecies, store_frame
 from ..wood_roles import chosen_species, species_for, species_schema
@@ -26,6 +26,7 @@ DEFAULT_CUT = "flat_sawn"
         "finish": string(finish_help(), list(FINISHES), "oil"),
         "figure": number("How strongly rings and rays show, 1 as measured.", 0.0, FIGURE, 1.0),
         "stain": string("Stain in the wood under the finish (walnut, mahogany, ebony); wear shows the bare wood only where it cuts through film and stain.", list(STAINS), "none"),
+        "stain_coats": number("Coats of stain: 1 is the maker's colour card, 2 a deeper shade (dark brown from walnut), 0.5 thinned.", LEAST_STAIN_COATS, STAIN_COATS, 1.0),
         "species": species_schema(),
         "cut": string("For a mesh part not made by wood_stock: how its board was cut from the log, which lays out the rings and rays (default flat_sawn).", list(ADOPT_CUTS)),
         "grain": vector3("For a mesh part not made by wood_stock: the grain direction in world space. Default: the part's longest axis."),
@@ -49,7 +50,7 @@ def wood_finish(ctx, args):
             continue
         finish_part(ctx, obj, frame, args, report)
     if args["stain"] != "none":
-        report["stain"] = {"name": args["stain"], "source": STAIN_SOURCE}
+        report["stain"] = {"name": args["stain"], "coats": args["stain_coats"], "source": STAIN_SOURCE, "coats_source": COATS_SOURCE}
     return {key: value for key, value in report.items() if value != {}}
 
 
@@ -92,12 +93,16 @@ def dress_bark(ctx, obj, frame, report):
 
 def finish_part(ctx, obj, frame, args, report):
     history = refinish(obj, frame, args["finish"], args["stain"])
+    if history is None and aged(obj):
+        report.setdefault("ageing_kept", []).append(obj.name)
     if history is not None:
         report.setdefault("refinished", {})[obj.name] = history
         report["refinish_source"] = REFINISH_SOURCE
-    material, note, rebuilt, radial = finished_material(ctx, frame["species"], args["finish"], args["figure"], args["stain"], frame.get("cut"))
+        report["refinish_next"] = "the new finish is unworn; run wood_age with the years since the refinish to wear it where the old wear still shows in the wood"
+    material, note, rebuilt, radial = finished_material(ctx, frame["species"], args["finish"], args["figure"], args["stain"], frame.get("cut"), args["stain_coats"])
     frame["finish"] = args["finish"]
     frame[STAIN_KEY] = args["stain"]
+    frame["stain_coats"] = args["stain_coats"]
     store_frame(obj, frame)
     obj.data.materials.clear()
     obj.data.materials.append(material)

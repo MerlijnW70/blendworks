@@ -8564,6 +8564,8 @@
       "oak",
       "walnut",
       "ash",
+      "old_oak",
+      "old_pine",
       "cream",
       "terracotta",
       "slate",
@@ -17305,6 +17307,27 @@
        "minimum": 0,
        "maximum": 1,
        "default": 0.68
+      },
+      "fibres": {
+       "type": "number",
+       "description": "How strongly fine fibre streaks show beside the growth rings; the wood's mean tone stays.",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0.35
+      },
+      "pith_distance": {
+       "type": "number",
+       "description": "Metres from the face to the log's pith: a few centimetres gives flat-sawn arches; 0 keeps the pith far off (straight stripes).",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0
+      },
+      "pith_slope": {
+       "type": "number",
+       "description": "How far the pith runs askew to the face, metres per metre along the grain (stem taper about 0.005).",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0
       }
      },
      "additionalProperties": false
@@ -20436,6 +20459,13 @@
         "ebony"
        ],
        "default": "none"
+      },
+      "stain_coats": {
+       "type": "number",
+       "description": "Coats of stain: 1 is the maker's colour card, 2 a deeper shade, 0.5 thinned.",
+       "minimum": 0.25,
+       "maximum": 4,
+       "default": 1
       },
       "scan": {
        "type": "string",
@@ -21287,6 +21317,27 @@
        "minimum": 0,
        "maximum": 1,
        "default": 0.68
+      },
+      "fibres": {
+       "type": "number",
+       "description": "How strongly fine fibre streaks show beside the growth rings; the wood's mean tone stays.",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0.35
+      },
+      "pith_distance": {
+       "type": "number",
+       "description": "Metres from the face to the log's pith: a few centimetres gives flat-sawn arches; 0 keeps the pith far off (straight stripes).",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0
+      },
+      "pith_slope": {
+       "type": "number",
+       "description": "How far the pith runs askew to the face, metres per metre along the grain (stem taper about 0.005).",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0
       }
      },
      "additionalProperties": false
@@ -24418,6 +24469,13 @@
         "ebony"
        ],
        "default": "none"
+      },
+      "stain_coats": {
+       "type": "number",
+       "description": "Coats of stain: 1 is the maker's colour card, 2 a deeper shade, 0.5 thinned.",
+       "minimum": 0.25,
+       "maximum": 4,
+       "default": 1
       },
       "scan": {
        "type": "string",
@@ -25724,7 +25782,7 @@
  },
  {
   "name": "blender_photo_studio",
-  "description": "Calibrated photo studio around any object: seamless paper floor and backdrop, key, fill and rim softboxes, framing camera, grey-card exposure. Instead: blender_render_final to render the photograph; blender_glass_studio for glass; blender_compose_place to generate a whole studio place (type product) with its own subject.",
+  "description": "Calibrated photo set, camera and grey-card exposure: paper sweep with softboxes, or a room (worn floorboards, painted wall, window light) that reads as a real photo. Instead: blender_render_final to render the photograph; blender_glass_studio for glass; blender_compose_place to generate a whole studio place (type product) with its own subject.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -25791,6 +25849,15 @@
      "maximum": 4,
      "default": 0.7
     },
+    "setting": {
+     "type": "string",
+     "description": "Where the object stands: paper: a seamless paper sweep, a catalogue packshot; room: the object standing on a lived-in wooden floor before a painted wall with a skirting board, lit from the side as by a window with the room's own bounce, which reads as a photograph taken in a home or a museum rather than a 3D render (best for furniture and anything that stands on a floor).",
+     "enum": [
+      "paper",
+      "room"
+     ],
+     "default": "paper"
+    },
     "backdrop": {
      "type": "string",
      "description": "Paper: white, light_grey, grey or dark.",
@@ -25801,6 +25868,35 @@
       "dark"
      ],
      "default": "light_grey"
+    },
+    "floor": {
+     "type": "string",
+     "description": "room: wood of the floorboards; auto takes the old oak or ash floor whose tone stands apart from the object's.",
+     "enum": [
+      "auto",
+      "old_oak",
+      "old_pine",
+      "oak",
+      "ash",
+      "walnut"
+     ],
+     "default": "auto"
+    },
+    "wall_color": {
+     "type": "array",
+     "description": "room: paint colour of the wall, linear RGB.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0.6,
+      0.58,
+      0.54
+     ],
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
     },
     "camera": {
      "type": "string",
@@ -33065,11 +33161,12 @@
       "properties": {
        "kind": {
         "type": "string",
-        "description": "What touches: hand, body (clothing), heel (shoes) or floor (the feet on the floor).",
+        "description": "What touches: hand, body (clothing), heel (shoes), object (things set down and slid on a top) or floor (the feet on the floor).",
         "enum": [
          "hand",
          "body",
          "heel",
+         "object",
          "floor"
         ]
        },
@@ -33138,10 +33235,10 @@
       },
       "share": {
        "type": "number",
-       "description": "Share of the day in strong light, 0 to 1.",
+       "description": "Share of the day in strong window light, 0 to 1: about 0.05 standing in a room, 0.2-0.3 beside a window, 1 always in it.",
        "minimum": 0,
        "maximum": 1,
-       "default": 0.3
+       "default": 0.05
       }
      },
      "additionalProperties": false
@@ -33150,6 +33247,11 @@
      "type": "boolean",
      "description": "Press small dents where knocks fall.",
      "default": true
+    },
+    "cleaned": {
+     "type": "boolean",
+     "description": "The piece had its grime layer cleaned off (a conservator's surface clean): only wear, light patina, the aged finish and dirt soaked into worn spots stay.",
+     "default": false
     },
     "only_given": {
      "type": "boolean",
@@ -33666,9 +33768,16 @@
      ],
      "default": "none"
     },
+    "stain_coats": {
+     "type": "number",
+     "description": "Coats of stain: 1 is the maker's colour card, 2 a deeper shade (dark brown from walnut), 0.5 thinned.",
+     "minimum": 0.25,
+     "maximum": 4,
+     "default": 1
+    },
     "species": {
      "type": "string",
-     "description": "Species instead of the traditional mix: one species for every part (maple), or role=species pairs for the parts whose names carry the role (seat=elm,leg=ash,bow=ash); a role beats a bare species. Roles: seat, leg, stretcher, medial, rung, spindle, slat, bow, arm, stump, rail, back, splat, crest, top, apron, post, front, low, ring, inner, warp, stile, foot, plank, board, trestle, cleat, rocker, wedge, peg. Species: elm, ash, oak, beech, maple, hickory, walnut, pine, spruce, poplar, cherry, birch, white_oak, mahogany.",
+     "description": "Species instead of the traditional mix: one species for every part (maple), or role=species pairs for the parts whose names carry the role (seat=elm,leg=ash,bow=ash); a role beats a bare species, and wedges and pegs keep the species their joint chose unless named (wedge=maple). Roles: seat, leg, stretcher, medial, rung, spindle, short, slat, bow, arm, stump, rail, back, splat, crest, top, apron, post, front, low, ring, inner, warp, stile, foot, plank, board, trestle, cleat, rocker, wedge, peg. Species: elm, ash, oak, beech, maple, hickory, walnut, pine, spruce, poplar, cherry, birch, white_oak, mahogany.",
      "minLength": 1,
      "maxLength": 400
     },
@@ -33846,7 +33955,7 @@
  },
  {
   "name": "blender_wood_recipe",
-  "description": "Replay a woodworking recipe: the wood_ tool calls that make a piece (a Windsor chair, a ladder-back), with its cited dimensions or your own. Instead: blender_prop_family for a quick seeded chair, table or stool.",
+  "description": "Replay a woodworking recipe (a Windsor, a bentwood chair) with its cited sizes or yours, and your finish, stain and stain coats before its years of use. Instead: blender_prop_family for a quick seeded chair, table or stool.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -33923,7 +34032,7 @@
       },
       "years": {
        "type": "number",
-       "description": "years: lived in: the reference chairs are 100-250 years old; 40 years of daily use",
+       "description": "years: lived in: the reference chairs are 100-250 years old; a century of daily use, the youngest of them",
        "minimum": 0,
        "maximum": 300
       },
@@ -34119,9 +34228,45 @@
     },
     "species": {
      "type": "string",
-     "description": "Species instead of the traditional mix: one species for every part (maple), or role=species pairs for the parts whose names carry the role (seat=elm,leg=ash,bow=ash); a role beats a bare species. Roles: seat, leg, stretcher, medial, rung, spindle, slat, bow, arm, stump, rail, back, splat, crest, top, apron, post, front, low, ring, inner, warp, stile, foot, plank, board, trestle, cleat, rocker, wedge, peg. Species: elm, ash, oak, beech, maple, hickory, walnut, pine, spruce, poplar, cherry, birch, white_oak, mahogany.",
+     "description": "Species instead of the traditional mix: one species for every part (maple), or role=species pairs for the parts whose names carry the role (seat=elm,leg=ash,bow=ash); a role beats a bare species, and wedges and pegs keep the species their joint chose unless named (wedge=maple). Roles: seat, leg, stretcher, medial, rung, spindle, short, slat, bow, arm, stump, rail, back, splat, crest, top, apron, post, front, low, ring, inner, warp, stile, foot, plank, board, trestle, cleat, rocker, wedge, peg. Species: elm, ash, oak, beech, maple, hickory, walnut, pine, spruce, poplar, cherry, birch, white_oak, mahogany.",
      "minLength": 1,
      "maxLength": 400
+    },
+    "finish": {
+     "type": "object",
+     "description": "Finish the piece your way before the recipe ages it, so its years of use wear your finish; finishing afterwards with wood_finish lays an unworn new film.",
+     "properties": {
+      "finish": {
+       "type": "string",
+       "description": "Finish instead of the recipe's.",
+       "enum": [
+        "raw",
+        "oil",
+        "wax",
+        "soap",
+        "scrubbed",
+        "varnish",
+        "lacquer"
+       ]
+      },
+      "stain": {
+       "type": "string",
+       "description": "Stain instead of the recipe's.",
+       "enum": [
+        "none",
+        "walnut",
+        "mahogany",
+        "ebony"
+       ]
+      },
+      "stain_coats": {
+       "type": "number",
+       "description": "Coats of stain.",
+       "minimum": 0.25,
+       "maximum": 4
+      }
+     },
+     "additionalProperties": false
     },
     "timeout_seconds": {
      "type": "number",
@@ -34490,7 +34635,7 @@
     },
     "log_diameter": {
      "type": "number",
-     "description": "slab and round: diameter of the log or branch under the bark, in metres; default just wider than the board.",
+     "description": "slab and round: largest diameter of the log or branch under the bark, in metres; default for a slab: the log the board spans through and through, both edges live; for a round, the given size.",
      "minimum": 0.002,
      "maximum": 1000000
     },
@@ -34506,7 +34651,7 @@
     },
     "from_pith": {
      "type": "number",
-     "description": "slab: distance from the pith to the middle of the board along up, in metres; default the pith just below the board.",
+     "description": "slab: distance from the pith to the middle of the board along up, in metres; default halfway out from the pith when the log is sized from the board, else the pith just below the board.",
      "minimum": 0,
      "maximum": 1000000
     },

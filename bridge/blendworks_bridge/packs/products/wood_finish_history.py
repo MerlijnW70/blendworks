@@ -3,6 +3,7 @@ import numpy
 from ..materials.timber import (ABRASION_ATTRIBUTE, DUST_ATTRIBUTE, FINISH_AGE_ATTRIBUTE, GRIME_ATTRIBUTE, PATINA_ATTRIBUTE, PATINA_DEPTH_UM, SCUFF_ATTRIBUTE,
                                 WEAR_ATTRIBUTE)
 from ..materials.timber_finish import FINISHES, STAINS
+from .wood_grain import carry_piece
 
 REFINISH_SOURCE = ("refinishing strips or sands the old film and its stain, then lays the new finish on: the worn film, its scratches, the dust and the dirt "
                    "held in the film go with it, and the new film is unworn; dents, shrinkage and checks stay in the wood, dirt that soaked into bare worn spots "
@@ -54,4 +55,5 @@ def refinish(obj, frame, finish, stain):
             if values_of(obj, name) is not None:
                 write(obj, name, numpy.zeros(len(abrasion)))
     obj[FINISH_AGE_ATTRIBUTE] = 0.0
+    carry_piece(obj)
     return {"from": {"finish": before[0], "stain": before[1]}, "kept": list(KEPT), "removed": list(REMOVED)}

@@ -39,6 +39,14 @@ STAINS = {
     "mahogany": {"on_maple": (40.0, 22.0, 20.0), "depth_um": 250.0},
     "ebony": {"on_maple": (24.0, 4.0, 7.0), "depth_um": 300.0},
 }
+COATS_SOURCE = ("a dye stain absorbs by Beer-Lambert: each wiped coat adds about the same dye to the surface cells, so two coats square the "
+                "transmittance of one (Flexner 2005 on building colour with repeated coats); one coat is the maker's colour card")
+RAY_UPTAKE = 0.55
+FIBRE_UPTAKE = 0.3
+END_UPTAKE = 2.5
+UPTAKE_DETAIL_SOURCE = ("dense ray tissue takes up less dye than the fibres around it, so stained beech and oak show paler ray fleck, end grain drinks "
+                        "stain along its open cells and goes far darker than face grain, and denser and looser fibre bundles take it unevenly, which draws the "
+                        "streaky figure of stained diffuse-porous woods (Flexner 2005; Hoadley 2000; shares are estimates)")
 PORE_UPTAKE = 1.8
 LATEWOOD_UPTAKE = 0.75
 UPTAKE_SOURCE = "open earlywood vessels and pores take up more stain than dense latewood, which is why stain raises the figure contrast of ring-porous woods (Flexner 2005)"
@@ -81,12 +89,12 @@ def wetted(albedo, n, share):
     return out
 
 
-def stain_transmittance(stain):
+def stain_transmittance(stain, coats=1.0):
     target = STAINS[stain]["on_maple"]
     if target is None:
         return [1.0, 1.0, 1.0]
     stained, bare = lab_to_linear(target), lab_to_linear(STAIN_REFERENCE)
-    return [min(1.0, max(s, 1e-4) / max(b, 1e-4)) for s, b in zip(stained, bare)]
+    return [min(1.0, max(s, 1e-4) / max(b, 1e-4)) ** coats for s, b in zip(stained, bare)]
 
 
 def finish_help():

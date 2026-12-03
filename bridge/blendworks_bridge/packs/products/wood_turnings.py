@@ -7,10 +7,12 @@ from .prop_shapes import aligned, fillet, turned
 
 TURNING_SEGMENTS = 32
 HAND_ERROR = 0.025
+DETAIL_ROUND = 0.1
+DETAIL_ROUND_SOURCE = "a skew and a spindle gouge leave beads, rings and coves crisp, their quirks and fillets rounded only 1-3 mm (Raffan, Turning Wood, 2008); here a tenth of the largest radius"
 TURNINGS = {
     "vase_ring_taper": {
-        "stations": [(0.0, 0.52), (0.34, 0.8), (0.36, 0.76), (0.385, 0.96), (0.41, 0.76), (0.45, 0.7), (0.64, 1.0), (0.84, 0.6), (0.875, 0.78), (0.91, 0.66), (1.0, 0.68)],
-        "source": "Philadelphia baluster leg: taper, ring, vase and collar at the heights of Pesuit 2005 figs. 1, 11, 12, read off the photographs",
+        "stations": [(0.0, 0.5), (0.34, 0.82), (0.36, 0.74), (0.385, 0.98), (0.41, 0.74), (0.45, 0.6), (0.66, 1.0), (0.83, 0.52), (0.87, 0.78), (0.91, 0.62), (1.0, 0.66)],
+        "source": "Philadelphia baluster leg: taper, ring, vase and collar at the heights of Pesuit 2005 figs. 1, 11, 12, read off the photographs; the neck under the vase and the collar's neck are about half the vase, the foot half of it (De Young sack-back, 1780-1800)",
     },
     "bamboo": {
         "stations": [(0.0, 0.72), (0.3, 0.86), (0.31, 0.74), (0.33, 0.86), (0.64, 0.95), (0.65, 0.8), (0.67, 0.95), (1.0, 1.0)],
@@ -58,7 +60,7 @@ def turning_profile(stations, length, radius):
     for t, r in stations:
         points.append((max(r * radius, 1e-4), t * length))
     points.append((0.0, length))
-    radii = [0.0] + [min(radius * 0.25, length * 0.02)] * len(stations) + [0.0]
+    radii = [0.0] + [min(radius * DETAIL_ROUND, length * 0.02)] * len(stations) + [0.0]
     radii[1] = radii[-2] = min(radius * 0.08, 0.0015)
     return fillet(points, radii, closed=False)
 

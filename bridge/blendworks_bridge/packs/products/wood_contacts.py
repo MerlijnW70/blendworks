@@ -8,6 +8,12 @@ SOLID_TOP = 0.5
 SEAT_BAND = (0.25, 0.65)
 TABLE_BAND = (0.25, 1.1)
 SEAT_DEPTH = 0.55
+BENCH_DEPTH = 0.45
+LONG_TOP = 0.8
+LOW_EDGE_IN = 0.0
+LOW_HAND = {"radius": 0.05, "per_day": 1.0, "spacing": 0.4, "facing": None}
+DINING_HAND = {"radius": 0.18, "per_day": 8.0, "spacing": 0.45, "facing": [0.0, 0.0, 1.0]}
+SET_DOWN = {"inset": 0.08, "spacing": 0.2, "radius": 0.15, "per_day": 5.0}
 LEAST_TOP = 0.35
 HEEL_BELOW_SEAT = 0.1
 LOWEST_RAIL = 0.06
@@ -18,7 +24,9 @@ USE_SOURCE = ("when no contacts are given they follow the piece's form, the way 
               "hands, rails at least 10 cm under a seat take heels, a piece without a seat or table top is carried by its top ends, and the feet of a piece "
               "standing on the floor rub it (seat, table and footrest heights after BS EN 1335 and BS EN 527 ranges; touches per day are estimates); a case (sides "
               "closing a top's ends, as a bookcase or cabinet) is used by its function: hands at its shelves' front edges, shoes at its plinth, nothing "
-              "at its back, and it is not dragged over the floor")
+              "at its back, and it is not dragged over the floor; a long top deeper than a bench seat (38-45 cm, Neufert, Architects' Data) is a "
+              "table even when low, as a coffee table 50-70 cm deep; on a low table hands only grip its long edges, all round the arris, to move it or rise, and on any table "
+              "things are set down and slid over the whole top")
 
 
 def faces_of(parts):
@@ -67,15 +75,34 @@ def solid_top(found):
     return max(tops, key=lambda level: level["area"]) if tops else None
 
 
+def spaced(low, high, spacing):
+    span = high - low
+    count = max(1, int(span // spacing) + 1)
+    middle = (low + high) / 2.0
+    return [float(middle + (k - (count - 1) / 2.0) * spacing) for k in range(count)]
+
+
 def table_edges(top):
     long_axis, short = top["long_axis"], 1 - top["long_axis"]
+    low = top["height"] <= SEAT_BAND[1]
+    inset, hand = (LOW_EDGE_IN, LOW_HAND) if low else (EDGE_IN, DINING_HAND)
     contacts = []
-    for edge in (top["low"][short] + EDGE_IN, top["high"][short] - EDGE_IN):
-        for step in numpy.arange(top["low"][long_axis] + 0.25, top["high"][long_axis] - 0.2 + 1e-9, 0.45):
+    for edge in (top["low"][short] + inset, top["high"][short] - inset):
+        for step in spaced(top["low"][long_axis] + hand["spacing"] / 2.0, top["high"][long_axis] - hand["spacing"] / 2.0, hand["spacing"]):
             point = [0.0, 0.0, top["z"]]
-            point[long_axis], point[short] = float(step), float(edge)
-            contacts.append({"kind": "hand", "point": point, "radius": 0.18, "per_day": 8.0, "facing": [0.0, 0.0, 1.0]})
-    return contacts
+            point[long_axis], point[short] = step, float(edge)
+            contact = {"kind": "hand", "point": point, "radius": hand["radius"], "per_day": hand["per_day"]}
+            if hand["facing"] is not None:
+                contact["facing"] = hand["facing"]
+            contacts.append(contact)
+    return contacts + set_down(top)
+
+
+def set_down(top):
+    places = [[x, y] for x in spaced(top["low"][0] + SET_DOWN["inset"], top["high"][0] - SET_DOWN["inset"], SET_DOWN["spacing"])
+              for y in spaced(top["low"][1] + SET_DOWN["inset"], top["high"][1] - SET_DOWN["inset"], SET_DOWN["spacing"])]
+    return [{"kind": "object", "point": [x, y, top["z"]], "radius": SET_DOWN["radius"], "per_day": SET_DOWN["per_day"] / len(places), "facing": [0.0, 0.0, 1.0]}
+            for x, y in places]
 
 
 def sitting(top):
@@ -132,7 +159,8 @@ def inferred_contacts(parts, floor_z):
     floor = [{"kind": "floor", "radius": 0.012, "per_day": 6.0}] if standing else []
     if top is None:
         return (held_ends(centres, base) if standing else []) + floor
-    if top["short"] > SEAT_DEPTH and TABLE_BAND[0] <= top["height"] <= TABLE_BAND[1]:
+    long_table = top["long"] >= LONG_TOP and top["short"] > BENCH_DEPTH
+    if (top["short"] > SEAT_DEPTH or long_table) and TABLE_BAND[0] <= top["height"] <= TABLE_BAND[1]:
         return table_edges(top) + floor
     if SEAT_BAND[0] <= top["height"] <= SEAT_BAND[1]:
         return sitting(top) + back_top(centres, base, top) + heel_rails(found, top) + floor
