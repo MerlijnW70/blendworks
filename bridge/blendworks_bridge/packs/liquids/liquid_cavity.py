@@ -13,6 +13,9 @@ from ...core.errors import bad_args
 UP = Vector((0.0, 0.0, 1.0))
 NEIGHBOURS = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 MAX_VOXELS = 2_000_000
+SHEET_LIFT = 1e-4
+PROBE_STEPS = 40
+COPLANAR = 0.999
 
 
 def container_arrays(obj, depsgraph):
@@ -142,6 +145,9 @@ class Voxels:
 
     def rim(self):
         held = self.held()
+        if not held.any() and self.closed:
+            raise bad_args("the container is a closed solid with nothing hollow inside, so it holds no liquid: its open top is capped (lathe caps "
+                           "the ends unless caps is false); leave the top open, or give the profile its wall thickness")
         if not held.any():
             raise bad_args("the container holds no liquid: no enclosed space was found (is it open at the bottom, or are its walls thinner than a voxel?)")
         values = self.spill[held]
@@ -161,37 +167,77 @@ def inner_faces(voxels, points, triangles):
     usable = lengths > 1e-20
     normals[usable] /= lengths[usable][:, None]
     centres = (a + b + c) / 3.0
-    chosen, flips = [], []
 
     def first_free(start, direction):
-        for step in range(1, 41):
+        for step in range(1, PROBE_STEPS + 1):
             cell = voxels.index(start + direction * voxels.size * 0.5 * step)
             if cell is None:
                 return step, False
             if not voxels.solid[cell]:
                 return step, bool(held[cell])
-        return 99, None
+        return None, None
 
-    if voxels.closed:
-        outward = 1.0 if float(numpy.einsum("ij,ij->i", a, numpy.cross(b, c)).sum()) >= 0.0 else -1.0
-        for row in numpy.nonzero(usable)[0].tolist():
-            if first_free(centres[row], normals[row] * outward)[1]:
-                chosen.append(row)
-                flips.append(outward < 0.0)
-        return oriented(triangles, chosen, flips)
+    outward = 1.0 if float(numpy.einsum("ij,ij->i", a, numpy.cross(b, c)).sum()) >= 0.0 else -1.0
+    decisions = {}
     for row in numpy.nonzero(usable)[0].tolist():
-        ahead, forward = first_free(centres[row], normals[row])
-        behind, backward = first_free(centres[row], -normals[row])
-        if ahead < behind:
-            inner, flip = forward, False
-        elif behind < ahead:
-            inner, flip = backward, True
+        if voxels.closed:
+            reached = first_free(centres[row], normals[row] * outward)[1]
+            decisions[row] = None if reached is None else (reached, outward < 0.0)
         else:
-            inner, flip = forward != backward and forward is not None and backward is not None, bool(backward)
-        if inner:
-            chosen.append(row)
-            flips.append(flip)
-    return oriented(triangles, chosen, flips)
+            decisions[row] = open_decision(voxels, centres[row], normals[row], first_free)
+    decided = coplanar_spread(decisions, triangles, normals)
+    chosen = [row for row, value in decided.items() if value is not None and value[0]]
+    return oriented(triangles, chosen, [decided[row][1] for row in chosen])
+
+
+def open_decision(voxels, centre, normal, first_free):
+    ahead, forward = first_free(centre, normal)
+    behind, backward = first_free(centre, -normal)
+    if forward is None and backward is None:
+        return None
+    if forward is not None and backward is not None and forward != backward and lone_sheet(voxels, centre, normal):
+        return True, backward
+    if backward is None or (forward is not None and ahead < behind):
+        return forward, False
+    if forward is None or behind < ahead:
+        return backward, True
+    return forward != backward, backward
+
+
+def coplanar_spread(decisions, triangles, normals):
+    owners = {}
+    for row in decisions:
+        for corner in range(3):
+            edge = tuple(sorted((int(triangles[row][corner]), int(triangles[row][(corner + 1) % 3]))))
+            owners.setdefault(edge, []).append(row)
+    pending = [row for row, value in decisions.items() if value is None]
+    while pending:
+        settled = []
+        for row in pending:
+            for corner in range(3):
+                edge = tuple(sorted((int(triangles[row][corner]), int(triangles[row][(corner + 1) % 3]))))
+                for other in owners[edge]:
+                    value = decisions.get(other)
+                    alignment = float(numpy.dot(normals[row], normals[other]))
+                    if other != row and value is not None and abs(alignment) > COPLANAR:
+                        decisions[row] = (value[0], value[1] if alignment > 0.0 else not value[1])
+                        break
+                if decisions[row] is not None:
+                    settled.append(row)
+                    break
+        if not settled:
+            break
+        pending = [row for row in pending if decisions[row] is None]
+    return decisions
+
+
+def lone_sheet(voxels, centre, normal):
+    lift = voxels.size * SHEET_LIFT
+    for direction in (normal, -normal):
+        start = Vector((centre + direction * lift).tolist())
+        if voxels.tree.ray_cast(start, Vector(direction.tolist()), voxels.size)[0] is not None:
+            return False
+    return True
 
 
 def oriented(triangles, chosen, flips):

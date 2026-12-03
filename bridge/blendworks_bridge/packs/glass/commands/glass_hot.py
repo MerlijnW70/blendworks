@@ -5,7 +5,7 @@ from ....core.util import require_free_name
 from ..glass_colour import OXIDES
 from ..glass_data import GLASS_TYPES
 from ..glass_hot import gathered, new_piece, opened, blown, reheat
-from ..glass_piece import load, piece_object, rebuild
+from ..glass_piece import load, piece_object, rebuild, refusing_closed_bores
 from ....core.limits import FRACTION, MAX_SEED
 from ..limits_glass import LEAST_CRACK_OFF, LEAST_MASS, LEAST_PRESSURE, LEAST_SECONDS, LEAST_SIZE, LEAST_TEMPERATURE, LEAST_VOLUME, MOST_FLARE_START, MOST_MASS, MOST_OXIDE, MOST_PRESSURE, MOST_SECONDS, MOST_SIZE, MOST_SWING, MOST_TEMPERATURE, MOST_VOLUME
 
@@ -38,6 +38,7 @@ def reheat_fields():
     intents=("gather glass on a blowpipe", "start a blown glass piece", "a gob of molten glass"),
     nearest=(("lathe", "to turn a glass shape from a profile without the process"),),
 )
+@refusing_closed_bores
 def glass_gather(ctx, args):
     require_free_name(args["name"])
     values = gathered(args["glass"], args["mass"], args["temperature"], args["marver_seconds"])
@@ -66,6 +67,7 @@ def glass_gather(ctx, args):
     intents=("blow a glass bubble", "inflate the parison", "blow the glass bigger"),
     nearest=(("glass_mould", "to blow into a mould"),),
 )
+@refusing_closed_bores
 def glass_blow(ctx, args):
     obj = piece_object(args["name"])
     piece = reheat(load(obj), args["reheat_seconds"], args["reheat_depth"])
@@ -96,6 +98,7 @@ def glass_blow(ctx, args):
     intents=("open the rim of a glass bowl", "flare the mouth", "crack off from the blowpipe"),
     nearest=(("glass_shape", "to shape with a block, jacks or paddle"),),
 )
+@refusing_closed_bores
 def glass_open(ctx, args):
     obj = piece_object(args["name"])
     piece = reheat(load(obj), args["reheat_seconds"], args["reheat_depth"])

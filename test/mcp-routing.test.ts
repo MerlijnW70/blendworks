@@ -151,6 +151,16 @@ describe("workflow goals", () => {
     const rocks = texts(await call(harness.client, "blender_find_tools", { goal: "rock set" }));
     expect(rocks).toContain('Workflow "Rock set"');
   });
+
+  it("send furniture goals that share words with plants and animals to the woodworking workflow", async () => {
+    harness = await headlessHarness();
+    const furniture = WORKFLOWS.find((workflow) => workflow.id === "wooden-furniture")!;
+    const goals = ["rustic three-legged milking stool with splayed legs", "oak trestle bench with wedged through-tenons", "rush-seat footstool", "pine farmhouse kitchen table with turned legs"];
+    for (const goal of goals) {
+      const served = texts(await call(harness.client, "blender_find_tools", { goal }));
+      expect(served, goal).toContain(`Workflow "${furniture.goal}"`);
+    }
+  });
 });
 
 describe("server instructions", () => {

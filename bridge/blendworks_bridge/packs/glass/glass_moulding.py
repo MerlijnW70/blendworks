@@ -1,3 +1,5 @@
+import math
+
 import numpy
 
 from .glass_blowing import blow
@@ -12,9 +14,11 @@ SETTLED = 1e-5
 OVERSHOOT = 0.001
 SHORTEST_CHUNK = 0.01
 REACH_SHARE = 0.75
+CLOSING_SOURCE = "process: a two-part mould closes around a parison wider than its neck and presses the glass sticking out inward against its walls, where it chills; the pressed glass keeps its volume and thickens"
 REACH_SOURCE = "practice: the parison is swung until it reaches most of the way down the mould before it is blown into it; blowing a short parison into a deep mould stretches the far end paper-thin"
 MOULD_SOURCES = {
     "mould_blowing": "process: the parison, swung long, is lowered into an open two-part mould whose rim meets the pipe end and blown until it fills it; glass that touches the mould chills and stops, the free glass keeps stretching into the corners",
+    "mould_closing": CLOSING_SOURCE,
     "mould_contact": "estimate: a wetted wooden or preheated iron mould near 300 C takes heat across a vapour film at about 400 W/(m2 K), half the bare steel marver",
 }
 
@@ -55,6 +59,30 @@ def overshoot_size(values, mould_r, mould_z):
     return float(numpy.linalg.norm(shift, axis=1).max())
 
 
+def mould_limit(z, mould_r, mould_z):
+    inside = z <= mould_z[-1]
+    return numpy.where(inside, numpy.interp(z, mould_z, mould_r), numpy.inf)
+
+
+def closed_around(values, mould_r, mould_z):
+    limit = mould_limit(values["z"], mould_r, mould_z)
+    pressed = values["r"] + values["t"] / 2.0 > limit + OVERSHOOT
+    pressed[0] = False
+    if not pressed.any():
+        return values, pressed
+    section = 2.0 * values["r"] * values["t"]
+    bore_squared = numpy.where(pressed, limit ** 2 - section, 0.0)
+    if float(bore_squared[pressed].min()) <= 0.0:
+        worst = int(numpy.argmin(numpy.where(pressed, bore_squared, numpy.inf)))
+        raise ValueError(f"the mould is {2.0 * float(limit[worst]):.4f} m across {float(mould_z[-1] - values['z'][worst]):.4f} m below its rim, "
+                         f"too narrow for the glass there: pressed in, it would fill the bore; widen the mould there to at least "
+                         f"{2.0 * math.sqrt(float(section[worst])) + 2.0 * OVERSHOOT:.4f} m, or jack or blow that part of the parison thinner first")
+    bore = numpy.sqrt(numpy.maximum(bore_squared, 0.0))
+    values["r"] = numpy.where(pressed, (limit + bore) / 2.0, values["r"])
+    values["t"] = numpy.where(pressed, limit - bore, values["t"])
+    return values, pressed
+
+
 def held_fast(values, before, stuck):
     for key in ("r", "z", "t"):
         values[key] = numpy.where(stuck, before[key], values[key])
@@ -72,17 +100,17 @@ def settled_on_mould(values, mould_r, mould_z):
 def mould_blown(piece, profile, pressure, seconds):
     values = arrays(piece["wall"])
     mould_r, mould_z = placed_mould(profile, values)
-    if overshoot_size(values, mould_r, mould_z) > OVERSHOOT:
-        outer, _ = surfaces(values)
-        raise ValueError(f"the parison does not fit into the mould: it is {2.0 * float(outer[:, 0].max()):.4f} m wide and "
-                         f"{float(outer[:, 1].max() - outer[:, 1].min()):.4f} m long; blow it smaller or use a wider, deeper mould")
     outer, _ = surfaces(values)
     length = float(outer[:, 1].max() - outer[:, 1].min())
     depth = float(mould_z[-1] - mould_z[0])
+    if float(outer[:, 1].min()) < mould_z[0] - OVERSHOOT:
+        raise ValueError(f"the parison is {length:.4f} m long for a {depth:.4f} m deep mould and would stick out of its bottom; "
+                         f"blow it shorter (less swing) or use a deeper mould")
     if length < REACH_SHARE * depth:
         raise ValueError(f"the parison is {length:.3f} m long for a {depth:.3f} m deep mould: blown in, its far end would stretch paper-thin; "
                          f"swing it to at least {REACH_SHARE * depth:.3f} m first (glass_blow with swing and length) or use a shallower mould")
-    stuck = numpy.zeros(len(values["r"]), dtype=bool)
+    values, stuck = closed_around(values, mould_r, mould_z)
+    pressed_share = stuck.mean()
     elapsed = 0.0
     while elapsed < seconds - 1e-9:
         values, stuck = refined_with(values, stuck)
@@ -101,7 +129,7 @@ def mould_blown(piece, profile, pressure, seconds):
     piece["wall"] = stored(values)
     piece["history"].append("mould")
     outer, _ = surfaces(values)
-    return piece, {"seconds": round(elapsed, 3), "contact_share": round(float(stuck.mean()), 3), "wall_mm": wall_report(values),
+    return piece, {"seconds": round(elapsed, 3), "pressed_share": round(float(pressed_share), 3), "contact_share": round(float(stuck.mean()), 3), "wall_mm": wall_report(values),
                    "height": round(float(outer[:, 1].max() - outer[:, 1].min()), 5), "diameter": round(2.0 * float(outer[:, 0].max()), 5)}
 
 

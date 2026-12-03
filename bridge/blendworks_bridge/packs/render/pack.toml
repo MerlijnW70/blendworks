@@ -9,6 +9,7 @@ commands = [
   "add_camera",
   "add_light",
   "camera_setup",
+  "light_setup",
   "look_at",
   "photo_studio",
   "render_final",

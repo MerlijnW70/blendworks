@@ -3,7 +3,7 @@ from ....core.registry import command
 from ....core.schema import EXISTS, number, ref, string
 from ..glass_casing import SIDES, cased
 from ..glass_colour import OPACIFIERS, OXIDES
-from ..glass_piece import load, piece_object, rebuild
+from ..glass_piece import load, piece_object, rebuild, refusing_closed_bores
 from ..limits_glass import LEAST_MASS, LEAST_OPACIFIER, LEAST_TEMPERATURE, MOST_MASS, MOST_OPACIFIER, MOST_OXIDE, MOST_TEMPERATURE
 
 
@@ -25,6 +25,7 @@ from ..limits_glass import LEAST_MASS, LEAST_OPACIFIER, LEAST_TEMPERATURE, MOST_
     intents=("case the vase in cobalt blue", "cobalt over opal white", "cased colour layers", "opal white lining"),
     nearest=(("glass_cane", "for threads of colour instead of whole layers"),),
 )
+@refusing_closed_bores
 def glass_case(ctx, args):
     obj = piece_object(args["name"])
     piece = load(obj)

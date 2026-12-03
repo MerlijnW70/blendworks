@@ -76,4 +76,36 @@ def test_set_world_refuses_nothing_to_set(bridge):
     bridge.refuse("set_world", "bad_args", strength=-1.0)
 
 
+def test_add_light_aims_at_a_target(bridge):
+    result = bridge.ok("add_light", type="area", name="Key", location=[2.0, -2.0, 2.5], target=[0.0, 0.0, 0.5], size=0.9, energy=700.0)
+    expected = (Vector((0.0, 0.0, 0.5)) - Vector((2.0, -2.0, 2.5))).normalized()
+    assert forward("Key").dot(expected) > 0.9999, (forward("Key"), expected)
+    assert result["exposure"]["mode"] == "manual" and "camera_setup" in result["exposure"]["note"]
+
+
+def test_light_setup_changes_energy_size_colour_and_aim(bridge):
+    bridge.ok("add_light", type="spot", name="Lamp", energy=500.0, location=[0.0, 0.0, 3.0])
+    result = bridge.ok("light_setup", name="Lamp", energy=120.0, size=0.05, spot_angle=30.0, color=[1.0, 0.8, 0.6], target=[1.0, 0.0, 0.0])
+    light = bpy.data.objects["Lamp"].data
+    close(light.energy, 120.0, 1e-6)
+    close(light.shadow_soft_size, 0.05, 1e-6)
+    close(math.degrees(light.spot_size), 30.0, 1e-4)
+    assert forward("Lamp").dot((Vector((1.0, 0.0, 0.0)) - Vector((0.0, 0.0, 3.0))).normalized()) > 0.9999
+    assert result["energy"] == 120.0 and result["spot_angle"] == 30.0 and "exposure" in result
+
+
+def test_light_setup_refuses_what_does_not_fit_the_light(bridge):
+    bridge.ok("add_light", type="area", name="Panel")
+    assert "spot_angle" in bridge.refuse("light_setup", "bad_args", name="Panel", spot_angle=20.0)
+    bridge.ok("add_primitive", type="cube", name="Box")
+    assert "not a light" in bridge.refuse("light_setup", "bad_args", name="Box", energy=10.0)
+
+
+def test_lights_report_a_metered_exposure_after_metering_is_asked(bridge):
+    bridge.ok("add_camera", name="Cam", location=[4.0, -4.0, 3.0], target=[0.0, 0.0, 0.0])
+    bridge.ok("camera_setup", name="Cam", metering="average")
+    result = bridge.ok("add_light", type="point", name="Bulb", energy=60.0)
+    assert result["exposure"]["mode"] == "auto", result["exposure"]
+
+
 run(globals())

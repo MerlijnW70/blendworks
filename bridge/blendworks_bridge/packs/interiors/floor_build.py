@@ -27,7 +27,7 @@ def lifted(point, element, lift):
     return (point[0], point[1], point[2] + lift * share ** 3)
 
 
-def element_solid(builder, element, base, thickness, lift, offset, material):
+def element_solid(builder, element, base, thickness, lift, offset, material, groove):
     polygon = element["polygon"]
     top, _ = room_plan.offset_loop(polygon, [CHAMFER] * len(polygon))
     if room_plan.signed_area(top) <= 0.0:
@@ -38,15 +38,15 @@ def element_solid(builder, element, base, thickness, lift, offset, material):
     faces = [builder.face(rings[2], material, piece_uvs(rings[2], element["axis"], offset)),
              builder.face(list(reversed(rings[0])), material, piece_uvs(list(reversed(rings[0])), element["axis"], offset))]
     count = len(polygon)
-    for lower, upper in ((rings[0], rings[1]), (rings[1], rings[2])):
+    for (lower, upper), slot in (((rings[0], rings[1]), material), ((rings[1], rings[2]), groove)):
         for index in range(count):
             j = (index + 1) % count
             quad = [lower[index], lower[j], upper[j], upper[index]]
-            faces.append(builder.face(quad, material, piece_uvs(quad, element["axis"], offset)))
+            faces.append(builder.face(quad, slot, piece_uvs(quad, element["axis"], offset)))
     return [face for face in faces if face is not None]
 
 
-def build(ctx, name, elements, base, thickness, lift_share, lift, seed, materials):
+def build(ctx, name, elements, base, thickness, lift_share, lift, seed, materials, groove=0):
     """One mesh of every element; returns the object and per element whether its ends were lifted."""
     generator = random.Random(seed)
     builder = interior_mesh.Builder()
@@ -57,7 +57,7 @@ def build(ctx, name, elements, base, thickness, lift_share, lift, seed, material
         raised = lift if generator.random() < lift_share else 0.0
         lifts.append(raised)
         value = generator.random()
-        for face in element_solid(builder, element, base, thickness, raised, offset, 0):
+        for face in element_solid(builder, element, base, thickness, raised, offset, 0, groove):
             face[tone] = value
     obj = builder.to_object(ctx, name, materials)
     return obj, lifts

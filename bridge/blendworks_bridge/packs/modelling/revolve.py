@@ -115,17 +115,13 @@ def lathe_data(points, axis, segments, angle_degrees, caps, seam_merge, closed):
     return data
 
 
-def disc_direction(split, index, along):
-    neighbour = split[1][1] if index == 0 else split[-2][1]
-    height = split[index][1]
-    if abs(neighbour - height) > 1e-12:
-        return along * (1 if height > neighbour else -1)
-    mean_height = sum(h for _, h in split) / len(split)
-    return along * (1 if height > mean_height else -1)
+def winding_direction(points, index):
+    forward = newell_normal(points)
+    return -forward if index == 0 else forward
 
 
 def add_caps(data, rings, split, axis, full, segments, total_angle, closed):
-    along, first, second = AXES[axis]
+    _, first, second = AXES[axis]
     if full:
         if closed:
             return
@@ -133,7 +129,7 @@ def add_caps(data, rings, split, axis, full, segments, total_angle, closed):
             if split[index][0] <= ON_AXIS:
                 continue
             points = [data.verts[i] for i in rings[index]]
-            cap(data, rings[index], points, disc_direction(split, index, along))
+            cap(data, rings[index], points, winding_direction(points, index))
         return
     for j, direction in ((0, -1), (segments, 1)):
         theta = total_angle * j / segments

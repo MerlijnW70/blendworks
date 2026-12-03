@@ -96,5 +96,28 @@ def test_an_unknown_recipe_is_refused(bridge):
     assert "glass_shoe" in message, message
 
 
+def blown(bridge, name):
+    gathered(bridge, name)
+    bridge.ok("glass_blow", name=name, pressure=3000, diameter=0.05, seconds=30, reheat_seconds=15)
+
+
+def test_jacks_that_squeeze_the_neck_shut_are_refused_with_the_fix(bridge):
+    blown(bridge, "jacked")
+    message = bridge.refuse("glass_shape", "bad_args", name="jacked", tool="jacks", at=0.95, width=0.12, diameter=0.003)
+    assert "bore has closed" in message and "wider than twice its wall thickness" in message, message
+
+
+def test_a_rim_narrower_than_its_wall_is_refused_with_the_fix(bridge):
+    blown(bridge, "pinched")
+    message = bridge.refuse("glass_open", "bad_args", name="pinched", crack_off=0.55, rim_diameter=0.002)
+    assert "bore has closed" in message and "rim_diameter" in message, message
+
+
+def test_a_block_that_closes_the_bore_is_refused_with_the_fix(bridge):
+    blown(bridge, "blocked")
+    message = bridge.refuse("glass_shape", "bad_args", name="blocked", tool="block", form="cone", size=0.012)
+    assert "bore has closed" in message, message
+
+
 if __name__ == "__main__":
     run(globals())

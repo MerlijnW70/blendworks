@@ -388,5 +388,6 @@
   {"id":"photo_studio-2","text":"Give the wooden table a neutral product-shot setting with a floor, lights and a camera","kind":"single","split":"tune","expect":["blender_photo_studio"]},
   {"id":"glass_studio-1","text":"Shoot the glass vase like a museum catalogue photo against black velvet","kind":"single","split":"tune","expect":["blender_glass_studio"]},
   {"id":"glass_export-1","text":"Write the finished goblet out as a glb game asset with levels of detail","kind":"single","split":"tune","expect":["blender_glass_export"]},
-  {"id":"glass_recipe-1","text":"Rebuild the cut crystal bowl design from its stored list of steps","kind":"single","split":"tune","expect":["blender_glass_recipe"]}
+  {"id":"glass_recipe-1","text":"Rebuild the cut crystal bowl design from its stored list of steps","kind":"single","split":"tune","expect":["blender_glass_recipe"]},
+  {"id":"light_setup-1","text":"Turn the key light down to 300 W and make its shadows softer","kind":"single","split":"tune","expect":["blender_light_setup"]}
 ]

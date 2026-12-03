@@ -203,4 +203,20 @@ def eroded(mask, steps):
     return mask
 
 
+def test_open_beakers_with_walls_thinner_than_a_voxel_fill(bridge):
+    shapes = {"Sheet": ([[0.0, 0.0], [0.035, 0.0], [0.035, 0.1], [0.039, 0.104]], False),
+              "Capped": ([[0.035, 0.0], [0.035, 0.1], [0.0335, 0.1], [0.0335, 0.0015]], True)}
+    for name, (profile, caps) in shapes.items():
+        bridge.ok("lathe", name=name, profile=profile, segments=48, caps=caps)
+        result = bridge.ok("liquid_fill", container=name, preset="water_fresh", fill=0.5, name=f"{name}Water", voxels=120)
+        assert 0.3 < result["capacity_litres"] < math.pi * 0.039 ** 2 * 0.104 * 1e3, (name, result["capacity_litres"])
+        assert abs(result["volume_litres"] - 0.5 * result["capacity_litres"]) < 0.01 * result["capacity_litres"]
+
+
+def test_a_capped_solid_says_its_top_is_closed(bridge):
+    bridge.ok("lathe", name="Plug", profile=[[0.0, 0.0], [0.035, 0.0], [0.035, 0.1]], segments=32)
+    message = bridge.refuse("liquid_fill", "bad_args", container="Plug", preset="water_fresh", fill=0.5, name="None")
+    assert "closed solid" in message and "caps is false" in message, message
+
+
 run(globals())

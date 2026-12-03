@@ -2,12 +2,13 @@
 
 import bpy
 
-from ....core.errors import not_found
+from ....core.errors import bad_args, not_found
 from ....core.graph_build import MAX_RAMP_STOPS, build_graph
 from ....core.graph_catalog import KINDS
 from ....core.graph_read import read_graph
 from ....core.limits import (ELEMENT_NAME_LENGTH, FRACTION, MAX_COORDINATE, MAX_GRAPH_LINKS, MAX_GRAPH_NODES, NODE_INPUTS,
                       NODE_SETTINGS, PAIR)
+from ..graph_edit import edit_graph
 from ..materials_info import principled_node
 from ....core.registry import command
 from ....core.schema import REPLACES, array, boolean, color, number, obj, ref, string, vector3
@@ -82,24 +83,43 @@ def checked(nodes, links):
 
 @command(
     "material_nodes",
-    "Create or rebuild a material from a node graph of allow-listed shader, texture, colour, vector and converter nodes; invalid graphs are refused.",
+    "Create or rebuild a material from a node graph of allow-listed shader, texture, colour, vector and converter nodes, or edit part of one in place.",
     {
         "name": ref(string("Material name; created, or rebuilt when it exists."), "material", REPLACES),
-        "nodes": array(node_schema(), "The nodes: exactly one material_output, usually a principled_bsdf feeding its Surface.", 1, MAX_GRAPH_NODES),
-        "links": array(link_schema(), "Links from an output socket to an input socket; shader links only join shaders, and cycles are refused.", 0, MAX_GRAPH_LINKS),
+        "nodes": array(node_schema(), "The nodes: exactly one material_output, usually a principled_bsdf feeding its Surface. With edit: nodes to "
+                                      "change, by the names material_info shows, or to add under new names.", 0, MAX_GRAPH_NODES),
+        "links": array(link_schema(), "Links from an output socket to an input socket; shader links only join shaders, and cycles are refused. "
+                                      "With edit: a link replaces any link already into its input.", 0, MAX_GRAPH_LINKS),
+        "edit": boolean("Keep the material's graph and change only the given nodes and links, so graphs of any size can be adjusted.", False),
+        "unlink": array(obj({"to_node": string("Node whose input to free.", max_length=NAME_LENGTH),
+                             "to_socket": string("Input socket, by name or identifier.", max_length=NAME_LENGTH)}, ["to_node", "to_socket"]),
+                        "With edit: inputs whose links are removed.", 0, MAX_GRAPH_LINKS),
+        "drop": array(string("Node name.", max_length=NAME_LENGTH), "With edit: nodes to delete, with their links.", 0, MAX_GRAPH_NODES),
         "displacement": string("How a linked Displacement input is applied.", list(DISPLACEMENT), "bump"),
     },
-    ["name", "nodes"],
+    ["name"],
     family="materials",
     intents=("custom shader node graph", "colour ramp, noise or checker material"),
     nearest=(("material_procedural", "for ready presets"),),
 )
 def material_nodes(ctx, args):
     links = args.get("links", [])
-    checked(args["nodes"], links)
-    material, created = ensure_material(args["name"])
-    material.node_tree.nodes.clear()
-    build_graph(material.node_tree, args["nodes"], links)
+    nodes = args.get("nodes", [])
+    if args["edit"]:
+        material = bpy.data.materials.get(args["name"])
+        if material is None or material.node_tree is None:
+            raise bad_args(f"edit changes an existing node graph; no material {args['name']} with nodes exists")
+        created = False
+        edit_graph(material.node_tree, nodes, links, args.get("unlink", []), args.get("drop", []))
+    else:
+        if "unlink" in args or "drop" in args:
+            raise bad_args("unlink and drop change an existing graph; give edit true")
+        if not nodes:
+            raise bad_args("give the nodes of the graph, or edit true to change an existing one")
+        checked(nodes, links)
+        material, created = ensure_material(args["name"])
+        material.node_tree.nodes.clear()
+        build_graph(material.node_tree, nodes, links)
     material.displacement_method = DISPLACEMENT[args["displacement"]]
     shader = principled_node(material)
     if shader is not None and not shader.inputs["Base Color"].is_linked:

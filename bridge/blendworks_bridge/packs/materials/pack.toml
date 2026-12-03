@@ -3,7 +3,7 @@ version = "1.0.0"
 layer = "foundation"
 core = ">=1,<2"
 requires = ["render"]
-limits = ["limits_phenology", "limits_timber"]
+limits = ["limits_layers", "limits_phenology", "limits_timber"]
 hooks = ["contributions"]
 commands = [
   "add_material",

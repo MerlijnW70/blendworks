@@ -15,6 +15,8 @@ SHADINGS = ("shaded", "clay", "wireframe", "normals", "uv_checker", "material_id
 DIRECTIONS = dict(VIEW_DIRECTIONS, bottom=Vector((0.0, 0.0, -1.0)))
 GOLDEN = 0.618033988749895
 FLAT_SHADINGS = ("uv_checker", "material_id")
+CUT_HITS = 64
+CUT_STEP = 1e-4
 
 
 def half_angle():
@@ -31,6 +33,28 @@ def aim(camera, centre, direction, distance):
     else:
         rotation = (-direction).to_track_quat("-Z", "Y").to_matrix().to_4x4()
     camera.matrix_world = Matrix.Translation(location) @ rotation
+
+
+def cut_away(scene, camera, centre, reach, clip_start):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    origin = camera.matrix_world.translation.copy()
+    toward = centre - origin
+    camera.data.clip_start = clip_start
+    open_until = toward.length - reach
+    if open_until <= 0.0:
+        return None
+    direction = toward.normalized()
+    start, last = origin, None
+    for _ in range(CUT_HITS):
+        hit, location, _, _, _, _ = scene.ray_cast(depsgraph, start, direction, distance=open_until - (start - origin).length)
+        if not hit:
+            break
+        last = (location - origin).length
+        start = location + direction * CUT_STEP
+    if last is None:
+        return None
+    camera.data.clip_start = max(clip_start, last + CUT_STEP)
+    return last
 
 
 def frame_width(camera_data, width, reach):

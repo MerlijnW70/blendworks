@@ -123,4 +123,11 @@ def test_failed_lathe_leaves_the_scene_unchanged(bridge):
     assert settled_snapshot() == before
 
 
+def test_lathe_caps_face_out_of_a_thin_walled_cup(bridge):
+    bridge.ok("lathe", name="Cup", profile=[[0.035, 0.0], [0.035, 0.1], [0.0335, 0.1], [0.0335, 0.0015]], segments=24)
+    caps = {round(polygon.center.z, 4): polygon.normal.z for polygon in bpy.data.objects["Cup"].data.polygons if len(polygon.vertices) > 4}
+    assert caps[0.0] < -0.99 and caps[0.0015] > 0.99, caps
+    assert is_closed_manifold("Cup")
+
+
 run(globals())

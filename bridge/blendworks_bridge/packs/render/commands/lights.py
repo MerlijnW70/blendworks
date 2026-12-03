@@ -6,7 +6,7 @@ import os
 import bpy
 from mathutils import Matrix, Vector
 
-from .. import camera_reach, world_background
+from .. import camera_exposure, camera_reach, world_background
 from ....core.errors import bad_args, failed
 from ....core.limits import (HALF_TURN, LEAST_CAMERA_MILLIMETRES, LEAST_SPOT_ANGLE, MAX_FOCAL_LENGTH, MAX_LIGHT_POWER,
                       MAX_WORLD_STRENGTH, PATH_LENGTH, TURN)
@@ -24,7 +24,8 @@ LIGHT_NAMES = {"point": "Point", "sun": "Sun", "spot": "Spot", "area": "Area"}
         "type": string("Light type.", list(LIGHT_NAMES)),
         "name": ref(string("Object name; must be unused."), "object", CREATES),
         "location": vector3("Location in metres.", [4.0, -4.0, 6.0]),
-        "rotation": vector3("Euler XYZ rotation in degrees.", [0.0, 0.0, 0.0]),
+        "rotation": vector3("Euler XYZ rotation in degrees (ignored with target).", [0.0, 0.0, 0.0]),
+        "target": vector3("Aim the light's -Z axis at this point in metres."),
         "energy": number("Power in watts, or strength for a sun (default 1000, sun 3).", 0.0, MAX_LIGHT_POWER),
         "color": color("Light colour, RGB from 0 to 1.", [1.0, 1.0, 1.0], allow_alpha=False),
         "size": length("Soft-shadow size in metres (area: edge length; spot and point: radius).", 0.25),
@@ -34,8 +35,8 @@ LIGHT_NAMES = {"point": "Point", "sun": "Sun", "spot": "Spot", "area": "Area"}
     ["type"],
     plan=lambda args, state: state.add("object", args.get("name", LIGHT_NAMES[args["type"]])),
     family="lighting",
-    intents=("add a sun, point, spot or area light", "lamp with power in watts"),
-    nearest=(("set_world", "for background light"),),
+    intents=("add a sun, point, spot or area light", "lamp with power in watts", "key light aimed at the subject"),
+    nearest=(("set_world", "for background light"), ("light_setup", "to change a light later")),
 )
 def add_light(ctx, args):
     kind = args["type"]
@@ -61,7 +62,20 @@ def add_light(ctx, args):
         light.spot_size = math.radians(args.get("spot_angle", 45.0))
     obj = link_object(ctx, name, light)
     place(obj, args["location"], args["rotation"])
-    return {"name": obj.name, "type": kind, "energy": light.energy, "location": vec(obj.location)}
+    if "target" in args:
+        aim(ctx, obj, Vector(args["target"]))
+    return {"name": obj.name, "type": kind, "energy": light.energy, "location": vec(obj.location), "rotation": degrees(obj.rotation_euler),
+            "exposure": exposure_note(ctx.scene)}
+
+
+def exposure_note(scene):
+    mode = "auto" if camera_exposure.exposure_is_auto(scene) else "manual"
+    stops = round(float(scene.view_settings.exposure), 4)
+    if mode == "auto":
+        return {"mode": mode, "exposure": stops, "note": "render_final meters each frame, so the exposure follows this light"}
+    return {"mode": mode, "exposure": stops,
+            "note": f"the scene exposure stays fixed at {stops} stops and is not re-metered for this light; to let render_final meter "
+                    "the frame, call camera_setup with metering, or change this light's energy with light_setup"}
 
 
 @command(

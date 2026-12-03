@@ -13,6 +13,7 @@ from ....core.schema import EXISTS, array, integer, length, names, number, point
 
 STEP_IN = 0.5
 THICKNESS = {"planks": 0.015, "herringbone": 0.015, "chevron": 0.015, "tiles": 0.012}
+GRIMED_GROOVES = 0.05
 
 
 def pattern_params(args):
@@ -115,16 +116,18 @@ def floor_finish(ctx, args):
     light = interior_daylight.outdoor(ctx.scene)
     windows = [o for o in record["openings"].values() if o["kind"] == "window" and args["room"] in (o["room"], o["neighbour"])]
     quads = floor_materials.sun_quads(windows, tuple(light["sun"]) if light else None)
+    edges = [[tuple(point) for point in room["clear"]] + [tuple(room["clear"][0])]]
     if not tiled:
-        floor_materials.age_floor(surface, floor_materials.WOODS[material_name], age, lines, quads, seed)
+        floor_materials.age_floor(surface, floor_materials.WOODS[material_name], age, lines, quads, seed, edges)
     lift = 0.0 if tiled else interior_age.amount("board_lift", age) * interior_age.BOARD_LIFT
-    obj, lifts = floor_build.build(ctx, name, elements, 0.0, THICKNESS[pattern], 0.12, lift, seed, [surface])
+    joint = interior_materials.preset(ctx, f"{args['room']}_floor_joint", {"concrete": {"color": [0.5, 0.48, 0.44] if tiled else [0.02, 0.016, 0.012],
+                                                                                      "variation": 0.2, "pores": 0.1, "roughness": 0.9}})
+    groove = 1 if not tiled and interior_age.amount("grime", age) > GRIMED_GROOVES else 0
+    obj, lifts = floor_build.build(ctx, name, elements, 0.0, THICKNESS[pattern], 0.12, lift, seed, [surface, joint], groove)
     floor = ctx.scene.objects.get(room["floor"])
     if floor is not None:
-        joint = interior_materials.preset(ctx, f"{args['room']}_floor_joint", {"concrete": {"color": [0.5, 0.48, 0.44] if tiled else [0.02, 0.016, 0.012],
-                                                                                          "variation": 0.2, "pores": 0.1, "roughness": 0.9}})
         if tiled:
-            floor_materials.tile_wear(surface, joint, age, lines, seed)
+            floor_materials.tile_wear(surface, joint, age, lines, seed, edges)
         interior_materials.only(floor, joint)
     record["rooms"][args["room"]]["finish"] = {"object": obj.name, "pattern": pattern, "top": THICKNESS[pattern]}
     interior_mesh.store(walls, room_build.SHELL_PROPERTY, record)

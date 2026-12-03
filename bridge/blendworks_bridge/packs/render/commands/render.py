@@ -13,13 +13,14 @@ from ....core import device, limits
 from .. import floating_origin, render_outputs, scene_probes
 from ....core.errors import bad_args, failed
 from ..render_view import UNDENOISED_VIEWS
-from ..preview import DIRECTIONS, SHADINGS, Shading, aim, frame_width
+from ..preview import DIRECTIONS, SHADINGS, Shading, aim, cut_away, frame_width
 from ....core.registry import command
 from ..rig import TEMPORARY_PREFIX, PreviewRig, RenderSettings, sphere_of, stamp_fields
 from ....core.schema import array, integer, length, obj, ref, string, vector3
 from ....core.util import GEOMETRY_TYPES, get_object, object_bounds, scene_bounds, vec
 
 SEED = 0
+POINT_REACH = 0.05
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 JPEG_SIGNATURE = b"\xff\xd8\xff"
 TEXT_CHUNKS = (b"tEXt", b"zTXt", b"iTXt")
@@ -174,6 +175,7 @@ def plan_shots(ctx, rig, camera, args, subjects, report):
         return [(camera, camera.name, None)], max((camera.matrix_world.translation - scene_centre).length, 0.01)
     focus = args.get("focus")
     directions = [(view, DIRECTIONS[view]) for view in args.get("views", ["three-quarter"])]
+    cut = None
     if focus is None:
         rig.fitted_camera(scene_bounds(ctx, subjects))
         centre, distance = rig.centre, rig.distance
@@ -185,7 +187,15 @@ def plan_shots(ctx, rig, camera, args, subjects, report):
         if "direction" in focus:
             directions = [("focus", Vector(focus["direction"]))]
         report["focus"] = {"centre": vec(centre), "width": round(width, 6), "distance": round(distance, 6)}
-    return [(rig.camera, label, (centre, direction, distance)) for label, direction in directions], distance
+        cut = (subject_reach(ctx, focus, width), rig.camera.data.clip_start)
+    return [(rig.camera, label, (centre, direction, distance, cut)) for label, direction in directions], distance
+
+
+def subject_reach(ctx, focus, width):
+    bounds = object_bounds(get_object(focus["object"]), ctx.depsgraph()) if "object" in focus else None
+    if bounds is None:
+        return POINT_REACH * width
+    return (bounds[1] - bounds[0]).length / 2.0
 
 
 def focus_target(ctx, focus):
@@ -251,8 +261,10 @@ def render_all(scene, shots, folder, args, choice, rig, haze=None):
 def render_view(scene, shot, folder, args, rig, haze=None):
     camera, label, aim_at = shot
     if aim_at is not None:
-        centre, direction, distance = aim_at
+        centre, direction, distance, cut = aim_at
         aim(camera, centre, direction, distance)
+        if cut is not None:
+            cut_away(scene, camera, centre, *cut)
     scene.camera = camera
     rig.light_from(camera.matrix_world.to_3x3().normalized())
     file_format, mime_type, extension = FORMATS[args["format"]]

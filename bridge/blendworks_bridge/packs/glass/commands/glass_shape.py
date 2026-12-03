@@ -3,7 +3,7 @@ from ....core.registry import command
 from ....core.schema import EXISTS, integer, number, points2, ref, string
 from ..glass_hot import reheat
 from ..glass_moulding import mould_blown
-from ..glass_piece import load, piece_object, rebuild
+from ..glass_piece import load, piece_object, rebuild, refusing_closed_bores
 from ..glass_ribs import moulded
 from ..glass_tools import blocked, jacked, paddled
 from .glass_hot import reheat_fields
@@ -34,6 +34,7 @@ FORMS = ("cone", "round")
     intents=("shape a conical bowl with a block", "neck the glass with jacks", "flatten the base with a paddle", "optic mould ribs"),
     nearest=(("glass_mould", "to blow into a full mould"),),
 )
+@refusing_closed_bores
 def glass_shape(ctx, args):
     obj = piece_object(args["name"])
     piece = load(obj)
@@ -73,6 +74,7 @@ def glass_shape(ctx, args):
     intents=("blow the vase into a mould", "mould-blown glass", "blow into a teardrop mould"),
     nearest=(("glass_blow", "to blow free"),),
 )
+@refusing_closed_bores
 def glass_mould(ctx, args):
     obj = piece_object(args["name"])
     piece = reheat(load(obj), args["reheat_seconds"], args["reheat_depth"])

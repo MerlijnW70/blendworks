@@ -258,7 +258,7 @@
  },
  {
   "name": "blender_add_light",
-  "description": "Add a light; energy is watts (sun: strength in W/m²), rotation in degrees aims its -Z axis. Instead: blender_set_world for background light.",
+  "description": "Add a light; energy is watts (sun: strength in W/m²), rotation in degrees aims its -Z axis. Instead: blender_set_world for background light; blender_light_setup to change a light later.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -296,7 +296,7 @@
     },
     "rotation": {
      "type": "array",
-     "description": "Euler XYZ rotation in degrees.",
+     "description": "Euler XYZ rotation in degrees (ignored with target).",
      "minItems": 3,
      "maxItems": 3,
      "default": [
@@ -304,6 +304,17 @@
       0,
       0
      ],
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "target": {
+     "type": "array",
+     "description": "Aim the light's -Z axis at this point in metres.",
+     "minItems": 3,
+     "maxItems": 3,
      "items": {
       "type": "number",
       "minimum": -200000,
@@ -14716,6 +14727,94 @@
   }
  },
  {
+  "name": "blender_light_setup",
+  "description": "Change an existing light: its energy, colour, soft-shadow size, strip length, spot cone or sun angle, and aim it at a point. Instead: blender_add_light to add a new light; blender_camera_setup to change the exposure instead.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Light object to change.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "energy": {
+     "type": "number",
+     "description": "Power in watts, or strength for a sun.",
+     "minimum": 0,
+     "maximum": 1000000
+    },
+    "color": {
+     "type": "array",
+     "description": "Light colour, RGB from 0 to 1.",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "size": {
+     "type": "number",
+     "description": "Soft-shadow size in metres (area: edge length; spot and point: radius).",
+     "exclusiveMinimum": 0,
+     "maximum": 1000000
+    },
+    "length": {
+     "type": "number",
+     "description": "area: the light's length along its local Y in metres, making a rectangular strip light.",
+     "exclusiveMinimum": 0,
+     "maximum": 1000000
+    },
+    "spot_angle": {
+     "type": "number",
+     "description": "Spot cone angle in degrees.",
+     "minimum": 1,
+     "maximum": 180
+    },
+    "angle": {
+     "type": "number",
+     "description": "sun: angular diameter in degrees, which sets how soft its shadows are.",
+     "minimum": 0,
+     "maximum": 180
+    },
+    "location": {
+     "type": "array",
+     "description": "New location in metres.",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "target": {
+     "type": "array",
+     "description": "Aim the light's -Z axis at this point in metres.",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_liquid_body",
   "description": "Open water at world scale: ocean with wind waves and foam, lakes and ponds, rivers along a path or a terrain's lowest line, puddles in hollows. Instead: blender_liquid_fill for liquid in a glass, bottle or other container; blender_material_liquid for only the material.",
   "inputSchema": {
@@ -15844,6 +15943,18 @@
      "minimum": 0,
      "maximum": 2147483647,
      "default": 0
+    },
+    "drop": {
+     "type": "integer",
+     "description": "Take out this layer (1 is the first material_layer call on the material) and keep the others; the result lists the layers.",
+     "minimum": 1,
+     "maximum": 64
+    },
+    "replace": {
+     "type": "integer",
+     "description": "Put this layer in place of the given layer, keeping the ones before and after it.",
+     "minimum": 1,
+     "maximum": 64
     },
     "with_masks": {
      "type": "array",
@@ -19317,7 +19428,7 @@
  },
  {
   "name": "blender_material_nodes",
-  "description": "Create or rebuild a material from a node graph of allow-listed shader, texture, colour, vector and converter nodes; invalid graphs are refused. Instead: blender_material_procedural for ready presets.",
+  "description": "Create or rebuild a material from a node graph of allow-listed shader, texture, colour, vector and converter nodes, or edit part of one in place. Instead: blender_material_procedural for ready presets.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -19329,8 +19440,8 @@
     },
     "nodes": {
      "type": "array",
-     "description": "The nodes: exactly one material_output, usually a principled_bsdf feeding its Surface.",
-     "minItems": 1,
+     "description": "The nodes: exactly one material_output, usually a principled_bsdf feeding its Surface. With edit: nodes to change, by the names material_info shows, or to add under new names.",
+     "minItems": 0,
      "maxItems": 100,
      "items": {
       "type": "object",
@@ -19519,7 +19630,7 @@
     },
     "links": {
      "type": "array",
-     "description": "Links from an output socket to an input socket; shader links only join shaders, and cycles are refused.",
+     "description": "Links from an output socket to an input socket; shader links only join shaders, and cycles are refused. With edit: a link replaces any link already into its input.",
      "minItems": 0,
      "maxItems": 300,
      "items": {
@@ -19559,6 +19670,51 @@
       ]
      }
     },
+    "edit": {
+     "type": "boolean",
+     "description": "Keep the material's graph and change only the given nodes and links, so graphs of any size can be adjusted.",
+     "default": false
+    },
+    "unlink": {
+     "type": "array",
+     "description": "With edit: inputs whose links are removed.",
+     "minItems": 0,
+     "maxItems": 300,
+     "items": {
+      "type": "object",
+      "properties": {
+       "to_node": {
+        "type": "string",
+        "description": "Node whose input to free.",
+        "minLength": 1,
+        "maxLength": 63
+       },
+       "to_socket": {
+        "type": "string",
+        "description": "Input socket, by name or identifier.",
+        "minLength": 1,
+        "maxLength": 63
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "to_node",
+       "to_socket"
+      ]
+     }
+    },
+    "drop": {
+     "type": "array",
+     "description": "With edit: nodes to delete, with their links.",
+     "minItems": 0,
+     "maxItems": 100,
+     "items": {
+      "type": "string",
+      "description": "Node name.",
+      "minLength": 1,
+      "maxLength": 63
+     }
+    },
     "displacement": {
      "type": "string",
      "description": "How a linked Displacement input is applied.",
@@ -19577,8 +19733,7 @@
     }
    },
    "required": [
-    "name",
-    "nodes"
+    "name"
    ],
    "additionalProperties": false
   }

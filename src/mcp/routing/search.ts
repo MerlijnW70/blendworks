@@ -13,9 +13,10 @@ export interface FieldWeights {
   parameters: number;
   pointers: number;
   synonyms: number;
+  stepIntents: number;
 }
 
-export const DEFAULT_WEIGHTS: FieldWeights = { name: 3, family: 1, summary: 1, intents: 3, parameters: 0.5, pointers: 1, synonyms: 0.3 };
+export const DEFAULT_WEIGHTS: FieldWeights = { name: 3, family: 1, summary: 1, intents: 3, parameters: 0.5, pointers: 1, synonyms: 0.3, stepIntents: 0.5 };
 
 export const ROUTER_BM25: Bm25Options = { k1: 0.9, b: 0.5 };
 
@@ -97,11 +98,17 @@ export class ToolSearch {
       this.index.add(route.name, fields);
     }
     this.goals = new Bm25Index(options);
+    const byName = new Map(routes.map((route) => [route.name, route]));
     for (const workflow of workflows) {
+      const stepWords = workflow.steps.flatMap((step) => {
+        const route = byName.get(step);
+        return route === undefined ? [] : [route.summary, ...route.intents];
+      });
       this.goals.add(workflow.id, [
         { tokens: tokens(workflow.goal), weight: 3 },
         { tokens: tokens(workflow.examples.join(" ")), weight: 2 },
         { tokens: tokens(workflow.steps.map(bareName).join(" ")), weight: 1 },
+        { tokens: tokens(stepWords.join(" ")), weight: weights.stepIntents },
       ]);
     }
   }

@@ -1,3 +1,4 @@
+import functools
 import json
 
 import bmesh
@@ -10,16 +11,18 @@ from ...core.util import link_object
 from .glass_body import SEGMENTS, body_geometry, inclusion_geometry
 from .glass_cut_mesh import applied_cuts, fused_applications, is_closed
 from .glass_surfaces import applied_surfaces
+from .glass_wall import ClosedBore
 from .glass_optics import body_absorption, seen_colour
 from .glass_shader import air_material, glass_material, lattimo_material, layer_absorption, layer_material
 
-PIECE_KEY = "glass_piece"
+PIECE_KEY = "_glass_piece"
+EARLIER_PIECE_KEY = "glass_piece"
 THICKNESS = "glass_thickness"
 COMPANIONS = ("canes", "seeds")
 
 
 def load(obj):
-    text = obj.get(PIECE_KEY)
+    text = obj.get(PIECE_KEY) or obj.get(EARLIER_PIECE_KEY)
     if not text:
         raise bad_args(f"{obj.name} is not a glass piece; start one with glass_gather")
     return json.loads(text)
@@ -27,11 +30,13 @@ def load(obj):
 
 def store(obj, piece):
     obj[PIECE_KEY] = json.dumps(piece, separators=(",", ":"))
+    if EARLIER_PIECE_KEY in obj:
+        del obj[EARLIER_PIECE_KEY]
 
 
 def piece_object(name):
     obj = bpy.data.objects.get(name)
-    if obj is None or obj.type != "MESH" or PIECE_KEY not in obj:
+    if obj is None or obj.type != "MESH" or (PIECE_KEY not in obj and EARLIER_PIECE_KEY not in obj):
         raise bad_args(f"no glass piece {name}; start one with glass_gather")
     return obj
 
@@ -80,6 +85,17 @@ def materials_for(piece):
     glass = piece["glass"]
     body = glass_material(f"glass_{glass}" + ("" if not piece.get("oxides") else "_" + "_".join(sorted(piece["oxides"]))), glass, piece.get("oxides"))
     return body, lattimo_material(), air_material(glass)
+
+
+def refusing_closed_bores(run):
+    @functools.wraps(run)
+    def checked(ctx, args):
+        try:
+            return run(ctx, args)
+        except ClosedBore as error:
+            raise bad_args(str(error)) from error
+
+    return checked
 
 
 def assign(obj, material):

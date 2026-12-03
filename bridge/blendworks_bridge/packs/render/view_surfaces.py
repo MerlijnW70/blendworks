@@ -1,5 +1,7 @@
 """Swaps surface shaders of materials while a preview renders."""
 
+import math
+
 import bpy
 
 from ..render.rig import TEMPORARY_PREFIX
@@ -8,6 +10,8 @@ from .view_materials import group_material
 PASSING = {"ShaderNodeBsdfTransparent", "ShaderNodeHoldout", "ShaderNodeBsdfRayPortal"}
 SURFACE_TYPES = ("MESH", "CURVE", "SURFACE", "META", "FONT", "CURVES", "POINTCLOUD")
 ALPHA = "Alpha"
+TRANSMISSION = "Transmission Weight"
+CLEAR = {"ShaderNodeBsdfGlass", "ShaderNodeBsdfRefraction"}
 
 
 def surface_output(tree):
@@ -30,7 +34,8 @@ class Rewriter:
 
     Transparent, holdout and ray portal closures stay, and so do the mix and add shaders between closures with their
     factors, so a surface keeps its opacity: an alpha mask still cuts a leaf card, and a surface that only casts shadows
-    still casts the same shadows. A Principled BSDF's alpha becomes a mix with a transparent closure."""
+    still casts the same shadows. A Principled BSDF's alpha and transmission become a mix with a transparent closure, and
+    glass stays clear, so daylight still reaches a room through its windows."""
 
     def __init__(self, group, groups):
         self.group = group
@@ -68,19 +73,53 @@ class Rewriter:
             self.replaced += 1
 
     def closure(self, tree, node):
+        if node.bl_idname in CLEAR:
+            return tree.nodes.new("ShaderNodeBsdfTransparent").outputs[0]
         view = self.view_node(tree)
-        alpha = node.inputs.get(ALPHA) if node.bl_idname == "ShaderNodeBsdfPrincipled" else None
-        if alpha is None or (not alpha.is_linked and alpha.default_value >= 1.0):
+        opacity = self.opacity(tree, node)
+        if opacity is None:
             return view
         mix = tree.nodes.new("ShaderNodeMixShader")
-        if alpha.is_linked:
-            tree.links.new(alpha.links[0].from_socket, mix.inputs[0])
+        if isinstance(opacity, float):
+            mix.inputs[0].default_value = opacity
         else:
-            mix.inputs[0].default_value = alpha.default_value
+            tree.links.new(opacity, mix.inputs[0])
         transparent = tree.nodes.new("ShaderNodeBsdfTransparent")
         tree.links.new(transparent.outputs[0], mix.inputs[1])
         tree.links.new(view, mix.inputs[2])
         return mix.outputs[0]
+
+    def opacity(self, tree, node):
+        if node.bl_idname != "ShaderNodeBsdfPrincipled":
+            return None
+        shares = [share for share in (self.share(tree, node.inputs[ALPHA], False), self.share(tree, node.inputs[TRANSMISSION], True)) if share is not None]
+        if not shares:
+            return None
+        if all(isinstance(share, float) for share in shares):
+            return math.prod(shares)
+        result = shares[0]
+        for share in shares[1:]:
+            product = tree.nodes.new("ShaderNodeMath")
+            product.operation = "MULTIPLY"
+            for index, value in enumerate((result, share)):
+                if isinstance(value, float):
+                    product.inputs[index].default_value = value
+                else:
+                    tree.links.new(value, product.inputs[index])
+            result = product.outputs[0]
+        return result
+
+    def share(self, tree, socket, inverted):
+        if not socket.is_linked:
+            value = 1.0 - socket.default_value if inverted else socket.default_value
+            return None if value >= 1.0 else max(0.0, value)
+        if not inverted:
+            return socket.links[0].from_socket
+        flip = tree.nodes.new("ShaderNodeMath")
+        flip.operation = "SUBTRACT"
+        flip.inputs[0].default_value = 1.0
+        tree.links.new(socket.links[0].from_socket, flip.inputs[1])
+        return flip.outputs[0]
 
     def rewrite_group(self, node, source):
         if node.node_tree is None:

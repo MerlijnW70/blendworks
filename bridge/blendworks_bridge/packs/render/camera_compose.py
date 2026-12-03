@@ -41,6 +41,7 @@ FINE_RAYS = (24, 14)
 STAND_GRID = 28
 KEPT = 10
 SUBJECT_SAMPLES = 48
+LEAST_SPAN = 0.01
 
 
 class Request:
@@ -167,7 +168,7 @@ class Composer:
         if self.request.distance is not None:
             return tuple(self.request.distance)
         extent = self.corners.max(axis=0) - self.corners.min(axis=0)
-        span = max(float(math.hypot(extent[0], extent[1])), float(extent[2]) * self.request.aspect, 1.0)
+        span = max(float(math.hypot(extent[0], extent[1])), float(extent[2]) * self.request.aspect, LEAST_SPAN)
         longest = 0.5 * self.request.sensor / max(self.request.lenses)
         return self.radius + 1.0, self.radius + 1.5 * span / (2.0 * longest * (1.0 - MARGIN))
 
@@ -197,8 +198,7 @@ class Composer:
                 heading = camera_frame.heading_of(yaw)
                 tilts = camera_frame.tilts_that_fit(eye, heading, self.corners, focal, self.request.aspect, MARGIN, self.request.sensor)
                 if tilts:
-                    for target in self.request.horizons:
-                        tilt = camera_frame.best_tilt(tilts, focal, self.request.aspect, target, self.request.sensor)
+                    for tilt, target in camera_frame.tilt_choices(tilts, eye, heading, self.middle, focal, self.request):
                         yield Frame(eye, heading, tilt, focal, self.request.aspect, self.request.sensor), target
                     break
 

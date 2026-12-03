@@ -9,7 +9,9 @@ from ....core.limits import FEWEST_MASK_PATCHES, FRACTION, MAX_LENGTH, MAX_SEED,
 from ..masks import GEOMETRIC, MASK_HELP, MASK_PARAMS, check_geometric_args, combined, geometric_mask, geometric_schema, mask_kinds
 from ..occlusion import occlusion_mask
 from ..pbr import users_of
+from ..limits_layers import MATERIAL_LAYERS
 from ..presets import PRESETS
+from .. import layer_stack
 from ..procedural import chosen_preset, displacement_of, preset_vector, surface_principled, wire_channels
 from ....core.registry import command
 from ....core.schema import REPLACES, boolean, integer, number, ref, string
@@ -84,19 +86,40 @@ def viewport_color(params):
             "invert": boolean("Invert the mask.", False),
             "breakup": number("Break the edges, cavity or vertex colour mask up with noise, 0 to 1.", 0.0, FRACTION, 0.5),
             "seed": integer("Seed of the mask noise.", 0, MAX_SEED, 0),
+            "drop": integer("Take out this layer (1 is the first material_layer call on the material) and keep the others; the result lists the layers.", 1, MATERIAL_LAYERS),
+            "replace": integer("Put this layer in place of the given layer, keeping the ones before and after it.", 1, MATERIAL_LAYERS),
             **geometric_schema(),
         },
         **preset_properties(),
     ),
     ["material"],
     family="materials",
-    intents=("add rust, dirt or patina on top of a material", "wear on edges or in cavities", "moss or snow on up-facing surfaces", "a layer by slope angle, height or terrain attribute"),
+    intents=("take a wear layer back out or swap it for another", "add rust, dirt or patina on top of a material", "wear on edges or in cavities", "moss or snow on up-facing surfaces", "a layer by slope angle, height or terrain attribute"),
     nearest=(("material_procedural", "for the base material"),),
 )
 def material_layer(ctx, args):
     material = bpy.data.materials.get(args["material"])
     if material is None:
         raise not_found(f"no material named {args['material']}")
+    if "drop" in args and "replace" in args:
+        raise bad_args("give drop or replace, not both")
+    if "drop" in args or "replace" in args:
+        action = "drop" if "drop" in args else "replace"
+        stack, base = layer_stack.editable_stack(material, args[action], action)
+        if action == "drop":
+            stack = [entry["args"] for index, entry in enumerate(stack, 1) if index != args["drop"]]
+        else:
+            stack = [layer_stack.recorded_args(args) if index == args["replace"] else entry["args"] for index, entry in enumerate(stack, 1)]
+        material = layer_stack.restacked(material, base, stack, lambda fresh, recorded: layered(ctx, fresh, recorded))
+        return {"material": material.name, action: args[action], "layers": layer_stack.summary(material), "nodes": len(material.node_tree.nodes)}
+    layer_stack.keep_base(material)
+    preset = layered(ctx, material, args)
+    layer_stack.record(material, args, preset.name)
+    return {"material": material.name, "preset": preset.name, "mask": args["mask"], "amount": args["amount"], "nodes": len(material.node_tree.nodes),
+            "layers": layer_stack.summary(material)}
+
+
+def layered(ctx, material, args):
     preset, params = chosen_preset(PRESETS, args)
     check_mask_args(material, args)
     output, shader = surface_principled(material)
@@ -107,14 +130,14 @@ def material_layer(ctx, args):
         socket = shader.inputs[socket_name]
         graph.set(socket, graph.mix(mask, graph.source_of(socket), channels[key], data_type))
     if params["bump"] > 0.0:
-        layered = displacement_of(graph, graph.math("MULTIPLY", channels["height"], mask), params["bump"])
+        layered_height = displacement_of(graph, graph.math("MULTIPLY", channels["height"], mask), params["bump"])
         target = output.inputs["Displacement"]
         if target.is_linked:
-            layered = graph.vector_math("ADD", target.links[0].from_socket, layered)
-        graph.set(target, layered)
+            layered_height = graph.vector_math("ADD", target.links[0].from_socket, layered_height)
+        graph.set(target, layered_height)
         material.displacement_method = "BUMP"
     graph.layout()
-    return {"material": material.name, "preset": preset.name, "mask": args["mask"], "amount": args["amount"], "nodes": len(material.node_tree.nodes)}
+    return preset
 
 
 def check_mask_args(material, args):

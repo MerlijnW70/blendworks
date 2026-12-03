@@ -5,7 +5,7 @@ from ..glass_filigrana import KINDS, LAYERS, picked_up, twisted
 from ..glass_colour import OXIDES
 from ..glass_applied import APPLIED_KINDS, applied
 from ..glass_parts import balustered, footed, knopped, pulled, winged
-from ..glass_piece import load, piece_object, rebuild
+from ..glass_piece import load, piece_object, rebuild, refusing_closed_bores
 from ....core.limits import FRACTION, TURN
 from ..limits_glass import LEAST_CANES, LEAST_MASS, LEAST_SECONDS, LEAST_SIZE, LEAST_TEMPERATURE, LEAST_THREADS, MOST_APPLIED, MOST_CANES, MOST_CANE_PITCH, MOST_FLATNESS, MOST_MASS, MOST_OXIDE, MOST_SECONDS, MOST_SIZE, MOST_TEMPERATURE, MOST_THREADS, MOST_TURNS, MOST_WING_CRESTS, MOST_WING_LOOPS
 
@@ -28,6 +28,7 @@ ATTACHMENTS = ("foot", "knop", "merese", "baluster", "wing", "prunt", "raspberry
     intents=("pull a stem on a wine glass", "draw a glass stem", "drawn stem goblet"),
     nearest=(("glass_attach", "to apply a foot, knop or wings"),),
 )
+@refusing_closed_bores
 def glass_pull(ctx, args):
     obj = piece_object(args["name"])
     try:
@@ -71,6 +72,7 @@ def glass_pull(ctx, args):
     intents=("attach a foot to a goblet", "folded foot", "add a knop or merese to the stem", "blue prunts on the wall", "raspberry prunt", "wind a trail of thread round the rim"),
     nearest=(("glass_pull", "to draw a stem"),),
 )
+@refusing_closed_bores
 def glass_attach(ctx, args):
     obj = piece_object(args["name"])
     piece = load(obj)
@@ -115,6 +117,7 @@ def glass_attach(ctx, args):
     intents=("latticino filigrana canes in a goblet", "reticello net glass", "white twisted canes in clear glass"),
     nearest=(("glass_case", "for whole colour layers"),),
 )
+@refusing_closed_bores
 def glass_cane(ctx, args):
     import math
     obj = piece_object(args["name"])
@@ -142,6 +145,7 @@ def glass_cane(ctx, args):
     intents=("twist the canes into a spiral", "twisted ribs", "spiral optic"),
     nearest=(("glass_cane", "to pick up canes first"),),
 )
+@refusing_closed_bores
 def glass_twist(ctx, args):
     obj = piece_object(args["name"])
     piece, twist_report = twisted(load(obj), args["turns"])

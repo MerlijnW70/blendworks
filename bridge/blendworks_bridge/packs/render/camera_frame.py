@@ -5,6 +5,8 @@ import math
 
 import numpy
 
+from .camera_rules import ABOVE
+
 TILT_STEP = 0.5
 MAX_TILT = 30.0
 SENSOR = 36.0
@@ -82,6 +84,25 @@ def best_tilt(tilts, focal, aspect, horizon_target, sensor=SENSOR):
     upward = 0.5 * sensor / focal / aspect
     goal = 0.0 if horizon_target is None else math.atan(-horizon_target * upward)
     return min(tilts, key=lambda tilt: abs(tilt - goal))
+
+
+def centring_tilt(tilts, eye, heading, middle):
+    offset = numpy.asarray(middle, dtype=float) - numpy.asarray(eye, dtype=float)
+    pitch = math.atan2(float(offset[2]), float(offset[:2] @ numpy.asarray(heading, dtype=float)))
+    return min(tilts, key=lambda tilt: abs(tilt - pitch))
+
+
+def horizon_above(tilt, focal, aspect, sensor=SENSOR):
+    upward = 0.5 * sensor / focal / aspect
+    return tilt < -math.atan(upward)
+
+
+def tilt_choices(tilts, eye, heading, middle, focal, request):
+    choices = [(best_tilt(tilts, focal, request.aspect, target, request.sensor), target) for target in request.horizons]
+    centred = centring_tilt(tilts, eye, heading, middle)
+    if centred not in {tilt for tilt, _ in choices} and horizon_above(centred, focal, request.aspect, request.sensor):
+        choices.append((centred, ABOVE))
+    return choices
 
 
 def subject_yaws(eye, centre, focal, placements, sensor=SENSOR):

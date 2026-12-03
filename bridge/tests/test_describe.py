@@ -22,7 +22,7 @@ DESIGN_COMMANDS = {
     "uv_smart_project", "uv_unwrap", "uv_info", "uv_pack",
     "image_load", "image_new", "image_save", "image_info",
     "material_pbr", "material_procedural", "material_layer", "bake",
-    "add_light", "add_camera", "look_at", "set_world",
+    "add_light", "light_setup", "add_camera", "look_at", "set_world",
     "render_preview", "export", "save_blend", "import",
     "load_blend", "checkpoint", "restore_checkpoint",
     "clean_mesh", "engrave", "engrave_scale",

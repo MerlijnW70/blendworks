@@ -110,4 +110,12 @@ def test_scene_info_refuses_bad_paging(bridge):
     bridge.refuse("scene_info", "bad_args", names="")
 
 
+def test_full_detail_leaves_out_the_glass_piece_record(bridge):
+    bridge.ok("glass_gather", name="Gather", glass="soda_lime", mass=40)
+    bridge.ok("glass_blow", name="Gather", pressure=3000, diameter=0.06, seconds=30, reheat_seconds=15)
+    full = bridge.ok("scene_info", detail="full")
+    assert not any(key.startswith("glass") for key in full["objects"][0]["custom_properties"]), full["objects"][0]["custom_properties"]
+    assert len(json.dumps(full)) < 6000, len(json.dumps(full))
+
+
 run(globals())

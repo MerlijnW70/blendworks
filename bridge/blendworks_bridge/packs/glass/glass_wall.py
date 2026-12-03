@@ -6,6 +6,12 @@ from . import glass_elementary as elementary
 
 WALL_KEYS = ("u", "r", "z", "t", "T", "twist")
 POLE_BLEND = 0.15
+CLOSED_BORE = ("the bore has closed: the inner surface meets the axis at the open end, so no opening is left; keep the neck or rim "
+               "wider than twice its wall thickness (a larger diameter or rim_diameter, a narrower or gentler squeeze, or blow the piece wider first)")
+
+
+class ClosedBore(ValueError):
+    pass
 
 
 def arrays(wall):
@@ -74,6 +80,8 @@ def cavity_from_axis(inner):
     last = int(crossed.max()) if len(crossed) else 0
     if last == 0:
         return inner
+    if last >= len(inner) - 1:
+        raise ClosedBore(CLOSED_BORE)
     a, b = inner[last], inner[last + 1]
     share = -a[0] / max(b[0] - a[0], 1e-12)
     bottom = numpy.array([0.0, a[1] + (b[1] - a[1]) * share])

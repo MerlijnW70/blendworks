@@ -274,4 +274,18 @@ def test_tall_stems_do_not_cross_the_tree(bridge):
     assert crossing <= STEMS_ON_SUBJECT, crossing
 
 
+def test_a_small_object_on_a_small_floor_is_framed_on_target(bridge):
+    bridge.ok("new_scene")
+    bridge.ok("add_primitive", type="plane", name="Floor", size=6.0)
+    bridge.ok("add_primitive", type="cube", name="Saw", size=1.0, location=[0.7, 0.4, 0.01])
+    bridge.ok("transform", name="Saw", scale=[0.6, 0.15, 0.02])
+    result = compose(bridge, subject=["Saw"], ground=["Floor"])
+    corners = framed(["Saw"])
+    middle = 0.5 * (corners.min(axis=0) + corners.max(axis=0))
+    span = corners.max(axis=0) - corners.min(axis=0)
+    assert abs(middle[1] - 0.5) < 0.15, (middle, result["tilt"])
+    assert span[0] > 0.3 and span[0] * span[1] > 0.1, span
+    assert result["shown"]["sky"] == 0.0, result["shown"]
+
+
 run(globals())

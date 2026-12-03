@@ -1,10 +1,9 @@
 """Materials of laid floors, aged: tone differing board to board, walking lines worn matte and pale, scratches and
-dents, dust in corners and under furniture, and wood bleached where the sun falls through the windows."""
+dents, dust along the foot of the walls, and wood bleached where the sun falls through the windows."""
 
 import math
 
 from . import interior_age, interior_masks, interior_materials, joinery_materials
-from ..materials.occlusion import occlusion_mask
 
 WOODS = {
     "oak": {"light_color": [0.36, 0.22, 0.11], "dark_color": [0.16, 0.085, 0.04]},
@@ -96,7 +95,7 @@ def fine_scratches(graph, seed):
     return lines
 
 
-def age_floor(material, species_colours, age, lines, quads, seed):
+def age_floor(material, species_colours, age, lines, quads, seed, edges=()):
     """Walked-off lacquer along the walking lines: a matte, slightly paler band; hairline scratches denser on the lines;
     wood bleached where the sun sweeps; dust tight in the corners."""
     traffic = interior_age.amount("traffic", age)
@@ -124,11 +123,11 @@ def age_floor(material, species_colours, age, lines, quads, seed):
             return graph.math("MULTIPLY", total, 1.0 / len(SUN_SWEEP), clamp=True)
 
         interior_masks.layer(material, bleached, sunlit, 0.5 * interior_age.amount("sun_fade", age))
-    corner_dust(material, age, seed)
+    corner_dust(material, age, seed, edges)
     interior_masks.relief(material, 9.0, 0.06 + 0.15 * scratches)
 
 
-def tile_wear(surface, joint, age, lines, seed):
+def tile_wear(surface, joint, age, lines, seed, edges=()):
     """Tiles dull along the walking lines, and the grout darkens there and in the corners; the glaze stays clean."""
     traffic = interior_age.amount("traffic", age)
     if lines:
@@ -137,14 +136,22 @@ def tile_wear(surface, joint, age, lines, seed):
     dirty = {"paint": {"color": [0.36, 0.33, 0.29], "finish": "matte", "substrate": "undercoat"}}
 
     def grout(graph):
-        corners = occlusion_mask(graph, CORNER_REACH, False)
+        corners = along_walls(graph, edges)
         along = walked(graph, lines, seed + 4) if lines else graph.value(0.0)
         return graph.math("MAXIMUM", corners, graph.math("MULTIPLY", along, 0.8))
 
     interior_masks.layer(joint, dirty, grout, min(1.0, 0.3 + traffic))
 
 
-def corner_dust(material, age, seed, strength=1.0):
+def along_walls(graph, edges):
+    if not edges:
+        return graph.value(0.0)
+    return interior_masks.lines_mask(graph, edges, 0.0, CORNER_REACH)
+
+
+def corner_dust(material, age, seed, edges, strength=1.0):
+    if not edges:
+        return
     dust = interior_age.amount("dust", age)
     interior_masks.layer(material, joinery_materials.dust_film(),
-                         lambda graph: interior_masks.breakup(graph, occlusion_mask(graph, CORNER_REACH, False), 60.0, 0.5, seed + 7), strength * dust)
+                         lambda graph: interior_masks.breakup(graph, along_walls(graph, edges), 60.0, 0.5, seed + 7), strength * dust)
