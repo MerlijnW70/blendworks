@@ -11,6 +11,7 @@
 mod cloth_entries;
 mod cover_entries;
 mod glass_entries;
+mod judge_entries;
 mod scene_entries;
 mod entries;
 mod landform_entries;

@@ -55,6 +55,7 @@ PASS_DEFAULTS = {
     "weight-tolerance": str(DEFAULT_WEIGHT_TOLERANCE),
     "natural": "",
     "visibility-seed": "",
+    "kernels": "",
     "natural-instances": "*",
     "natural-sizes": "sphere:*",
     "reference-views": "",

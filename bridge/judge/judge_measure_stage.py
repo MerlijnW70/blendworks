@@ -6,6 +6,8 @@ import os
 
 import bpy
 
+import judge_native
+
 from judge_armature import measure_rig
 from judge_common import JudgeError, positive_int, read_bytes
 from judge_geometry import Measurer
@@ -83,6 +85,7 @@ def measure(asset, options, limits, uv_grid_path):
     loaded = load_asset(asset, triangle_cap)
     scene = bpy.context.scene
     seed = visibility_seed(options["visibility-seed"], asset)
+    judge_native.use(options["kernels"])
     measurer = Measurer(triangle_cap, tolerance, integrity=True, objects=objects, colours="colours" in extras, seed=seed)
     depsgraph = bpy.context.evaluated_depsgraph_get()
     measurer.measure(depsgraph)

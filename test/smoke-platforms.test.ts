@@ -8,7 +8,8 @@ type Cell = [number, number, number];
 
 const references = join(import.meta.dirname, "..", "scripts", "smoke-references");
 const platforms = JSON.parse(readFileSync(join(import.meta.dirname, "fixtures", "smoke-platforms", "renders.json"), "utf8")) as Record<string, Scenes>;
-const SCENES = ["dawn-pond", "river-closeup", "golden-hour-oak", "liquid-lake", "product-still-life"];
+const SCENES = ["dawn-pond", "river-closeup", "golden-hour-oak", "liquid-lake", "product-still-life", "interior-room"];
+const BOTH_RUNNER_CPUS = ["interior-room"];
 const HEADROOM = 2;
 
 function reference(scene: string): Record<string, ImageStats> {
@@ -46,9 +47,10 @@ const REGRESSIONS: Record<string, { size: string; expect: string; change: (image
 describe("smoke references across platforms", () => {
   const rows = Object.entries(platforms).flatMap(([platform, scenes]) => Object.entries(scenes).map(([scene, images]) => ({ platform, scene, images })));
 
-  it("holds renders from Windows, a Linux desktop and the GitHub runner (every scene)", () => {
-    expect(Object.keys(platforms)).toEqual(["windows-cpu", "linux-github-runner", "linux-wsl"]);
+  it("holds renders from Windows, a Linux desktop and the GitHub runner on AMD and Intel (every scene)", () => {
+    expect(Object.keys(platforms)).toEqual(["windows-cpu", "linux-github-runner", "linux-wsl", "linux-github-runner-intel"]);
     expect(Object.keys(platforms["linux-github-runner"] as Scenes)).toEqual(SCENES);
+    expect(Object.keys(platforms["linux-github-runner-intel"] as Scenes)).toEqual(BOTH_RUNNER_CPUS);
   });
 
   it.each(rows)("accepts the $platform render of $scene against the committed reference", ({ scene, images }) => {

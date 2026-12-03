@@ -5,6 +5,7 @@ from math import sqrt
 
 from mathutils.bvhtree import BVHTree
 
+import judge_native
 from judge_rays import fixed_directions, generator_for, stratified_sample
 
 MAX_TESTED_TRIANGLES = 300_000
@@ -136,11 +137,17 @@ class Surface:
         testable = [triangle for triangle, face in enumerate(self.triangle_faces) if self.faces[face]["opaque"]]
         centroids = [blend(self.corners(triangle), TRIANGLE_POINTS[0]) for triangle in testable]
         sample = stratified_sample(centroids, self.low, self.high, MAX_TESTED_TRIANGLES, generator)
-        tree = BVHTree.FromPolygons(self.vertices, [self.triangles[triangle] for triangle in testable], all_triangles=True)
-        caster = RayCaster(tree, [self.triangle_faces[triangle] for triangle in testable], directions, self.epsilon(), self.layer_tolerance())
-        return self.estimate(testable, sample, len(sample) < len(testable), caster)
+        triangles = [self.triangles[triangle] for triangle in testable]
+        faces = [self.triangle_faces[triangle] for triangle in testable]
+        if judge_native.available():
+            positions = [position for position, _ in sample]
+            flags = judge_native.visible_flags(self.vertices, triangles, faces, directions, self.epsilon(), self.layer_tolerance(), positions)
+            verdicts = dict(zip(positions, flags))
+            return self.estimate(testable, sample, len(sample) < len(testable), verdicts.__getitem__)
+        caster = RayCaster(BVHTree.FromPolygons(self.vertices, triangles, all_triangles=True), faces, directions, self.epsilon(), self.layer_tolerance())
+        return self.estimate(testable, sample, len(sample) < len(testable), lambda position: caster.visible(self.corners(testable[position]), self.triangle_faces[testable[position]]))
 
-    def estimate(self, testable, sample, sampled, caster):
+    def estimate(self, testable, sample, sampled, visible):
         total_area = 0.0
         hidden_area = 0.0
         hidden_faces = 0.0
@@ -159,7 +166,7 @@ class Surface:
             area = self.triangle_areas[triangle]
             tested_faces.add(face_index)
             total_area += weight * area
-            if caster.visible(self.corners(triangle), face_index):
+            if visible(position):
                 visible_triangles += weight
                 seen_visible.add(face_index)
                 continue

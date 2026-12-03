@@ -11,15 +11,19 @@ PROFILES = {
     "smoke": {"width": 320, "height": 180, "samples": 16, "seconds": 600.0, "device": "cpu", "cover": 0.05, "render": {"exr": True}, "quality": "test"},
     "final": {"width": 1600, "height": 900, "samples": 256, "seconds": 600.0, "device": "auto", "cover": 1.0, "render": {}, "quality": "final"},
 }
+CONVERGED = {"smoke": {"samples": 128, "noise_threshold": 0.0}, "final": {}}
 TREES = {"smoke": {"BLENDWORKS_TREE_DETAIL": "0.25", "BLENDWORKS_TREE_VARIANTS": "1", "BLENDWORKS_TREE_PARALLEL": "0",
                    "BLENDWORKS_HORIZON_TREES": "0.1", "BLENDWORKS_HORIZON_FRAMES": "4", "BLENDWORKS_HORIZON_DETAIL": "64"}, "final": {}}
 
 
 class Profile:
-    def __init__(self, name, out):
+    def __init__(self, name, out, converged=False):
         self.name = name
         self.out = out
-        values = PROFILES[name]
+        values = dict(PROFILES[name], render=dict(PROFILES[name]["render"]))
+        if converged:
+            values.update({key: value for key, value in CONVERGED[name].items() if key in values})
+            values["render"].update({key: value for key, value in CONVERGED[name].items() if key not in values})
         self.width = int(os.environ.get("BLENDWORKS_SHOT_WIDTH", values["width"]))
         self.height = int(os.environ.get("BLENDWORKS_SHOT_HEIGHT", values["height"]))
         self.samples = int(os.environ.get("BLENDWORKS_SHOT_SAMPLES", values["samples"]))
@@ -40,7 +44,7 @@ class Profile:
                     device=self.device, preview=False, **self.render, **extra)
 
 
-def load(folder, argv=None):
+def load(folder, argv=None, converged=False):
     argv = list(sys.argv) if argv is None else list(argv)
     rest = argv[argv.index("--") + 1:] if "--" in argv else []
     name = os.environ.get("BLENDWORKS_PROFILE", "final")
@@ -53,4 +57,4 @@ def load(folder, argv=None):
     for key, value in TREES[name].items():
         os.environ.setdefault(key, value)
     out = os.path.abspath(rest[0] if rest else os.path.join(os.getcwd(), folder))
-    return Profile(name, out)
+    return Profile(name, out, converged)

@@ -10,7 +10,7 @@ from blendworks_bridge.core import Handler
 import scene_kit
 import scene_profile
 
-PROFILE = scene_profile.load("interior-room")
+PROFILE = scene_profile.load("interior-room", converged=True)
 PLAN = {
     "place": "dining_room",
     "sun": {"elevation": 31.0, "azimuth": 200.0},
