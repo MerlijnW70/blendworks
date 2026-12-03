@@ -12,10 +12,10 @@ from ....core.schema import CREATES, array, boolean, described, integer, names, 
 from ....core.util import link_object, require_free_name
 from ...materials.timber import ABRASION_ATTRIBUTE, DUST_ATTRIBUTE, CHECKS_ATTRIBUTE, FINISH_AGE_ATTRIBUTE, GLUE_ATTRIBUTE, GRIME_ATTRIBUTE, PATINA_ATTRIBUTE, SCUFF_ATTRIBUTE, WEAR_ATTRIBUTE
 from ..prop_build import run
-from ..prop_checks import Solid, pair_fit
+from ..wood_check import assembly_report
 from ..wood_bark import with_bark
 from ..wood_build import centre_origin, wood_part, wood_parts
-from ..wood_grain import frame_of, write_grain
+from ..wood_grain import FRAME_PROPERTY, frame_of, write_grain
 from ..wood_joinery import ring_distance
 from ..wood_joinery_records import joints_of
 from ..wood_contacts import USE_SOURCE, inferred_contacts
@@ -126,14 +126,11 @@ def set_world_points(obj, points):
     obj.data.update()
 
 
-def joint_fits(parts, joints):
-    solids = {part.name: Solid(part) for part in parts}
-    fits = []
-    for joint in joints:
-        gap, deepest = pair_fit(solids[joint["host"]], solids[joint["member"]])
-        fits.append({"kind": joint["kind"], "host": joint["host"], "member": joint["member"], "gap": None if gap is None else round(gap, 6),
-                     "penetration": round(deepest, 6)})
-    return fits
+def assembled_part(name):
+    obj = bpy.data.objects.get(name)
+    if obj is not None and obj.type == "MESH" and not obj.get(FRAME_PROPERTY):
+        return obj
+    return wood_part(name)
 
 
 def glue_lines(parts, joints):
@@ -146,10 +143,10 @@ def glue_lines(parts, joints):
 
 @command(
     "wood_assemble",
-    "Glue wood parts together under one root: glue at every joint mouth, every joint's fit checked, one UV atlas; reports size, feet and triangles.",
+    "Glue wood parts together under one root and check the construction: every joint and fastener fitted by its surfaces, every part held, the piece standing.",
     {
         "name": ref(string("Name of the new root empty."), "object", CREATES),
-        "names": names("Wood parts to assemble."),
+        "names": names("Wood parts to assemble, with any hardware meshes (hinges, plates) among them."),
         "glue": boolean("Glue the joints: a thin line of glue at each joint mouth.", True),
         "uv": boolean("Unwrap every part and pack one shared atlas at one texel density.", True),
     },
@@ -163,9 +160,10 @@ def wood_assemble(ctx, args):
     if existing is not None and any(child.get("wood_frame") for child in existing.children_recursive):
         raise bad_args(f"{args['name']} is already the root of assembled wood parts (wood_recipe assembles its piece); finish or age it by that name, or assemble under another name")
     require_free_name(args["name"])
-    parts = with_bark([wood_part(name) for name in args["names"]])
+    parts = with_bark([assembled_part(name) for name in args["names"]])
+    wooden = [part for part in parts if part.get(FRAME_PROPERTY)]
     root = link_object(ctx, args["name"], None)
-    for part in parts:
+    for part in wooden:
         centre_origin(part)
         split_ngons(part)
     everything = numpy.concatenate([world_points(part) for part in parts])
@@ -177,14 +175,15 @@ def wood_assemble(ctx, args):
         part.parent = root
         part.matrix_world = matrix
     joints = [joint for joint in joints_of(parts) if joint["host"] in args["names"] and joint["member"] in args["names"]]
-    fits = joint_fits(parts, joints)
+    report = assembly_report(parts)
+    fits = report["joints"]
     if args["glue"]:
-        glue_lines(parts, joints)
+        glue_lines(wooden, joints)
     uv = None
     if args["uv"]:
-        for part in parts:
+        for part in wooden:
             run(ctx, "uv_smart_project", name=part.name, angle_limit=UV_ANGLE, island_margin=0.002)
-        uv = run(ctx, "uv_pack", names=[part.name for part in parts], shared=True, uniform_density=True, margin=0.004, rotate=False)
+        uv = run(ctx, "uv_pack", names=[part.name for part in wooden], shared=True, uniform_density=True, margin=0.004, rotate=False)
     points = numpy.concatenate([world_points(part) for part in parts])
     low, high = points.min(axis=0), points.max(axis=0)
     return {
@@ -193,10 +192,16 @@ def wood_assemble(ctx, args):
         "names": [part.name for part in parts],
         "size": [round(float(value), 4) for value in high - low],
         "bounds": {"min": [round(float(v), 4) for v in low], "max": [round(float(v), 4) for v in high]},
-        "on_the_floor": [part.name for part in parts if world_points(part)[:, 2].min() < low[2] + 0.001],
+        "on_the_floor": report["on_the_floor"],
         "joints": fits,
         "worst_gap": max((fit["gap"] or 0.0 for fit in fits), default=0.0),
         "worst_penetration": max((fit["penetration"] for fit in fits), default=0.0),
+        "fasteners": report["fasteners"],
+        "load_path": report["load_path"],
+        "stability": report["stability"],
+        "misfits": report["misfits"],
+        "findings": report["findings"],
+        "tolerances": report["tolerances"],
         "triangles": sum(sum(len(polygon.vertices) - 2 for polygon in part.data.polygons) for part in parts),
         "uv": None if uv is None else {"coverage": uv.get("coverage"), "texel_density": uv.get("texel_density")},
     }

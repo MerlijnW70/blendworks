@@ -33186,7 +33186,7 @@
  },
  {
   "name": "blender_wood_assemble",
-  "description": "Glue wood parts together under one root: glue at every joint mouth, every joint's fit checked, one UV atlas; reports size, feet and triangles. Instead: blender_join to merge meshes into one.",
+  "description": "Glue wood parts together under one root and check the construction: every joint and fastener fitted by its surfaces, every part held, the piece standing. Instead: blender_join to merge meshes into one.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -33198,7 +33198,7 @@
     },
     "names": {
      "type": "array",
-     "description": "Wood parts to assemble.",
+     "description": "Wood parts to assemble, with any hardware meshes (hinges, plates) among them.",
      "minItems": 1,
      "maxItems": 1000,
      "items": {

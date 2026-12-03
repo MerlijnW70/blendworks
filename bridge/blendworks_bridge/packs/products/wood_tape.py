@@ -129,7 +129,8 @@ def gusset_loop(frame, strand, u, side, sag, plane):
         point = front_c + (end - front_c) * v
         top.append(numpy.array([point[0], point[1], plane - t]))
         bottom.append(numpy.array([point[0], point[1], plane - 2.0 * front_r - t]))
-    return top + bottom[::-1] + wrap(front_c, front_r, -towards, False)
+    fold = numpy.array([end[0], end[1], plane - t - front_r])
+    return top + wrap(fold, front_r, towards, True) + bottom[::-1] + wrap(front_c, front_r, -towards, False)
 
 
 def tape_seat(frame, strand, pattern, sag, gussets, density):
