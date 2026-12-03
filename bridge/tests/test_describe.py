@@ -37,6 +37,8 @@ DESIGN_COMMANDS = {
     "room", "window", "door", "floor_finish", "wall_finish", "trim", "stairs", "daylight", "surroundings",
     "engine", "display_stand",
     "compose_place", "phenology",
+    "wood_stock", "wood_turn", "wood_shave", "wood_bend", "wood_saw", "wood_carve", "wood_joint", "wood_finish", "wood_recipe", "wood_assemble",
+    "wood_age", "wood_export", "wood_weave", "wood_rive", "wood_fasten",
 }
 ASSET_LIBRARY_COMMANDS = {"set_world_hdri"}
 SLOW = {"slow": True, "timeout": 300, "max_timeout": 1800}

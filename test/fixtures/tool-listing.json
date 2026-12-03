@@ -17741,6 +17741,93 @@
      },
      "additionalProperties": false
     },
+    "timber": {
+     "type": "object",
+     "description": "Solid wood from its species and how it was cut: rings, pores and rays laid out around the pith the part was cut from (the grain attribute the wood_ tools write), a per-piece tone, and an oil, varnish or lacquer finish with its measured optics; wear, grime and patina attributes from wood_age show where use and light put them.",
+     "properties": {
+      "scale": {
+       "type": "number",
+       "description": "Feature size multiplier; 2 makes every feature half as big.",
+       "minimum": 0.01,
+       "maximum": 10000,
+       "default": 1
+      },
+      "seed": {
+       "type": "integer",
+       "description": "Random seed; another seed gives another variation.",
+       "minimum": 0,
+       "maximum": 2147483647,
+       "default": 0
+      },
+      "coordinates": {
+       "type": "string",
+       "description": "object: texture follows the object's local space in metres; uv: the UV map, one unit per UV square.",
+       "enum": [
+        "object",
+        "uv"
+       ],
+       "default": "object"
+      },
+      "bump": {
+       "type": "number",
+       "description": "Bump depth in millimetres.",
+       "minimum": 0,
+       "maximum": 50,
+       "default": 0.25
+      },
+      "species": {
+       "type": "string",
+       "description": "Species; its density, colour, pores and rays come from measured data.",
+       "enum": [
+        "elm",
+        "ash",
+        "oak",
+        "beech",
+        "maple",
+        "hickory",
+        "walnut",
+        "pine",
+        "spruce",
+        "poplar",
+        "cherry",
+        "birch",
+        "white_oak",
+        "mahogany"
+       ],
+       "default": "oak"
+      },
+      "finish": {
+       "type": "string",
+       "description": "Finish: raw, oil (soaks in, satin, pores open), varnish (gloss film, pores filled) or lacquer (thin satin film).",
+       "enum": [
+        "raw",
+        "oil",
+        "varnish",
+        "lacquer"
+       ],
+       "default": "oil"
+      },
+      "figure": {
+       "type": "number",
+       "description": "How strongly the growth rings and rays show, 1 as measured.",
+       "minimum": 0,
+       "maximum": 2,
+       "default": 1
+      },
+      "stain": {
+       "type": "string",
+       "description": "Stain under the finish; wear cuts through it to the bare wood.",
+       "enum": [
+        "none",
+        "walnut",
+        "mahogany",
+        "ebony"
+       ],
+       "default": "none"
+      }
+     },
+     "additionalProperties": false
+    },
     "timeout_seconds": {
      "type": "number",
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
@@ -21537,6 +21624,93 @@
      },
      "additionalProperties": false
     },
+    "timber": {
+     "type": "object",
+     "description": "Solid wood from its species and how it was cut: rings, pores and rays laid out around the pith the part was cut from (the grain attribute the wood_ tools write), a per-piece tone, and an oil, varnish or lacquer finish with its measured optics; wear, grime and patina attributes from wood_age show where use and light put them.",
+     "properties": {
+      "scale": {
+       "type": "number",
+       "description": "Feature size multiplier; 2 makes every feature half as big.",
+       "minimum": 0.01,
+       "maximum": 10000,
+       "default": 1
+      },
+      "seed": {
+       "type": "integer",
+       "description": "Random seed; another seed gives another variation.",
+       "minimum": 0,
+       "maximum": 2147483647,
+       "default": 0
+      },
+      "coordinates": {
+       "type": "string",
+       "description": "object: texture follows the object's local space in metres; uv: the UV map, one unit per UV square.",
+       "enum": [
+        "object",
+        "uv"
+       ],
+       "default": "object"
+      },
+      "bump": {
+       "type": "number",
+       "description": "Bump depth in millimetres.",
+       "minimum": 0,
+       "maximum": 50,
+       "default": 0.25
+      },
+      "species": {
+       "type": "string",
+       "description": "Species; its density, colour, pores and rays come from measured data.",
+       "enum": [
+        "elm",
+        "ash",
+        "oak",
+        "beech",
+        "maple",
+        "hickory",
+        "walnut",
+        "pine",
+        "spruce",
+        "poplar",
+        "cherry",
+        "birch",
+        "white_oak",
+        "mahogany"
+       ],
+       "default": "oak"
+      },
+      "finish": {
+       "type": "string",
+       "description": "Finish: raw, oil (soaks in, satin, pores open), varnish (gloss film, pores filled) or lacquer (thin satin film).",
+       "enum": [
+        "raw",
+        "oil",
+        "varnish",
+        "lacquer"
+       ],
+       "default": "oil"
+      },
+      "figure": {
+       "type": "number",
+       "description": "How strongly the growth rings and rays show, 1 as measured.",
+       "minimum": 0,
+       "maximum": 2,
+       "default": 1
+      },
+      "stain": {
+       "type": "string",
+       "description": "Stain under the finish; wear cuts through it to the bare wood.",
+       "enum": [
+        "none",
+        "walnut",
+        "mahogany",
+        "ebony"
+       ],
+       "default": "none"
+      }
+     },
+     "additionalProperties": false
+    },
     "timeout_seconds": {
      "type": "number",
      "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
@@ -22474,7 +22648,9 @@
       "container/bucket",
       "tool/hammer",
       "tool/screwdriver",
-      "tool/wrench"
+      "tool/wrench",
+      "furniture/windsor_chair",
+      "furniture/ladder_back_chair"
      ]
     },
     "name": {
@@ -22493,6 +22669,18 @@
      "type": "object",
      "description": "Dimensions to set instead of the drawn ones; each type takes the names its report lists under variant.ranges.",
      "properties": {
+      "arm_height": {
+       "type": "number",
+       "description": "Override of arm_height: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "back_angle": {
+       "type": "number",
+       "description": "Override of back_angle: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
       "back_height": {
        "type": "number",
        "description": "Override of back_height: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
@@ -22556,6 +22744,18 @@
       "flare": {
        "type": "number",
        "description": "Override of flare: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "front_rake": {
+       "type": "number",
+       "description": "Override of front_rake: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "front_splay": {
+       "type": "number",
+       "description": "Override of front_splay: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
        "minimum": 0,
        "maximum": 100
       },
@@ -22643,6 +22843,12 @@
        "minimum": 0,
        "maximum": 100
       },
+      "overall_height": {
+       "type": "number",
+       "description": "Override of overall_height: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
       "overhang": {
        "type": "number",
        "description": "Override of overhang: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
@@ -22664,6 +22870,24 @@
       "rail_thickness": {
        "type": "number",
        "description": "Override of rail_thickness: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "rear_rake": {
+       "type": "number",
+       "description": "Override of rear_rake: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "rear_splay": {
+       "type": "number",
+       "description": "Override of rear_splay: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "saddle_depth": {
+       "type": "number",
+       "description": "Override of saddle_depth: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
        "minimum": 0,
        "maximum": 100
       },
@@ -22727,9 +22951,27 @@
        "minimum": 0,
        "maximum": 100
       },
+      "spindles": {
+       "type": "number",
+       "description": "Override of spindles: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
       "splay": {
        "type": "number",
        "description": "Override of splay: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "stretcher_height": {
+       "type": "number",
+       "description": "Override of stretcher_height: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "taper": {
+       "type": "number",
+       "description": "Override of taper: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
        "minimum": 0,
        "maximum": 100
       },
@@ -22754,6 +22996,12 @@
       "width": {
        "type": "number",
        "description": "Override of width: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "years": {
+       "type": "number",
+       "description": "Override of years: metres, degrees (back_rake, splay), litres (volume) or kilograms (head_mass).",
        "minimum": 0,
        "maximum": 100
       }
@@ -22791,6 +23039,12 @@
       "footprint": {
        "type": "string",
        "description": "Style choice footprint; the family's report lists the options.",
+       "minLength": 1,
+       "maxLength": 255
+      },
+      "form": {
+       "type": "string",
+       "description": "Style choice form; the family's report lists the options.",
        "minLength": 1,
        "maxLength": 255
       },
@@ -29161,6 +29415,1442 @@
    "required": [
     "walls",
     "opening"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_age",
+  "description": "Age wood parts by use and light: finish worn through where bodies, hands and shoes touch, grime in handled spots and joint crevices, patina, dents. Instead: blender_material_layer for a masked wear layer on any material.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "description": "Wood parts to age (their finish decides how fast they wear).",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "years": {
+     "type": "number",
+     "description": "Years of use.",
+     "minimum": 0,
+     "maximum": 300,
+     "default": 30
+    },
+    "contacts": {
+     "type": "array",
+     "description": "Where use touches the piece and how often.",
+     "minItems": 0,
+     "maxItems": 64,
+     "items": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "description": "What touches: hand, body (clothing), heel (shoes) or floor (the feet on the floor).",
+        "enum": [
+         "hand",
+         "body",
+         "heel",
+         "floor"
+        ]
+       },
+       "point": {
+        "type": "array",
+        "description": "Where, in metres (not for floor).",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "radius": {
+        "type": "number",
+        "description": "How far the touch spreads, in metres.",
+        "minimum": 0.002,
+        "maximum": 1000000,
+        "default": 0.05
+       },
+       "per_day": {
+        "type": "number",
+        "description": "Touches per day.",
+        "minimum": 0,
+        "maximum": 1000,
+        "default": 2
+       },
+       "facing": {
+        "type": "array",
+        "description": "Direction the touch comes from; only surfaces facing it are touched. Omit for a grip that goes all round.",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "kind"
+      ]
+     }
+    },
+    "light": {
+     "type": "object",
+     "description": "The light the piece stands in: patina follows it.",
+     "properties": {
+      "direction": {
+       "type": "array",
+       "description": "Direction towards the main light.",
+       "minItems": 3,
+       "maxItems": 3,
+       "default": [
+        0.4,
+        -0.6,
+        0.7
+       ],
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
+      },
+      "share": {
+       "type": "number",
+       "description": "Share of the day in strong light, 0 to 1.",
+       "minimum": 0,
+       "maximum": 1,
+       "default": 0.3
+      }
+     },
+     "additionalProperties": false
+    },
+    "dents": {
+     "type": "boolean",
+     "description": "Press small dents where knocks fall.",
+     "default": true
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the dents.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "names"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_assemble",
+  "description": "Glue wood parts together under one root: glue at every joint mouth, every joint's fit checked, one UV atlas; reports size, feet and triangles. Instead: blender_join to merge meshes into one.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Name of the new root empty.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "names": {
+     "type": "array",
+     "description": "Wood parts to assemble.",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "glue": {
+     "type": "boolean",
+     "description": "Glue the joints: a thin line of glue at each joint mouth.",
+     "default": true
+    },
+    "uv": {
+     "type": "boolean",
+     "description": "Unwrap every part and pack one shared atlas at one texel density.",
+     "default": true
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name",
+    "names"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_bend",
+  "description": "Steam-bend or laminate any wood part over a form curve; the grain follows the bend, it springs back a little and the least radius for its species or plies is checked. Instead: blender_sweep for a curved pipe that is not wood.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Wood part to bend: a blank, or a turned, shaved, sawn or carved part; it is bent along its grain axis.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "form": {
+     "type": "array",
+     "description": "The form's curve the part is bent around, in metres, from the part's start to its end.",
+     "minItems": 3,
+     "maxItems": 10000,
+     "items": {
+      "type": "array",
+      "description": "Point [x, y, z] in metres.",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
+    },
+    "springback": {
+     "type": "number",
+     "description": "Share of the bend that springs back when the part leaves the form; the ends are pulled back into place.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.06
+    },
+    "up": {
+     "type": "array",
+     "description": "Thickness direction at the start of the bend; default towards the inside of the bend, or the ring's axis when closed.",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "plies": {
+     "type": "integer",
+     "description": "Glue the part up from this many thin plies over the form instead of steaming it solid: tighter bends, less springback, glue lines on the edges.",
+     "minimum": 1,
+     "maximum": 40,
+     "default": 1
+    },
+    "closed": {
+     "type": "boolean",
+     "description": "Bend the part right round into a closed ring (seat and leg rings); its ends meet in a glued scarf and nothing springs back.",
+     "default": false
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name",
+    "form"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_carve",
+  "description": "Hollow a sawn board's top into a saddle with adze and travisher, leaving the tool's facets, a pommel, a flat deck at the rim and a bevel underneath. Instead: blender_boolean to cut a hollow with another mesh.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Sawn board or slab to carve (after wood_saw, or a slab from wood_stock).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "shape": {
+     "type": "string",
+     "description": "saddle: sit-bone hollows and a pommel (Windsor seats); dish: one round hollow with a flat rim (stools).",
+     "enum": [
+      "saddle",
+      "dish"
+     ],
+     "default": "saddle"
+    },
+    "depth": {
+     "type": "number",
+     "description": "Depth of the hollows at the sit bones, in metres.",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 0.022
+    },
+    "front": {
+     "type": "string",
+     "description": "Which side of the board is the front: -y or +y in the board's face coordinates.",
+     "enum": [
+      "-y",
+      "+y"
+     ],
+     "default": "-y"
+    },
+    "tool": {
+     "type": "string",
+     "description": "Last tool over the hollow: travisher (fine scoops), adze (coarse) or scraper (smooth).",
+     "enum": [
+      "travisher",
+      "adze",
+      "scraper"
+     ],
+     "default": "travisher"
+    },
+    "deck": {
+     "type": "number",
+     "description": "Share of the way in from the rim that stays flat for the spindles.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.2
+    },
+    "front_drop": {
+     "type": "number",
+     "description": "How far the front edge is rolled down for the thighs, in metres.",
+     "minimum": 0,
+     "maximum": 0.05,
+     "default": 0.006
+    },
+    "bevel": {
+     "type": "number",
+     "description": "Width of the bevel under the edge, in metres.",
+     "minimum": 0,
+     "maximum": 0.05,
+     "default": 0.016
+    },
+    "back_bevel": {
+     "type": "number",
+     "description": "Share of the bevel kept along the back, where the spindles need the full thickness.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.35
+    },
+    "bevel_height": {
+     "type": "number",
+     "description": "Share of the thickness the bevel rises.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.55
+    },
+    "edge": {
+     "type": "number",
+     "description": "Rounding of the top edge, in metres.",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 0.003
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the tool strokes.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_export",
+  "description": "Export an assembled wood piece as a game asset: PBR textures baked from its finish, LOD0 as its closed parts, joined LODs, .glb files; reports triangles and texture memory per level. Instead: blender_export to write a scene without baking.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Root of the assembled piece (from wood_assemble).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "path": {
+     "type": "string",
+     "description": "Path of the .glb inside the workspace.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "size": {
+     "type": "integer",
+     "description": "Texture size in pixels.",
+     "minimum": 256,
+     "maximum": 4096,
+     "default": 2048
+    },
+    "ratios": {
+     "type": "array",
+     "description": "Triangle share of each LOD after LOD0.",
+     "minItems": 1,
+     "maxItems": 4,
+     "default": [
+      0.45,
+      0.15
+     ],
+     "items": {
+      "type": "number",
+      "description": "Triangle share of the level against LOD0.",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+     }
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "name",
+    "path"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_fasten",
+  "description": "Screw or bolt wood parts together along an axis: drill pilot and clearance holes, countersink, set a slotted wood screw or a dome-head bolt with washer and nut. Instead: blender_boolean to cut a hole without a fastener.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Name of the screw or bolt.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "kind": {
+     "type": "string",
+     "description": "screw: a wood screw biting into the last part; bolt: through every part, with a washer and nut.",
+     "enum": [
+      "screw",
+      "bolt"
+     ],
+     "default": "screw"
+    },
+    "parts": {
+     "type": "array",
+     "description": "Wood parts it passes through, head side first.",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "point": {
+     "type": "array",
+     "description": "Where the head sits, on the surface of the first part, in metres.",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "direction": {
+     "type": "array",
+     "description": "Driving direction, from the head into the parts.",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "size": {
+     "type": "string",
+     "description": "Screw gauge (#6-#12) or bolt size (M5-M8).",
+     "enum": [
+      "#6",
+      "#8",
+      "#10",
+      "#12",
+      "M5",
+      "M6",
+      "M8"
+     ],
+     "default": "#8"
+    },
+    "head": {
+     "type": "string",
+     "description": "Screw head: countersunk (flush) or round (domed); bolts have a dome head.",
+     "enum": [
+      "countersunk",
+      "round"
+     ],
+     "default": "round"
+    },
+    "length": {
+     "type": "number",
+     "description": "Screw length in metres; default two thirds into the last part.",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "metal": {
+     "type": "string",
+     "description": "Metal of the fastener.",
+     "enum": [
+      "steel",
+      "blued",
+      "brass"
+     ],
+     "default": "steel"
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name",
+    "parts",
+    "point",
+    "direction"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_finish",
+  "description": "Finish wood parts with oil, varnish or lacquer: the species' figure under the finish's measured optics, one material per species and finish. Instead: blender_material_procedural for a wood look on a part that is not a wood part.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "description": "Wood parts to finish.",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "finish": {
+     "type": "string",
+     "description": "raw, oil (soaks in, satin, pores open), varnish (gloss film, pores filled) or lacquer (thin satin film).",
+     "enum": [
+      "raw",
+      "oil",
+      "varnish",
+      "lacquer"
+     ],
+     "default": "oil"
+    },
+    "figure": {
+     "type": "number",
+     "description": "How strongly rings and rays show, 1 as measured.",
+     "minimum": 0,
+     "maximum": 2,
+     "default": 1
+    },
+    "stain": {
+     "type": "string",
+     "description": "Stain under the finish (walnut, mahogany, ebony); wear cuts through it to the bare wood.",
+     "enum": [
+      "none",
+      "walnut",
+      "mahogany",
+      "ebony"
+     ],
+     "default": "none"
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "names"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_joint",
+  "description": "Cut a joint between two wood parts: bore or ream the socket in the host and fit the member's tenon (tapered, round, through or square), wedged if asked. Instead: blender_boolean for a cut that is not a joint.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "description": "tapered: reamed taper (Windsor legs); round: bored socket (stretchers, spindles); through: the host is bored to the member's own shape where they cross (spindles through an arm, a post with a wider cap seats on the cap); slot: the same as an open slot or bridle (a rocker in a slotted leg); square: mortise and tenon.",
+     "enum": [
+      "tapered",
+      "round",
+      "through",
+      "slot",
+      "square"
+     ],
+     "default": "round"
+    },
+    "host": {
+     "type": "string",
+     "description": "The part that gets the socket or mortise.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "member": {
+     "type": "string",
+     "description": "The part whose end becomes the tenon.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "end": {
+     "type": "string",
+     "description": "Which end of the member goes into the host.",
+     "enum": [
+      "start",
+      "end"
+     ],
+     "default": "end"
+    },
+    "diameter": {
+     "type": "number",
+     "description": "Tenon diameter (or square tenon width) at the mouth; default the member's own size there, shoulderless.",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "thickness": {
+     "type": "number",
+     "description": "Thickness of a square tenon, metres; default a third of its width, or the member's thickness if thinner.",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "taper": {
+     "type": "number",
+     "description": "Included angle of a tapered tenon, degrees.",
+     "minimum": 2,
+     "maximum": 20,
+     "default": 6
+    },
+    "depth": {
+     "type": "number",
+     "description": "Socket depth of a blind tenon, metres; default three quarters of the host's thickness along the axis.",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "through": {
+     "type": "boolean",
+     "description": "A tapered or round tenon goes right through the host and is cut flush.",
+     "default": false
+    },
+    "wedge": {
+     "type": "boolean",
+     "description": "Split the through tenon's end and drive a wedge across the host's grain.",
+     "default": false
+    },
+    "wedge_species": {
+     "type": "string",
+     "description": "Species of the wedge.",
+     "enum": [
+      "elm",
+      "ash",
+      "oak",
+      "beech",
+      "maple",
+      "hickory",
+      "walnut",
+      "pine",
+      "spruce",
+      "poplar",
+      "cherry",
+      "birch",
+      "white_oak",
+      "mahogany"
+     ],
+     "default": "oak"
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "kind",
+    "host",
+    "member"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_recipe",
+  "description": "Replay a woodworking recipe: the wood_ tool calls that make a piece (a Windsor chair, a ladder-back), with its cited dimensions or your own. Instead: blender_prop_family for a quick seeded chair, table or stool.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "recipe": {
+     "type": "string",
+     "description": "Recipe to replay.",
+     "enum": [
+      "bentwood_cafe",
+      "danish_wishbone",
+      "ladder_back",
+      "rustic_stool",
+      "shaker_rocker",
+      "windsor_sack_back"
+     ]
+    },
+    "name": {
+     "type": "string",
+     "description": "Prefix of the parts' names.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "params": {
+     "type": "object",
+     "description": "Recipe parameters to set instead of the cited defaults (the result lists them with their ranges and sources).",
+     "properties": {
+      "years": {
+       "type": "number",
+       "description": "years: lived in: the reference chairs are 100-250 years old; 40 years of daily use",
+       "minimum": 0,
+       "maximum": 300
+      },
+      "seat_height": {
+       "type": "number",
+       "description": "seat_height: Pesuit 2005, 15 sack-backs: 14 5/8-17 7/8 in",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "seat_width": {
+       "type": "number",
+       "description": "seat_width: Pesuit 2005: 20-21 3/4 in",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "seat_depth": {
+       "type": "number",
+       "description": "seat_depth: Pesuit 2005: 14 11/16-16 3/8 in",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "seat_thickness": {
+       "type": "number",
+       "description": "seat_thickness: seat blanks 1 3/4-2 in (Langsner 1997; Galbert 2015)",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "saddle_depth": {
+       "type": "number",
+       "description": "saddle_depth: saddle 3/4-1 in deep at the sit bones (Galbert 2015)",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "front_rake": {
+       "type": "number",
+       "description": "front_rake: Pesuit 2005: front legs 12-20 degrees forward",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "front_splay": {
+       "type": "number",
+       "description": "front_splay: Pesuit 2005: front legs 14-20 degrees sideways",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "rear_rake": {
+       "type": "number",
+       "description": "rear_rake: Pesuit 2005: rear legs 18-20 degrees back (15 on some)",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "rear_splay": {
+       "type": "number",
+       "description": "rear_splay: Pesuit 2005: rear legs 10-15 degrees sideways",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "leg_diameter": {
+       "type": "number",
+       "description": "leg_diameter: estimate: vase of the reference legs 1 3/4-2 in against the seat thickness",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "stretcher_height": {
+       "type": "number",
+       "description": "stretcher_height: at the leg's ring; Pesuit 2005 gives about 4 in on Philadelphia chairs, English chairs sit higher (estimate)",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "arm_height": {
+       "type": "number",
+       "description": "arm_height: estimate: arm rail 8-10 in above the seat on the reference chairs",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "overall_height": {
+       "type": "number",
+       "description": "overall_height: Pesuit 2005: 34-39 5/8 in",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "spindles": {
+       "type": "number",
+       "description": "spindles: Pesuit 2005: five, seven or nine spindles; this arm layout is made for seven (five and nine need their own arm and bow layout)",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "back_angle": {
+       "type": "number",
+       "description": "back_angle: estimate: spindles lean 12-20 degrees back on the reference chairs",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "taper": {
+       "type": "number",
+       "description": "taper: Galbert's reamer, 6 degrees (Fine Woodworking); Veritas 12.8 degrees included",
+       "minimum": 0,
+       "maximum": 100
+      }
+     },
+     "additionalProperties": false
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the logs, boards and the makers' hand errors.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "recipe",
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_rive",
+  "description": "Rive a round log or branch with froe and wedges into halves, quarters or more and keep one piece on the part's axis; its faces wander and twist with the fibres. Instead: blender_fracture for a broken rock or a shattered object.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Round log or branch to split (wood_stock cut round).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "pieces": {
+     "type": "integer",
+     "description": "How many pieces the round is split into.",
+     "minimum": 2,
+     "maximum": 12,
+     "default": 4
+    },
+    "piece": {
+     "type": "integer",
+     "description": "Which piece to keep, counted round the log from 0.",
+     "minimum": 0,
+     "maximum": 11,
+     "default": 0
+    },
+    "twist": {
+     "type": "number",
+     "description": "Spiral grain as a slope (fibres turn this far sideways per unit of length); the split follows it.",
+     "minimum": 0,
+     "maximum": 0.067,
+     "default": 0.04
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of where the froe goes in and how the split wanders.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_saw",
+  "description": "Saw a board's outline with a bow saw, drawn on its face: x along the grain, y across, from the centre, in metres; a slab keeps its live edge where the outline runs past it. Instead: blender_extrude_outline for a flat plate that is not wood.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Board to saw (from wood_stock).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "outline": {
+     "type": "array",
+     "description": "Closed outline on the board's face as [x, y] in metres: x along the grain from the middle of the blank (-length/2 to +length/2), y across it (-width/2 to +width/2); a bent board is sawn as if flat and keeps its bend.",
+     "minItems": 3,
+     "maxItems": 10000,
+     "items": {
+      "type": "array",
+      "description": "Point [x, y] in metres.",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
+    },
+    "edge": {
+     "type": "number",
+     "description": "Edge rounding in metres.",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 0.002
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name",
+    "outline"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_shave",
+  "description": "Shave a wood part with drawknife and spokeshave to a round or rectangular section that changes along it, faceted and slightly irregular by hand. Instead: blender_sweep for a pipe that is not wood.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Wood part to shave (from wood_stock, before bending).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "shape": {
+     "type": "string",
+     "description": "round (spindles, bows, rungs), rect (slats, arm rails) or sculpted (spokeshaved and sanded smooth, from round to square by squareness).",
+     "enum": [
+      "round",
+      "rect",
+      "sculpted"
+     ],
+     "default": "round"
+    },
+    "squareness": {
+     "type": "array",
+     "description": "sculpted: how square the section is along the part, blended smoothly.",
+     "minItems": 2,
+     "maxItems": 64,
+     "items": {
+      "type": "array",
+      "description": "[t from 0 at the start to 1 at the end, 0 round to 1 nearly square]",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
+    },
+    "width": {
+     "type": "number",
+     "description": "Largest size across, in metres; at most the blank's width.",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "thickness": {
+     "type": "number",
+     "description": "Largest size along up, in metres; at most the blank's thickness.",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "stations": {
+     "type": "array",
+     "description": "[t from 0 at the start to 1 at the end, width share, thickness share]; default the same size all along.",
+     "minItems": 2,
+     "maxItems": 64,
+     "items": {
+      "type": "array",
+      "description": "[t from 0 at the start to 1 at the end, width share, thickness share]",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
+    },
+    "facets": {
+     "type": "integer",
+     "description": "Drawknife facets around a round section.",
+     "minimum": 5,
+     "maximum": 24,
+     "default": 9
+    },
+    "wander": {
+     "type": "number",
+     "description": "How far the shaved centre line strays from straight, as a hand-made part does, in units of 1.5 mm.",
+     "minimum": 0,
+     "maximum": 4,
+     "default": 1
+    },
+    "edge": {
+     "type": "number",
+     "description": "Edge rounding of a rect section, in metres.",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 0.0015
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the hand errors.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "rough": {
+     "type": "number",
+     "description": "How rough the shaving is left: 0 finished smooth, 1 straight from the drawknife or hatchet with broad uneven facets (rustic work).",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_stock",
+  "description": "Cut a blank from a log between two points: riven, flat-, quarter- or rift-sawn, a slab keeping the live edge and bark, or a whole round; sets the grain for the wood_ tools. Instead: blender_add_primitive for a plain box.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Name of the new part.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "species": {
+     "type": "string",
+     "description": "Species of the log.",
+     "enum": [
+      "elm",
+      "ash",
+      "oak",
+      "beech",
+      "maple",
+      "hickory",
+      "walnut",
+      "pine",
+      "spruce",
+      "poplar",
+      "cherry",
+      "birch",
+      "white_oak",
+      "mahogany"
+     ],
+     "default": "oak"
+    },
+    "cut": {
+     "type": "string",
+     "description": "How the blank comes out of the log: riven (split along the grain), flat_sawn, quarter_sawn, rift_sawn, slab (sawn parallel to the log's axis, keeping its round edge and bark where the board reaches it) or round (the whole log or branch).",
+     "enum": [
+      "riven",
+      "flat_sawn",
+      "quarter_sawn",
+      "rift_sawn",
+      "slab",
+      "round"
+     ],
+     "default": "riven"
+    },
+    "start": {
+     "type": "array",
+     "description": "One end of the blank's grain axis, in metres.",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "end": {
+     "type": "array",
+     "description": "The other end of the blank's grain axis, in metres.",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "width": {
+     "type": "number",
+     "description": "Size across the grain, in metres.",
+     "minimum": 0.002,
+     "maximum": 1000000,
+     "default": 0.04
+    },
+    "thickness": {
+     "type": "number",
+     "description": "Size across the grain along up, in metres.",
+     "minimum": 0.002,
+     "maximum": 1000000,
+     "default": 0.04
+    },
+    "up": {
+     "type": "array",
+     "description": "Direction of the thickness; default world up, or +Y for an upright blank.",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Which log and board: pith position and board colour.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "log_diameter": {
+     "type": "number",
+     "description": "slab and round: diameter of the log or branch under the bark, in metres; default just wider than the board.",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "bark": {
+     "type": "string",
+     "description": "slab and round: bark on the log's surface: kept tight, loose (dried and lifting) or none (bare live edge).",
+     "enum": [
+      "kept",
+      "loose",
+      "none"
+     ],
+     "default": "kept"
+    },
+    "from_pith": {
+     "type": "number",
+     "description": "slab: distance from the pith to the middle of the board along up, in metres; default the pith just below the board.",
+     "minimum": 0,
+     "maximum": 1000000
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name",
+    "start",
+    "end"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_turn",
+  "description": "Turn a wood part on the lathe along its grain axis to a named or given profile, slightly irregular as by hand. Instead: blender_lathe for a turned shape that is not wood.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Wood part to turn (from wood_stock).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "profile": {
+     "type": "string",
+     "description": "Named turning, scaled to the part's length and diameter.",
+     "enum": [
+      "vase_ring_taper",
+      "bamboo",
+      "swelled",
+      "medial",
+      "baluster_post",
+      "spindle",
+      "post",
+      "cylinder"
+     ],
+     "default": "cylinder"
+    },
+    "stations": {
+     "type": "array",
+     "description": "Own profile instead of the named one.",
+     "minItems": 2,
+     "maxItems": 64,
+     "items": {
+      "type": "array",
+      "description": "[fraction of length from start, radius as a fraction of the largest]",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
+    },
+    "diameter": {
+     "type": "number",
+     "description": "Largest diameter in metres; default the blank's smaller size.",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the turner's small errors.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "sanded": {
+     "type": "boolean",
+     "description": "Sand the turning after the tool: the feed ridges of the skew and gouge are taken off.",
+     "default": false
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_weave",
+  "description": "Weave a seat on four rails or cane a ring: splint, tape, cord, cane or rush; plain, twill, herringbone, four-corner rush or seven-step cane; sags and ages. Instead: blender_cloth_item for loose cloth on furniture.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Prefix of the strands' names.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "rails": {
+     "type": "array",
+     "description": "The four seat rails in order front, right, back, left (wood parts).",
+     "minItems": 4,
+     "maxItems": 4,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "ring": {
+     "type": "string",
+     "description": "Or one closed seat ring (wood_bend closed) to cane through drilled holes.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "pitch": {
+     "type": "number",
+     "description": "seven_step: distance between the drilled cane holes, metres.",
+     "minimum": 0.008,
+     "maximum": 0.03,
+     "default": 0.0127
+    },
+    "material": {
+     "type": "string",
+     "description": "What is woven.",
+     "enum": [
+      "splint",
+      "tape",
+      "cord",
+      "cane",
+      "rush"
+     ],
+     "default": "splint"
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Over-under pattern.",
+     "enum": [
+      "plain",
+      "twill",
+      "herringbone",
+      "four_corner",
+      "seven_step"
+     ],
+     "default": "plain"
+    },
+    "species": {
+     "type": "string",
+     "description": "Species of a splint seat.",
+     "enum": [
+      "elm",
+      "ash",
+      "oak",
+      "beech",
+      "maple",
+      "hickory",
+      "walnut",
+      "pine",
+      "spruce",
+      "poplar",
+      "cherry",
+      "birch",
+      "white_oak",
+      "mahogany"
+     ],
+     "default": "ash"
+    },
+    "color": {
+     "type": "array",
+     "description": "Colour of tape, cord, cane or rush, linear RGB (default: the material's).",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "weft_color": {
+     "type": "array",
+     "description": "Colour of the side-to-side strands when it differs, for a two-colour checker of tape (default: color).",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "inset": {
+     "type": "number",
+     "description": "How far from the rail ends the weave starts, in metres (clear of the posts).",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 0.02
+    },
+    "gussets": {
+     "type": "boolean",
+     "description": "Fill the front corners of a seat wider at the front than at the back first, as on Shaker chairs.",
+     "default": true
+    },
+    "years": {
+     "type": "number",
+     "description": "Years of use: the weave sags and its material ages.",
+     "minimum": 0,
+     "maximum": 300,
+     "default": 0
+    },
+    "density": {
+     "type": "number",
+     "description": "Share of the rail length the strands cover; 1 packs them edge to edge.",
+     "exclusiveMinimum": 0,
+     "maximum": 1,
+     "default": 0.92
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the strands' wood.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "name"
    ],
    "additionalProperties": false
   }

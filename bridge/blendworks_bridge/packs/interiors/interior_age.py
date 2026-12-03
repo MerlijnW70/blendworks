@@ -6,15 +6,14 @@ faces look up, which spots are touched, walked, sunlit) is the business of the m
 
 import math
 
+from ..materials.use_dose import HAND_SOILING_YEARS, LACQUER_WEAR_YEARS, PHOTO_YEARS, saturating
+
 LIVED_IN = 0.35
 YEARS_AT_FULL_AGE = 25.0
 DUST_RATE = 3.0
 DUST_VISIBLE = 300.0
 CLEANING_DAYS = (7.0, 365.0)
-HAND_SOILING_YEARS = 8.0
-LACQUER_WEAR_YEARS = 8.0
 SCRATCH_YEARS = 10.0
-PHOTO_YEARS = 3.0
 YELLOWING_YEARS = 15.0
 PAINT_CHIP_YEARS = 12.0
 GLASS_CLEANING_DAYS = (14.0, 540.0)
@@ -26,11 +25,6 @@ REPAINT_YEARS = 8.0
 
 def years(age):
     return YEARS_AT_FULL_AGE * min(max(age, 0.0), 1.0)
-
-
-def saturating(dose, scale):
-    """The visible share of a change whose dose is `dose` and whose look saturates over `scale` of it."""
-    return 1.0 - math.exp(-max(dose, 0.0) / scale)
 
 
 def days_since_cleaning(age, interval):

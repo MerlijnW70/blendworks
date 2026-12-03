@@ -1,0 +1,99 @@
+import os
+
+from ....core.errors import bad_args
+from ....core.limits import MAX_SEED
+from ....core.registry import COMMANDS, command
+from ....core.schema import CREATES, described, integer, number, obj, ref, string
+from ....core.util import require_free_name
+from ..prop_build import run
+from ..limits_props import PROP_DIMENSION
+from ..limits_wood import YEARS
+from ..wood_recipe import RECIPES, RecipeError, calls, load
+
+
+MISFIT = 0.0005
+
+
+def recipe_names():
+    return sorted(name[:-5] for name in os.listdir(RECIPES) if name.endswith(".json"))
+
+
+def param_fields():
+    fields = {}
+    for name in recipe_names():
+        for key, entry in load(name).get("params", {}).items():
+            fields[key] = number(f"{key}: {entry['source']}", 0.0, YEARS if key == "years" else PROP_DIMENSION)
+    return fields
+
+
+def plan_wood_recipe(args, state):
+    try:
+        steps = calls(load(args["recipe"]), args["name"], args.get("params", {}), args.get("seed", 0))
+    except (RecipeError, KeyError, ValueError):
+        return
+    for tool, call_args in steps:
+        if tool == "wood_stock":
+            state.add("object", call_args["name"])
+        elif tool == "wood_joint" and call_args.get("wedge"):
+            state.add("object", f"{call_args['member']}_wedge")
+        elif tool == "wood_assemble":
+            state.add("object", call_args["name"])
+
+
+def replay(ctx, recipe_name, prefix, params, seed):
+    recipe = load(recipe_name)
+    unknown = sorted(set(params) - set(recipe.get("params", {})))
+    if unknown:
+        raise bad_args(f"{recipe_name} has no parameter {', '.join(unknown)}; it has {', '.join(sorted(recipe.get('params', {})))}")
+    try:
+        steps = calls(recipe, prefix, params, seed)
+    except RecipeError as error:
+        raise bad_args(f"{recipe_name}: {error}") from error
+    results = []
+    for tool, args in steps:
+        if tool not in COMMANDS:
+            raise bad_args(f"{recipe_name} calls {tool}, which this bridge does not have")
+        try:
+            results.append((tool, run(ctx, tool, **args)))
+        except Exception as error:
+            raise bad_args(f"{recipe_name} call {len(results) + 1} {tool} on {args.get('name') or args.get('member')}: {error}") from error
+    return recipe, results
+
+
+@command(
+    "wood_recipe",
+    "Replay a woodworking recipe: the wood_ tool calls that make a piece (a Windsor chair, a ladder-back), with its cited dimensions or your own.",
+    {
+        "recipe": string("Recipe to replay.", recipe_names()),
+        "name": ref(string("Prefix of the parts' names."), "object", CREATES),
+        "params": described(obj(param_fields()), "Recipe parameters to set instead of the cited defaults (the result lists them with their ranges and sources)."),
+        "seed": integer("Seed of the logs, boards and the makers' hand errors.", 0, MAX_SEED, 0),
+    },
+    ["recipe", "name"],
+    slow=True,
+    plan=plan_wood_recipe,
+    family="shapes",
+    intents=("make a Windsor chair from its recipe", "build a ladder-back chair", "replay a woodworking recipe with other dimensions"),
+    nearest=(("prop_family", "for a quick seeded chair, table or stool"),),
+)
+def wood_recipe(ctx, args):
+    require_free_name(args["name"])
+    recipe, results = replay(ctx, args["recipe"], args["name"], args.get("params", {}), args["seed"])
+    assembled = [result for tool, result in results if tool == "wood_assemble"]
+    joints = [{"host": fit["host"], "member": fit["member"], "kind": fit["kind"], "fit": {"gap": fit["gap"], "penetration": fit["penetration"]}}
+              for fit in assembled[-1]["joints"]] if assembled else [result for tool, result in results if tool == "wood_joint"]
+    parts = {result["name"]: result for tool, result in results if tool in ("wood_stock", "wood_turn", "wood_shave", "wood_bend", "wood_saw", "wood_carve")}
+    worst_gap = max((joint["fit"]["gap"] or 0.0 for joint in joints), default=0.0)
+    worst_penetration = max((joint["fit"]["penetration"] for joint in joints), default=0.0)
+    return {
+        "recipe": args["recipe"],
+        "title": recipe.get("title"),
+        "calls": len(results),
+        "parts": sorted(parts),
+        "joints": len(joints),
+        "worst_gap": worst_gap,
+        "worst_penetration": worst_penetration,
+        "misfits": [{"host": joint["host"], "member": joint["member"], "kind": joint["kind"], "fit": joint["fit"]} for joint in joints
+                     if (joint["fit"]["gap"] or 0.0) > MISFIT or joint["fit"]["penetration"] > MISFIT],
+        "params": {key: value for key, value in recipe.get("params", {}).items()},
+    }

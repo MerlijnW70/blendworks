@@ -1,5 +1,6 @@
 """The prop_family command: a complete, correctly sized and joined object from a family, a type and a seed."""
 
+import bpy
 from mathutils import Matrix, Vector
 
 from ....core.limits import MAX_SEED
@@ -9,7 +10,9 @@ from ..prop_checks import inspect
 from ..prop_families import PLANNERS
 from ..prop_materials import assign
 from ..prop_spec import asset_spec
-from ..prop_standards import MIN_RADII, TYPES, family_of
+from ..prop_standards import FORM_RECIPES, MIN_RADII, RECIPE_FAMILIES, TYPES, family_of
+from ..wood_recipe import load
+from .wood_recipe import replay
 from ..prop_variants import resolve
 from ....core.registry import command
 from ....core.schema import CREATES, boolean, described, integer, number, obj, ref, string, vector3
@@ -50,10 +53,12 @@ def prop_family(ctx, args):
     name = args.get("name", kind.split("/")[1])
     require_free_name(name)
     variant = resolve(kind, args.get("seed"), args.get("dimensions", {}), args.get("styles", {}))
+    if variant.styles.get("form", "frame") != "frame":
+        return made_by_recipe(ctx, name, kind, variant, args)
     plan = PLANNERS[kind](variant)
     built = build(ctx, name, plan, args["location"])
     styles = dict(variant.styles)
-    materials = assign(ctx, name, plan, built["objects"], styles, args.get("seed") or 0) if args["materials"] else {}
+    materials = assign(ctx, name, plan, built["objects"], styles, args.get("seed") or 0, family_of(kind)) if args["materials"] else {}
     radius, source = MIN_RADII[family_of(kind)]
     checks = inspect(ctx, name, plan, built["objects"], radius)
     triangles = sum(sum(len(polygon.vertices) - 2 for polygon in obj.data.polygons) for obj in built["objects"].values())
@@ -71,6 +76,49 @@ def prop_family(ctx, args):
         "spec": asset_spec(name, kind, plan, triangles, len(materials)),
         "notes": plan.notes,
         "design_to_world": design_to_world(plan, built["offset"], args["location"]),
+    }
+
+
+SIZE_SLACK = 0.02
+
+
+def made_by_recipe(ctx, name, kind, variant, args):
+    recipe_name = FORM_RECIPES[variant.styles["form"]]
+    recipe = load(recipe_name)
+    given = variant.dims if kind in RECIPE_FAMILIES else args.get("dimensions", {})
+    params = {key: value for key, value in given.items() if key in recipe.get("params", {})}
+    _, results = replay(ctx, recipe_name, name, params, args.get("seed") or 0)
+    assembled = next(result for tool, result in results if tool == "wood_assemble")
+    root = bpy.data.objects[assembled["name"]]
+    root.location = Vector(args["location"])
+    ctx.view_layer.update()
+    return {
+        "name": root.name,
+        "family": kind,
+        "variant": dict(variant.report(), recipe=recipe_name),
+        "parts": [{"name": part_name} for part_name in assembled["names"]],
+        "joints": assembled["joints"],
+        "triangles": assembled["triangles"],
+        "size": assembled["size"],
+        "checks": {"worst_gap": assembled["worst_gap"], "worst_penetration": assembled["worst_penetration"], "on_the_floor": assembled["on_the_floor"]},
+        "uv": assembled["uv"],
+        "recipe_params": recipe.get("params", {}),
+        "spec": recipe_spec(name, kind, assembled, len({obj.data.materials[0].name for obj in (bpy.data.objects[n] for n in assembled["names"]) if obj.data.materials})),
+    }
+
+
+def recipe_spec(name, kind, assembled, materials):
+    return {
+        "name": f"{name} ({kind})",
+        "format": "glb",
+        "size": {axis: [round(value * (1.0 - SIZE_SLACK), 4), round(value * (1.0 + SIZE_SLACK), 4)] for axis, value in zip("xyz", assembled["size"])},
+        "origin": "bottom-centre",
+        "manifold": True,
+        "triangles": {"max": TYPES[kind]["triangles"]},
+        "uv": {"required": True, "maxOverlap": 0.01},
+        "parts": {"maxFloating": 0, "tolerance": 0.001},
+        "views": ["front", "three-quarter"],
+        "materials": {"min": 1, "max": max(materials, 1)},
     }
 
 

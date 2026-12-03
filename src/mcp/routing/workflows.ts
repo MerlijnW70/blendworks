@@ -76,6 +76,13 @@ export const WORKFLOWS: Workflow[] = [
     note: "Start from a convex block (a cube, or an ico sphere with subdivisions 3 or 4 scaled to size; blender_blob for an organic base, then blender_remesh). Fresh, blocky rocks: blender_fracture (binary gives about 6 faces and 8 vertices per piece, voronoi cells) then blender_chip, with a fresh_material for the cut faces. Worn rocks: keep one piece, blender_chip, then blender_abrade (edges round, large faces stay; amount up to 1), then blender_noise_displace in metres for grain (a lump layer near 4 % of the rock, ridged worley cracks near 1 %, fine fBm near 0.5 %), then shade smooth. blender_displace_noise only adds jitter or dents. Fracture and chip need a closed convex solid, so run them before any displacement; blender_remesh joins shells after a boolean. Give the stone preset, place variants with blender_instances at points; realize true merges them for export.",
   },
   {
+    id: "wooden-furniture",
+    goal: "Wooden furniture, the way a maker builds it",
+    examples: ["windsor chair", "rocking chair", "ladder-back chair", "stool", "shaker chair", "hand-made wooden chair", "bench"],
+    steps: ["blender_wood_recipe", "blender_wood_stock", "blender_wood_turn", "blender_wood_shave", "blender_wood_saw", "blender_wood_bend", "blender_wood_carve", "blender_wood_joint", "blender_wood_finish", "blender_wood_assemble", "blender_wood_age", "blender_wood_export"],
+    note: "A recipe replays a whole chair (windsor_sack_back, ladder_back) with its cited sizes. To build a new piece: blender_wood_stock a blank per part (species, cut, between two points), shape it (wood_turn, wood_shave, wood_saw an outline in board-face coordinates, wood_bend over a form, wood_carve a seat), then wood_joint each joint (tapered, round, through or slot, square), wood_finish, wood_assemble under one root (fits, glue, UVs), wood_age with the years and where use touches, and wood_export for a game asset. Shape every part before jointing it; joints are cut last.",
+  },
+  {
     id: "pipes",
     goal: "Pipes, rails, cables and springs",
     examples: ["pipe along a path", "cable", "railing", "coil spring", "ring or frame"],

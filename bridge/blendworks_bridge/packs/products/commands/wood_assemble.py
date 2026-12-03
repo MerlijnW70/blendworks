@@ -1,0 +1,215 @@
+import bmesh
+import numpy
+
+from ..limits_wood import LEAST_PART_SIZE, MOST_CONTACTS, TOUCHES, YEARS
+from ....core.limits import MAX_LENGTH, FRACTION, MAX_SEED
+from ....core.registry import command
+from ....core.schema import CREATES, array, boolean, described, integer, names, number, obj, ref, string, vector3
+from ....core.util import link_object, require_free_name
+from ...materials.timber import CHECKS_ATTRIBUTE, FINISH_AGE_ATTRIBUTE, GLUE_ATTRIBUTE, GRIME_ATTRIBUTE, PATINA_ATTRIBUTE, WEAR_ATTRIBUTE
+from ..prop_build import run
+from ..prop_checks import Solid, pair_fit
+from ..wood_bark import with_bark
+from ..wood_build import centre_origin, wood_part
+from ..wood_grain import frame_of, write_grain
+from ..wood_joinery import JOINTS_PROPERTY, ring_distance
+from ..wood_use import CONTACTS, aged, board_shrink, checks_of, dent_sites, dented, dose_sources, finish_age, obstacles, seasoned, summary, unit_rows
+
+GLUE_REACH = 0.004
+WELDS = (2e-6, 6e-6, 2e-5)
+BOARDS = ("board", "sawn", "carved")
+UV_ANGLE = 60.0
+CONTACT = obj({
+    "kind": string("What touches: hand, body (clothing), heel (shoes) or floor (the feet on the floor).", list(CONTACTS)),
+    "point": vector3("Where, in metres (not for floor)."),
+    "radius": number("How far the touch spreads, in metres.", LEAST_PART_SIZE, MAX_LENGTH, 0.05),
+    "per_day": number("Touches per day.", 0.0, TOUCHES, 2.0),
+    "facing": vector3("Direction the touch comes from; only surfaces facing it are touched. Omit for a grip that goes all round."),
+}, ["kind"])
+
+
+def joints_of(parts):
+    seen, out = set(), []
+    for part in parts:
+        for entry in filter(None, str(part.get(JOINTS_PROPERTY, "")).split(";")):
+            if entry in seen:
+                continue
+            seen.add(entry)
+            kind, host, member, mouth, radius = entry.split(":")
+            out.append({"kind": kind, "host": host, "member": member, "mouth": [float(v) for v in mouth.split(",")], "radius": float(radius)})
+    return out
+
+
+def point_attribute(obj, name, values):
+    mesh = obj.data
+    attribute = mesh.attributes.get(name) or mesh.attributes.new(name, "FLOAT", "POINT")
+    attribute.data.foreach_set("value", numpy.asarray(values, dtype=numpy.float32))
+
+
+def world_points(obj):
+    coordinates = numpy.empty(len(obj.data.vertices) * 3)
+    obj.data.vertices.foreach_get("co", coordinates)
+    matrix = numpy.array(obj.matrix_world)
+    return coordinates.reshape(-1, 3) @ matrix[:3, :3].T + matrix[:3, 3]
+
+
+def world_normals(obj):
+    normals = numpy.empty(len(obj.data.vertices) * 3)
+    obj.data.vertices.foreach_get("normal", normals)
+    return unit_rows(normals.reshape(-1, 3) @ numpy.array(obj.matrix_world.to_3x3()).T)
+
+
+def split_ngons(obj):
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(obj.data)
+        bmesh.ops.triangulate(bm, faces=[face for face in bm.faces if len(face.verts) > 4], quad_method="BEAUTY", ngon_method="BEAUTY")
+        bm.to_mesh(obj.data)
+    finally:
+        bm.free()
+    for distance in WELDS:
+        if welded(obj, distance):
+            break
+    obj.data.update()
+
+
+def welded(obj, distance):
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(obj.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=distance)
+        bmesh.ops.dissolve_degenerate(bm, dist=distance, edges=bm.edges[:])
+        if any(len(edge.link_faces) != 2 for edge in bm.edges):
+            return False
+        bm.to_mesh(obj.data)
+        return True
+    finally:
+        bm.free()
+
+
+def set_world_points(obj, points):
+    inverse = numpy.array(obj.matrix_world.inverted())
+    obj.data.vertices.foreach_set("co", (points @ inverse[:3, :3].T + inverse[:3, 3]).ravel())
+    obj.data.update()
+
+
+def joint_fits(parts, joints):
+    solids = {part.name: Solid(part) for part in parts}
+    fits = []
+    for joint in joints:
+        gap, deepest = pair_fit(solids[joint["host"]], solids[joint["member"]])
+        fits.append({"kind": joint["kind"], "host": joint["host"], "member": joint["member"], "gap": None if gap is None else round(gap, 6),
+                     "penetration": round(deepest, 6)})
+    return fits
+
+
+def glue_lines(parts, joints):
+    mouths = [joint["mouth"] for joint in joints]
+    radii = [joint["radius"] for joint in joints]
+    for part in parts:
+        nearest = ring_distance(world_points(part), mouths, radii)
+        point_attribute(part, GLUE_ATTRIBUTE, numpy.clip(1.0 - nearest / GLUE_REACH, 0.0, 1.0))
+
+
+@command(
+    "wood_assemble",
+    "Glue wood parts together under one root: glue at every joint mouth, every joint's fit checked, one UV atlas; reports size, feet and triangles.",
+    {
+        "name": ref(string("Name of the new root empty."), "object", CREATES),
+        "names": names("Wood parts to assemble."),
+        "glue": boolean("Glue the joints: a thin line of glue at each joint mouth.", True),
+        "uv": boolean("Unwrap every part and pack one shared atlas at one texel density.", True),
+    },
+    ["name", "names"],
+    family="shapes",
+    intents=("glue up the chair", "assemble the wooden parts and check the joints", "check that every joint is tight"),
+    nearest=(("join", "to merge meshes into one"),),
+)
+def wood_assemble(ctx, args):
+    require_free_name(args["name"])
+    parts = with_bark([wood_part(name) for name in args["names"]])
+    root = link_object(ctx, args["name"], None)
+    for part in parts:
+        centre_origin(part)
+        split_ngons(part)
+    everything = numpy.concatenate([world_points(part) for part in parts])
+    low, high = everything.min(axis=0), everything.max(axis=0)
+    root.location = ((low[0] + high[0]) / 2.0, (low[1] + high[1]) / 2.0, low[2])
+    ctx.view_layer.update()
+    for part in parts:
+        matrix = part.matrix_world.copy()
+        part.parent = root
+        part.matrix_world = matrix
+    joints = [joint for joint in joints_of(parts) if joint["host"] in args["names"] and joint["member"] in args["names"]]
+    fits = joint_fits(parts, joints)
+    if args["glue"]:
+        glue_lines(parts, joints)
+    uv = None
+    if args["uv"]:
+        for part in parts:
+            run(ctx, "uv_smart_project", name=part.name, angle_limit=UV_ANGLE, island_margin=0.002)
+        uv = run(ctx, "uv_pack", names=[part.name for part in parts], shared=True, uniform_density=True, margin=0.004, rotate=False)
+    points = numpy.concatenate([world_points(part) for part in parts])
+    low, high = points.min(axis=0), points.max(axis=0)
+    return {
+        "name": root.name,
+        "parts": len(parts),
+        "names": [part.name for part in parts],
+        "size": [round(float(value), 4) for value in high - low],
+        "bounds": {"min": [round(float(v), 4) for v in low], "max": [round(float(v), 4) for v in high]},
+        "on_the_floor": [part.name for part in parts if world_points(part)[:, 2].min() < low[2] + 0.001],
+        "joints": fits,
+        "worst_gap": max((fit["gap"] or 0.0 for fit in fits), default=0.0),
+        "worst_penetration": max((fit["penetration"] for fit in fits), default=0.0),
+        "triangles": sum(sum(len(polygon.vertices) - 2 for polygon in part.data.polygons) for part in parts),
+        "uv": None if uv is None else {"coverage": uv.get("coverage"), "texel_density": uv.get("texel_density")},
+    }
+
+
+@command(
+    "wood_age",
+    "Age wood parts by use and light: finish worn through where bodies, hands and shoes touch, grime in handled spots and joint crevices, patina, dents.",
+    {
+        "names": names("Wood parts to age (their finish decides how fast they wear)."),
+        "years": number("Years of use.", 0.0, YEARS, 30.0),
+        "contacts": array(CONTACT, "Where use touches the piece and how often.", 0, MOST_CONTACTS),
+        "light": described(obj({"direction": vector3("Direction towards the main light.", [0.4, -0.6, 0.7]),
+                                "share": number("Share of the day in strong light, 0 to 1.", 0.0, FRACTION, 0.3)}), "The light the piece stands in: patina follows it."),
+        "dents": boolean("Press small dents where knocks fall.", True),
+        "seed": integer("Seed of the dents.", 0, MAX_SEED, 0),
+    },
+    ["names"],
+    family="materials",
+    intents=("age the chair by thirty years of use", "wear the finish where hands and feet touch", "make the furniture look used"),
+    nearest=(("material_layer", "for a masked wear layer on any material"),),
+)
+def wood_age(ctx, args):
+    parts = with_bark([wood_part(name) for name in args["names"]])
+    floor_z = min(float(world_points(part)[:, 2].min()) for part in parts)
+    joints = joints_of(parts)
+    rings = ([joint["mouth"] for joint in joints], [joint["radius"] for joint in joints])
+    tree = obstacles(parts)
+    report = {}
+    for index, part in enumerate(parts):
+        frame = frame_of(part)
+        if frame.get("textile") or frame.get("bark_of") or frame.get("hardware"):
+            continue
+        points, normals = world_points(part), world_normals(part)
+        wear, grime, patina, knocks = aged(points, normals, args.get("contacts", []), args.get("light", {}), args["years"], floor_z, frame["species"],
+                                           frame.get("finish", "oil"), rings, tree)
+        part[CHECKS_ATTRIBUTE] = checks_of(args["years"])
+        shrink = board_shrink(frame["species"], args["years"]) if frame["section"]["kind"] in BOARDS else 0.0
+        if shrink > 0.0:
+            up = numpy.array(part.matrix_world.to_3x3()) @ numpy.asarray(frame["up"], dtype=float)
+            points = seasoned(points, up, shrink)
+            set_world_points(part, points)
+        dents = dent_sites(points, knocks, args["years"], args["seed"] * 1000 + index) if args["dents"] else []
+        if dents:
+            set_world_points(part, dented(points, normals, dents))
+        write_grain(part)
+        part[FINISH_AGE_ATTRIBUTE] = finish_age(args["years"])
+        point_attribute(part, WEAR_ATTRIBUTE, wear)
+        point_attribute(part, GRIME_ATTRIBUTE, grime)
+        point_attribute(part, PATINA_ATTRIBUTE, patina)
+        report[part.name] = {"wear": summary(wear), "grime": summary(grime), "patina": summary(patina), "dents": len(dents)}
+    return {"years": args["years"], "parts": report, "sources": dose_sources()}

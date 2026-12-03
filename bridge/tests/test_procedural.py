@@ -39,7 +39,7 @@ def output_of(material):
 
 def test_every_preset_builds_a_bakeable_material(bridge):
     textured = sorted(name for name in PRESETS if name not in PRODUCT_NAMES)
-    assert textured == ["bark", "brass", "concrete", "dirt", "fabric", "grass_blade", "grass_ground", "leaf", "litter", "marble", "moss", "rust", "sand", "soil", "stone", "wood", "worn_metal"]
+    assert textured == ["bark", "brass", "concrete", "dirt", "fabric", "grass_blade", "grass_ground", "leaf", "litter", "marble", "moss", "rust", "sand", "soil", "stone", "timber", "wood", "worn_metal"]
     assert set(PRODUCT_NAMES) <= set(PRESETS)
     for name in textured:
         result = bridge.ok("material_procedural", name=f"M_{name}", **{name: {"seed": 7, "scale": 2.0}})

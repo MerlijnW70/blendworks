@@ -51,7 +51,7 @@ def chosen_styles(kind, rng, asked):
                 raise bad_args(f"style {name} of {kind} is one of {', '.join(str(option) for option in options)}")
             styles[name] = matches[0]
         else:
-            styles[name] = options[0] if rng is None else rng.choice(options)
+            styles[name] = options[0] if rng is None or name in TYPES[kind].get("fixed_styles", ()) else rng.choice(options)
     return styles
 
 

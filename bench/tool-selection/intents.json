@@ -354,5 +354,20 @@
   {"id":"engine-1","text":"Model a 2.0 litre four-cylinder petrol motor whose pistons, valves and timing chain really move","kind":"single","split":"tune","expect":["blender_engine"]},
   {"id":"engine-2","text":"I need a sectioned display motor so visitors can see the crank and the valves inside","kind":"single","split":"tune","expect":["blender_engine"]},
   {"id":"display_stand-1","text":"Mount the finished model on a museum plinth with a small engraved name plate","kind":"single","split":"tune","expect":["blender_display_stand"]},
-  {"id":"display_stand-2","text":"Give the sculpture a wooden pedestal with brackets so it does not float on the floor","kind":"single","split":"tune","expect":["blender_display_stand"]}
+  {"id":"display_stand-2","text":"Give the sculpture a wooden pedestal with brackets so it does not float on the floor","kind":"single","split":"tune","expect":["blender_display_stand"]},
+  {"id":"wood_stock-1","text":"Split an oak billet off the log for a chair spindle, following the grain","kind":"single","split":"tune","expect":["blender_wood_stock"]},
+  {"id":"wood_turn-1","text":"Turn the beech leg blank on the lathe into a vase and ring profile","kind":"single","split":"tune","expect":["blender_wood_turn"]},
+  {"id":"wood_shave-1","text":"Drawknife the riven ash blank down into a slightly tapered round spindle","kind":"single","split":"tune","expect":["blender_wood_shave"]},
+  {"id":"wood_bend-1","text":"Steam the ash strip and bend it around the hoop form for the chair back","kind":"single","split":"tune","expect":["blender_wood_bend"]},
+  {"id":"wood_carve-1","text":"Hollow the elm seat blank into a saddle with the adze and travisher","kind":"single","split":"tune","expect":["blender_wood_carve"]},
+  {"id":"wood_saw-1","text":"Cut the outline of the seat out of the elm plank with a bow saw","kind":"single","split":"tune","expect":["blender_wood_saw"]},
+  {"id":"wood_joint-1","text":"Ream a tapered socket through the seat and wedge the leg tenon from above","kind":"single","split":"tune","expect":["blender_wood_joint"]},
+  {"id":"wood_assemble-1","text":"Glue up all the turned and bent parts and check every joint is tight","kind":"single","split":"tune","expect":["blender_wood_assemble"]},
+  {"id":"wood_finish-1","text":"Rub boiled linseed oil into the finished wooden chair","kind":"single","split":"tune","expect":["blender_wood_finish"]},
+  {"id":"wood_age-1","text":"Give the chair a century of use: worn arms, dirty pores and a darkened finish","kind":"single","split":"tune","expect":["blender_wood_age"]},
+  {"id":"wood_recipe-1","text":"Make a sack-back Windsor armchair the way a chairmaker would","kind":"single","split":"tune","expect":["blender_wood_recipe"]},
+  {"id":"wood_export-1","text":"Bake the wooden chair into textures and export it with levels of detail for the game","kind":"single","split":"tune","expect":["blender_wood_export"]},
+  {"id":"wood_weave-1","text":"Weave a cotton tape seat across the four seat rails of the rocking chair","kind":"single","split":"tune","expect":["blender_wood_weave"]},
+  {"id":"wood_rive-1","text":"Cleave the green ash branch into quarters with a froe for the stool legs","kind":"single","split":"tune","expect":["blender_wood_rive"]},
+  {"id":"wood_fasten-1","text":"Screw the bentwood leg ring to the four legs and bolt the back to the seat ring","kind":"single","split":"tune","expect":["blender_wood_fasten"]}
 ]

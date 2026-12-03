@@ -4,6 +4,8 @@ import bpy
 import numpy
 
 from .prop_build import WEAR_ATTRIBUTE, run
+from .wood_props import aged_wood
+from .wood_build import timber_material
 
 WOOD_LAB = {
     "oak": (68.0, 7.0, 22.0),
@@ -116,10 +118,37 @@ def worn_color(preset, params):
     return [0.3, 0.3, 0.3]
 
 
-def assign(ctx, prop, plan, objects, styles, seed):
-    """Creates one material per role and grain axis, assigns it and adds the role's wear overlay and dust."""
+def solid_wood(base, styles):
+    wood = styles.get("wood", "oak")
+    if base in ("frame", "seat", "top", "back", "board", "panel"):
+        return None if wood == "painted" else wood
+    if base in ("dowel", "wedge_wood"):
+        return "beech"
+    return None
+
+
+def assign_timber(ctx, prop, plan, objects, styles, seed):
+    wooden = [part for part in plan.parts if solid_wood(part.role.partition(":")[0], styles)]
     made = {}
+    if not wooden:
+        return made, set()
+    aged_wood(wooden, objects, lambda part: solid_wood(part.role.partition(":")[0], styles), seed % 100000)
+    for part in wooden:
+        material = timber_material(ctx, solid_wood(part.role.partition(":")[0], styles), "oil", 1.0)
+        obj = objects[part.name]
+        obj.data.materials.clear()
+        obj.data.materials.append(material)
+        entry = made.setdefault(material.name, {"preset": "timber", "overlay": None, "parts": [], "worn": None})
+        entry["parts"].append(part.name)
+    return made, {part.name for part in wooden}
+
+
+def assign(ctx, prop, plan, objects, styles, seed, family=None):
+    """Creates one material per role and grain axis, assigns it and adds the role's wear overlay and dust."""
+    made, done = assign_timber(ctx, prop, plan, objects, styles, seed) if family == "furniture" else ({}, set())
     for part in plan.parts:
+        if part.name in done:
+            continue
         obj = objects[part.name]
         base, _, kind = part.role.partition(":")
         preset, params = base_material(base, styles)
@@ -134,6 +163,8 @@ def assign(ctx, prop, plan, objects, styles, seed):
         obj.data.materials.clear()
         obj.data.materials.append(bpy.data.materials[name])
     for name, entry in made.items():
+        if entry["preset"] == "timber":
+            continue
         if entry["overlay"]:
             overlay(ctx, name, entry["overlay"], seed % 100000, entry["worn"])
         if entry["preset"] == "wood" and entry["overlay"] != "handled":

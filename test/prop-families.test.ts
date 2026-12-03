@@ -20,7 +20,7 @@ describe("the prop families", workBudget(480_000), () => {
       stdio: "pipe",
     });
     const written = JSON.parse(readFileSync(join(out, "props.json"), "utf8")) as Written;
-    expect(Object.keys(written)).toHaveLength(11);
+    expect(Object.keys(written)).toHaveLength(13);
     const failed: Record<string, string[]> = {};
     for (const [kind, entry] of Object.entries(written)) {
       const report = await judge({ specPath: join(out, entry.spec), assetPath: join(out, entry.asset), outDir: join(out, `judge-${entry.spec.split(".")[0]}`), preview: true });

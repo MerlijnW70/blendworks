@@ -9,6 +9,7 @@ from ...core.limits import (FEWEST_GROWTH_RINGS, FEWEST_STONE_CELLS, FRACTION, L
 from .natural import natural_presets
 from .product_catalog import product_presets
 from .rock_material import rock, rock_schema
+from .timber import timber_presets
 from .procedural import AXES, Preset, preset_vector, stretched
 from .scratches import DIRECTIONS, SCRATCH_DIRECTION_HELP, scratch_axis_schema, scratch_lines
 from ...core.schema import boolean, color, number, string
@@ -211,5 +212,6 @@ PRESETS = {
         *natural_presets(),
         *cover_presets(),
         *product_presets(),
+        *timber_presets(),
     )
 }

@@ -1,0 +1,26 @@
+{
+ "name": "rustic_stool",
+ "title": "Rustic three-legged milking stool: an ash slab seat keeping its bark on the live edges, dished with an adze; three legs riven from an ash branch, hewn rough and wedged through tapered sockets at a 15 degree splay; left raw; built call by call through the MCP server",
+ "params": {"years": {"value": 60.0, "low": 0.0, "high": 150.0, "source": "lived in: 60 years of use"}},
+ "notes": {"splay": "15 degrees from vertical for a staked stool built on a jig (Woodworkers Journal project; second-hand); legs 120 degrees apart on a circle at about 65 % of the seat radius (recalled)", "tenon": "28 mm tapered tenons reamed at 6 degrees and wedged across the seat grain (second-hand: Lost Art Press, Fine Woodworking); seat height 0.32 m and slab 44 mm (recalled estimates)", "finish": "left raw, as farm stools usually are; 60 years of sitting, handling and floor contact"},
+ "steps": [
+  {"tool": "wood_stock", "args": {"name": "{prefix}_seat", "species": "ash", "cut": "slab", "start": [-0.2, 0, 0.298], "end": [0.2, 0, 0.298], "width": 0.33, "thickness": 0.044, "log_diameter": 0.31, "bark": "kept", "seed": 11}},
+  {"tool": "wood_saw", "args": {"name": "{prefix}_seat", "outline": [[0.2, 0.0], [0.1983, 0.0248], [0.1932, 0.0492], [0.1848, 0.0727], [0.1732, 0.095], [0.1587, 0.1157], [0.1414, 0.1344], [0.1218, 0.1507], [0.1, 0.1645], [0.0765, 0.1755], [0.0518, 0.1835], [0.0261, 0.1884], [0.0, 0.19], [-0.0261, 0.1884], [-0.0518, 0.1835], [-0.0765, 0.1755], [-0.1, 0.1645], [-0.1218, 0.1507], [-0.1414, 0.1344], [-0.1587, 0.1157], [-0.1732, 0.095], [-0.1848, 0.0727], [-0.1932, 0.0492], [-0.1983, 0.0248], [-0.2, 0.0], [-0.1983, -0.0248], [-0.1932, -0.0492], [-0.1848, -0.0727], [-0.1732, -0.095], [-0.1587, -0.1157], [-0.1414, -0.1344], [-0.1218, -0.1507], [-0.1, -0.1645], [-0.0765, -0.1755], [-0.0518, -0.1835], [-0.0261, -0.1884], [-0.0, -0.19], [0.0261, -0.1884], [0.0518, -0.1835], [0.0765, -0.1755], [0.1, -0.1645], [0.1218, -0.1507], [0.1414, -0.1344], [0.1587, -0.1157], [0.1732, -0.095], [0.1848, -0.0727], [0.1932, -0.0492], [0.1983, -0.0248]]}},
+  {"tool": "wood_carve", "args": {"name": "{prefix}_seat", "shape": "dish", "depth": 0.02, "tool": "adze", "deck": 0.25, "seed": 4}},
+  {"tool": "wood_stock", "args": {"name": "{prefix}_leg_0", "species": "ash", "cut": "round", "start": [0.0, -0.194, 0.0], "end": [0.0, -0.105, 0.332], "width": 0.11, "thickness": 0.11, "log_diameter": 0.11, "bark": "kept", "seed": 20}},
+  {"tool": "wood_rive", "args": {"name": "{prefix}_leg_0", "pieces": 4, "piece": 0, "seed": 30}},
+  {"tool": "wood_shave", "args": {"name": "{prefix}_leg_0", "shape": "round", "width": 0.038, "thickness": 0.038, "stations": [[0, 0.82, 0.82], [0.55, 1, 1], [1, 0.8, 0.8]], "facets": 6, "rough": 1.0, "wander": 2.0, "seed": 40}},
+  {"tool": "wood_stock", "args": {"name": "{prefix}_leg_1", "species": "ash", "cut": "round", "start": [0.168, 0.097, 0.0], "end": [0.0909, 0.0525, 0.332], "width": 0.11, "thickness": 0.11, "log_diameter": 0.11, "bark": "kept", "seed": 21}},
+  {"tool": "wood_rive", "args": {"name": "{prefix}_leg_1", "pieces": 4, "piece": 1, "seed": 31}},
+  {"tool": "wood_shave", "args": {"name": "{prefix}_leg_1", "shape": "round", "width": 0.038, "thickness": 0.038, "stations": [[0, 0.82, 0.82], [0.55, 1, 1], [1, 0.8, 0.8]], "facets": 6, "rough": 1.0, "wander": 2.0, "seed": 41}},
+  {"tool": "wood_stock", "args": {"name": "{prefix}_leg_2", "species": "ash", "cut": "round", "start": [-0.168, 0.097, 0.0], "end": [-0.0909, 0.0525, 0.332], "width": 0.11, "thickness": 0.11, "log_diameter": 0.11, "bark": "kept", "seed": 22}},
+  {"tool": "wood_rive", "args": {"name": "{prefix}_leg_2", "pieces": 4, "piece": 2, "seed": 32}},
+  {"tool": "wood_shave", "args": {"name": "{prefix}_leg_2", "shape": "round", "width": 0.038, "thickness": 0.038, "stations": [[0, 0.82, 0.82], [0.55, 1, 1], [1, 0.8, 0.8]], "facets": 6, "rough": 1.0, "wander": 2.0, "seed": 42}},
+  {"tool": "wood_joint", "args": {"kind": "tapered", "host": "{prefix}_seat", "member": "{prefix}_leg_0", "end": "end", "diameter": 0.028, "taper": 6.0, "through": true, "wedge": true, "wedge_species": "oak"}},
+  {"tool": "wood_joint", "args": {"kind": "tapered", "host": "{prefix}_seat", "member": "{prefix}_leg_1", "end": "end", "diameter": 0.028, "taper": 6.0, "through": true, "wedge": true, "wedge_species": "oak"}},
+  {"tool": "wood_joint", "args": {"kind": "tapered", "host": "{prefix}_seat", "member": "{prefix}_leg_2", "end": "end", "diameter": 0.028, "taper": 6.0, "through": true, "wedge": true, "wedge_species": "oak"}},
+  {"tool": "wood_finish", "args": {"names": ["{prefix}_seat", "{prefix}_leg_0", "{prefix}_leg_1", "{prefix}_leg_2"], "finish": "raw"}},
+  {"tool": "wood_assemble", "args": {"name": "{prefix}", "names": ["{prefix}_seat", "{prefix}_leg_0", "{prefix}_leg_1", "{prefix}_leg_2"]}},
+  {"tool": "wood_age", "args": {"names": ["{prefix}_seat", "{prefix}_leg_0", "{prefix}_leg_1", "{prefix}_leg_2"], "years": "=years", "seed": 3, "contacts": [{"kind": "body", "point": [0, 0, 0.32], "radius": 0.14, "per_day": 3, "facing": [0, 0, 1]}, {"kind": "hand", "point": [0, -0.19, 0.3], "radius": 0.06, "per_day": 2}, {"kind": "hand", "point": [0, 0.19, 0.3], "radius": 0.06, "per_day": 2}, {"kind": "floor", "radius": 0.015, "per_day": 3}], "light": {"direction": [0.3, -0.5, 0.8], "share": 0.15}}}
+ ]
+}

@@ -6,9 +6,24 @@ requires = [
   "materials",
   "modelling",
 ]
-limits = ["limits_props"]
+limits = ["limits_props", "limits_wood"]
 commands = [
   "prop_family",
+  "wood_stock",
+  "wood_turn",
+  "wood_finish",
+  "wood_shave",
+  "wood_bend",
+  "wood_saw",
+  "wood_carve",
+  "wood_joint",
+  "wood_recipe",
+  "wood_assemble",
+  "wood_age",
+  "wood_export",
+  "wood_weave",
+  "wood_rive",
+  "wood_fasten",
 ]
 
 [[elements]]
@@ -27,3 +42,11 @@ stage = "props"
 places = ["dining_room", "living_room", "kitchen", "bedroom", "workshop", "hall", "product"]
 aliases = ["tables", "dining table"]
 nearest_for = ["workbench", "work bench", "desk", "counter", "bench", "sideboard", "chest of drawers", "dresser"]
+
+[[elements]]
+name = "windsor chair"
+command = "prop_family"
+args = { family = "furniture/windsor_chair" }
+stage = "props"
+places = ["dining_room", "living_room", "kitchen", "bedroom", "workshop", "hall", "product"]
+aliases = ["windsor chairs", "windsor", "sack-back chair", "sack-back windsor"]

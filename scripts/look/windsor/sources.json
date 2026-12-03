@@ -1,0 +1,92 @@
+[
+ {
+  "file": "studio_1.jpg",
+  "use": "studio",
+  "page": "https://commons.wikimedia.org/wiki/File:Thos._Moser_Continuous_Arm_Chair.jpg",
+  "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Thos._Moser_Continuous_Arm_Chair.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "author": "Thos. Moser Cabinetmakers",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "shows": "contemporary continuous-arm Windsor, walnut seat, ash legs and spindles, seamless backdrop"
+ },
+ {
+  "file": "studio_2.jpg",
+  "use": "studio",
+  "page": "https://commons.wikimedia.org/wiki/File:Sack-back_Windsor_armchair,_1780-1800,_oak,_hickory,_maple,_and_pine_-_De_Young_Museum_-_DSC00825.JPG",
+  "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Sack-back_Windsor_armchair%2C_1780-1800%2C_oak%2C_hickory%2C_maple%2C_and_pine_-_De_Young_Museum_-_DSC00825.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "author": "Daderot",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "shows": "sack-back Windsor 1780-1800, worn green paint, saddled seat, H-stretcher"
+ },
+ {
+  "file": "studio_3.jpg",
+  "use": "studio",
+  "page": "https://commons.wikimedia.org/wiki/File:Comb-Back_Windsor_Style_Armchair_-_DPLA_-_7f22aec3c939657ea86283ae432a9a05_(page_4).jpg",
+  "image_url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Comb-Back_Windsor_Style_Armchair_-_DPLA_-_7f22aec3c939657ea86283ae432a9a05_%28page_4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "author": "Missouri Historical Society",
+  "licence": "Public domain",
+  "licence_url": "",
+  "shows": "comb-back Windsor, museum studio shot"
+ },
+ {
+  "file": "detail_1.jpg",
+  "use": "detail",
+  "page": "https://commons.wikimedia.org/wiki/File:Comb-Back_Windsor_Style_Armchair_-_DPLA_-_7f22aec3c939657ea86283ae432a9a05_(page_18).jpg",
+  "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Comb-Back_Windsor_Style_Armchair_-_DPLA_-_7f22aec3c939657ea86283ae432a9a05_%28page_18%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "author": "Missouri Historical Society",
+  "licence": "Public domain",
+  "licence_url": "",
+  "shows": "wedged through-tenon of a leg on the seat top, wedge across the seat grain"
+ },
+ {
+  "file": "detail_2.jpg",
+  "use": "detail",
+  "page": "https://commons.wikimedia.org/wiki/File:Comb-Back_Windsor_Style_Armchair_-_DPLA_-_7f22aec3c939657ea86283ae432a9a05_(page_17).jpg",
+  "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Comb-Back_Windsor_Style_Armchair_-_DPLA_-_7f22aec3c939657ea86283ae432a9a05_%28page_17%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "author": "Missouri Historical Society",
+  "licence": "Public domain",
+  "licence_url": "",
+  "shows": "seat edge and underside chamfer"
+ },
+ {
+  "file": "detail_3.jpg",
+  "use": "detail",
+  "page": "https://commons.wikimedia.org/wiki/File:Wooden_Windsor_Style_Armchair_-_DPLA_-_01bcf3a824a4d0d5cbda39a795cfadc1_(page_17).jpg",
+  "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Wooden_Windsor_Style_Armchair_-_DPLA_-_01bcf3a824a4d0d5cbda39a795cfadc1_%28page_17%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "author": "Missouri Historical Society",
+  "licence": "No restrictions",
+  "licence_url": "",
+  "shows": "spindle socketed into the seat"
+ },
+ {
+  "file": "new_detail_1.jpg",
+  "use": "new_detail",
+  "page": "https://commons.wikimedia.org/wiki/File:Pr%C3%A9cision_de_l%27assemblage_de_l%27accotoir_au_dossier_pied_arri%C3%A8re.jpg",
+  "image_url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Pr%C3%A9cision_de_l%27assemblage_de_l%27accotoir_au_dossier_pied_arri%C3%A8re.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "author": "Allot rené",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "shows": "Précision de l'assemblage de l'accotoir au dossier pied arrière"
+ },
+ {
+  "file": "new_detail_2.jpg",
+  "use": "new_detail",
+  "page": "https://commons.wikimedia.org/wiki/File:Windsor_Chairmaking_Tools.jpg",
+  "image_url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Windsor_Chairmaking_Tools.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "author": "The Patriot Woodworker",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "shows": "From bottom to top, six-degree reamer, a leg tenon cutter, an arm-stump tenon cutter, and a 1/2″ spindle tenon cutter. These tools are specific to the Windsor c"
+ },
+ {
+  "file": "new_detail_3.jpg",
+  "use": "new_detail",
+  "page": "https://commons.wikimedia.org/wiki/File:Spokeshave_with_swarf.jpeg",
+  "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Spokeshave_with_swarf.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "author": "Simon A. Eugster",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "shows": "Spokeshave and swarf. The front-side of the piece of wood has been rounded with the spokeshave."
+ }
+]

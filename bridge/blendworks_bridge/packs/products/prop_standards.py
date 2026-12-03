@@ -2,6 +2,8 @@
 
 from collections import namedtuple
 
+from .wood_recipe import load, recipe_exists
+
 Param = namedtuple("Param", "default low high source")
 
 SOURCES = {
@@ -52,7 +54,9 @@ TYPES = {
             "rail_thickness": Param(0.02, 0.018, 0.024, "joyce"),
             "edge_radius": Param(0.002, 0.0015, 0.003, "joyce"),
         },
-        "styles": {"back": ("slats", "spindles"), "front_leg": ("square_tapered", "turned"), "stretchers": ("none", "side"), "wood": WOOD},
+        "styles": {"back": ("slats", "spindles"), "front_leg": ("square_tapered", "turned"), "stretchers": ("none", "side"), "wood": WOOD,
+                   "form": ("frame", "windsor", "ladder_back")},
+        "fixed_styles": ("form",),
         "triangles": 60000,
     },
     "furniture/table": {
@@ -181,6 +185,28 @@ SLOTTED_TIPS = {1: (0.0008, 0.004), 2: (0.001, 0.0055), 3: (0.0012, 0.0065), 4: 
 PHILLIPS_SHAFTS = {1: 0.0045, 2: 0.006, 3: 0.008, 4: 0.008}
 NECK_FINISHES = {"28-400": (0.028, 6), "38-400": (0.038, 6), "58-400": (0.058, 6), "70-400": (0.070, 6), "89-400": (0.089, 5)}
 STEEL_DENSITY = 7850.0
+
+
+FORM_RECIPES = {"windsor": "windsor_sack_back", "ladder_back": "ladder_back"}
+RECIPE_FAMILIES = {"furniture/windsor_chair": "windsor", "furniture/ladder_back_chair": "ladder_back"}
+RECIPE_TRIANGLES = 120000
+
+
+def recipe_type(form):
+    recipe = load(FORM_RECIPES[form])
+    params, choices = {}, {}
+    for name, entry in recipe.get("params", {}).items():
+        key = f"{recipe['name']}:{name}"
+        SOURCES[key] = entry["source"]
+        params[name] = Param(float(entry["value"]), float(entry["low"]), float(entry["high"]), key)
+        if entry.get("choices"):
+            choices[name] = tuple(float(value) for value in entry["choices"])
+    return {"params": params, "choices": choices, "styles": {"form": (form,)}, "fixed_styles": ("form",), "triangles": RECIPE_TRIANGLES}
+
+
+for family, form in RECIPE_FAMILIES.items():
+    if recipe_exists(FORM_RECIPES[form]):
+        TYPES[family] = recipe_type(form)
 
 
 def family_of(kind):

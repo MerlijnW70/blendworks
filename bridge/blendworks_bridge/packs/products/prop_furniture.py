@@ -6,7 +6,7 @@ import numpy
 from mathutils import Vector
 
 from .prop_build import Joint, Part, Plan
-from .prop_joinery import (dowel, leg_line, near_floor, near_plane, raked_post, rail, rod, smoothstep, square_leg, tapered_leg, tenon_depth,
+from .prop_joinery import (dowel, leg_line, near_floor, raked_post, rail, rod, square_leg, tapered_leg, tenon_depth,
                            turned_leg)
 from .prop_shapes import bar, board, edge_profile, fillet, placed, profiled_slab, rounded_rect
 
@@ -81,21 +81,20 @@ def chair(variant):
         bottom, top = Vector((sx * x, y_front, 0.0)), Vector((sx * x, y_front, bottom_z))
         legs[name] = (bottom, top)
         data, pommel = leg(variant, front_kind, bottom, top, legw, edge, variant["rail_height"] + 0.03)
-        parts.append(Part(name, data, "frame:scuff", near_floor(), union=pommel))
+        parts.append(Part(name, data, "frame:scuff", union=pommel))
     post_top_y = y_rear + (total - bottom_z) * math.tan(rake)
     posts = {}
     for name, sx in (("leg_bl", -1.0), ("leg_br", 1.0)):
         foot, seat, top = Vector((sx * x, y_rear + kick, 0.0)), Vector((sx * x, y_rear, bottom_z)), Vector((sx * x, post_top_y, total))
         legs[name] = (foot, seat)
         posts[name] = (seat, top)
-        parts.append(Part(name, raked_post(foot, seat, top, legw, edge, 0.85), "frame:scuff", near_floor()))
+        parts.append(Part(name, raked_post(foot, seat, top, legw, edge, 0.85), "frame:scuff"))
     rail_h, rail_t = variant["rail_height"], variant["rail_thickness"]
     frame_rails({"top_z": bottom_z, "height": rail_h, "thickness": rail_t, "edge": edge, "legs": legs, "leg_width": legw, "role": "frame",
                  "setbacks": {"rail_back": legw * 0.25 + SETBACK + edge}}, parts, joints)
     front_r = variant.uniform(0.02, 0.04)
     outline = fillet([(width / 2.0, depth / 2.0), (-width / 2.0, depth / 2.0), (-width / 2.0, -depth / 2.0), (width / 2.0, -depth / 2.0)], [0.015, 0.015, front_r, front_r])
-    seat_wear = near_plane(1, -depth / 2.0, depth * 0.6)
-    parts.append(Part("seat", placed(board(outline, thick, edge), (0.0, 0.0, bottom_z)), "seat:edges", seat_wear))
+    parts.append(Part("seat", placed(board(outline, thick, edge), (0.0, 0.0, bottom_z)), "seat:edges"))
     joints.extend(Joint("notch", "seat", name) for name in ("leg_bl", "leg_br"))
     joints.extend(Joint("rests on", "seat", name, cut=False) for name in ("rail_front", "rail_left", "rail_right"))
     for name in ("rail_front", "rail_back"):
@@ -108,7 +107,7 @@ def chair(variant):
         for name, sx, front, back in (("stretcher_left", -1.0, "leg_fl", "leg_bl"), ("stretcher_right", 1.0, "leg_fr", "leg_br")):
             start = leg_line(*legs[front], z)
             end = leg_line(*legs[back], z)
-            parts.append(Part(name, rod(start, end, legw * 0.3), "frame:scuff", near_floor(0.25)))
+            parts.append(Part(name, rod(start, end, legw * 0.3), "frame:scuff"))
             joints.extend([Joint("round tenon", front, name), Joint("round tenon", back, name)])
     back_parts(variant, posts, legw, edge, height, total, parts, joints)
     return Plan(parts, joints, {"x": (width * 0.98, width * 1.02), "y": (depth, depth + 0.3), "z": (total * 0.98, total * 1.02)})
@@ -166,7 +165,6 @@ def back_parts(variant, posts, legw, edge, seat_height, total, parts, joints):
             joints.extend([Joint("round tenon", "back_rail", name), Joint("round tenon", "crest_rail", name)])
     crest = next(part for part in parts if part.name == "crest_rail")
     crest.role = "back:handled"
-    crest.wear = lambda points, z=crest_z + crest_h * 0.5: smoothstep(z - 0.03, z - 0.005, points[:, 2])
 
 
 def table_top(variant, length, width, thick, edge, bottom_z):

@@ -2,6 +2,7 @@
 
 import bpy
 
+from ..timber import viewport as timber_viewport
 from ....core.errors import bad_args, not_found
 from ....core.nodes import Graph
 from ....core.limits import FEWEST_MASK_PATCHES, FRACTION, MAX_LENGTH, MAX_SEED, SHORTEST_RAY_REACH, TEXTURE_FREQUENCY
@@ -58,6 +59,8 @@ def material_procedural(ctx, args):
 
 
 def viewport_color(params):
+    if "species" in params and "finish" in params:
+        return timber_viewport(params)
     for key in ("color", "light_color", "metal_color"):
         if key in params:
             return list(params[key][:3]) + [1.0]
