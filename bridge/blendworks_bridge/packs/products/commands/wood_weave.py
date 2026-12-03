@@ -17,13 +17,14 @@ from ..wood_joinery import world_axis
 from ..wood_weave import PATTERNS, STRANDS, sag_depth, seat_frame
 
 LOOKS = {
-    "tape": {"fabric": {"fabric": "cotton", "weave": "plain"}},
-    "cord": {"paper": {"color": [0.42, 0.3, 0.17], "roughness": 0.8}},
+    "tape": {"fabric": {"fabric": "cotton", "weave": "plain", "color": [0.62, 0.56, 0.44]}},
+    "cord": {"paper": {"color": [0.47, 0.39, 0.27], "roughness": 0.8}},
     "cane": {"paper": {"color": [0.62, 0.44, 0.2], "roughness": 0.35}},
     "rush": {"paper": {"color": [0.36, 0.33, 0.16], "roughness": 0.85}},
 }
 YEARS_AT_FULL_AGE = 25.0
 NATURAL_FIBRE_DARKENING = 0.3
+STRAND_COLOUR_SOURCE = "unbleached cotton tape is cream, about L 80, b 15; natural kraft paper cord a light tan, about L 70, a 3, b 20 (makers' samples; estimates)"
 FIBRE_SOURCE = "cane, rush and paper cord yellow and darken towards honey brown in light and with handling over decades (estimate from old seats in the reference photos)"
 
 
@@ -48,7 +49,7 @@ def strand_look(ctx, material, tint, years):
             params["color"] = tint
         elif key == "paper":
             darken = 1.0 - NATURAL_FIBRE_DARKENING * min(years / YEARS_AT_FULL_AGE, 1.0)
-            params["color"] = [params["color"][0] * darken, params["color"][1] * darken ** 1.4, params["color"][2] * darken ** 2.2]
+            params["color"] = [params["color"][0] * darken, params["color"][1] * darken ** 1.15, params["color"][2] * darken ** 1.4]
         if key == "fabric":
             params["age"] = min(years / YEARS_AT_FULL_AGE, 1.0)
         run(ctx, "material_procedural", name=name, **{key: params})

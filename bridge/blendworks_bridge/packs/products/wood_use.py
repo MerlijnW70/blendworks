@@ -1,15 +1,19 @@
 import math
+from collections import namedtuple
 import random
 
+import bmesh
 import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from ..materials.timber_finish import ABRASION_REFERENCE_UM
 from ..materials.use_dose import HAND_SOILING_YEARS, LACQUER_WEAR_YEARS, saturating
 from ..materials.timber_species import species
 from .wood_joinery import ring_distance
 
 DAYS = 365.0
+Use = namedtuple("Use", "wear grime patina knocks abrasion scuff dust")
 FILM_YEARS = 35.0
 CHECK_YEARS = 60.0
 SHRINK_YEARS = 20.0
@@ -27,12 +31,30 @@ REFERENCE_HARDNESS = 5000.0
 CREVICE = 0.006
 CREVICE_SOILING = 0.6
 CONTACTS = {
-    "hand": {"abrasion": 0.3, "soiling": 1.0, "knocks": 0.0, "source": "hands leave sebum and dirt and rub lightly: handled rails darken and polish (Hon and Minemura 2001; interior_age hand soiling)"},
-    "body": {"abrasion": 1.0, "soiling": 0.15, "knocks": 0.0, "source": "clothing slides on the seat front and arm tops: the finish wears through first there"},
-    "heel": {"abrasion": 1.0, "soiling": 0.6, "knocks": 1.0, "source": "shoe heels rest and scrape on the front stretchers: grit wears and dents them"},
-    "floor": {"abrasion": 1.2, "soiling": 0.8, "knocks": 0.6, "source": "feet drag on the floor and bump furniture"},
+    "hand": {"abrasion": 0.3, "soiling": 1.0, "knocks": 0.0, "grit": 0.0, "source": "hands leave sebum and dirt and rub lightly: handled rails darken and polish (Hon and Minemura 2001; interior_age hand soiling)"},
+    "body": {"abrasion": 1.0, "soiling": 0.4, "knocks": 0.0, "grit": 0.15, "source": "clothing slides on the seat front and arm tops: the finish wears through first there"},
+    "heel": {"abrasion": 1.0, "soiling": 0.6, "knocks": 1.0, "grit": 1.0, "source": "shoe heels rest and scrape on the front stretchers: grit wears and dents them"},
+    "floor": {"abrasion": 0.4, "soiling": 0.8, "knocks": 0.6, "grit": 1.0, "source": "feet drag on the floor and bump furniture"},
 }
-FINISH_WEAR = {"raw": 1.4, "oil": 1.0, "varnish": 0.7, "lacquer": 0.8}
+FINISH_WEAR = {"raw": 1.4, "scrubbed": 1.4, "soap": 1.3, "wax": 1.1, "oil": 1.0, "varnish": 0.7, "lacquer": 0.8}
+GRIT_SOURCE = "grit carried by shoes and the floor cuts scratches; hands and clothing carry little grit and burnish instead (estimate)"
+GRIME_REMOVAL = 1.0
+SEALED = ("varnish", "lacquer", "oil", "wax")
+OPEN_REMOVAL = 0.25
+FLOOR_SOURCE = "feet stand and roll on the floor more than they slide: a chair foot dragged a few times a day loses about 1-3 mm in fifty years (estimate from worn chair feet and rocker runners), so a floor touch abrades 0.4 of a sliding touch"
+OPEN_REMOVAL_SOURCE = "on bare wood the dirt soaks into the open cells below the surface the rubbing reaches, so use carries off only a quarter as much of it as from a sealed film (estimate)"
+WASHED = {"soap": 0.35, "scrubbed": 0.25}
+WASHED_SOURCE = "soaped and scrubbed wood is washed again and again, which carries off most of the handling grime a sealed or oiled surface keeps (Danish soap care; farmhouse scrubbing; estimate)"
+DUST_RUBBED_UM = 10.0
+GRIME_REMOVAL_SOURCE = "the rubbing that deposits dirt also carries it off: grime settles to the share soiling holds against abrasion, dark on handled rails, light on seat fronts worn by clothing (estimate)"
+SETTLING_YEARS = 30.0
+OPEN_FINISHES = {"raw": 0.65, "scrubbed": 0.1, "soap": 0.08, "wax": 0.15, "oil": 0.12}
+SEALED_SETTLING = 0.06
+SETTLING_SOURCE = ("dust settles and household grime is wiped into every surface, most on the up-facing ones; open bare wood holds it in its pores and greys and "
+                   "darkens over decades, a film finish sheds most of it; scrubbed and soaped surfaces are washed clean again and again (conservators' descriptions of country furniture; rates are estimates)")
+WEAR_SPACING = 0.04
+REFINE_PASSES = 8
+WEAR_SPACING_SOURCE = "hands, seats and heels touch patches 5-20 cm across, so the surface that carries the doses is sampled at 40 mm or finer before they are written; finer sampling would multiply a chair's triangles; only edges between quads are split, so the grid stays closed"
 DENTS_PER_YEAR = 0.8
 DENT_DEPTH = (0.0002, 0.0006)
 DENT_RADIUS = (0.002, 0.005)
@@ -71,6 +93,7 @@ def contact_doses(points, normals, contacts, years, floor_z, tree=None):
     abrasion = numpy.zeros(len(points))
     soiling = numpy.zeros(len(points))
     knocks = numpy.zeros(len(points))
+    grit = numpy.zeros(len(points))
     for contact in contacts:
         kind = CONTACTS[contact["kind"]]
         if contact["kind"] == "floor":
@@ -87,7 +110,8 @@ def contact_doses(points, normals, contacts, years, floor_z, tree=None):
         abrasion += events * kind["abrasion"]
         soiling += events * kind["soiling"]
         knocks += events * kind["knocks"]
-    return abrasion, soiling, knocks
+        grit += events * kind["abrasion"] * kind["grit"]
+    return abrasion, soiling, knocks, grit
 
 
 def crevice_share(points, rings):
@@ -95,6 +119,12 @@ def crevice_share(points, rings):
     if not mouths:
         return numpy.zeros(len(points))
     return kernel(ring_distance(points, mouths, radii), CREVICE)
+
+
+def settled(normals, years, finish):
+    open_surface = OPEN_FINISHES.get(finish, SEALED_SETTLING)
+    facing = 0.6 + 0.4 * numpy.clip(normals[:, 2], 0.0, 1.0)
+    return open_surface * facing * (1.0 - math.exp(-max(years, 0.0) / SETTLING_YEARS))
 
 
 def light_share(normals, light):
@@ -106,13 +136,18 @@ def light_share(normals, light):
 
 
 def aged(points, normals, contacts, light, years, floor_z, species_name, finish, rings, tree=None, tolerance=1.0):
-    abrasion, soiling, knocks = contact_doses(points, normals, contacts, years, floor_z, tree)
+    abrasion, soiling, knocks, grit = contact_doses(points, normals, contacts, years, floor_z, tree)
     sensitivity = REFERENCE_HARDNESS / species(species_name).hardness * FINISH_WEAR.get(finish, 1.0)
     wear = numpy.array([saturating(dose * sensitivity, DAYS * LACQUER_WEAR_YEARS * tolerance) for dose in abrasion])
+    depth = abrasion * sensitivity / (DAYS * LACQUER_WEAR_YEARS * tolerance) * ABRASION_REFERENCE_UM
+    scuff = grit / numpy.maximum(abrasion, 1e-9)
     crevice = crevice_share(points, rings) * CREVICE_SOILING * min(years / HAND_SOILING_YEARS, 1.0)
-    grime = numpy.clip(numpy.array([saturating(dose, DAYS * HAND_SOILING_YEARS) for dose in soiling]) + crevice, 0.0, 1.0)
+    kept = soiling / numpy.maximum(soiling + abrasion * GRIME_REMOVAL * (1.0 if finish in SEALED else OPEN_REMOVAL), 1e-9)
+    deposited = numpy.array([saturating(dose, DAYS * HAND_SOILING_YEARS) for dose in soiling]) * kept
+    grime = numpy.clip((deposited + crevice) * WASHED.get(finish, 1.0), 0.0, 1.0)
+    dust = numpy.clip(settled(normals, years, finish), 0.0, 1.0) * numpy.exp(-depth / DUST_RUBBED_UM)
     patina = 1.0 - numpy.exp(-years * light_share(normals, light) / species(species_name).light_years)
-    return wear, grime, patina, knocks
+    return Use(wear, grime, patina, knocks, depth, scuff, dust)
 
 
 def dent_sites(points, knocks, years, seed):
@@ -176,3 +211,21 @@ def obstacles(objects):
         verts.extend(obj.matrix_world @ vertex.co for vertex in obj.data.vertices)
         polygons.extend(tuple(index + offset for index in polygon.vertices) for polygon in obj.data.polygons)
     return BVHTree.FromPolygons(verts, polygons)
+
+
+def refine(obj, spacing=WEAR_SPACING):
+    mesh = obj.data
+    bm = bmesh.new()
+    try:
+        bm.from_mesh(mesh)
+        for _ in range(REFINE_PASSES):
+            scale = obj.matrix_world.to_scale()
+            longest = [edge for edge in bm.edges if edge.is_manifold and ((edge.verts[0].co - edge.verts[1].co) * max(scale)).length > spacing
+                       and all(len(face.verts) == 4 and face.calc_area() > 0.0 for face in edge.link_faces)]
+            if not longest:
+                break
+            bmesh.ops.subdivide_edges(bm, edges=longest, cuts=1, use_grid_fill=True)
+        bm.to_mesh(mesh)
+    finally:
+        bm.free()
+    mesh.update()

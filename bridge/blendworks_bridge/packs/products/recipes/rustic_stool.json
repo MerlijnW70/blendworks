@@ -21,6 +21,6 @@
   {"tool": "wood_joint", "args": {"kind": "tapered", "host": "{prefix}_seat", "member": "{prefix}_leg_2", "end": "end", "diameter": 0.028, "taper": 6.0, "through": true, "wedge": true, "wedge_species": "oak"}},
   {"tool": "wood_finish", "args": {"names": ["{prefix}_seat", "{prefix}_leg_0", "{prefix}_leg_1", "{prefix}_leg_2"], "finish": "raw"}},
   {"tool": "wood_assemble", "args": {"name": "{prefix}", "names": ["{prefix}_seat", "{prefix}_leg_0", "{prefix}_leg_1", "{prefix}_leg_2"]}},
-  {"tool": "wood_age", "args": {"names": ["{prefix}_seat", "{prefix}_leg_0", "{prefix}_leg_1", "{prefix}_leg_2"], "years": "=years", "seed": 3, "contacts": [{"kind": "body", "point": [0, 0, 0.32], "radius": 0.14, "per_day": 3, "facing": [0, 0, 1]}, {"kind": "hand", "point": [0, -0.19, 0.3], "radius": 0.06, "per_day": 2}, {"kind": "hand", "point": [0, 0.19, 0.3], "radius": 0.06, "per_day": 2}, {"kind": "floor", "radius": 0.015, "per_day": 3}], "light": {"direction": [0.3, -0.5, 0.8], "share": 0.15}}}
+  {"tool": "wood_age", "args": {"only_given": true, "names": ["{prefix}_seat", "{prefix}_leg_0", "{prefix}_leg_1", "{prefix}_leg_2"], "years": "=years", "seed": 3, "contacts": [{"kind": "body", "point": [0, 0, 0.32], "radius": 0.14, "per_day": 3, "facing": [0, 0, 1]}, {"kind": "hand", "point": [0, -0.19, 0.3], "radius": 0.06, "per_day": 2}, {"kind": "hand", "point": [0, 0.19, 0.3], "radius": 0.06, "per_day": 2}, {"kind": "floor", "radius": 0.015, "per_day": 3}], "light": {"direction": [0.3, -0.5, 0.8], "share": 0.15}}}
  ]
 }

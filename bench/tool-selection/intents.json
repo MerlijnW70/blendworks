@@ -384,6 +384,8 @@
   {"id":"glass_finish-1","text":"Give the lower half of the vase a satin frosted finish with hydrofluoric acid","kind":"single","split":"tune","expect":["blender_glass_finish"]},
   {"id":"glass_anneal-1","text":"Put the finished bowl in the lehr overnight so it does not crack","kind":"single","split":"tune","expect":["blender_glass_anneal"]},
   {"id":"glass_age-1","text":"Make the glass look excavated, with a rainbow sheen from centuries in the ground","kind":"single","split":"tune","expect":["blender_glass_age"]},
+  {"id":"photo_studio-1","text":"Set up a clean studio with a seamless backdrop and softbox lighting to photograph the chair","kind":"single","split":"tune","expect":["blender_photo_studio"]},
+  {"id":"photo_studio-2","text":"Give the wooden table a neutral product-shot setting with a floor, lights and a camera","kind":"single","split":"tune","expect":["blender_photo_studio"]},
   {"id":"glass_studio-1","text":"Shoot the glass vase like a museum catalogue photo against black velvet","kind":"single","split":"tune","expect":["blender_glass_studio"]},
   {"id":"glass_export-1","text":"Write the finished goblet out as a glb game asset with levels of detail","kind":"single","split":"tune","expect":["blender_glass_export"]},
   {"id":"glass_recipe-1","text":"Rebuild the cut crystal bowl design from its stored list of steps","kind":"single","split":"tune","expect":["blender_glass_recipe"]}

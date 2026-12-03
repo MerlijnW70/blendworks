@@ -7,6 +7,8 @@ import re
 
 import numpy
 
+from .wood_roles import species_for
+
 RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recipes")
 TOOLS = ("wood_stock", "wood_turn", "wood_shave", "wood_bend", "wood_saw", "wood_carve", "wood_joint", "wood_finish", "wood_assemble", "wood_age", "wood_weave", "wood_rive", "wood_fasten")
 MOST_STEPS = 5000
@@ -190,9 +192,16 @@ def load(name, seen=()):
     return recipe
 
 
-def calls(recipe, prefix, dims, seed):
+def calls(recipe, prefix, dims, seed, chosen=None):
     names = {key: (entry["value"] if isinstance(entry, dict) else entry) for key, entry in recipe.get("params", {}).items()}
     names.update(dims)
     names["prefix"] = prefix
     names["seed"] = seed
-    return expanded(recipe["steps"], names, [])
+    return [with_species(tool, args, prefix, chosen) for tool, args in expanded(recipe["steps"], names, [])]
+
+
+def with_species(tool, args, prefix, chosen):
+    if tool != "wood_stock" or not chosen:
+        return tool, args
+    wanted = species_for(args["name"][len(prefix):], chosen)
+    return tool, (dict(args, species=wanted) if wanted else args)

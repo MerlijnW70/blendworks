@@ -2,6 +2,8 @@ import math
 
 import numpy
 
+from ..render.studio_rig import aimed, subject_bounds
+
 SENSOR_WIDTH = 36.0
 ASPECT = 16.0 / 9.0
 STUDIO_SOURCE = ("museum and catalogue glass photography: camera 5-15 degrees above the rim so it reads as a thin ellipse, an 85-105 mm lens, "
@@ -10,15 +12,6 @@ SWEEP_STEPS = 24
 LIGHTINGS = ("dark_field", "soft_front", "sparkle")
 SPARKLE_SOURCE = "cut-crystal product photography: one small hard key low at the side and behind, like window sun, throws the caustic fan of the cuts beside the piece and flashes coloured fire in the facets; a large soft box above sets the overall look"
 SOFT_FRONT_SOURCE = "catalogue photography of coloured, cased and opal glass: a tall narrow strip box in front and to one side of the camera shows the body colour and the opal layer as a clean vertical highlight, the strips behind keep the edges"
-
-
-def subject_bounds(objects):
-    points = []
-    for obj in objects:
-        for corner in obj.bound_box:
-            points.append(obj.matrix_world @ __import__("mathutils").Vector(corner))
-    points = numpy.array([tuple(point) for point in points])
-    return points.min(axis=0), points.max(axis=0)
 
 
 def framing(low, high, elevation, lens, fill):
@@ -54,14 +47,6 @@ def key_light(centre, size):
     x, y, z = (float(value) for value in centre)
     return dict(type="area", name="soft_key", location=[x - size * 2.4, y - size * 2.4, z + size * 0.4], rotation=[90.0, 0.0, -45.0],
                 size=size * 0.45, length=size * 4.0, energy=40.0 * size ** 2 / 0.0144)
-
-
-def aimed(location, target):
-    direction = numpy.asarray(target, dtype=float) - numpy.asarray(location, dtype=float)
-    direction /= max(float(numpy.linalg.norm(direction)), 1e-12)
-    tilt = math.degrees(math.acos(max(-1.0, min(1.0, -float(direction[2])))))
-    turn = math.degrees(math.atan2(-float(direction[0]), float(direction[1])))
-    return [tilt, 0.0, turn]
 
 
 def sparkle_lights(centre, size):

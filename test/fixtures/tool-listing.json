@@ -4673,7 +4673,7 @@
  },
  {
   "name": "blender_compose_place",
-  "description": "Describe a place (type, location, season, time, weather, elements, camera) and get the whole scene built from rules, with every decision and gap. Instead: blender_new_scene to start an empty scene and build it call by call; blender_compose_camera to stand one camera in a scene you built.",
+  "description": "Describe a place (type, location, season, time, weather, elements, camera) and get the whole scene built from rules, with every decision and gap. Instead: blender_new_scene to start an empty scene and build it call by call; blender_compose_camera to stand one camera in a scene you built; blender_photo_studio to put a calibrated studio around objects you already built.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -7705,6 +7705,7 @@
        "photography",
        "placement",
        "python",
+       "render",
        "rigging",
        "scene",
        "shapes",
@@ -7715,7 +7716,7 @@
       ]
      },
      "minItems": 1,
-     "maxItems": 32
+     "maxItems": 33
     },
     "limit": {
      "type": "integer",
@@ -19068,7 +19069,7 @@
     },
     "timber": {
      "type": "object",
-     "description": "Solid wood from its species and how it was cut: rings, pores and rays laid out around the pith the part was cut from (the grain attribute the wood_ tools write), a per-piece tone, and an oil, varnish or lacquer finish with its measured optics; wear, grime and patina attributes from wood_age show where use and light put them.",
+     "description": "Solid wood from its species and how it was cut: rings, pores and rays laid out around the pith the part was cut from (the grain attribute the wood_ tools write), the species' measured scan for the fine figure when downloaded, a per-piece tone, and a finish with its optics (wetting, coat index, gloss) and a stain in the wood; abrasion, grime and patina from wood_age show where use and light put them.",
      "properties": {
       "scale": {
        "type": "number",
@@ -19123,10 +19124,13 @@
       },
       "finish": {
        "type": "string",
-       "description": "Finish: raw, oil (soaks in, satin, pores open), varnish (gloss film, pores filled) or lacquer (thin satin film).",
+       "description": "Finish: raw (bare), oil (soaks in and darkens, satin), wax (soft sheen), soap (pale, matt), scrubbed (bare, washed pale and grey), varnish (gloss film, pores filled) or lacquer (thin satin film).",
        "enum": [
         "raw",
         "oil",
+        "wax",
+        "soap",
+        "scrubbed",
         "varnish",
         "lacquer"
        ],
@@ -19141,7 +19145,7 @@
       },
       "stain": {
        "type": "string",
-       "description": "Stain under the finish; wear cuts through it to the bare wood.",
+       "description": "Stain in the wood under the finish; wear shows the bare wood only where it has cut through film and stain.",
        "enum": [
         "none",
         "walnut",
@@ -19149,6 +19153,15 @@
         "ebony"
        ],
        "default": "none"
+      },
+      "scan": {
+       "type": "string",
+       "description": "Fine structure: auto takes the species' measured scan from the library when downloaded (else procedural), none keeps it procedural.",
+       "enum": [
+        "auto",
+        "none"
+       ],
+       "default": "auto"
       }
      },
      "additionalProperties": false
@@ -22951,7 +22964,7 @@
     },
     "timber": {
      "type": "object",
-     "description": "Solid wood from its species and how it was cut: rings, pores and rays laid out around the pith the part was cut from (the grain attribute the wood_ tools write), a per-piece tone, and an oil, varnish or lacquer finish with its measured optics; wear, grime and patina attributes from wood_age show where use and light put them.",
+     "description": "Solid wood from its species and how it was cut: rings, pores and rays laid out around the pith the part was cut from (the grain attribute the wood_ tools write), the species' measured scan for the fine figure when downloaded, a per-piece tone, and a finish with its optics (wetting, coat index, gloss) and a stain in the wood; abrasion, grime and patina from wood_age show where use and light put them.",
      "properties": {
       "scale": {
        "type": "number",
@@ -23006,10 +23019,13 @@
       },
       "finish": {
        "type": "string",
-       "description": "Finish: raw, oil (soaks in, satin, pores open), varnish (gloss film, pores filled) or lacquer (thin satin film).",
+       "description": "Finish: raw (bare), oil (soaks in and darkens, satin), wax (soft sheen), soap (pale, matt), scrubbed (bare, washed pale and grey), varnish (gloss film, pores filled) or lacquer (thin satin film).",
        "enum": [
         "raw",
         "oil",
+        "wax",
+        "soap",
+        "scrubbed",
         "varnish",
         "lacquer"
        ],
@@ -23024,7 +23040,7 @@
       },
       "stain": {
        "type": "string",
-       "description": "Stain under the finish; wear cuts through it to the bare wood.",
+       "description": "Stain in the wood under the finish; wear shows the bare wood only where it has cut through film and stain.",
        "enum": [
         "none",
         "walnut",
@@ -23032,6 +23048,15 @@
         "ebony"
        ],
        "default": "none"
+      },
+      "scan": {
+       "type": "string",
+       "description": "Fine structure: auto takes the species' measured scan from the library when downloaded (else procedural), none keeps it procedural.",
+       "enum": [
+        "auto",
+        "none"
+       ],
+       "default": "auto"
       }
      },
      "additionalProperties": false
@@ -23950,6 +23975,103 @@
    "required": [
     "date"
    ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_photo_studio",
+  "description": "Calibrated photo studio around any object: seamless paper floor and backdrop, key, fill and rim softboxes, framing camera, grey-card exposure. Instead: blender_render_final to render the photograph; blender_glass_studio for glass; blender_compose_place to generate a whole studio place (type product) with its own subject.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "description": "Objects to photograph. Default: every visible mesh.",
+     "minItems": 0,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "view": {
+     "type": "string",
+     "description": "Camera side: three_quarter (front right), front, side or back_three_quarter.",
+     "enum": [
+      "three_quarter",
+      "front",
+      "side",
+      "back_three_quarter"
+     ],
+     "default": "three_quarter"
+    },
+    "azimuth": {
+     "type": "number",
+     "description": "Camera azimuth in degrees from the front (-Y) towards +X; replaces view.",
+     "minimum": -180,
+     "maximum": 180
+    },
+    "elevation": {
+     "type": "number",
+     "description": "Camera height in degrees above the object's centre; catalogue three-quarter views look down 15-30.",
+     "minimum": -10,
+     "maximum": 80,
+     "default": 25
+    },
+    "lens": {
+     "type": "number",
+     "description": "Focal length in millimetres; 50-90 keeps furniture undistorted.",
+     "minimum": 24,
+     "maximum": 5000,
+     "default": 70
+    },
+    "fill": {
+     "type": "number",
+     "description": "Share of the frame the object fills (height or width, whichever is tighter).",
+     "minimum": 0.3,
+     "maximum": 0.98,
+     "default": 0.82
+    },
+    "ratio": {
+     "type": "number",
+     "description": "Key-to-fill lighting ratio: 2 soft, 4 product, 8 dramatic.",
+     "minimum": 1,
+     "maximum": 16,
+     "default": 4
+    },
+    "rim": {
+     "type": "number",
+     "description": "Rim light as a share of the key.",
+     "minimum": 0,
+     "maximum": 4,
+     "default": 0.7
+    },
+    "backdrop": {
+     "type": "string",
+     "description": "Paper: white, light_grey, grey or dark.",
+     "enum": [
+      "white",
+      "light_grey",
+      "grey",
+      "dark"
+     ],
+     "default": "light_grey"
+    },
+    "camera": {
+     "type": "string",
+     "description": "Name of the camera to make.",
+     "minLength": 1,
+     "maxLength": 255,
+     "default": "studio_camera"
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
    "additionalProperties": false
   }
  },
@@ -30757,7 +30879,7 @@
    "properties": {
     "names": {
      "type": "array",
-     "description": "Wood parts to age (their finish decides how fast they wear).",
+     "description": "Wood parts to age, or the root wood_assemble or wood_recipe made (their finish decides how fast they wear).",
      "minItems": 1,
      "maxItems": 1000,
      "items": {
@@ -30775,7 +30897,7 @@
     },
     "contacts": {
      "type": "array",
-     "description": "Where use touches the piece and how often.",
+     "description": "Where use touches the piece and how often. They add to the ones inferred from the piece's form (seat, table top, a back's top rail, low rails, the feet) unless only_given.",
      "minItems": 0,
      "maxItems": 64,
      "items": {
@@ -30868,6 +30990,11 @@
      "type": "boolean",
      "description": "Press small dents where knocks fall.",
      "default": true
+    },
+    "only_given": {
+     "type": "boolean",
+     "description": "Use only the contacts given; by default they add to the ones inferred from the piece's form.",
+     "default": false
     },
     "seed": {
      "type": "integer",
@@ -31284,13 +31411,13 @@
  },
  {
   "name": "blender_wood_finish",
-  "description": "Finish wood parts with oil, varnish or lacquer: the species' figure under the finish's measured optics, one material per species and finish. Instead: blender_material_procedural for a wood look on a part that is not a wood part.",
+  "description": "Finish wood parts with oil, wax, soap, scrub, varnish or lacquer and their optics, a stain in the wood, and a species per part role (all maple). Instead: blender_material_procedural for a wood look on a part that is not a wood part.",
   "inputSchema": {
    "type": "object",
    "properties": {
     "names": {
      "type": "array",
-     "description": "Wood parts to finish.",
+     "description": "Wood parts to finish, or the root wood_assemble or wood_recipe made (all its parts).",
      "minItems": 1,
      "maxItems": 1000,
      "items": {
@@ -31301,10 +31428,13 @@
     },
     "finish": {
      "type": "string",
-     "description": "raw, oil (soaks in, satin, pores open), varnish (gloss film, pores filled) or lacquer (thin satin film).",
+     "description": "raw (bare), oil (soaks in and darkens, satin), wax (soft sheen), soap (pale, matt), scrubbed (bare, washed pale and grey), varnish (gloss film, pores filled) or lacquer (thin satin film).",
      "enum": [
       "raw",
       "oil",
+      "wax",
+      "soap",
+      "scrubbed",
       "varnish",
       "lacquer"
      ],
@@ -31319,7 +31449,7 @@
     },
     "stain": {
      "type": "string",
-     "description": "Stain under the finish (walnut, mahogany, ebony); wear cuts through it to the bare wood.",
+     "description": "Stain in the wood under the finish (walnut, mahogany, ebony); wear shows the bare wood only where it cuts through film and stain.",
      "enum": [
       "none",
       "walnut",
@@ -31327,6 +31457,12 @@
       "ebony"
      ],
      "default": "none"
+    },
+    "species": {
+     "type": "string",
+     "description": "Species instead of the traditional mix: one species for every part (maple), or role=species pairs for the parts whose names carry the role (seat=elm,leg=ash,bow=ash); a role beats a bare species. Roles: seat, leg, stretcher, medial, rung, spindle, slat, bow, arm, stump, rail, back, splat, crest, top, apron, post, front, low, ring, inner, warp, stile, foot, plank, board, trestle, cleat, rocker, wedge, peg. Species: elm, ash, oak, beech, maple, hickory, walnut, pine, spruce, poplar, cherry, birch, white_oak, mahogany.",
+     "minLength": 1,
+     "maxLength": 400
     },
     "timeout_seconds": {
      "type": "number",
@@ -31590,6 +31726,12 @@
      "minimum": 0,
      "maximum": 2147483647,
      "default": 0
+    },
+    "species": {
+     "type": "string",
+     "description": "Species instead of the traditional mix: one species for every part (maple), or role=species pairs for the parts whose names carry the role (seat=elm,leg=ash,bow=ash); a role beats a bare species. Roles: seat, leg, stretcher, medial, rung, spindle, slat, bow, arm, stump, rail, back, splat, crest, top, apron, post, front, low, ring, inner, warp, stile, foot, plank, board, trestle, cleat, rocker, wedge, peg. Species: elm, ash, oak, beech, maple, hickory, walnut, pine, spruce, poplar, cherry, birch, white_oak, mahogany.",
+     "minLength": 1,
+     "maxLength": 400
     },
     "timeout_seconds": {
      "type": "number",

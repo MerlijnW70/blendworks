@@ -17,12 +17,18 @@ AXIS_VECTORS = {"x": (1.0, 0.0, 0.0), "y": (0.0, 1.0, 0.0), "z": (0.0, 0.0, 1.0)
 
 
 class Preset:
-    def __init__(self, name, description, bump, properties, build):
+    def __init__(self, name, description, bump, properties, build, prepare=None):
         self.name = name
         self.description = description
         self.bump = bump
         self.properties = properties
         self.build = build
+        self.prepare = prepare
+
+    def prepared(self, ctx, params):
+        if self.prepare is None:
+            return params, {}
+        return self.prepare(ctx, params)
 
     def schema(self):
         properties = common_properties(self.bump)

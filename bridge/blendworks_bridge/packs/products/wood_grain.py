@@ -4,8 +4,8 @@ import random
 
 import numpy
 
-from ..materials.timber import FIBRE_ATTRIBUTE, GRAIN_ATTRIBUTE, PIECE_ATTRIBUTE, PLIES_ATTRIBUTE, PLY_ATTRIBUTE, TONE_ATTRIBUTE
-from ..materials.timber_species import species
+from ..materials.timber import LOG_RADIUS_ATTRIBUTE, FIBRE_ATTRIBUTE, GRAIN_ATTRIBUTE, PIECE_ATTRIBUTE, PLIES_ATTRIBUTE, PLY_ATTRIBUTE, TONE_ATTRIBUTE
+from ..materials.timber_species import SAPWOOD, lab_to_linear, species
 
 FRAME_PROPERTY = "wood_frame"
 CUTS = ("riven", "flat_sawn", "quarter_sawn", "rift_sawn", "slab", "round")
@@ -14,7 +14,12 @@ STEM_TAPER = (0.01, 0.05)
 RIVEN_PITH = (0.03, 0.1)
 RIVEN_SOURCE = "chair parts are riven from bolts of 25-40 cm logs split into sixths and eighths, so the pith lies a few centimetres off the part (Alexander 1978; Langsner 1997)"
 TAPER_SOURCE = "hardwood logs taper about 1 cm in diameter per metre and butt logs flare to 5 cm per metre (Husch, Beers and Kershaw, Forest Mensuration, 2003); boards sawn parallel to the bark cross the rings at that slope, which draws the cathedral arches"
-BOARD_TONE = 0.07
+CHOSEN_HEART = 0.6
+CHOSEN_SPREAD = 0.8
+CHOSEN_SOURCE = "makers cut furniture parts from the heartwood and leave the pale sapwood at most as a sliver on a board's edge (Hoadley 2000); the part sits so its farthest corner reaches 0.6-1.4 sapwood widths in from the bark"
+BOARD_SPREAD = (2.5, 0.8, 1.2)
+BOARD_SPREAD_SOURCE = ("boards of one species differ by a few CIELAB units, most in lightness (standard deviations about 2-3 in L, 1 in a and b across boards, "
+                       "Forests 14 (2023) 230 and 1103); drawn per board and clipped at two deviations")
 CUT_SOURCES = {
     "riven": "split along the rays from a log, so the faces follow the grain and the pith lies off the part on a radius (Alexander, Make a Chair from a Tree, 1978)",
     "flat_sawn": "sawn as a tangent board through the log, pith beyond the wide face: cathedral arches on the face, arcs on the end grain (Hoadley, Understanding Wood, 2000)",
@@ -50,7 +55,8 @@ def transported_frames(path, up):
 def pith_offset(cut, width, thickness, rng):
     if cut in LOG_CUTS:
         return (0.0, 0.0)
-    distance = rng.uniform(*LOG_RADIUS) * rng.uniform(0.35, 0.9)
+    log = rng.uniform(*LOG_RADIUS)
+    distance = log * rng.uniform(0.35, 0.9)
     if cut == "flat_sawn":
         return (rng.uniform(-0.25, 0.25) * width, -(thickness / 2.0 + distance))
     if cut == "quarter_sawn":
@@ -78,8 +84,7 @@ def new_frame(path, up, species_name, cut, width, thickness, seed):
         raise ValueError(f"cut is one of {', '.join(CUTS)}")
     species(species_name)
     rng = random.Random(f"stock:{seed}")
-    tone = [rng.gauss(0.0, BOARD_TONE) for _ in range(3)]
-    mean = sum(tone) / 3.0
+    tone = [rng.gauss(0.0, 1.0) for _ in range(3)]
     return {
         "path": [list(map(float, point)) for point in path],
         "up": list(map(float, up)),
@@ -88,7 +93,7 @@ def new_frame(path, up, species_name, cut, width, thickness, seed):
         "cut": cut,
         "pith_slope": pith_slope(cut, rng),
         "piece": rng.uniform(0.0, 1.0),
-        "tone": [round(mean + 0.35 * (value - mean), 4) for value in tone],
+        "tone_lab": [round(max(-2.0, min(2.0, value)) * spread, 3) for value, spread in zip(tone, BOARD_SPREAD)],
         "width": width,
         "thickness": thickness,
     }
@@ -130,10 +135,27 @@ def frame_of(obj):
     return json.loads(text)
 
 
+def log_radius(frame):
+    if frame.get("log"):
+        return frame["log"]["radius"]
+    reach = math.hypot(*frame["pith"]) + math.hypot(frame.get("width", 0.0), frame.get("thickness", 0.0)) / 2.0
+    return max(reach + SAPWOOD.get(frame["species"], 0.0) * (CHOSEN_HEART + frame["piece"] * CHOSEN_SPREAD),
+               LOG_RADIUS[0] + (LOG_RADIUS[1] - LOG_RADIUS[0]) * frame["piece"])
+
+
 def store_frame(obj, frame):
     obj[FRAME_PROPERTY] = json.dumps(frame)
     obj[PIECE_ATTRIBUTE] = frame["piece"]
-    obj[TONE_ATTRIBUTE] = frame["tone"]
+    obj[LOG_RADIUS_ATTRIBUTE] = log_radius(frame)
+    obj[TONE_ATTRIBUTE] = board_tone(frame)
+
+
+def board_tone(frame):
+    if "tone_lab" not in frame:
+        return frame.get("tone", [0.0, 0.0, 0.0])
+    heart = species(frame["species"]).heart_lab
+    shifted = tuple(base + offset for base, offset in zip(heart, frame["tone_lab"]))
+    return [round(a / max(b, 1e-4) - 1.0, 4) for a, b in zip(lab_to_linear(shifted), lab_to_linear(heart))]
 
 
 def write_grain(obj):
@@ -173,3 +195,10 @@ def grain_report(obj):
     direction = unit(path[-1] - path[0])
     return {"species": frame["species"], "cut": frame["cut"], "along": [round(float(value), 4) for value in direction],
             "pith_offset": [round(value, 4) for value in frame["pith"]], "path_points": len(path), "cut_source": CUT_SOURCES[frame["cut"]]}
+
+
+def respecies(obj, frame, species_name):
+    species(species_name)
+    frame = dict(frame, species=species_name)
+    store_frame(obj, frame)
+    return frame

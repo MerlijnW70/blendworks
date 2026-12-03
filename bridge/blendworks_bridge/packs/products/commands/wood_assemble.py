@@ -1,21 +1,25 @@
+import bpy
 import bmesh
 import numpy
 
 from ..limits_wood import LEAST_PART_SIZE, MOST_CONTACTS, TOUCHES, YEARS
 from ....core.limits import MAX_LENGTH, FRACTION, MAX_SEED
+from ....core.errors import bad_args
 from ....core.registry import command
 from ....core.schema import CREATES, array, boolean, described, integer, names, number, obj, ref, string, vector3
 from ....core.util import link_object, require_free_name
-from ...materials.timber import CHECKS_ATTRIBUTE, FINISH_AGE_ATTRIBUTE, GLUE_ATTRIBUTE, GRIME_ATTRIBUTE, PATINA_ATTRIBUTE, WEAR_ATTRIBUTE
+from ...materials.timber import ABRASION_ATTRIBUTE, DUST_ATTRIBUTE, CHECKS_ATTRIBUTE, FINISH_AGE_ATTRIBUTE, GLUE_ATTRIBUTE, GRIME_ATTRIBUTE, PATINA_ATTRIBUTE, SCUFF_ATTRIBUTE, WEAR_ATTRIBUTE
 from ..prop_build import run
 from ..prop_checks import Solid, pair_fit
 from ..wood_bark import with_bark
-from ..wood_build import centre_origin, wood_part
+from ..wood_build import centre_origin, wood_part, wood_parts
 from ..wood_grain import frame_of, write_grain
 from ..wood_joinery import JOINTS_PROPERTY, ring_distance
-from ..wood_use import CONTACTS, aged, board_shrink, checks_of, dent_sites, dented, dose_sources, finish_age, obstacles, seasoned, summary, unit_rows
+from ..wood_contacts import USE_SOURCE, inferred_contacts
+from ..wood_use import refine, CONTACTS, aged, board_shrink, checks_of, dent_sites, dented, dose_sources, finish_age, obstacles, seasoned, summary, unit_rows
 
 GLUE_REACH = 0.004
+ROUND_MOUTHS = ("tapered", "round")
 WELDS = (2e-6, 6e-6, 2e-5)
 BOARDS = ("board", "sawn", "carved")
 UV_ANGLE = 60.0
@@ -126,6 +130,9 @@ def glue_lines(parts, joints):
     nearest=(("join", "to merge meshes into one"),),
 )
 def wood_assemble(ctx, args):
+    existing = bpy.data.objects.get(args["name"])
+    if existing is not None and any(child.get("wood_frame") for child in existing.children_recursive):
+        raise bad_args(f"{args['name']} is already the root of assembled wood parts (wood_recipe assembles its piece); finish or age it by that name, or assemble under another name")
     require_free_name(args["name"])
     parts = with_bark([wood_part(name) for name in args["names"]])
     root = link_object(ctx, args["name"], None)
@@ -170,12 +177,13 @@ def wood_assemble(ctx, args):
     "wood_age",
     "Age wood parts by use and light: finish worn through where bodies, hands and shoes touch, grime in handled spots and joint crevices, patina, dents.",
     {
-        "names": names("Wood parts to age (their finish decides how fast they wear)."),
+        "names": names("Wood parts to age, or the root wood_assemble or wood_recipe made (their finish decides how fast they wear)."),
         "years": number("Years of use.", 0.0, YEARS, 30.0),
-        "contacts": array(CONTACT, "Where use touches the piece and how often.", 0, MOST_CONTACTS),
+        "contacts": array(CONTACT, "Where use touches the piece and how often. They add to the ones inferred from the piece's form (seat, table top, a back's top rail, low rails, the feet) unless only_given.", 0, MOST_CONTACTS),
         "light": described(obj({"direction": vector3("Direction towards the main light.", [0.4, -0.6, 0.7]),
                                 "share": number("Share of the day in strong light, 0 to 1.", 0.0, FRACTION, 0.3)}), "The light the piece stands in: patina follows it."),
         "dents": boolean("Press small dents where knocks fall.", True),
+        "only_given": boolean("Use only the contacts given; by default they add to the ones inferred from the piece's form.", False),
         "seed": integer("Seed of the dents.", 0, MAX_SEED, 0),
     },
     ["names"],
@@ -184,32 +192,37 @@ def wood_assemble(ctx, args):
     nearest=(("material_layer", "for a masked wear layer on any material"),),
 )
 def wood_age(ctx, args):
-    parts = with_bark([wood_part(name) for name in args["names"]])
+    parts = with_bark(wood_parts(args["names"]))
+    for part in parts:
+        if not (frame_of(part).get("textile") or frame_of(part).get("hardware")):
+            refine(part)
     floor_z = min(float(world_points(part)[:, 2].min()) for part in parts)
     joints = joints_of(parts)
-    rings = ([joint["mouth"] for joint in joints], [joint["radius"] for joint in joints])
+    round_mouths = [joint for joint in joints if joint["kind"] in ROUND_MOUTHS]
+    rings = ([joint["mouth"] for joint in round_mouths], [joint["radius"] for joint in round_mouths])
     tree = obstacles(parts)
+    solid = [part for part in parts if not (frame_of(part).get("textile") or frame_of(part).get("hardware") or frame_of(part).get("bark_of"))]
+    contacts = list(args.get("contacts", [])) + ([] if args["only_given"] else inferred_contacts(solid, floor_z))
     report = {}
     for index, part in enumerate(parts):
         frame = frame_of(part)
         if frame.get("textile") or frame.get("bark_of") or frame.get("hardware"):
             continue
         points, normals = world_points(part), world_normals(part)
-        wear, grime, patina, knocks = aged(points, normals, args.get("contacts", []), args.get("light", {}), args["years"], floor_z, frame["species"],
-                                           frame.get("finish", "oil"), rings, tree)
+        use = aged(points, normals, contacts, args.get("light", {}), args["years"], floor_z, frame["species"], frame.get("finish", "oil"), rings, tree)
         part[CHECKS_ATTRIBUTE] = checks_of(args["years"])
         shrink = board_shrink(frame["species"], args["years"]) if frame["section"]["kind"] in BOARDS else 0.0
         if shrink > 0.0:
             up = numpy.array(part.matrix_world.to_3x3()) @ numpy.asarray(frame["up"], dtype=float)
             points = seasoned(points, up, shrink)
             set_world_points(part, points)
-        dents = dent_sites(points, knocks, args["years"], args["seed"] * 1000 + index) if args["dents"] else []
+        dents = dent_sites(points, use.knocks, args["years"], args["seed"] * 1000 + index) if args["dents"] else []
         if dents:
             set_world_points(part, dented(points, normals, dents))
         write_grain(part)
         part[FINISH_AGE_ATTRIBUTE] = finish_age(args["years"])
-        point_attribute(part, WEAR_ATTRIBUTE, wear)
-        point_attribute(part, GRIME_ATTRIBUTE, grime)
-        point_attribute(part, PATINA_ATTRIBUTE, patina)
-        report[part.name] = {"wear": summary(wear), "grime": summary(grime), "patina": summary(patina), "dents": len(dents)}
-    return {"years": args["years"], "parts": report, "sources": dose_sources()}
+        for attribute in (WEAR_ATTRIBUTE, GRIME_ATTRIBUTE, PATINA_ATTRIBUTE, ABRASION_ATTRIBUTE, SCUFF_ATTRIBUTE, DUST_ATTRIBUTE):
+            point_attribute(part, attribute, getattr(use, attribute))
+        report[part.name] = {"wear": summary(use.wear), "grime": summary(use.grime), "patina": summary(use.patina), "dust": summary(use.dust),
+                             "abrasion_um": summary(use.abrasion), "dents": len(dents)}
+    return {"years": args["years"], "contacts": contacts, "parts": report, "sources": dict(dose_sources(), use=USE_SOURCE)}

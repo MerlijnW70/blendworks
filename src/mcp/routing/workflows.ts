@@ -79,8 +79,15 @@ export const WORKFLOWS: Workflow[] = [
     id: "wooden-furniture",
     goal: "Wooden furniture, the way a maker builds it",
     examples: ["windsor chair", "rocking chair", "ladder-back chair", "stool", "shaker chair", "hand-made wooden chair", "bench"],
-    steps: ["blender_wood_recipe", "blender_wood_stock", "blender_wood_turn", "blender_wood_shave", "blender_wood_saw", "blender_wood_bend", "blender_wood_carve", "blender_wood_joint", "blender_wood_finish", "blender_wood_assemble", "blender_wood_age", "blender_wood_export"],
-    note: "A recipe replays a whole chair (windsor_sack_back, ladder_back) with its cited sizes. To build a new piece: blender_wood_stock a blank per part (species, cut, between two points), shape it (wood_turn, wood_shave, wood_saw an outline in board-face coordinates, wood_bend over a form, wood_carve a seat), then wood_joint each joint (tapered, round, through or slot, square), wood_finish, wood_assemble under one root (fits, glue, UVs), wood_age with the years and where use touches, and wood_export for a game asset. Shape every part before jointing it; joints are cut last.",
+    steps: ["blender_wood_recipe", "blender_wood_stock", "blender_wood_turn", "blender_wood_shave", "blender_wood_saw", "blender_wood_bend", "blender_wood_carve", "blender_wood_joint", "blender_wood_finish", "blender_wood_assemble", "blender_wood_age", "blender_photo_studio", "blender_render_final", "blender_wood_export"],
+    note: "A recipe replays a whole chair (windsor_sack_back, ladder_back, bentwood_cafe, danish_wishbone, shaker_rocker, rustic_stool) with its cited sizes; its species takes all or a part role (seat, leg, bow, spindle) to make an all-maple or all-elm piece. wood_finish: oil, wax, soap, scrubbed, varnish or lacquer with a stain in the wood, also per role. Download the species' scans from the library (wood_finish names them) for the measured figure. wood_age without contacts infers them from the form. blender_photo_studio sets up a calibrated studio around the piece for blender_render_final. To build a new piece: blender_wood_stock a blank per part (species, cut, between two points), shape it (wood_turn, wood_shave, wood_saw an outline in board-face coordinates, wood_bend over a form, wood_carve a seat), then wood_joint each joint (tapered, round, through or slot, square), wood_finish, wood_assemble under one root (fits, glue, UVs), wood_age with the years and where use touches, and wood_export for a game asset. Shape every part before jointing it; joints are cut last.",
+  },
+  {
+    id: "photo-studio",
+    goal: "Product photo in a studio",
+    examples: ["studio shot of a chair", "catalogue photo of furniture", "seamless backdrop and softboxes", "neutral studio for a product render"],
+    steps: ["blender_photo_studio", "blender_render_preview", "blender_render_final"],
+    note: "blender_photo_studio builds a seamless paper sweep that is also the floor (white, light_grey, grey or dark), key, fill and rim softboxes at a key-to-fill ratio, a dark room, a camera framing the objects (view three_quarter, front, side; elevation, lens, fill) and the exposure an incident meter reads on a grey card at the object, with the AgX view. Call it again after moving things; it replaces its own parts. Render with blender_render_final and its camera studio_camera.",
   },
   {
     id: "pipes",

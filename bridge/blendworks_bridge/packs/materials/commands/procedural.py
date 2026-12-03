@@ -51,11 +51,12 @@ def material_procedural(ctx, args):
     output = graph.node("ShaderNodeOutputMaterial", is_active_output=True)
     shader = graph.node("ShaderNodeBsdfPrincipled")
     graph.links.new(shader.outputs["BSDF"], output.inputs["Surface"])
-    channels = preset.build(graph, params)
+    built, notes = preset.prepared(ctx, params)
+    channels = preset.build(graph, built)
     wire_channels(graph, material, output, shader, channels, params["bump"])
     material.diffuse_color = viewport_color(params)
     graph.layout()
-    return {"name": material.name, "created": created, "preset": preset.name, "params": params, "nodes": len(tree.nodes)}
+    return dict({"name": material.name, "created": created, "preset": preset.name, "params": params, "nodes": len(tree.nodes)}, **notes)
 
 
 def viewport_color(params):
@@ -100,7 +101,7 @@ def material_layer(ctx, args):
     check_mask_args(material, args)
     output, shader = surface_principled(material)
     graph = Graph(material.node_tree)
-    channels = preset.build(graph, params)
+    channels = preset.build(graph, preset.prepared(ctx, params)[0])
     mask = mask_value(graph, args)
     for socket_name, key, data_type in BLENDED_INPUTS:
         socket = shader.inputs[socket_name]

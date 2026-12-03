@@ -1,6 +1,9 @@
+import json
 import os
 
-from ....core.errors import bad_args
+import bpy
+
+from ....core.errors import BridgeError, bad_args
 from ....core.limits import MAX_SEED
 from ....core.registry import COMMANDS, command
 from ....core.schema import CREATES, described, integer, number, obj, ref, string
@@ -9,6 +12,8 @@ from ..prop_build import run
 from ..limits_props import PROP_DIMENSION
 from ..limits_wood import YEARS
 from ..wood_recipe import RECIPES, RecipeError, calls, load
+from ..wood_roles import chosen_species, species_schema
+from ...materials.timber_scans import scan_for
 
 
 MISFIT = 0.0005
@@ -28,8 +33,8 @@ def param_fields():
 
 def plan_wood_recipe(args, state):
     try:
-        steps = calls(load(args["recipe"]), args["name"], args.get("params", {}), args.get("seed", 0))
-    except (RecipeError, KeyError, ValueError):
+        steps = calls(load(args["recipe"]), args["name"], args.get("params", {}), args.get("seed", 0), chosen_species(args.get("species")))
+    except (RecipeError, KeyError, ValueError, BridgeError):
         return
     for tool, call_args in steps:
         if tool == "wood_stock":
@@ -40,13 +45,13 @@ def plan_wood_recipe(args, state):
             state.add("object", call_args["name"])
 
 
-def replay(ctx, recipe_name, prefix, params, seed):
+def replay(ctx, recipe_name, prefix, params, seed, chosen=None):
     recipe = load(recipe_name)
     unknown = sorted(set(params) - set(recipe.get("params", {})))
     if unknown:
         raise bad_args(f"{recipe_name} has no parameter {', '.join(unknown)}; it has {', '.join(sorted(recipe.get('params', {})))}")
     try:
-        steps = calls(recipe, prefix, params, seed)
+        steps = calls(recipe, prefix, params, seed, chosen)
     except RecipeError as error:
         raise bad_args(f"{recipe_name}: {error}") from error
     results = []
@@ -68,17 +73,18 @@ def replay(ctx, recipe_name, prefix, params, seed):
         "name": ref(string("Prefix of the parts' names."), "object", CREATES),
         "params": described(obj(param_fields()), "Recipe parameters to set instead of the cited defaults (the result lists them with their ranges and sources)."),
         "seed": integer("Seed of the logs, boards and the makers' hand errors.", 0, MAX_SEED, 0),
+        "species": species_schema(),
     },
     ["recipe", "name"],
     slow=True,
     plan=plan_wood_recipe,
     family="shapes",
-    intents=("make a Windsor chair from its recipe", "build a ladder-back chair", "replay a woodworking recipe with other dimensions"),
+    intents=("make a Windsor chair from its recipe", "an all-maple ladder-back chair", "build a ladder-back chair", "replay a woodworking recipe with other dimensions"),
     nearest=(("prop_family", "for a quick seeded chair, table or stool"),),
 )
 def wood_recipe(ctx, args):
     require_free_name(args["name"])
-    recipe, results = replay(ctx, args["recipe"], args["name"], args.get("params", {}), args["seed"])
+    recipe, results = replay(ctx, args["recipe"], args["name"], args.get("params", {}), args["seed"], chosen_species(args.get("species")))
     assembled = [result for tool, result in results if tool == "wood_assemble"]
     joints = [{"host": fit["host"], "member": fit["member"], "kind": fit["kind"], "fit": {"gap": fit["gap"], "penetration": fit["penetration"]}}
               for fit in assembled[-1]["joints"]] if assembled else [result for tool, result in results if tool == "wood_joint"]
@@ -95,5 +101,27 @@ def wood_recipe(ctx, args):
         "worst_penetration": worst_penetration,
         "misfits": [{"host": joint["host"], "member": joint["member"], "kind": joint["kind"], "fit": joint["fit"]} for joint in joints
                      if (joint["fit"]["gap"] or 0.0) > MISFIT or joint["fit"]["penetration"] > MISFIT],
-        "params": {key: value for key, value in recipe.get("params", {}).items()},
+        "params": {key: dict(entry, value=args.get("params", {}).get(key, entry["value"])) for key, entry in recipe.get("params", {}).items()},
+        "species": species_of_parts(parts),
+        "woven": [name for tool, result in results if tool == "wood_weave" for name in result.get("strands", [])],
+        "outside_cited_range": outside_range(recipe, args.get("params", {})),
+        "scans": {name: scan_for(ctx.workspace.root, name)[1] for name in species_of_parts(parts)},
     }
+
+
+def outside_range(recipe, given):
+    out = {}
+    for key, value in given.items():
+        entry = recipe.get("params", {}).get(key, {})
+        if "low" in entry and "high" in entry and not entry["low"] <= value <= entry["high"]:
+            out[key] = {"value": value, "low": entry["low"], "high": entry["high"]}
+    return out
+
+
+def species_of_parts(parts):
+    out = {}
+    for name in parts:
+        obj = bpy.data.objects.get(name)
+        if obj is not None and obj.get("wood_frame"):
+            out.setdefault(json.loads(obj["wood_frame"])["species"], []).append(name)
+    return out

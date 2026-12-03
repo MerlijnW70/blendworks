@@ -10,6 +10,7 @@ commands = [
   "add_light",
   "camera_setup",
   "look_at",
+  "photo_studio",
   "render_final",
   "render_preview",
   "set_world",

@@ -5,6 +5,7 @@ import type { BridgeConnection, Progress } from "./connection.js";
 import { badArguments, START_HINT } from "./errors.js";
 import { serverInstructions } from "./instructions.js";
 import { Library, libraryOptionsFromEnv } from "./library/index.js";
+import { WoodScans } from "./library/wood-scans.js";
 import { BridgeError } from "./protocol.js";
 import { type Content, toContent } from "./results.js";
 import { type ResolvedToolsets, resolveToolsets, type Toolsets } from "./routing/disclosure.js";
@@ -92,6 +93,7 @@ export function createServer(parts: ServerParts): Server {
 
 export function createBootedServer(parts: ServerParts): BootedServer {
   const library = parts.library ?? new Library({ workspace: parts.workspace, ...libraryOptionsFromEnv(process.env) });
+  const woodScans = new WoodScans(library);
   const toolsets = parts.toolsets ?? { kind: "auto" };
   let connection = parts.connection;
   let surface: Surface = buildSurface(parts.commands ?? [], library.tools, toolsets);
@@ -154,6 +156,7 @@ export function createBootedServer(parts: ServerParts): BootedServer {
     }
     const onProgress = progressReporter(context.progressToken, context.notify);
     try {
+      await woodScans.ensure(entry.command.name, call.args, bridgeAccess(), context.signal);
       const outcome = await connection!.request(entry.command.name, call.args, {
         signal: context.signal,
         ...(call.timeoutMs === undefined ? {} : { timeoutMs: call.timeoutMs }),

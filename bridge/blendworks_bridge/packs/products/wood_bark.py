@@ -8,8 +8,8 @@ from mathutils import Vector
 
 from ...core.meshdata import MeshData
 from ..materials.uvlayout import pack_islands
-from .prop_build import run
-from .wood_grain import FRAME_PROPERTY, grain_basis, write_grain
+from .wood_grain import FRAME_PROPERTY, board_tone, grain_basis, write_grain
+from .wood_bark_shader import bark_scan, bark_shader, relief_attribute
 from .wood_log import clamp_to_bound
 
 BARK_PROPERTY = "wood_bark"
@@ -18,12 +18,12 @@ HARDWARE_PROPERTY = "wood_hardware"
 COMPANIONS = (BARK_PROPERTY, WEDGE_PROPERTY, HARDWARE_PROPERTY)
 BARK_STATES = ("kept", "loose", "none")
 LOOSE_GAP = 0.0012
-FISSURE_SHARE = 0.7
+FISSURE_SHARE = 0.35
 FISSURE_SOURCE = "the dead outer bark cannot stretch as the stem grows, so it splits into fissures along the grain about as far apart as the species' plates are wide (estimate)"
 LOOSE_SOURCE = "bark on a felled log dries and shrinks away from the wood, leaving a gap and lifting at the edges within a year or two (estimate, chairmakers' reports of bark-edge stools)"
 BARK = {
     "elm": {"share": 0.1, "spacing": 0.018, "depth": 0.8, "color": [0.11, 0.085, 0.065], "lenticels": 0.0},
-    "ash": {"share": 0.07, "spacing": 0.012, "depth": 0.6, "color": [0.2, 0.19, 0.16], "lenticels": 0.0},
+    "ash": {"share": 0.07, "spacing": 0.012, "depth": 0.6, "color": [0.13, 0.115, 0.095], "lenticels": 0.0},
     "oak": {"share": 0.11, "spacing": 0.02, "depth": 0.85, "color": [0.13, 0.11, 0.09], "lenticels": 0.0},
     "white_oak": {"share": 0.1, "spacing": 0.025, "depth": 0.6, "color": [0.2, 0.19, 0.17], "lenticels": 0.0},
     "beech": {"share": 0.03, "spacing": 0.06, "depth": 0.05, "color": [0.3, 0.3, 0.28], "lenticels": 0.0},
@@ -66,6 +66,7 @@ def fissure_relief(verts, frame, spacing, depth, seed):
 def shell(verts, faces, live, outward, thickness, gap, relief=None):
     region = [face for face in faces if all(live[index] for index in face)]
     data = MeshData()
+    data.relief = []
     if not region:
         return data
     used = sorted({index for face in region for index in face})
@@ -73,7 +74,10 @@ def shell(verts, faces, live, outward, thickness, gap, relief=None):
     for index in used:
         base = numpy.asarray(verts[index], dtype=float) + outward[index] * gap
         inner[index] = data.vertex(base)
-        outer[index] = data.vertex(base + outward[index] * thickness * (1.0 if relief is None else relief[index]))
+        data.relief.append(0.0)
+        height = 1.0 if relief is None else float(relief[index])
+        outer[index] = data.vertex(base + outward[index] * thickness * height)
+        data.relief.append(height)
     edges = {}
     for face in region:
         data.face([outer[index] for index in face], island=0)
@@ -86,13 +90,11 @@ def shell(verts, faces, live, outward, thickness, gap, relief=None):
     return data
 
 
-def bark_material(species_name, axis):
-    name = f"bark_{species_name}_{axis}"
-    if name in bpy.data.materials:
-        return bpy.data.materials[name]
-    data = bark_of(species_name)
-    run(None, "material_procedural", name=name, bark={"color": data["color"], "fissure_color": [c * 0.25 for c in data["color"]], "grain": axis,
-                                                       "fissure_depth": data["depth"], "fissure_spacing": data["spacing"], "lenticels": data["lenticels"]})
+def bark_material(species_name, axis, root=None):
+    scan = bark_scan(root, species_name)
+    name = f"bark_{species_name}" + (f"_{scan['id']}" if scan else "")
+    if name not in bpy.data.materials:
+        bark_shader(bpy.data.materials.new(name), bark_of(species_name), scan)
     return bpy.data.materials[name]
 
 
@@ -137,8 +139,10 @@ def sync_bark(obj, data, frame):
     own.pop("log", None)
     part[FRAME_PROPERTY] = json.dumps(own)
     part["wood_piece"] = frame["piece"]
-    part["wood_tone"] = frame["tone"]
+    part["wood_tone"] = board_tone(frame)
     write_grain(part)
+    relief_attribute(mesh, bark.relief)
+    mesh.shade_smooth()
     mesh.materials.append(bark_material(frame["species"], grain_axis(frame)))
     obj[BARK_PROPERTY] = part.name
     return part

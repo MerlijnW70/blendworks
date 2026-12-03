@@ -1,6 +1,6 @@
 import numpy
 
-from ..materials.timber import FINISH_AGE_ATTRIBUTE, GRIME_ATTRIBUTE, PATINA_ATTRIBUTE
+from ..materials.timber import ABRASION_ATTRIBUTE, DUST_ATTRIBUTE, FINISH_AGE_ATTRIBUTE, GRIME_ATTRIBUTE, PATINA_ATTRIBUTE, SCUFF_ATTRIBUTE
 from .prop_build import WEAR_ATTRIBUTE
 from .wood_grain import new_frame, store_frame, write_grain
 from .wood_use import aged, finish_age, obstacles, unit_rows
@@ -91,10 +91,10 @@ def aged_wood(parts, objects, species_of, seed, years=YEARS):
     for index, part in enumerate(parts):
         obj = objects[part.name]
         frame = stock_of(obj, species_of(part), part.role.partition(":")[0], seed * 100 + index)
-        wear, grime, patina, _ = aged(world_points(obj), world_normals(obj), contacts, LIGHT, years, floor_z, frame["species"], frame["finish"], ([], []), tree)
+        use = aged(world_points(obj), world_normals(obj), contacts, LIGHT, years, floor_z, frame["species"], frame["finish"], ([], []), tree)
         obj[FINISH_AGE_ATTRIBUTE] = finish_age(years)
-        point_attribute(obj, WEAR_ATTRIBUTE, wear)
-        point_attribute(obj, GRIME_ATTRIBUTE, grime)
-        point_attribute(obj, PATINA_ATTRIBUTE, patina)
-        report[part.name] = {"species": frame["species"], "cut": frame["cut"], "wear": float(wear.max()), "grime": float(grime.max())}
+        point_attribute(obj, WEAR_ATTRIBUTE, use.wear)
+        for name in (GRIME_ATTRIBUTE, PATINA_ATTRIBUTE, ABRASION_ATTRIBUTE, SCUFF_ATTRIBUTE, DUST_ATTRIBUTE):
+            point_attribute(obj, name, getattr(use, name))
+        report[part.name] = {"species": frame["species"], "cut": frame["cut"], "wear": float(use.wear.max()), "grime": float(use.grime.max())}
     return report

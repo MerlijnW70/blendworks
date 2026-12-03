@@ -89,6 +89,7 @@ def made_by_recipe(ctx, name, kind, variant, args):
     params = {key: value for key, value in given.items() if key in recipe.get("params", {})}
     _, results = replay(ctx, recipe_name, name, params, args.get("seed") or 0)
     assembled = next(result for tool, result in results if tool == "wood_assemble")
+    assembled = dict(assembled, triangles=sum(sum(len(polygon.vertices) - 2 for polygon in bpy.data.objects[part].data.polygons) for part in assembled["names"]))
     root = bpy.data.objects[assembled["name"]]
     root.location = Vector(args["location"])
     ctx.view_layer.update()

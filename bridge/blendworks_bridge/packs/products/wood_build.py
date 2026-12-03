@@ -5,21 +5,33 @@ from mathutils import Matrix, Vector
 
 from ...core.errors import bad_args
 from ...core.topology import manifold_report
+from ..materials.timber_scans import scan_for
 from ..materials.timber_species import species
 from ..materials.uvlayout import pack_islands
 from ..modelling.shading import apply_shading
 from .prop_build import make_object, run
 from .wood_bark import sync_bark
-from .wood_grain import frame_of, grain_report, store_frame, write_grain
+from .wood_grain import FRAME_PROPERTY, frame_of, grain_report, store_frame, write_grain
 
 SMOOTH_ANGLE = 35.0
 
 
+SCAN_NOTE = "timber_scan"
+
+
 def timber_material(ctx, species_name, finish, figure, stain="none"):
     name = f"timber_{species_name}_{finish}" + ("" if stain == "none" else f"_{stain}")
-    if name not in bpy.data.materials:
-        run(ctx, "material_procedural", name=name, timber={"species": species_name, "finish": finish, "figure": figure, "stain": stain})
-    return bpy.data.materials[name]
+    material = bpy.data.materials.get(name)
+    if material is None or material.get(SCAN_NOTE) != scan_wanted(ctx, species_name):
+        result = run(ctx, "material_procedural", name=name, timber={"species": species_name, "finish": finish, "figure": figure, "stain": stain})
+        material = bpy.data.materials[name]
+        material[SCAN_NOTE] = result.get("scan", "procedural")
+    return material, material[SCAN_NOTE]
+
+
+def scan_wanted(ctx, species_name):
+    root = getattr(getattr(ctx, "workspace", None), "root", None)
+    return scan_for(root, species_name)[1]
 
 
 def wood_part(name):
@@ -31,6 +43,18 @@ def wood_part(name):
     except ValueError as error:
         raise bad_args(str(error)) from error
     return obj
+
+
+def wood_parts(names):
+    found = []
+    for name in names:
+        obj = bpy.data.objects.get(name)
+        children = [child for child in obj.children_recursive if child.type == "MESH" and child.get(FRAME_PROPERTY)] if obj is not None else []
+        if obj is not None and obj.type != "MESH" and children:
+            found.extend(child for child in children if child not in found)
+        elif wood_part(name) not in found:
+            found.append(wood_part(name))
+    return found
 
 
 def new_part(ctx, name, data, frame):

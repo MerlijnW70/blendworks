@@ -134,7 +134,7 @@ def assign_timber(ctx, prop, plan, objects, styles, seed):
         return made, set()
     aged_wood(wooden, objects, lambda part: solid_wood(part.role.partition(":")[0], styles), seed % 100000)
     for part in wooden:
-        material = timber_material(ctx, solid_wood(part.role.partition(":")[0], styles), "oil", 1.0)
+        material = timber_material(ctx, solid_wood(part.role.partition(":")[0], styles), "oil", 1.0)[0]
         obj = objects[part.name]
         obj.data.materials.clear()
         obj.data.materials.append(material)

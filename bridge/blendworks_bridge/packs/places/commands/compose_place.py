@@ -33,7 +33,8 @@ def rules(args):
     slow=True,
     family="scene",
     intents=("build a whole scene from a description of a place", "compose a landscape, a room or a studio", "what can the packs build"),
-    nearest=(("new_scene", "to start an empty scene and build it call by call"), ("compose_camera", "to stand one camera in a scene you built")),
+    nearest=(("new_scene", "to start an empty scene and build it call by call"), ("compose_camera", "to stand one camera in a scene you built"),
+             ("photo_studio", "to put a calibrated studio around objects you already built")),
     plan=plan_place,
     rules=rules,
 )

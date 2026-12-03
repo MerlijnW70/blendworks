@@ -27,3 +27,4 @@ MOST_CANE_PITCH = limit("wood_cane_pitch", 0.03, "m", PHYSICAL, "Cane holes fart
 SPIRAL_LIMIT = limit("wood_spiral_slope", 0.067, "", PHYSICAL, "Stock whose grain runs off the axis steeper than 1 in 15 is rejected for load-bearing and bent parts (Peck, USDA Agriculture Handbook 125, 1957).")
 ROUGH = limit("wood_rough", 1.0, "", PHYSICAL, "Roughness of hand shaping from 0 (finished) to 1 (left from the drawknife and hatchet).")
 MOST_PLIES = limit("wood_plies", 40, "plies", PHYSICAL, "A bent lamination of more than 40 plies is a glulam beam, not a furniture part.")
+SPECIES_TEXT = limit("wood_species_text", 400, "characters", PROTOCOL, "A species choice names at most one species for each of the part roles, about 400 characters.")

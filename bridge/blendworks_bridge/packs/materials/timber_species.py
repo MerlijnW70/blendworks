@@ -1,6 +1,14 @@
 from collections import namedtuple
 
 Species = namedtuple("Species", "name density heart_lab sap_lab porosity ring_width latewood_drop ray_width ray_height ray_share interlock pore_size hardness light_response bending_ratio sources radial_shrink light_years", defaults=(0.045, 3.0))
+SAPWOOD = {"elm": 0.03, "ash": 0.08, "oak": 0.03, "white_oak": 0.03, "beech": 0.0, "maple": 0.1, "hickory": 0.04, "walnut": 0.03, "pine": 0.06, "spruce": 0.0,
+           "poplar": 0.05, "cherry": 0.015, "birch": 0.1, "mahogany": 0.04}
+FIGURE_LIFT = {"elm": 1.28, "ash": 1.176, "oak": 1.318, "beech": 1.087, "maple": 1.032, "hickory": 1.263, "walnut": 1.258, "pine": 1.249, "spruce": 1.154,
+               "poplar": 0.98, "cherry": 1.063, "birch": 0.991, "white_oak": 1.357, "mahogany": 1.067}
+FIGURE_LIFT_SOURCE = ("measured: the cited CIELAB is the mean of a planed surface with its latewood, pores and rays, so the procedural figure's base is lifted by the "
+                      "cited luminance over the rendered mean of six raw boards per species (test_timber_look keeps the rendered mean within the spread)")
+SAPWOOD_SOURCE = ("sapwood is the outer, living band of the stem, pale where the heartwood is coloured: 2-5 cm in oak, elm and walnut, 1-2 cm in cherry, wide in ash, "
+                  "maple, birch and pine, not distinct in beech and spruce (Wood Handbook, FPL-GTR-282, ch. 2-3; Hoadley 2000)")
 
 SOURCES = {
     "wood_database": "Meier, The Wood Database: average dried weight at 12 % moisture content and Janka hardness.",
@@ -12,6 +20,8 @@ SOURCES = {
     "hon_minemura": "Hon and Minemura, Color and discoloration, in Wood and Cellulosic Chemistry (2001): lignin photo-oxidation yellows and darkens light woods; dark woods fade.",
     "cherry_light": "Black cherry darkens from pale pink to deep reddish brown within months of daylight and goes on for years (Hoadley, Understanding Wood, 2000; Flexner 2005); maple and birch only yellow slightly.",
     "peck": "Peck, Bending Solid Wood to Form, USDA Agriculture Handbook 125 (1957): least radius to thickness ratio of steamed, strapped stock.",
+    "calibrated": "latewood drops of species without a scan are set so the rendered figure contrast falls in the range the CC0 scans measure (timber_scans.SCAN_CONTRAST)",
+    "pine_colour": "planed Scots pine heartwood reads about L 78-82, a 4-6, b 20-24 and its sapwood paler and less yellow (estimate from colour measurements in thermal-modification studies of Pinus sylvestris); the earlier b 26 sat at the yellow edge and oil and light pushed it to orange",
     "panshin": "Panshin and de Zeeuw, Textbook of Wood Technology (1980): ray heights, earlywood vessel diameters, ring widths of temperate hardwoods.",
 }
 
@@ -30,15 +40,15 @@ SPECIES = {
                        {"dL": -7.0, "db": 5.0}, 1.0, ("wood_database", "dallwitz", "temperate_range", "panshin", "hon_minemura", "peck"), 0.07),
     "walnut": Species("walnut", 610.0, (42.0, 8.0, 16.0), (70.0, 6.0, 18.0), "semi", 0.003, 9.0, 0.00006, 0.0008, 0.1, 0.2, 0.00018, 4490.0,
                       {"dL": 4.0, "db": 3.0}, 1.9, ("wood_database", "dallwitz", "temperate_range", "panshin", "hon_minemura", "peck"), 0.055),
-    "pine": Species("pine", 500.0, (80.0, 6.0, 26.0), (84.0, 4.0, 22.0), "conifer", 0.004, 24.0, 0.00003, 0.0005, 0.05, 0.05, 0.0, 2420.0,
-                    {"dL": -6.0, "db": 8.0}, 6.0, ("wood_database", "dallwitz", "temperate_range", "panshin", "hon_minemura", "peck"), 0.038),
-    "spruce": Species("spruce", 450.0, (84.0, 3.0, 22.0), (86.0, 2.0, 18.0), "conifer", 0.0035, 18.0, 0.00003, 0.0005, 0.05, 0.05, 0.0, 2180.0,
+    "pine": Species("pine", 500.0, (80.0, 5.0, 22.0), (84.0, 3.0, 18.0), "conifer", 0.004, 18.0, 0.00003, 0.0005, 0.05, 0.05, 0.0, 2420.0,
+                    {"dL": -6.0, "db": 5.0}, 6.0, ("wood_database", "dallwitz", "pine_colour", "panshin", "hon_minemura", "peck"), 0.038),
+    "spruce": Species("spruce", 450.0, (84.0, 3.0, 22.0), (86.0, 2.0, 18.0), "conifer", 0.0035, 13.0, 0.00003, 0.0005, 0.05, 0.05, 0.0, 2180.0,
                       {"dL": -6.0, "db": 9.0}, 6.0, ("wood_database", "dallwitz", "temperate_range", "panshin", "hon_minemura", "peck"), 0.038),
     "poplar": Species("poplar", 455.0, (80.0, 2.0, 18.0), (84.0, 1.0, 14.0), "diffuse", 0.004, 6.0, 0.00006, 0.0006, 0.08, 0.05, 0.00008, 2400.0,
                       {"dL": -6.0, "db": 7.0}, 2.0, ("wood_database", "dallwitz", "temperate_range", "panshin", "hon_minemura", "peck"), 0.046),
     "cherry": Species("cherry", 560.0, (64.0, 13.0, 24.0), (78.0, 7.0, 18.0), "diffuse", 0.003, 8.0, 0.00006, 0.001, 0.1, 0.15, 0.00006, 4230.0,
                       {"dL": -18.0, "da": 7.0, "db": 6.0}, 1.6, ("wood_database", "dallwitz", "temperate_range", "panshin", "cherry_light", "peck"), 0.037, 0.5),
-    "birch": Species("birch", 640.0, (79.0, 5.0, 19.0), (82.0, 4.0, 16.0), "diffuse", 0.003, 6.0, 0.00005, 0.0008, 0.08, 0.1, 0.00007, 5610.0,
+    "birch": Species("birch", 640.0, (79.0, 5.0, 19.0), (82.0, 4.0, 16.0), "diffuse", 0.003, 9.0, 0.00005, 0.0008, 0.08, 0.1, 0.00007, 5610.0,
                      {"dL": -5.0, "db": 7.0}, 1.6, ("wood_database", "dallwitz", "temperate_range", "panshin", "hon_minemura", "peck"), 0.073, 3.0),
     "white_oak": Species("white_oak", 755.0, (62.0, 7.0, 22.0), (78.0, 4.0, 18.0), "ring", 0.0024, 18.0, 0.0004, 0.035, 0.2, 0.2, 0.0003, 5990.0,
                          {"dL": -10.0, "db": 5.0}, 1.2, ("wood_database", "dallwitz", "forests_14_230", "panshin", "hon_minemura", "peck"), 0.056, 3.0),
