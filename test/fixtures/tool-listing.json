@@ -33502,28 +33502,29 @@
  },
  {
   "name": "blender_wood_fasten",
-  "description": "Screw or bolt wood parts together along an axis: drill pilot and clearance holes, countersink, set a slotted wood screw or a dome-head bolt with washer and nut. Instead: blender_boolean to cut a hole without a fastener.",
+  "description": "Screw, bolt or hinge wood parts: pilot and clearance holes, slotted wood screws, dome-head bolts with washer and nut, or a butt hinge let into both parts. Instead: blender_boolean to cut a hole without a fastener.",
   "inputSchema": {
    "type": "object",
    "properties": {
     "name": {
      "type": "string",
-     "description": "Name of the screw or bolt.",
+     "description": "Name of the screw, bolt or hinge (a hinge also makes <name>_leaf, <name>_pin and its screws).",
      "minLength": 1,
      "maxLength": 255
     },
     "kind": {
      "type": "string",
-     "description": "screw: a wood screw biting into the last part; bolt: through every part, with a washer and nut.",
+     "description": "screw: a wood screw biting into the last part; bolt: through every part, with a washer and nut; hinge: a butt hinge between the two parts, fixed part first, each leaf let into its part and screwed.",
      "enum": [
       "screw",
-      "bolt"
+      "bolt",
+      "hinge"
      ],
      "default": "screw"
     },
     "parts": {
      "type": "array",
-     "description": "Wood parts it passes through, head side first.",
+     "description": "Wood parts it passes through, head side first; for a hinge the fixed part, then the part that swings.",
      "minItems": 1,
      "maxItems": 1000,
      "items": {
@@ -33534,7 +33535,7 @@
     },
     "point": {
      "type": "array",
-     "description": "Where the head sits, on the surface of the first part, in metres.",
+     "description": "Where the head sits, on the surface of the first part, in metres; for a hinge the middle of its pin, on the edge where the parts meet.",
      "minItems": 3,
      "maxItems": 3,
      "items": {
@@ -33545,7 +33546,7 @@
     },
     "direction": {
      "type": "array",
-     "description": "Driving direction, from the head into the parts.",
+     "description": "Driving direction, from the head into the parts; for a hinge the direction of its pin.",
      "minItems": 3,
      "maxItems": 3,
      "items": {
@@ -33556,8 +33557,12 @@
     },
     "size": {
      "type": "string",
-     "description": "Screw gauge (#6-#12) or bolt size (M5-M8).",
+     "description": "Screw gauge (#2-#12) or bolt size (M5-M8).",
      "enum": [
+      "#2",
+      "#3",
+      "#4",
+      "#5",
       "#6",
       "#8",
       "#10",
@@ -33592,6 +33597,18 @@
       "brass"
      ],
      "default": "steel"
+    },
+    "hinge": {
+     "type": "string",
+     "description": "Butt hinge size by its length; it brings its own screw gauge.",
+     "enum": [
+      "25mm",
+      "38mm",
+      "50mm",
+      "63mm",
+      "75mm"
+     ],
+     "default": "38mm"
     },
     "timeout_seconds": {
      "type": "number",
@@ -33716,33 +33733,138 @@
  },
  {
   "name": "blender_wood_joint",
-  "description": "Cut a joint between two wood parts: bore or ream the socket in the host and fit the member's tenon (tapered, round, through or square), wedged if asked. Instead: blender_boolean for a cut that is not a joint; blender_attach to bring the member's end to the host's face first.",
+  "description": "Cut a joint between wood parts: socket and tenon (wedged, drawbored, proud, keyed), dovetail, housing, panel groove or rebate, glued edge, breadboard end or butt. Instead: blender_boolean for a cut that is not a joint; blender_attach to bring the member's end to the host's face first.",
   "inputSchema": {
    "type": "object",
    "properties": {
     "kind": {
      "type": "string",
-     "description": "tapered: reamed taper (Windsor legs); round: bored socket (stretchers, spindles); through: the host is bored to the member's own shape where they cross (spindles through an arm, a post with a wider cap seats on the cap); slot: the same as an open slot or bridle (a rocker in a slotted leg); square: mortise and tenon.",
+     "description": "tapered: reamed taper (Windsor legs); round: bored socket (stretchers, spindles); through: the host is bored to the member's own shape where they cross (spindles through an arm, a post with a wider cap seats on the cap); slot: the same as an open slot or bridle (a rocker in a slotted leg); square: mortise and tenon; dovetail: tails on the member's end, pins in the host, at a box corner where the boards overlap; housing: the member's end let into a dado across the host; groove: a panel's edge floating in a groove along the host; rebate: the same in a rebate along the host's edge; edge: boards glued edge to edge into one panel; breadboard: a stopped tongue with pegged tenons across a panel's end; butt: the member's end cut to the host's face and glued.",
      "enum": [
       "tapered",
       "round",
       "through",
       "slot",
-      "square"
+      "square",
+      "dovetail",
+      "housing",
+      "groove",
+      "rebate",
+      "edge",
+      "breadboard",
+      "butt"
      ],
      "default": "round"
     },
     "host": {
      "type": "string",
-     "description": "The part that gets the socket or mortise.",
+     "description": "The part that gets the socket or mortise (dovetail: the pin board; groove, rebate: the frame part; edge: the board already in the panel; breadboard: the breadboard end).",
      "minLength": 1,
      "maxLength": 255
     },
     "member": {
      "type": "string",
-     "description": "The part whose end becomes the tenon.",
+     "description": "The part whose end becomes the tenon (dovetail: the tail board; groove, rebate: the panel; edge: the board glued on; breadboard: any board of the panel).",
      "minLength": 1,
      "maxLength": 255
+    },
+    "style": {
+     "type": "string",
+     "description": "dovetail: through or half_blind; housing: through or stopped; edge: plain, tongue or spline.",
+     "enum": [
+      "through",
+      "half_blind",
+      "stopped",
+      "plain",
+      "tongue",
+      "spline"
+     ]
+    },
+    "tails": {
+     "type": "integer",
+     "description": "Dovetail tails across the member; default about one per 35 mm.",
+     "minimum": 1,
+     "maximum": 12
+    },
+    "slope": {
+     "type": "number",
+     "description": "Dovetail slope 1:n as n; default 6 in softwood, 8 in hardwood.",
+     "minimum": 4,
+     "maximum": 12
+    },
+    "lap": {
+     "type": "number",
+     "description": "Half-blind dovetail: wood left on the host's face over the tails, metres; default a quarter of its thickness.",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "stop": {
+     "type": "number",
+     "description": "Stopped housing, groove, rebate, breadboard: how far the cut stops short of the edge or end, metres; a groove or rebate runs through without it.",
+     "minimum": 0,
+     "maximum": 1000000
+    },
+    "stop_toward": {
+     "type": "array",
+     "description": "Stopped housing: the side of the host whose edge the housing stops short of (front is -Y).",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0,
+      -1,
+      0
+     ],
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "width": {
+     "type": "number",
+     "description": "Groove or rebate width, metres; default the panel's thickness at its edge (a thicker panel's edge is cut down to it).",
+     "minimum": 0.002,
+     "maximum": 1000000
+    },
+    "gap": {
+     "type": "number",
+     "description": "Groove or rebate: how far the panel's edge stops short of the bottom so it can move, metres.",
+     "minimum": 0,
+     "maximum": 1000000
+    },
+    "tenons": {
+     "type": "integer",
+     "description": "Breadboard: tenons along the tongue; default one per 300 mm, at least two.",
+     "minimum": 1,
+     "maximum": 8
+    },
+    "fit": {
+     "type": "boolean",
+     "description": "Tapered, round or square: first cut the member's end to meet the host's face (trimmed or extended, shoulders following the face), so a member a little short or long still fits.",
+     "default": false
+    },
+    "projection": {
+     "type": "number",
+     "description": "Square through tenon: how far it stands proud of the host's far face, metres (0: flush).",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 0
+    },
+    "drawbore": {
+     "type": "boolean",
+     "description": "Square tenon: peg it across the host's cheeks through a hole bored nearer the shoulder, so the peg draws the joint tight.",
+     "default": false
+    },
+    "offset": {
+     "type": "number",
+     "description": "Drawbore: how much nearer the shoulder the tenon's hole is bored, metres.",
+     "minimum": 0,
+     "maximum": 1000000
+    },
+    "key": {
+     "type": "boolean",
+     "description": "Square through tenon: make it a tusk tenon standing proud with a tapered key driven through it against the host's far face.",
+     "default": false
     },
     "end": {
      "type": "string",
@@ -33786,7 +33908,7 @@
     },
     "depth": {
      "type": "number",
-     "description": "Socket depth of a blind tenon, metres; default three quarters of the host's thickness along the axis.",
+     "description": "Socket depth of a blind tenon, metres; default three quarters of the host's thickness along the axis. Housing, groove, rebate: their depth; breadboard: the tenons' length.",
      "minimum": 0.002,
      "maximum": 1000000
     },
@@ -33802,7 +33924,7 @@
     },
     "wedge_species": {
      "type": "string",
-     "description": "Species of the wedge.",
+     "description": "Species of a wedge, peg, key or spline.",
      "enum": [
       "elm",
       "ash",
@@ -34529,6 +34651,73 @@
     "name",
     "start",
     "end"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_wood_trim",
+  "description": "Cut wood parts to fit: trim or extend a member's end to end exactly on a host's face (its shoulders follow that face at any angle), or level leaning parts' feet flat on the floor. Instead: blender_wood_joint kind butt to also glue the member to the face; blender_trim for a mesh that is not wood.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "description": "Wood parts to cut: the members to fit to the host, or the parts whose feet to level.",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "to": {
+     "type": "string",
+     "description": "Host part whose face the members' ends meet; omit to level feet on the floor instead.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "end": {
+     "type": "string",
+     "description": "Which end of each member meets the host.",
+     "enum": [
+      "start",
+      "end"
+     ],
+     "default": "end"
+    },
+    "depth": {
+     "type": "number",
+     "description": "How far past the host's face the end stops, parallel to that face, in metres (0: on the face, scribed to it).",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 0
+    },
+    "floor": {
+     "type": "number",
+     "description": "Height of the floor the feet are levelled on, in metres.",
+     "minimum": -1000000,
+     "maximum": 1000000,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "names"
    ],
    "additionalProperties": false
   }

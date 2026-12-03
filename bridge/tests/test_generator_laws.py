@@ -36,12 +36,12 @@ def test_every_screw_and_bolt_is_a_closed_solid_before_and_after_assembly(bridge
     for index, size in enumerate(SCREWS):
         for offset, kind in enumerate(("round", "countersunk")):
             name = f"screw_{index}_{kind}"
-            bridge.ok("wood_fasten", name=name, kind="screw", parts=["rail", "post"], point=[-0.4 + index * 0.1 + offset * 0.05, -0.02, 0.1], direction=[0, 1, 0],
+            bridge.ok("wood_fasten", name=name, kind="screw", parts=["rail", "post"], point=[-0.45 + index * 0.07 + offset * 0.035, -0.02, 0.1], direction=[0, 1, 0],
                       size=size, head=kind)
             made.append(name)
     for index, size in enumerate(BOLTS):
         name = f"bolt_{index}"
-        bridge.ok("wood_fasten", name=name, kind="bolt", parts=["rail", "post"], point=[0.1 + index * 0.1, -0.02, 0.1], direction=[0, 1, 0], size=size)
+        bridge.ok("wood_fasten", name=name, kind="bolt", parts=["rail", "post"], point=[0.15 + index * 0.1, -0.02, 0.1], direction=[0, 1, 0], size=size)
         made += [name, f"{name}_washer", f"{name}_nut"]
     assert unsound(made) == {}
     assembled = bridge.ok("wood_assemble", name="frame", names=["rail", "post"])

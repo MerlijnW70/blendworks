@@ -28,3 +28,7 @@ SPIRAL_LIMIT = limit("wood_spiral_slope", 0.067, "", PHYSICAL, "Stock whose grai
 ROUGH = limit("wood_rough", 1.0, "", PHYSICAL, "Roughness of hand shaping from 0 (finished) to 1 (left from the drawknife and hatchet).")
 MOST_PLIES = limit("wood_plies", 40, "plies", PHYSICAL, "A bent lamination of more than 40 plies is a glulam beam, not a furniture part.")
 SPECIES_TEXT = limit("wood_species_text", 400, "characters", PROTOCOL, "A species choice names at most one species for each of the part roles, about 400 characters.")
+LEAST_SLOPE = limit("wood_dovetail_slope_min", 4.0, "", PHYSICAL, "A dovetail steeper than 1:4 leaves short grain at the tail's corners that breaks off.")
+MOST_SLOPE = limit("wood_dovetail_slope", 12.0, "", PHYSICAL, "A dovetail shallower than 1:12 hardly locks; makers use 1:6 to 1:8.")
+MOST_TAILS = limit("wood_dovetail_tails", 12, "tails", PHYSICAL, "Twelve tails cover a 400 mm drawer side at the finest hand-cut spacing.")
+MOST_TENONS = limit("wood_breadboard_tenons", 8, "tenons", PHYSICAL, "A breadboard end on a 2.5 m top takes at most about eight tenons.")

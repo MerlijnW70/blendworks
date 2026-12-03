@@ -24,6 +24,7 @@ commands = [
   "wood_weave",
   "wood_rive",
   "wood_fasten",
+  "wood_trim",
 ]
 
 [[elements]]

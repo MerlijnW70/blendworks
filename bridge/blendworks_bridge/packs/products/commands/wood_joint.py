@@ -3,13 +3,13 @@ import zlib
 
 import bpy
 
-from ..limits_wood import LEAST_PART_SIZE, LEAST_TAPER, MOST_TAPER
+from ..limits_wood import LEAST_PART_SIZE, LEAST_SLOPE, LEAST_TAPER, MOST_SLOPE, MOST_TAILS, MOST_TAPER, MOST_TENONS
 
 from ....core.errors import bad_args
 from ...modelling.refusals import STATE, refusal
 from ....core.limits import MAX_LENGTH
 from ....core.registry import command
-from ....core.schema import EXISTS, boolean, number, ref, string
+from ....core.schema import EXISTS, boolean, integer, number, ref, string, vector3
 from ...materials.timber_species import SPECIES
 from ..wood_bark import BARK_PROPERTY, WEDGE_PROPERTY
 from ..wood_build import wood_part
@@ -18,8 +18,11 @@ from ..wood_joinery import (CHAMFER, JOINT_SOURCES, axis_hits, fit_of, box, cone
                             taper_end_radius, temporary, wedge_prism)
 from ..wood_joint_refill import refilled
 from ..wood_joint_fit import SQUARE_SOURCE, check_end, check_fit, fitted_sizes, misfit_warning
+from ..wood_joinery_draw import drawbore, tusk, tusk_sizes
+from ..wood_joinery_kinds import NEW_KINDS, new_kind
+from ..wood_joinery_trim import fit_end
 
-KINDS = ("tapered", "round", "through", "slot", "square")
+KINDS = ("tapered", "round", "through", "slot", "square") + NEW_KINDS
 PROUD = 0.02
 TENON_ROOT = 0.01
 SCRIBE_REACH = 0.06
@@ -41,10 +44,13 @@ def chamfer_mouth(ctx, host, point, axis, radius, outward):
     cut(ctx, host.name, name, keep=False)
 
 
-def flush(ctx, pristine, part, exit_point, axis, radius, depth):
+def flush(ctx, pristine, part, exit_point, axis, radius, depth, projection=0.0):
     name = f"{part.name}__proud"
-    temporary(ctx, name, cone(exit_point - axis * depth, exit_point + axis * 0.06, radius * 2.5, radius * 2.5))
+    temporary(ctx, name, cone(exit_point - axis * depth, exit_point + axis * (0.06 + projection), radius * 2.5, radius * 2.5))
     cut(ctx, name, pristine, keep=True)
+    if projection > 0.0:
+        temporary(ctx, f"{name}_keep", half_space(exit_point + axis * projection, -axis))
+        cut(ctx, name, f"{name}_keep", keep=False)
     cut(ctx, part.name, name, keep=False)
 
 
@@ -75,8 +81,8 @@ def add_tenon(ctx, host, member, tenon_data, planed):
     temporary(ctx, tenon, tenon_data)
     cut(ctx, host.name, tenon, keep=True)
     if planed is not None:
-        pristine, exit_point, axis, radius, depth = planed
-        flush(ctx, pristine, bpy.data.objects[tenon], exit_point, axis, radius, depth)
+        pristine, exit_point, axis, radius, depth, projection = planed
+        flush(ctx, pristine, bpy.data.objects[tenon], exit_point, axis, radius, depth, projection)
     cut(ctx, member.name, tenon, operation="union", keep=False)
 
 
@@ -143,24 +149,53 @@ def joint_rules(args):
     return problems
 
 
+
+def tenon_rules(args):
+    if args["wedge"] and not args["through"]:
+        raise bad_args("only a through tenon can be wedged; set through")
+    if (args["key"] or args["projection"] > 0.0) and not args["through"]:
+        raise bad_args("only a through tenon stands proud or takes a key; set through")
+    if (args["key"] or args["drawbore"]) and args["kind"] != "square":
+        raise bad_args("a key or a drawbore peg goes through a square tenon; use kind square")
+    if args["key"] and args["wedge"]:
+        raise bad_args("a tusk tenon is held by its key, not wedged; give key or wedge")
+
+
 @command(
     "wood_joint",
-    "Cut a joint between two wood parts: bore or ream the socket in the host and fit the member's tenon (tapered, round, through or square), wedged if asked.",
+    "Cut a joint between wood parts: socket and tenon (wedged, drawbored, proud, keyed), dovetail, housing, panel groove or rebate, glued edge, breadboard end or butt.",
     {
-        "kind": string("tapered: reamed taper (Windsor legs); round: bored socket (stretchers, spindles); through: the host is bored to the member's own shape where they cross (spindles through an arm, a post with a wider cap seats on the cap); slot: the same as an open slot or bridle (a rocker in a slotted leg); square: mortise and tenon.",
+        "kind": string("tapered: reamed taper (Windsor legs); round: bored socket (stretchers, spindles); through: the host is bored to the member's own shape where they cross (spindles through an arm, a post with a wider cap seats on the cap); slot: the same as an open slot or bridle (a rocker in a slotted leg); square: mortise and tenon; "
+                       "dovetail: tails on the member's end, pins in the host, at a box corner where the boards overlap; housing: the member's end let into a dado across the host; "
+                       "groove: a panel's edge floating in a groove along the host; rebate: the same in a rebate along the host's edge; edge: boards glued edge to edge into one panel; "
+                       "breadboard: a stopped tongue with pegged tenons across a panel's end; butt: the member's end cut to the host's face and glued.",
                        list(KINDS), "round"),
-        "host": ref(string("The part that gets the socket or mortise."), "object", EXISTS),
-        "member": ref(string("The part whose end becomes the tenon."), "object", EXISTS),
+        "host": ref(string("The part that gets the socket or mortise (dovetail: the pin board; groove, rebate: the frame part; edge: the board already in the panel; breadboard: the breadboard end)."), "object", EXISTS),
+        "member": ref(string("The part whose end becomes the tenon (dovetail: the tail board; groove, rebate: the panel; edge: the board glued on; breadboard: any board of the panel)."), "object", EXISTS),
+        "style": string("dovetail: through or half_blind; housing: through or stopped; edge: plain, tongue or spline.", ["through", "half_blind", "stopped", "plain", "tongue", "spline"]),
+        "tails": integer("Dovetail tails across the member; default about one per 35 mm.", 1, MOST_TAILS),
+        "slope": number("Dovetail slope 1:n as n; default 6 in softwood, 8 in hardwood.", LEAST_SLOPE, MOST_SLOPE),
+        "lap": number("Half-blind dovetail: wood left on the host's face over the tails, metres; default a quarter of its thickness.", LEAST_PART_SIZE, MAX_LENGTH),
+        "stop": number("Stopped housing, groove, rebate, breadboard: how far the cut stops short of the edge or end, metres; a groove or rebate runs through without it.", 0.0, MAX_LENGTH),
+        "stop_toward": vector3("Stopped housing: the side of the host whose edge the housing stops short of (front is -Y).", [0.0, -1.0, 0.0]),
+        "width": number("Groove or rebate width, metres; default the panel's thickness at its edge (a thicker panel's edge is cut down to it).", LEAST_PART_SIZE, MAX_LENGTH),
+        "gap": number("Groove or rebate: how far the panel's edge stops short of the bottom so it can move, metres.", 0.0, MAX_LENGTH),
+        "tenons": integer("Breadboard: tenons along the tongue; default one per 300 mm, at least two.", 1, MOST_TENONS),
+        "fit": boolean("Tapered, round or square: first cut the member's end to meet the host's face (trimmed or extended, shoulders following the face), so a member a little short or long still fits.", False),
+        "projection": number("Square through tenon: how far it stands proud of the host's far face, metres (0: flush).", 0.0, MAX_LENGTH, 0.0),
+        "drawbore": boolean("Square tenon: peg it across the host's cheeks through a hole bored nearer the shoulder, so the peg draws the joint tight.", False),
+        "offset": number("Drawbore: how much nearer the shoulder the tenon's hole is bored, metres.", 0.0, MAX_LENGTH),
+        "key": boolean("Square through tenon: make it a tusk tenon standing proud with a tapered key driven through it against the host's far face.", False),
         "end": string("Which end of the member goes into the host.", ["start", "end"], "end"),
         "diameter": number("Round or tapered tenon diameter at the mouth; default the member's own size there, shoulderless.", LEAST_PART_SIZE, MAX_LENGTH),
         "across_width": number("Square tenon size along the member's own width, metres; default the member's width there.", LEAST_PART_SIZE, MAX_LENGTH),
         "across_thickness": number("Square tenon size along the member's own thickness, metres; default a third of the member's thickness.", LEAST_PART_SIZE, MAX_LENGTH),
         "thickness": number("Old name, refused: use across_thickness.", LEAST_PART_SIZE, MAX_LENGTH),
         "taper": number("Included angle of a tapered tenon, degrees.", LEAST_TAPER, MOST_TAPER, 6.0),
-        "depth": number("Socket depth of a blind tenon, metres; default three quarters of the host's thickness along the axis.", LEAST_PART_SIZE, MAX_LENGTH),
+        "depth": number("Socket depth of a blind tenon, metres; default three quarters of the host's thickness along the axis. Housing, groove, rebate: their depth; breadboard: the tenons' length.", LEAST_PART_SIZE, MAX_LENGTH),
         "through": boolean("A tapered or round tenon goes right through the host and is cut flush.", False),
         "wedge": boolean("Split the through tenon's end and drive a wedge across the host's grain.", False),
-        "wedge_species": string("Species of the wedge.", list(SPECIES), "oak"),
+        "wedge_species": string("Species of a wedge, peg, key or spline.", list(SPECIES), "oak"),
     },
     ["kind", "host", "member"],
     family="shapes",
@@ -170,9 +205,12 @@ def joint_rules(args):
 )
 def wood_joint(ctx, args):
     host, member = wood_part(args["host"]), wood_part(args["member"])
-    if args["wedge"] and not args["through"]:
-        raise bad_args("only a through tenon can be wedged; set through")
+    if args["kind"] in NEW_KINDS:
+        return new_kind(ctx, host, member, args)
+    tenon_rules(args)
     refills = refilled(ctx, host)
+    if args["fit"] and args["kind"] not in ("through", "slot"):
+        fit_end(ctx, host, member, args["end"])
     try:
         axis, hits = axis_hits(host, member) if args["kind"] in ("through", "slot") else entry_and_exit(host, member, args["end"])
     except ValueError as error:
@@ -190,7 +228,7 @@ def wood_joint(ctx, args):
     if args["through"] and exit_point is None:
         raise bad_args(f"{member.name}'s axis does not come out of {host.name}")
     if args["through"]:
-        length = (exit_point - mouth).length + PROUD
+        length = (exit_point - mouth).length + PROUD + args["projection"]
     else:
         thickness = (exit_point - mouth).length if exit_point is not None else 0.03
         length = args.get("depth") or thickness * 0.75
@@ -198,6 +236,9 @@ def wood_joint(ctx, args):
             raise bad_args(f"a {length * 1000:.0f} mm socket breaks out of {host.name}, which is {thickness * 1000:.0f} mm thick there")
     check_end(host, member, args["end"], mouth, axis)
     sizes, side, up, (warnings, housings) = fitted_sizes(host, member, args, mouth, axis, length, None if args["kind"] == "square" else radius_at(member, mouth, axis))
+    projection = max(args["projection"], tusk_sizes(sizes, side, up)[1]) if args["key"] else args["projection"]
+    if args["key"]:
+        length = (exit_point - mouth).length + PROUD + projection
     radius = sizes["across_width"] / 2.0
     reach = math.hypot(sizes["across_width"], sizes["across_thickness"]) / 2.0
     start = mouth - axis * TENON_ROOT
@@ -213,7 +254,7 @@ def wood_joint(ctx, args):
         tenon = box(start, axis, side, up, length + TENON_ROOT, sizes["across_width"], sizes["across_thickness"])
     else:
         tenon = cone(start, mouth + axis * length, radius * ROOT_SHARE, end_radius)
-    add_tenon(ctx, host, member, tenon, (pristine, exit_point, axis, reach, depth) if args["through"] else None)
+    add_tenon(ctx, host, member, tenon, (pristine, exit_point, axis, reach, depth, projection) if args["through"] else None)
     if flat_host(host):
         chamfer_mouth(ctx, host, mouth, axis, radius, -axis)
     if args["through"]:
@@ -226,7 +267,11 @@ def wood_joint(ctx, args):
             write_grain(wedge_obj)
             report["wedge"] = dict(wedge_report, name=wedge_obj.name)
             member[WEDGE_PROPERTY] = ";".join([name for name in str(member.get(WEDGE_PROPERTY, "")).split(";") if name] + [wedge_obj.name])
+        if args["key"]:
+            report["key"] = tusk(ctx, host, member, exit_point, axis, side, up, sizes, args)
         remove(pristine)
+    if args["drawbore"]:
+        report["drawbore"] = drawbore(ctx, host, member, mouth, axis, side, up, sizes, (exit_point - mouth).length if args["through"] else length, args)
     report.update({"mouth": [round(v, 4) for v in mouth], "tenon_diameter": round(radius * 2.0, 4), "tenon_length": round(length, 4),
                    "end_diameter": round(end_radius * 2.0, 4)})
     if args["kind"] == "square":
