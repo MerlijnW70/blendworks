@@ -1,0 +1,119 @@
+{
+ "title": "Venetian-style winged goblet: retorti filigrana bowl twisted in clear cristallo, hollow inverted baluster, knop and merese, cobalt wings, folded foot",
+ "calls": [
+  {
+   "tool": "glass_gather",
+   "args": {
+    "glass": "cristallo",
+    "mass": 65,
+    "temperature": 1080,
+    "marver_seconds": 1
+   }
+  },
+  {
+   "tool": "glass_cane",
+   "args": {
+    "kind": "a_retorti",
+    "count": 18,
+    "cane_diameter": 0.004,
+    "threads": 2,
+    "thread_diameter": 0.0005,
+    "pitch": 80,
+    "layer": "outer"
+   }
+  },
+  {
+   "tool": "glass_twist",
+   "args": {
+    "turns": 1.0
+   }
+  },
+  {
+   "tool": "glass_blow",
+   "args": {
+    "pressure": 3000,
+    "diameter": 0.07,
+    "seconds": 20
+   }
+  },
+  {
+   "tool": "glass_open",
+   "args": {
+    "crack_off": 0.85,
+    "rim_diameter": 0.09,
+    "start": 0.55,
+    "reheat_seconds": 4
+   }
+  },
+  {
+   "tool": "glass_shape",
+   "args": {
+    "tool": "block",
+    "form": "cone",
+    "size": 27
+   }
+  },
+  {
+   "tool": "glass_pull",
+   "args": {
+    "mass": 9,
+    "length": 0.05,
+    "hot": 960,
+    "cold": 840
+   }
+  },
+  {
+   "tool": "glass_attach",
+   "args": {
+    "kind": "merese",
+    "mass": 2,
+    "at": 0.02
+   }
+  },
+  {
+   "tool": "glass_attach",
+   "args": {
+    "kind": "baluster",
+    "mass": 6,
+    "at": 0.08,
+    "length": 0.025,
+    "diameter": 0.018,
+    "inverted": true
+   }
+  },
+  {
+   "tool": "glass_attach",
+   "args": {
+    "kind": "knop",
+    "mass": 2,
+    "at": 0.8,
+    "flatness": 0.3
+   }
+  },
+  {
+   "tool": "glass_attach",
+   "args": {
+    "kind": "wing",
+    "at": 0.38,
+    "length": 0.03,
+    "reach": 0.026,
+    "loops": 2,
+    "cane_diameter": 0.0035,
+    "crests": 6,
+    "count": 2,
+    "oxide": "cobalt",
+    "share": 0.05
+   }
+  },
+  {
+   "tool": "glass_attach",
+   "args": {
+    "kind": "foot",
+    "mass": 25,
+    "diameter": 0.085,
+    "rise": 0.009,
+    "fold": 0.005
+   }
+  }
+ ]
+}

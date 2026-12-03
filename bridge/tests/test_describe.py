@@ -39,6 +39,8 @@ DESIGN_COMMANDS = {
     "compose_place", "phenology",
     "wood_stock", "wood_turn", "wood_shave", "wood_bend", "wood_saw", "wood_carve", "wood_joint", "wood_finish", "wood_recipe", "wood_assemble",
     "wood_age", "wood_export", "wood_weave", "wood_rive", "wood_fasten",
+    "glass_gather", "glass_blow", "glass_open", "glass_pull", "glass_attach", "glass_cane", "glass_twist", "glass_shape", "glass_studio",
+    "glass_case", "glass_mould", "glass_cut", "glass_anneal", "glass_finish", "glass_age", "glass_export", "glass_recipe",
 }
 ASSET_LIBRARY_COMMANDS = {"set_world_hdri"}
 SLOW = {"slow": True, "timeout": 300, "max_timeout": 1800}

@@ -1,0 +1,100 @@
+{
+ "title": "Deep-cut full lead crystal bowl: crossing diamond mitres with strawberry cross-hatching, fan flutes and a base star, annealed and wheel polished",
+ "calls": [
+  {
+   "tool": "glass_gather",
+   "args": {
+    "glass": "full_lead_crystal",
+    "mass": 1500,
+    "temperature": 950,
+    "marver_seconds": 6
+   }
+  },
+  {
+   "tool": "glass_blow",
+   "args": {
+    "pressure": 3000,
+    "diameter": 0.12,
+    "seconds": 40,
+    "reheat_seconds": 20
+   }
+  },
+  {
+   "tool": "glass_shape",
+   "args": {
+    "tool": "paddle",
+    "diameter": 0.07
+   }
+  },
+  {
+   "tool": "glass_open",
+   "args": {
+    "crack_off": 0.85,
+    "rim_diameter": 0.19,
+    "start": 0.45,
+    "reheat_seconds": 10
+   }
+  },
+  {
+   "tool": "glass_anneal",
+   "args": {
+    "temperature": 460,
+    "hours": 4
+   }
+  },
+  {
+   "tool": "glass_cut",
+   "args": {
+    "pattern": "diamonds",
+    "count": 16,
+    "depth": 0.003,
+    "angle": 90,
+    "width": 0.008,
+    "wheel_radius": 0.06,
+    "slope": 1.0,
+    "from": 0.05,
+    "to": 0.62
+   }
+  },
+  {
+   "tool": "glass_cut",
+   "args": {
+    "pattern": "flutes",
+    "count": 32,
+    "depth": 0.002,
+    "angle": 120,
+    "width": 0.006,
+    "wheel_radius": 0.08,
+    "from": 0.6,
+    "to": 0.93
+   }
+  },
+  {
+   "tool": "glass_cut",
+   "args": {
+    "pattern": "star",
+    "count": 16,
+    "depth": 0.002,
+    "angle": 100,
+    "width": 0.005,
+    "wheel_radius": 0.05,
+    "to": 0.95
+   }
+  },
+  {
+   "tool": "glass_cut",
+   "args": {
+    "pattern": "diamonds",
+    "count": 48,
+    "depth": 0.0008,
+    "angle": 90,
+    "width": 0.002,
+    "wheel_radius": 0.03,
+    "slope": 1.0,
+    "from": 0.08,
+    "to": 0.58,
+    "phase": 3.75
+   }
+  }
+ ]
+}

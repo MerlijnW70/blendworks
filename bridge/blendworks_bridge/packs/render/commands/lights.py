@@ -28,6 +28,7 @@ LIGHT_NAMES = {"point": "Point", "sun": "Sun", "spot": "Spot", "area": "Area"}
         "energy": number("Power in watts, or strength for a sun (default 1000, sun 3).", 0.0, MAX_LIGHT_POWER),
         "color": color("Light colour, RGB from 0 to 1.", [1.0, 1.0, 1.0], allow_alpha=False),
         "size": length("Soft-shadow size in metres (area: edge length; spot and point: radius).", 0.25),
+        "length": length("area: the light's length along its local Y in metres, making a rectangular strip light; default square."),
         "spot_angle": number("Spot cone angle in degrees (default 45).", LEAST_SPOT_ANGLE, HALF_TURN),
     },
     ["type"],
@@ -40,6 +41,8 @@ def add_light(ctx, args):
     kind = args["type"]
     if "spot_angle" in args and kind != "spot":
         raise bad_args("spot_angle applies only to spot lights")
+    if "length" in args and kind != "area":
+        raise bad_args("length applies only to area lights")
     name = args.get("name", LIGHT_NAMES[kind])
     require_free_name(args.get("name"))
     light = bpy.data.lights.new(name, kind.upper())
@@ -47,6 +50,9 @@ def add_light(ctx, args):
     light.color = args["color"]
     if kind == "area":
         light.size = args["size"]
+        if "length" in args:
+            light.shape = "RECTANGLE"
+            light.size_y = args["length"]
     elif kind == "sun":
         light.angle = math.radians(1.0)
     else:

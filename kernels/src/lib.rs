@@ -21,6 +21,8 @@ pub mod error;
 pub mod ffi;
 pub mod flats;
 pub mod flood;
+pub mod glass_blow;
+pub mod glass_wall;
 pub mod grid;
 pub mod ice;
 pub mod incision;

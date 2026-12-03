@@ -369,5 +369,22 @@
   {"id":"wood_export-1","text":"Bake the wooden chair into textures and export it with levels of detail for the game","kind":"single","split":"tune","expect":["blender_wood_export"]},
   {"id":"wood_weave-1","text":"Weave a cotton tape seat across the four seat rails of the rocking chair","kind":"single","split":"tune","expect":["blender_wood_weave"]},
   {"id":"wood_rive-1","text":"Cleave the green ash branch into quarters with a froe for the stool legs","kind":"single","split":"tune","expect":["blender_wood_rive"]},
-  {"id":"wood_fasten-1","text":"Screw the bentwood leg ring to the four legs and bolt the back to the seat ring","kind":"single","split":"tune","expect":["blender_wood_fasten"]}
+  {"id":"wood_fasten-1","text":"Screw the bentwood leg ring to the four legs and bolt the back to the seat ring","kind":"single","split":"tune","expect":["blender_wood_fasten"]},
+  {"id":"glass_gather-1","text":"Take a gob of molten lead crystal on the blowpipe to start a bowl","kind":"single","split":"tune","expect":["blender_glass_gather"]},
+  {"id":"glass_blow-1","text":"Puff the parison up until it is about seven centimetres across","kind":"single","split":"tune","expect":["blender_glass_blow"]},
+  {"id":"glass_open-1","text":"Crack the bubble off the pipe and spread the mouth wide like a trumpet","kind":"single","split":"tune","expect":["blender_glass_open"]},
+  {"id":"glass_pull-1","text":"Draw a slender solid stem down from the bottom of the bowl with tweezers","kind":"single","split":"tune","expect":["blender_glass_pull"]},
+  {"id":"glass_attach-1","text":"Apply three blue raspberry prunts around the side of the beaker","kind":"single","split":"tune","expect":["blender_glass_attach"]},
+  {"id":"glass_cane-1","text":"Lay white latticino rods on the marver and roll the hot gather over them","kind":"single","split":"tune","expect":["blender_glass_cane"]},
+  {"id":"glass_twist-1","text":"Turn the hot end against the pipe so the white threads spiral","kind":"single","split":"tune","expect":["blender_glass_twist"]},
+  {"id":"glass_shape-1","text":"Press the gather into a ribbed dip mould for optic ribs","kind":"single","split":"tune","expect":["blender_glass_shape"]},
+  {"id":"glass_case-1","text":"Line the gather with milky opal and dip it in ruby gold colour","kind":"single","split":"tune","expect":["blender_glass_case"]},
+  {"id":"glass_mould-1","text":"Blow the parison into a hinged pear-shaped mould until it fills it","kind":"single","split":"tune","expect":["blender_glass_mould"]},
+  {"id":"glass_cut-1","text":"Grind deep V-grooves and a hobstar into the crystal on the cutting wheel","kind":"single","split":"tune","expect":["blender_glass_cut"]},
+  {"id":"glass_finish-1","text":"Give the lower half of the vase a satin frosted finish with hydrofluoric acid","kind":"single","split":"tune","expect":["blender_glass_finish"]},
+  {"id":"glass_anneal-1","text":"Put the finished bowl in the lehr overnight so it does not crack","kind":"single","split":"tune","expect":["blender_glass_anneal"]},
+  {"id":"glass_age-1","text":"Make the glass look excavated, with a rainbow sheen from centuries in the ground","kind":"single","split":"tune","expect":["blender_glass_age"]},
+  {"id":"glass_studio-1","text":"Shoot the glass vase like a museum catalogue photo against black velvet","kind":"single","split":"tune","expect":["blender_glass_studio"]},
+  {"id":"glass_export-1","text":"Write the finished goblet out as a glb game asset with levels of detail","kind":"single","split":"tune","expect":["blender_glass_export"]},
+  {"id":"glass_recipe-1","text":"Rebuild the cut crystal bowl design from its stored list of steps","kind":"single","split":"tune","expect":["blender_glass_recipe"]}
 ]

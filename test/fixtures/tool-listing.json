@@ -339,6 +339,12 @@
      "maximum": 1000000,
      "default": 0.25
     },
+    "length": {
+     "type": "number",
+     "description": "area: the light's length along its local Y in metres, making a rectangular strip light; default square.",
+     "exclusiveMinimum": 0,
+     "maximum": 1000000
+    },
     "spot_angle": {
      "type": "number",
      "description": "Spot cone angle in degrees (default 45).",
@@ -7682,6 +7688,7 @@
        "faces",
        "files",
        "from_data",
+       "glass",
        "ground_cover",
        "hierarchy",
        "interior",
@@ -7708,7 +7715,7 @@
       ]
      },
      "minItems": 1,
-     "maxItems": 31
+     "maxItems": 32
     },
     "limit": {
      "type": "integer",
@@ -8388,6 +8395,1324 @@
    },
    "required": [
     "count"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_age",
+  "description": "Age the piece by its life: years on a table wear its foot ring, years on display gather dust on upward faces, years buried weather it iridescent. Instead: blender_glass_finish for a deliberate frost or polish.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to age.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "years": {
+     "type": "number",
+     "description": "Years of that life.",
+     "minimum": 0,
+     "maximum": 5000,
+     "default": 10
+    },
+    "setting": {
+     "type": "string",
+     "description": "table: used daily; display: on a shelf, uncleaned; burial: in damp soil.",
+     "enum": [
+      "display",
+      "table",
+      "burial"
+     ],
+     "default": "table"
+    },
+    "strength": {
+     "type": "number",
+     "description": "burial: how aggressive the soil water is, times the reference leaching rate; the film grows as its square root.",
+     "minimum": 0.01,
+     "maximum": 100,
+     "default": 1
+    },
+    "coverage": {
+     "type": "number",
+     "description": "burial: share of the surface the seeping water reaches; the rest stays unweathered.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.7
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_anneal",
+  "description": "Soak the finished piece in the lehr so its frozen-in stress relaxes; an unannealed piece cracks on the cutting wheel. Instead: blender_glass_cut to cut the annealed piece.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to anneal.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "temperature": {
+     "type": "number",
+     "description": "Soak temperature in C. Default: the glass type's annealing point (10^12 Pa s).",
+     "minimum": 400,
+     "maximum": 1400
+    },
+    "hours": {
+     "type": "number",
+     "description": "Hours at the soak temperature.",
+     "minimum": 0.01,
+     "maximum": 200,
+     "default": 2
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_attach",
+  "description": "Apply hot glass: a foot, a knop, merese or baluster on the stem, wings of pincered cane, or prunts, raspberry prunts and wound trails fused onto the wall. Instead: blender_glass_pull to draw a stem.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to attach to.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "kind": {
+     "type": "string",
+     "description": "What to apply.",
+     "enum": [
+      "foot",
+      "knop",
+      "merese",
+      "baluster",
+      "wing",
+      "prunt",
+      "raspberry",
+      "trail"
+     ]
+    },
+    "mass": {
+     "type": "number",
+     "description": "Mass of the applied gob in grams.",
+     "minimum": 1,
+     "maximum": 20000,
+     "default": 20
+    },
+    "diameter": {
+     "type": "number",
+     "description": "foot: diameter in metres after spinning open.",
+     "minimum": 0.0002,
+     "maximum": 1,
+     "default": 0.075
+    },
+    "rise": {
+     "type": "number",
+     "description": "foot: how far the centre rises above the edge (a conical foot), in metres.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.006
+    },
+    "fold": {
+     "type": "number",
+     "description": "foot: width of the edge folded under, in metres; 0 is a plain foot.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.004
+    },
+    "at": {
+     "type": "number",
+     "description": "knop, merese: place along the stem from its top (0) to its foot (1); prunt, raspberry: height on the wall as a share of the side's height.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.3
+    },
+    "flatness": {
+     "type": "number",
+     "description": "knop 0.0-0.4 round, merese about 0.8: how much the jacks flatten the gob.",
+     "minimum": 0,
+     "maximum": 0.95,
+     "default": 0.2
+    },
+    "length": {
+     "type": "number",
+     "description": "baluster, wing: length along the stem in metres.",
+     "minimum": 0.0002,
+     "maximum": 1,
+     "default": 0.03
+    },
+    "inverted": {
+     "type": "boolean",
+     "description": "baluster: wide end up (an inverted baluster).",
+     "default": true
+    },
+    "reach": {
+     "type": "number",
+     "description": "wing: how far the wing reaches out from the stem, in metres.",
+     "minimum": 0.0002,
+     "maximum": 1,
+     "default": 0.02
+    },
+    "loops": {
+     "type": "integer",
+     "description": "wing: loops the cane is wound into (2 makes a figure of eight).",
+     "minimum": 1,
+     "maximum": 6,
+     "default": 2
+    },
+    "cane_diameter": {
+     "type": "number",
+     "description": "wing: diameter of the wound cane in metres.",
+     "minimum": 0.0002,
+     "maximum": 1,
+     "default": 0.003
+    },
+    "crests": {
+     "type": "integer",
+     "description": "wing: pincered crests along the wing.",
+     "minimum": 0,
+     "maximum": 60,
+     "default": 14
+    },
+    "count": {
+     "type": "integer",
+     "description": "wing: wings round the stem; prunt, raspberry: blobs in a ring round the wall.",
+     "minimum": 1,
+     "maximum": 60,
+     "default": 2
+    },
+    "oxide": {
+     "type": "string",
+     "description": "wing, prunt, raspberry, trail: colouring oxide of the applied glass; none is the body glass.",
+     "enum": [
+      "none",
+      "cobalt",
+      "copper",
+      "chromium",
+      "manganese",
+      "iron_ferrous",
+      "iron_ferric"
+     ],
+     "default": "none"
+    },
+    "share": {
+     "type": "number",
+     "description": "wing, prunt, raspberry, trail: oxide content in wt%.",
+     "minimum": 0,
+     "maximum": 10,
+     "default": 0.05
+    },
+    "angle": {
+     "type": "number",
+     "description": "prunt, raspberry, trail: turn round the piece of the first one, in degrees.",
+     "minimum": -360,
+     "maximum": 360,
+     "default": 0
+    },
+    "size": {
+     "type": "number",
+     "description": "prunt, raspberry: width of the blob; trail: thickness of the thread, in metres.",
+     "minimum": 0.0002,
+     "maximum": 1,
+     "default": 0.01
+    },
+    "height": {
+     "type": "number",
+     "description": "prunt, raspberry: how far the blob stands out from the wall, in metres.",
+     "minimum": 0.0002,
+     "maximum": 1,
+     "default": 0.003
+    },
+    "from": {
+     "type": "number",
+     "description": "trail: where the thread starts, as a share of the side's height.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.8
+    },
+    "to": {
+     "type": "number",
+     "description": "trail: where it ends.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.9
+    },
+    "turns": {
+     "type": "number",
+     "description": "trail: turns wound round the piece.",
+     "minimum": 0,
+     "maximum": 40,
+     "default": 3
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name",
+    "kind"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_blow",
+  "description": "Blow into the piece: the wall inflates as a viscous membrane, thinning fastest where the glass is hottest, up to a diameter or volume. Instead: blender_glass_mould to blow into a mould.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to blow.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "pressure": {
+     "type": "number",
+     "description": "Breath pressure in pascals; 2000-6000 is a working puff.",
+     "minimum": 100,
+     "maximum": 20000,
+     "default": 4000
+    },
+    "diameter": {
+     "type": "number",
+     "description": "Blow until the outside is this wide, in metres.",
+     "minimum": 0.0002,
+     "maximum": 1
+    },
+    "volume": {
+     "type": "number",
+     "description": "Or blow until the inside holds this many millilitres.",
+     "minimum": 0.1,
+     "maximum": 100000
+    },
+    "length": {
+     "type": "number",
+     "description": "Or blow (with swing, to lengthen) until the piece is this long, in metres.",
+     "minimum": 0.0002,
+     "maximum": 1
+    },
+    "seconds": {
+     "type": "number",
+     "description": "Most seconds of blowing; the glass cools meanwhile.",
+     "minimum": 0.1,
+     "maximum": 600,
+     "default": 20
+    },
+    "swing": {
+     "type": "number",
+     "description": "Pull along the piece while blowing, in g: 0 spun level, 1 hanging from the pipe, 3-8 swung in the pit to lengthen it.",
+     "minimum": 0,
+     "maximum": 20,
+     "default": 0
+    },
+    "reheat_seconds": {
+     "type": "number",
+     "description": "Seconds in the glory hole before this step; 0 works the glass as it is.",
+     "minimum": 0,
+     "maximum": 600,
+     "default": 0
+    },
+    "reheat_depth": {
+     "type": "number",
+     "description": "How far into the glory hole the piece goes, as a share of its length from the far end; 1 heats it all.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 1
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_cane",
+  "description": "Pick up white-thread canes on the gather: a_fili (one thread) or a_retorti (threads twisted in each cane); two layers of opposite twist make reticello and trap air. Instead: blender_glass_case for whole colour layers.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece (a gather still on the pipe).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "kind": {
+     "type": "string",
+     "description": "Cane type.",
+     "enum": [
+      "a_fili",
+      "a_retorti"
+     ],
+     "default": "a_retorti"
+    },
+    "count": {
+     "type": "integer",
+     "description": "Canes laid side by side round the gather.",
+     "minimum": 3,
+     "maximum": 120,
+     "default": 24
+    },
+    "cane_diameter": {
+     "type": "number",
+     "description": "Cane diameter in metres.",
+     "minimum": 0.0002,
+     "maximum": 1,
+     "default": 0.003
+    },
+    "threads": {
+     "type": "integer",
+     "description": "a_retorti: white threads in each cane.",
+     "minimum": 2,
+     "maximum": 16,
+     "default": 6
+    },
+    "thread_diameter": {
+     "type": "number",
+     "description": "White thread diameter in metres at pickup.",
+     "minimum": 0.0002,
+     "maximum": 1,
+     "default": 0.0006
+    },
+    "pitch": {
+     "type": "number",
+     "description": "a_retorti: turns of the threads per metre of cane, from twisting the cane as it was pulled.",
+     "minimum": 0,
+     "maximum": 1000,
+     "default": 150
+    },
+    "twist": {
+     "type": "number",
+     "description": "Turns this layer of canes was twisted on its own before being joined to the piece; opposite signs in two layers make reticello.",
+     "minimum": -40,
+     "maximum": 40,
+     "default": 0
+    },
+    "layer": {
+     "type": "string",
+     "description": "outer sits under the skin, inner inside the canes already there.",
+     "enum": [
+      "outer",
+      "inner"
+     ],
+     "default": "outer"
+    },
+    "phase": {
+     "type": "number",
+     "description": "Angle in degrees of the first cane.",
+     "minimum": -360,
+     "maximum": 360,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_case",
+  "description": "Case the gather in a layer of coloured, opal or clear glass that keeps its share of the wall through blowing. Instead: blender_glass_cane for threads of colour instead of whole layers.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to case.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "side": {
+     "type": "string",
+     "description": "outer: the colour layer covers the outside; inner: it lines the inside.",
+     "enum": [
+      "outer",
+      "inner"
+     ],
+     "default": "outer"
+    },
+    "mass": {
+     "type": "number",
+     "description": "Mass of the casing glass in grams.",
+     "minimum": 1,
+     "maximum": 20000,
+     "default": 20
+    },
+    "temperature": {
+     "type": "number",
+     "description": "Temperature of the casing glass in C.",
+     "minimum": 400,
+     "maximum": 1400,
+     "default": 1100
+    },
+    "oxide": {
+     "type": "string",
+     "description": "Colouring oxide of the layer; none is clear.",
+     "enum": [
+      "none",
+      "cobalt",
+      "copper",
+      "chromium",
+      "manganese",
+      "iron_ferrous",
+      "iron_ferric"
+     ],
+     "default": "none"
+    },
+    "share": {
+     "type": "number",
+     "description": "Oxide content of the layer in wt%.",
+     "minimum": 0,
+     "maximum": 10,
+     "default": 0.1
+    },
+    "opacifier": {
+     "type": "string",
+     "description": "Crystals that make the layer opal or opaque white; none keeps it clear.",
+     "enum": [
+      "none",
+      "tin",
+      "antimonate",
+      "arsenate",
+      "phosphate",
+      "fluoride"
+     ],
+     "default": "none"
+    },
+    "volume_share": {
+     "type": "number",
+     "description": "Volume share of the opacifying crystals.",
+     "minimum": 0.0005,
+     "maximum": 0.2,
+     "default": 0.02
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_cut",
+  "description": "Cut the cold piece on the wheel: mitre flutes, crossing diamonds, a star on the base or flats; then leave the cuts ground or polish them. Instead: blender_boolean for cuts that are not wheel cuts.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to cut.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "pattern": {
+     "type": "string",
+     "description": "flutes: upright grooves; diamonds: two crossing families of grooves; star: grooves through the base centre; flats: flat facets.",
+     "enum": [
+      "flutes",
+      "diamonds",
+      "star",
+      "flats"
+     ]
+    },
+    "count": {
+     "type": "integer",
+     "description": "Cuts in the pattern (per family for diamonds, lines through the centre for a star).",
+     "minimum": 1,
+     "maximum": 200,
+     "default": 16
+    },
+    "from": {
+     "type": "number",
+     "description": "Lowest point of the cuts as a share of the side's height (star: unused).",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.1
+    },
+    "to": {
+     "type": "number",
+     "description": "Highest point as a share of the side's height (star: reach as a share of the base radius).",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.6
+    },
+    "depth": {
+     "type": "number",
+     "description": "Depth of the cut below the surface in metres.",
+     "minimum": 0.0001,
+     "maximum": 1000000,
+     "default": 0.002
+    },
+    "profile": {
+     "type": "string",
+     "description": "mitre: a V-edged wheel; flat: a flat-edged wheel.",
+     "enum": [
+      "mitre",
+      "flat"
+     ],
+     "default": "mitre"
+    },
+    "angle": {
+     "type": "number",
+     "description": "mitre: included angle of the V edge in degrees.",
+     "minimum": 40,
+     "maximum": 160,
+     "default": 90
+    },
+    "width": {
+     "type": "number",
+     "description": "Thickness of the wheel edge in metres (the facet width for flats).",
+     "minimum": 0.0005,
+     "maximum": 1000000,
+     "default": 0.006
+    },
+    "wheel_radius": {
+     "type": "number",
+     "description": "Radius of the wheel in metres; the cut's ends run out on it.",
+     "minimum": 0.01,
+     "maximum": 0.5,
+     "default": 0.08
+    },
+    "slope": {
+     "type": "number",
+     "description": "diamonds: how many cut spacings each groove turns round the piece from bottom to top.",
+     "minimum": 0.1,
+     "maximum": 8,
+     "default": 1
+    },
+    "phase": {
+     "type": "number",
+     "description": "Turn of the first cut round the piece in degrees.",
+     "minimum": -360,
+     "maximum": 360,
+     "default": 0
+    },
+    "polish": {
+     "type": "string",
+     "description": "none leaves the cut ground grey; wheel polishes it on cork and felt; acid polishes it in an acid bath.",
+     "enum": [
+      "none",
+      "wheel",
+      "acid"
+     ],
+     "default": "wheel"
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name",
+    "pattern"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_export",
+  "description": "Export a glass piece as a game asset: body, layers and canes joined with transmissive PBR glass, closed LODs rebuilt with fewer segments, .glb files and a spec. Instead: blender_export to write a scene as it is.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to export.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "path": {
+     "type": "string",
+     "description": "Path of the .glb inside the workspace.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "triangles": {
+     "type": "number",
+     "description": "Triangle target of LOD0: the piece is rebuilt with fewer segments round its axis to come near it (at least 24 segments).",
+     "minimum": 1000,
+     "maximum": 2000000,
+     "default": 60000
+    },
+    "ratios": {
+     "type": "array",
+     "description": "Triangle share of each LOD after LOD0.",
+     "minItems": 1,
+     "maxItems": 4,
+     "default": [
+      0.5,
+      0.25
+     ],
+     "items": {
+      "type": "number",
+      "description": "Triangle share of the level against LOD0.",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+     }
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "name",
+    "path"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_finish",
+  "description": "Finish the surface: fire-polish the rim, acid-polish the cuts, or frost a band of the outside by acid etching or sandblasting. Instead: blender_glass_cut for wheel cuts.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to finish.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "process": {
+     "type": "string",
+     "description": "fire_polish, acid_polish, acid_etch (satin frost) or sandblast (coarse frost).",
+     "enum": [
+      "fire_polish",
+      "acid_polish",
+      "acid_etch",
+      "sandblast"
+     ]
+    },
+    "from": {
+     "type": "number",
+     "description": "acid_etch, sandblast: lowest point of the band as a share of the height.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0
+    },
+    "to": {
+     "type": "number",
+     "description": "acid_etch, sandblast: highest point of the band as a share of the height.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 1
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name",
+    "process"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_gather",
+  "description": "Gather molten glass on a blowpipe and give it the first puff: a thick parison of the chosen glass type at furnace heat, chilled on the marver. Instead: blender_lathe to turn a glass shape from a profile without the process.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Name of the new glass piece.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "glass": {
+     "type": "string",
+     "description": "Glass type; sets refractive index, dispersion, density, viscosity and natural tint from data (roman_natron is iron blue-green, roman_colourless decoloured).",
+     "enum": [
+      "soda_lime",
+      "cristallo",
+      "lead_crystal",
+      "full_lead_crystal",
+      "roman_natron",
+      "roman_colourless",
+      "borosilicate"
+     ],
+     "default": "cristallo"
+    },
+    "mass": {
+     "type": "number",
+     "description": "Mass of the gather in grams.",
+     "minimum": 1,
+     "maximum": 20000,
+     "default": 120
+    },
+    "temperature": {
+     "type": "number",
+     "description": "Gather temperature in C.",
+     "minimum": 400,
+     "maximum": 1400,
+     "default": 1100
+    },
+    "marver_seconds": {
+     "type": "number",
+     "description": "Seconds rolled on the marver: chills and stiffens the gather.",
+     "minimum": 0,
+     "maximum": 600,
+     "default": 8
+    },
+    "location": {
+     "type": "array",
+     "description": "Where the finished piece stands, in metres.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the piece's small irregularities.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "oxide": {
+     "type": "string",
+     "description": "Colouring oxide melted into the whole gather; none keeps the glass type's own tint.",
+     "enum": [
+      "none",
+      "cobalt",
+      "copper",
+      "chromium",
+      "manganese",
+      "iron_ferrous",
+      "iron_ferric"
+     ],
+     "default": "none"
+    },
+    "share": {
+     "type": "number",
+     "description": "Oxide content in wt%; the result reports the colour seen through 3 mm.",
+     "minimum": 0,
+     "maximum": 10,
+     "default": 0.1
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_mould",
+  "description": "Lower the parison into an open mould, its rim at the pipe, and blow it full: glass touching the mould chills and stops, the rest stretches on. Instead: blender_glass_blow to blow free.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to blow into the mould.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "profile": {
+     "type": "array",
+     "description": "Inside of the mould as [radius, height] points in metres, from its bottom up; it is turned around the piece's axis.",
+     "minItems": 2,
+     "maxItems": 200,
+     "items": {
+      "type": "array",
+      "description": "Point [x, y] in metres.",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
+    },
+    "pressure": {
+     "type": "number",
+     "description": "Breath pressure in pascals.",
+     "minimum": 100,
+     "maximum": 20000,
+     "default": 4000
+    },
+    "seconds": {
+     "type": "number",
+     "description": "Most seconds of blowing in the mould.",
+     "minimum": 0.1,
+     "maximum": 600,
+     "default": 20
+    },
+    "reheat_seconds": {
+     "type": "number",
+     "description": "Seconds in the glory hole before this step; 0 works the glass as it is.",
+     "minimum": 0,
+     "maximum": 600,
+     "default": 0
+    },
+    "reheat_depth": {
+     "type": "number",
+     "description": "How far into the glory hole the piece goes, as a share of its length from the far end; 1 heats it all.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 1
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name",
+    "profile"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_open",
+  "description": "Crack the piece off the pipe onto the punty and open the rim with jacks while spinning; the hottest glass spreads most and thins as it opens. Instead: blender_glass_shape to shape with a block, jacks or paddle.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to open.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "crack_off": {
+     "type": "number",
+     "description": "Share of the wall from the far end that stays; the rest by the pipe is the moil, cracked away.",
+     "minimum": 0.2,
+     "maximum": 1,
+     "default": 0.8
+    },
+    "rim_diameter": {
+     "type": "number",
+     "description": "Rim diameter after opening, in metres.",
+     "minimum": 0.0002,
+     "maximum": 1
+    },
+    "start": {
+     "type": "number",
+     "description": "Share of the wall from the far end where the opening starts to flare.",
+     "minimum": 0,
+     "maximum": 0.99,
+     "default": 0.4
+    },
+    "finish": {
+     "type": "string",
+     "description": "fire_polished rounds the rim in the glory hole; cracked_off leaves it flat as broken.",
+     "enum": [
+      "fire_polished",
+      "cracked_off"
+     ],
+     "default": "fire_polished"
+    },
+    "reheat_seconds": {
+     "type": "number",
+     "description": "Seconds in the glory hole before this step; 0 works the glass as it is.",
+     "minimum": 0,
+     "maximum": 600,
+     "default": 0
+    },
+    "reheat_depth": {
+     "type": "number",
+     "description": "How far into the glory hole the piece goes, as a share of its length from the far end; 1 heats it all.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 1
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name",
+    "rim_diameter"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_pull",
+  "description": "Add a gob at the base of the piece and draw it into a stem with tweezers: the hot middle draws thinnest, the cooler ends stay thick. Instead: blender_glass_attach to apply a foot, knop or wings.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to pull a stem from.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "mass": {
+     "type": "number",
+     "description": "Mass of the gob in grams.",
+     "minimum": 1,
+     "maximum": 20000,
+     "default": 25
+    },
+    "length": {
+     "type": "number",
+     "description": "Stem length in metres.",
+     "minimum": 0.0002,
+     "maximum": 1,
+     "default": 0.05
+    },
+    "hot": {
+     "type": "number",
+     "description": "Temperature of the hottest middle in C.",
+     "minimum": 400,
+     "maximum": 1400,
+     "default": 950
+    },
+    "cold": {
+     "type": "number",
+     "description": "Temperature of the held ends in C.",
+     "minimum": 400,
+     "maximum": 1400,
+     "default": 820
+    },
+    "seconds": {
+     "type": "number",
+     "description": "Seconds the draw takes.",
+     "minimum": 0.1,
+     "maximum": 600,
+     "default": 6
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_recipe",
+  "description": "Replay a glass recipe: the glass_ tool calls that make a piece (a winged goblet, a cased vase, a cut crystal bowl), as a design to start from. Instead: blender_glass_gather to make a new design step by step.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "recipe": {
+     "type": "string",
+     "description": "Recipe to replay.",
+     "enum": [
+      "cased_vase",
+      "cut_crystal_bowl",
+      "winged_goblet"
+     ]
+    },
+    "name": {
+     "type": "string",
+     "description": "Name of the new glass piece.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "location": {
+     "type": "array",
+     "description": "Where the piece stands, in metres.",
+     "minItems": 3,
+     "maxItems": 3,
+     "default": [
+      0,
+      0,
+      0
+     ],
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    }
+   },
+   "required": [
+    "recipe",
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_shape",
+  "description": "Shape the hot piece: a wet block (cone or round cup), jacks that neck it, a paddle that flattens the base, or an optic mould that ribs the gather. Instead: blender_glass_mould to blow into a full mould.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to shape.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "tool": {
+     "type": "string",
+     "description": "Tool to use.",
+     "enum": [
+      "block",
+      "jacks",
+      "paddle",
+      "optic"
+     ]
+    },
+    "form": {
+     "type": "string",
+     "description": "block: cup form.",
+     "enum": [
+      "cone",
+      "round"
+     ],
+     "default": "cone"
+    },
+    "size": {
+     "type": "number",
+     "description": "block: half angle of the cone in degrees, or radius of the round cup in metres.",
+     "minimum": 0.001,
+     "maximum": 89,
+     "default": 25
+    },
+    "reach": {
+     "type": "number",
+     "description": "block: share of the wall from the base the block covers; optic: share of the gather pressed into the mould.",
+     "minimum": 0.05,
+     "maximum": 1,
+     "default": 1
+    },
+    "at": {
+     "type": "number",
+     "description": "jacks: place along the wall from the base (0) to the rim (1).",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.9
+    },
+    "diameter": {
+     "type": "number",
+     "description": "jacks: diameter the jacks squeeze to; paddle: diameter of the flat base, in metres.",
+     "minimum": 0.0002,
+     "maximum": 1
+    },
+    "width": {
+     "type": "number",
+     "description": "jacks: width of the jaws as a share of the wall length.",
+     "minimum": 0.01,
+     "maximum": 0.5,
+     "default": 0.06
+    },
+    "ribs": {
+     "type": "integer",
+     "description": "optic: number of ribs in the mould.",
+     "minimum": 3,
+     "maximum": 64,
+     "default": 12
+    },
+    "depth": {
+     "type": "number",
+     "description": "optic: rib depth in metres.",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 0.002
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name",
+    "tool"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_studio",
+  "description": "Photograph a glass piece as museum catalogues do: dark sweep, strip lights, a long-lens camera framed on the piece; calling it again replaces its studio. Instead: blender_render_final to render the photograph.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to photograph.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "elevation": {
+     "type": "number",
+     "description": "Camera height above the piece's centre, in degrees down onto it; 5-15 shows the rim as a thin ellipse.",
+     "minimum": 0,
+     "maximum": 60,
+     "default": 10
+    },
+    "lens": {
+     "type": "number",
+     "description": "Focal length in millimetres; 85-105 keeps glass undistorted.",
+     "minimum": 35,
+     "maximum": 5000,
+     "default": 100
+    },
+    "fill": {
+     "type": "number",
+     "description": "Share of the frame height the piece fills.",
+     "minimum": 0.2,
+     "maximum": 0.95,
+     "default": 0.75
+    },
+    "offset": {
+     "type": "number",
+     "description": "Shift of the piece from the frame centre, as a share of the frame width.",
+     "minimum": -0.3,
+     "maximum": 0.3,
+     "default": 0.06
+    },
+    "camera": {
+     "type": "string",
+     "description": "Name of the camera to make.",
+     "minLength": 1,
+     "maxLength": 255,
+     "default": "studio_camera"
+    },
+    "lighting": {
+     "type": "string",
+     "description": "dark_field: lit from behind, for clear glass and canes; soft_front adds a strip box in front for coloured, cased and opal glass; sparkle adds small hard lights for cut crystal.",
+     "enum": [
+      "dark_field",
+      "soft_front",
+      "sparkle"
+     ],
+     "default": "dark_field"
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_glass_twist",
+  "description": "Twist the hot piece: the far end is turned against the pipe, the hottest parts twist most, and canes and ribs in the wall become spirals. Instead: blender_glass_cane to pick up canes first.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Glass piece to twist.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "turns": {
+     "type": "number",
+     "description": "Turns of the far end against the pipe; negative twists the other way.",
+     "minimum": -40,
+     "maximum": 40,
+     "default": 1
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "name"
    ],
    "additionalProperties": false
   }
@@ -23496,6 +24821,11 @@
     "wire_triangles": {
      "type": "boolean",
      "description": "shading wireframe: also draw the diagonals the renderer cuts each quad and n-gon into.",
+     "default": false
+    },
+    "dispersion": {
+     "type": "boolean",
+     "description": "Render once per spectral band of the dispersive materials (glass with dispersion bands) and sum the bands, so refraction splits light into colour.",
      "default": false
     },
     "timeout_seconds": {

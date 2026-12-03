@@ -1,0 +1,33 @@
+id = "glass"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = ["materials", "modelling", "render"]
+limits = ["limits_glass"]
+commands = [
+  "glass_gather",
+  "glass_blow",
+  "glass_open",
+  "glass_pull",
+  "glass_attach",
+  "glass_cane",
+  "glass_twist",
+  "glass_shape",
+  "glass_studio",
+  "glass_case",
+  "glass_mould",
+  "glass_cut",
+  "glass_anneal",
+  "glass_finish",
+  "glass_age",
+  "glass_export",
+  "glass_recipe",
+]
+
+[reasons]
+materials = "the glass body absorbs light with the measured soda-lime tint of the materials pack"
+
+
+render = "glass materials carry the spectral bands the render pack renders one by one for dispersion"
+
+modelling = "wheel cuts are boolean differences applied with the modelling pack's modifier helper"

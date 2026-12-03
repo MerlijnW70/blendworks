@@ -6,7 +6,7 @@ import tempfile
 
 from .. import camera_device, camera_exposure, camera_meter, camera_reach, camera_truth, exr_read, final_outputs, light_paths, render_details, render_gate, render_outputs, render_view, scene_probes
 from ....core import device
-from .. import view_materials
+from .. import spectral, view_materials
 from ....core.errors import bad_args
 from ....core.limits import (FINAL_RESOLUTION, FINAL_SAMPLES, FRACTION, LEAST_BIT_DEPTH, MAX_BIT_DEPTH, MAX_FRAME, MAX_SEED,
                       PATH_LENGTH, RENDER_SECONDS, SHORTEST_RENDER_SECONDS, SHORTEST_SHUTTER_FRAMES, SHUTTER_FRAMES,
@@ -99,6 +99,7 @@ MOTION["description"] = "Motion blur for animated scenes: objects, cameras and d
             render_gate.REFUSE,
         ),
         "wire_triangles": boolean("shading wireframe: also draw the diagonals the renderer cuts each quad and n-gon into.", False),
+        "dispersion": boolean("Render once per spectral band of the dispersive materials (glass with dispersion bands) and sum the bands, so refraction splits light into colour.", False),
     },
     ["path"],
     mutates=False,
@@ -148,13 +149,22 @@ def render_final(ctx, args):
         taken = [name for name in outputs.values() if os.path.exists(name)]
 
         counter = render_outputs.SampleCounter()
+        dispersive = spectral.dispersive_materials() if args["dispersion"] and shading == "shaded" else []
+        spectral_report = {"bands": 0}
+
+        def layers(wanted):
+            if not dispersive:
+                return render_outputs.render_layers(scene, ctx.view_layer, folder, wanted, counting=True)
+            path, spectral_report["bands"] = spectral.spectral_layers(
+                lambda name: render_outputs.render_layers(scene, ctx.view_layer, folder, wanted, name, counting=True), folder, dispersive)
+            return path
 
         def work():
             if photograph["auto"]:
                 with scene_probes.atmosphere().hidden(scene, haze if depth_haze else None):
                     photograph["exposure"] = meter_frame(scene, ctx.view_layer, camera, folder, haze if depth_haze else None, args["transparent"])
             with scene_probes.atmosphere().hidden(scene, haze if depth_haze else None), counter:
-                main = render_outputs.render_layers(scene, ctx.view_layer, folder, needed, counting=True)
+                main = layers(needed)
             if not surface_passes:
                 return main, main
             with scene_probes.atmosphere().hidden(scene, haze), render_outputs.SurfacePasses(scene, args["samples"]):
@@ -166,6 +176,7 @@ def render_final(ctx, args):
                     (layers_path, passes_path), choice = render_outputs.on_device(scene, choice, args.get("device"), work, args.get("gpu_wait"))
             result = final_outputs.write_outputs(ctx, scene, camera, args, outputs, passes, haze, (layers_path, passes_path), folder, counter.most, lens)
         result["shading"] = shading
+        result["spectral_bands"] = spectral_report["bands"]
         result["light_paths"] = paths
         result["samples"]["noise_threshold"] = round(scene.cycles.adaptive_threshold, 4) if scene.cycles.use_adaptive_sampling else 0.0
         result["samples"]["min_samples"] = scene.cycles.adaptive_min_samples

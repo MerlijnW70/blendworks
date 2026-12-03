@@ -1,0 +1,87 @@
+{
+ "title": "Studio cased vase: opal lined, cobalt cased and clear-cased, optic-ribbed after the first blow, paddled base and a flared fire-polished lip",
+ "calls": [
+  {
+   "tool": "glass_gather",
+   "args": {
+    "glass": "cristallo",
+    "mass": 30,
+    "temperature": 880,
+    "marver_seconds": 4
+   }
+  },
+  {
+   "tool": "glass_case",
+   "args": {
+    "side": "inner",
+    "mass": 110,
+    "temperature": 880,
+    "opacifier": "phosphate",
+    "volume_share": 0.04
+   }
+  },
+  {
+   "tool": "glass_case",
+   "args": {
+    "side": "outer",
+    "mass": 25,
+    "temperature": 880,
+    "oxide": "cobalt",
+    "share": 1.0
+   }
+  },
+  {
+   "tool": "glass_case",
+   "args": {
+    "side": "outer",
+    "mass": 90,
+    "temperature": 880
+   }
+  },
+  {
+   "tool": "glass_blow",
+   "args": {
+    "pressure": 1000,
+    "diameter": 0.12,
+    "seconds": 40,
+    "swing": 2.5,
+    "reheat_seconds": 25
+   }
+  },
+  {
+   "tool": "glass_shape",
+   "args": {
+    "tool": "optic",
+    "ribs": 14,
+    "depth": 0.004,
+    "reach": 1.0
+   }
+  },
+  {
+   "tool": "glass_blow",
+   "args": {
+    "pressure": 3000,
+    "diameter": 0.12,
+    "seconds": 30,
+    "reheat_seconds": 25,
+    "reheat_depth": 0.9
+   }
+  },
+  {
+   "tool": "glass_shape",
+   "args": {
+    "tool": "paddle",
+    "diameter": 0.06
+   }
+  },
+  {
+   "tool": "glass_open",
+   "args": {
+    "crack_off": 0.93,
+    "rim_diameter": 0.05,
+    "start": 0.97,
+    "reheat_seconds": 4
+   }
+  }
+ ]
+}
