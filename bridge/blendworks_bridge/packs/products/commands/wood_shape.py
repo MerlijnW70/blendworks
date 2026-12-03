@@ -9,7 +9,9 @@ from ...materials.timber import LATHE_ATTRIBUTE
 from ..wood_bending import SPRINGBACK, bend, inward
 from ..wood_build import part_report, set_mesh, wood_part
 from ..wood_grain import frame_of, store_frame
+from ..wood_rebuild import rebuilt_by_recipe
 from ..wood_sections import shaped
+from .wood_recipe import replay
 
 STATION = point3("[t from 0 at the start to 1 at the end, width share, thickness share]")
 
@@ -81,6 +83,9 @@ def wood_shave(ctx, args):
     nearest=(("sweep", "for a curved pipe that is not wood"),),
 )
 def wood_bend(ctx, args):
+    rebuilt = rebuilt_by_recipe(ctx, args["name"], "path", args["form"], replay)
+    if rebuilt is not None:
+        return rebuilt
     obj = wood_part(args["name"])
     frame = frame_of(obj)
     form = [numpy.asarray(point, dtype=float) for point in args["form"]]

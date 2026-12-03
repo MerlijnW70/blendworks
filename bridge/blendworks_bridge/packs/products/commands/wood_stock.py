@@ -13,7 +13,9 @@ from ..wood_bark import BARK_SOURCE, BARK_STATES, bark_of
 from ..wood_grain import CUTS, LOG_CUTS, frame_of, new_frame, store_frame
 from ..wood_log import OVALITY_SOURCE, log_spec
 from ..wood_sections import shaped
+from ..wood_rebuild import rebuilt_by_recipe
 from ..wood_turnings import TURNINGS, stations_of
+from .wood_recipe import replay
 
 EDGE = 0.0015
 
@@ -87,6 +89,14 @@ def log_frame(frame, args, width, thickness):
     frame["section"] = {"kind": "slab", "width": width, "thickness": thickness, "seed": args["seed"]}
 
 
+def faceted_spans(args):
+    spans = [(low, high, 4) for low, high in args.get("squares") or []] + [(low, high, 8) for low, high in args.get("octagons") or []]
+    for low, high, _ in spans:
+        if not 0.0 <= low < high <= 1.0:
+            raise bad_args(f"a square or octagonal span runs from a fraction of the length to a larger one, within 0 to 1; got [{low}, {high}]")
+    return sorted(spans)
+
+
 @command(
     "wood_turn",
     "Turn a wood part on the lathe along its grain axis to a named or given profile, slightly irregular as by hand.",
@@ -97,6 +107,8 @@ def log_frame(frame, args, width, thickness):
         "diameter": number("Largest diameter in metres; default the blank's smaller size.", LEAST_PART_SIZE, MAX_LENGTH),
         "seed": integer("Seed of the turner's small errors.", 0, MAX_SEED, 0),
         "sanded": boolean("Sand the turning after the tool: the feed ridges of the skew and gouge are taken off.", False),
+        "squares": array(point2("[from, to] as fractions of the length"), "Spans the lathe leaves square, as a table leg's pommels and blocks; their station size is half the side.", 0, STATIONS),
+        "octagons": array(point2("[from, to] as fractions of the length"), "Spans planed octagonal; their station size is half the width across flats.", 0, STATIONS),
     },
     ["name"],
     family="shapes",
@@ -104,6 +116,13 @@ def log_frame(frame, args, width, thickness):
     nearest=(("lathe", "for a turned shape that is not wood"),),
 )
 def wood_turn(ctx, args):
+    try:
+        wanted = stations_of(args["profile"], args.get("stations"))
+    except ValueError as error:
+        raise bad_args(str(error)) from error
+    rebuilt = rebuilt_by_recipe(ctx, args["name"], "stations", wanted, replay)
+    if rebuilt is not None:
+        return rebuilt
     obj = wood_part(args["name"])
     frame = frame_of(obj)
     diameter = args.get("diameter") or min(frame["width"], frame["thickness"])
@@ -115,7 +134,8 @@ def wood_turn(ctx, args):
         stations = stations_of(args["profile"], args.get("stations"))
     except ValueError as error:
         raise bad_args(str(error)) from error
-    frame["section"] = {"kind": "turned", "diameter": diameter, "stations": stations, "seed": args["seed"], "width": diameter, "thickness": diameter}
+    frame["section"] = {"kind": "turned", "diameter": diameter, "stations": stations, "seed": args["seed"], "width": diameter, "thickness": diameter,
+                        "faceted": faceted_spans(args)}
     store_frame(obj, frame)
     obj[LATHE_ATTRIBUTE] = 0.0 if args["sanded"] else LATHE_PITCH
     set_mesh(obj, shaped(frame))

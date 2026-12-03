@@ -389,5 +389,9 @@
   {"id":"glass_studio-1","text":"Shoot the glass vase like a museum catalogue photo against black velvet","kind":"single","split":"tune","expect":["blender_glass_studio"]},
   {"id":"glass_export-1","text":"Write the finished goblet out as a glb game asset with levels of detail","kind":"single","split":"tune","expect":["blender_glass_export"]},
   {"id":"glass_recipe-1","text":"Rebuild the cut crystal bowl design from its stored list of steps","kind":"single","split":"tune","expect":["blender_glass_recipe"]},
-  {"id":"light_setup-1","text":"Turn the key light down to 300 W and make its shadows softer","kind":"single","split":"tune","expect":["blender_light_setup"]}
+  {"id":"light_setup-1","text":"Turn the key light down to 300 W and make its shadows softer","kind":"single","split":"tune","expect":["blender_light_setup"]},
+  {"id":"measure_part-1","text":"Here is a photo of the chair I want; read the profile of its turned leg so the model matches","kind":"single","split":"tune","expect":["blender_measure_part"]},
+  {"id":"measure_part-2","text":"Trace the bent back loop in this reference picture and give me its centre line and thickness","kind":"near-miss","split":"tune","expect":["blender_measure_part"],"confusable":"blender_wood_bend"},
+  {"id":"measure_part-3","text":"Make the table leg like the one in this museum photograph","kind":"near-miss","split":"tune","expect":["blender_measure_part"],"confusable":"blender_wood_turn"},
+  {"id":"measure_part-4","text":"Take the outline of the sawn splat from the photo of the back","kind":"single","split":"tune","expect":["blender_measure_part"]}
 ]

@@ -1,3 +1,4 @@
+import math
 import random
 
 from mathutils import Vector
@@ -69,3 +70,26 @@ def turned_between(start, end, diameter, stations, seed, segments=TURNING_SEGMEN
         raise ValueError("a turning needs two different ends")
     profile = turning_profile(hand_turned(stations, seed), length, diameter / 2.0)
     return aligned(turned(profile, segments), a, b)
+
+
+def faceted(data, start, end, up, spans):
+    a, b = Vector(start), Vector(end)
+    axis = (b - a).normalized()
+    length = (b - a).length
+    normal = Vector(up) - axis * Vector(up).dot(axis)
+    normal = normal.normalized() if normal.length > 1e-9 else axis.orthogonal().normalized()
+    side = axis.cross(normal)
+    for index, vertex in enumerate(data.verts):
+        offset = Vector(vertex) - a
+        along = offset.dot(axis)
+        radial = offset - axis * along
+        if radial.length < 1e-9:
+            continue
+        for low, high, sides in spans:
+            if low * length - 1e-9 <= along <= high * length + 1e-9:
+                sector = math.tau / sides
+                angle = math.atan2(radial.dot(side), radial.dot(normal))
+                local = (angle + sector / 2.0) % sector - sector / 2.0
+                data.verts[index] = a + axis * along + radial / math.cos(local)
+                break
+    return data

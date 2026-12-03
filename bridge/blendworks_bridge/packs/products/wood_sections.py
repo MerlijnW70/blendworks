@@ -11,7 +11,7 @@ from .wood_grain import transported_frames
 from .wood_dress import carved_slab
 from .wood_log import clamp_to_log, riven_rings, slab_rings
 from .wood_seat import carved_board, sawn_board
-from .wood_turnings import turned_between
+from .wood_turnings import faceted, turned_between
 
 SECTION_STEP = 0.016
 ROUND_FACETS = 12
@@ -224,7 +224,8 @@ def raw_shape(frame):
                  "stations": [(t, r, r) for t, r in section["stations"]], "wander": 0.0}
         return ends_eased(swept_rings(frame, lathe), 0.0)
     if section["kind"] == "turned":
-        return turned_between(frame["path"][0], frame["path"][-1], section["diameter"], section["stations"], section.get("seed", 0))
+        data = turned_between(frame["path"][0], frame["path"][-1], section["diameter"], section["stations"], section.get("seed", 0))
+        return faceted(data, frame["path"][0], frame["path"][-1], frame["up"], section["faceted"]) if section.get("faceted") else data
     rings = swept_rings(frame, section)
     if section.get("shape") in ("round", "sculpted"):
         return ends_eased(rings, 0.0)

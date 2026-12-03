@@ -23331,6 +23331,281 @@
   }
  },
  {
+  "name": "blender_measure_part",
+  "description": "Measure a part from a photograph: a turned profile for wood_turn or lathe, a bent path for wood_bend or sweep, a sawn outline; with an overlay, confidence and a verdict. Instead: blender_wood_turn to turn a part once its stations are known; blender_lathe to revolve a measured profile that is not wood.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "image": {
+     "type": "string",
+     "description": "Photograph in the workspace (png, jpg or webp).",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "kind": {
+     "type": "string",
+     "description": "turned: a lathe part, measured as a profile along its axis; bent: a steam-bent or swept member, a centre line and section; sawn: a flat part, its outline.",
+     "enum": [
+      "turned",
+      "bent",
+      "sawn"
+     ]
+    },
+    "crop": {
+     "type": "array",
+     "description": "Box around the part: [x0, y0, x1, y1] in pixels from the photograph's top left; keep neighbouring parts out where you can.",
+     "minItems": 4,
+     "maxItems": 4,
+     "items": {
+      "type": "number",
+      "description": "Pixels from the photograph's top left corner."
+     }
+    },
+    "axis": {
+     "type": "array",
+     "description": "In pixels. turned: two points on the part's centre line, [start, end]; start becomes t 0 of the stations (a leg's foot), end t 1. sawn: optional grain direction, [from, to].",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "array",
+      "description": "Point [x, y] in pixels from the photograph's top left corner, x to the right, y down.",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
+    },
+    "guide": {
+     "type": "array",
+     "description": "bent, in pixels: points along the member's centre line in order, its start, a point in every bend and its end; where members fuse or cross, the points pick the branch.",
+     "minItems": 2,
+     "maxItems": 32,
+     "items": {
+      "type": "array",
+      "description": "Point [x, y] in pixels from the photograph's top left corner, x to the right, y down.",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
+    },
+    "known": {
+     "type": "object",
+     "description": "One real size that scales the photograph, with its source.",
+     "properties": {
+      "dimension": {
+       "type": "string",
+       "description": "length: along the axis between its two points (turned), along the centre line (bent), or along the axis of a sawn outline; diameter: the largest turned diameter or the bent section; width: across a sawn outline, or a bent centre line's span across the photograph; height: the outline's or centre line's height in the photograph.",
+       "enum": [
+        "length",
+        "diameter",
+        "width",
+        "height"
+       ]
+      },
+      "metres": {
+       "type": "number",
+       "description": "The real size in metres.",
+       "minimum": 0.001,
+       "maximum": 20
+      },
+      "source": {
+       "type": "string",
+       "description": "Where the size comes from: a catalogue entry, a cited standard, a museum record or an estimate and its reason.",
+       "minLength": 1,
+       "maxLength": 1024
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "dimension",
+      "metres",
+      "source"
+     ]
+    },
+    "spans": {
+     "type": "array",
+     "description": "turned: sections that are not round, as shares of the axis (square pommels of a table leg).",
+     "minItems": 0,
+     "maxItems": 16,
+     "items": {
+      "type": "object",
+      "properties": {
+       "from": {
+        "type": "number",
+        "description": "Start of the span as a share of the axis.",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "to": {
+        "type": "number",
+        "description": "End of the span as a share of the axis.",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "kind": {
+        "type": "string",
+        "description": "Section of the span: square blocks (pommels), octagonal, or round.",
+        "enum": [
+         "round",
+         "square",
+         "octagonal"
+        ],
+        "default": "round"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "from",
+       "to"
+      ]
+     }
+    },
+    "ends": {
+     "type": "array",
+     "description": "turned: how the start and end of the axis look, [start, end].",
+     "minItems": 2,
+     "maxItems": 2,
+     "default": [
+      "auto",
+      "auto"
+     ],
+     "items": {
+      "type": "string",
+      "description": "auto finds a covered or blurred end; clean keeps the end as seen; blurred holds the radius where the foot blurs into the floor or its shadow; hidden: the part runs on out of sight (a tenon in a seat).",
+      "enum": [
+       "auto",
+       "clean",
+       "blurred",
+       "hidden"
+      ]
+     }
+    },
+    "stations": {
+     "type": "integer",
+     "description": "turned: stations to return; beads and coves are kept first.",
+     "minimum": 3,
+     "maximum": 64,
+     "default": 48
+    },
+    "segmentation": {
+     "type": "string",
+     "description": "auto: a threshold on plain backgrounds, else a colour model and graph cut from the crop; cut forces the graph cut; dark or light: the part is darker or lighter than its background.",
+     "enum": [
+      "auto",
+      "cut",
+      "dark",
+      "light"
+     ],
+     "default": "auto"
+    },
+    "views": {
+     "type": "array",
+     "description": "More photographs of the same part, averaged with the first; the spread between them is reported.",
+     "minItems": 0,
+     "maxItems": 7,
+     "items": {
+      "type": "object",
+      "properties": {
+       "image": {
+        "type": "string",
+        "description": "Another photograph of the same part, in the workspace.",
+        "minLength": 1,
+        "maxLength": 1024
+       },
+       "crop": {
+        "type": "array",
+        "description": "Box around the part: [x0, y0, x1, y1] in pixels from the photograph's top left; keep neighbouring parts out where you can.",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+         "type": "number",
+         "description": "Pixels from the photograph's top left corner."
+        }
+       },
+       "axis": {
+        "type": "array",
+        "description": "In pixels. turned: two points on the part's centre line, [start, end]; start becomes t 0 of the stations (a leg's foot), end t 1. sawn: optional grain direction, [from, to].",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "array",
+         "description": "Point [x, y] in pixels from the photograph's top left corner, x to the right, y down.",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": -200000,
+          "maximum": 200000
+         }
+        }
+       },
+       "guide": {
+        "type": "array",
+        "description": "bent, in pixels: points along the member's centre line in order, its start, a point in every bend and its end; where members fuse or cross, the points pick the branch.",
+        "minItems": 2,
+        "maxItems": 32,
+        "items": {
+         "type": "array",
+         "description": "Point [x, y] in pixels from the photograph's top left corner, x to the right, y down.",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": -200000,
+          "maximum": 200000
+         }
+        }
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "image",
+       "crop"
+      ]
+     }
+    },
+    "overlay": {
+     "type": "string",
+     "description": "Overlay image to write (png); default under measure/ in the workspace.",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "source_url": {
+     "type": "string",
+     "description": "Where the photograph comes from, kept with the measurement.",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "licence": {
+     "type": "string",
+     "description": "The photograph's licence, kept with the measurement.",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    }
+   },
+   "required": [
+    "image",
+    "kind",
+    "crop",
+    "known"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_merge_by_distance",
   "description": "Merge vertices closer together than a distance in metres. Instead: blender_clean_mesh for a full repair after booleans.",
   "inputSchema": {
@@ -31793,11 +32068,128 @@
      "type": "object",
      "description": "Recipe parameters to set instead of the cited defaults (the result lists them with their ranges and sources).",
      "properties": {
+      "loop_path": {
+       "type": "array",
+       "description": "loop_path: back loop centre line measured above the seat (measure_part, bent), fitted where the back legs pass 0.47 m; the inner loop screws follow it; empty: the cited No. 14 back",
+       "minItems": 0,
+       "maxItems": 10000,
+       "items": {
+        "type": "array",
+        "description": "[x, z] or [x, 0, z] in metres",
+        "minItems": 2,
+        "maxItems": 3,
+        "items": {
+         "type": "number",
+         "description": "Metres."
+        }
+       }
+      },
+      "inner_path": {
+       "type": "array",
+       "description": "inner_path: inner loop centre line measured above the seat (measure_part, bent), fitted where it passes 0.47 m; empty: the cited inner loop",
+       "minItems": 0,
+       "maxItems": 10000,
+       "items": {
+        "type": "array",
+        "description": "[x, z] or [x, 0, z] in metres",
+        "minItems": 2,
+        "maxItems": 3,
+        "items": {
+         "type": "number",
+         "description": "Metres."
+        }
+       }
+      },
+      "front_stations": {
+       "type": "array",
+       "description": "front_stations: turned front post measured from the floor up (measure_part); empty: the cited front post",
+       "minItems": 0,
+       "maxItems": 64,
+       "items": {
+        "type": "array",
+        "description": "[fraction of the length, radius as a fraction of the largest]",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       }
+      },
       "years": {
        "type": "number",
        "description": "years: lived in: the reference chairs are 100-250 years old; 40 years of daily use",
        "minimum": 0,
        "maximum": 300
+      },
+      "stretcher_stations": {
+       "type": "array",
+       "description": "stretcher_stations: turned side stretcher measured between the legs (measure_part); empty: the cited swelled stretcher",
+       "minItems": 0,
+       "maxItems": 64,
+       "items": {
+        "type": "array",
+        "description": "[fraction of the length, radius as a fraction of the largest]",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       }
+      },
+      "post_stations": {
+       "type": "array",
+       "description": "post_stations: turned arm post measured from the seat to the arm (measure_part); empty: the cited baluster post",
+       "minItems": 0,
+       "maxItems": 64,
+       "items": {
+        "type": "array",
+        "description": "[fraction of the length, radius as a fraction of the largest]",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       }
+      },
+      "leg_stations": {
+       "type": "array",
+       "description": "leg_stations: turned leg measured from the floor to the seat's underside (measure_part); the stretchers move to its ring; empty: the cited vase-ring-taper turning",
+       "minItems": 0,
+       "maxItems": 64,
+       "items": {
+        "type": "array",
+        "description": "[fraction of the length, radius as a fraction of the largest]",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       }
+      },
+      "medial_stations": {
+       "type": "array",
+       "description": "medial_stations: turned medial stretcher measured between the side stretchers (measure_part); empty: the cited medial turning",
+       "minItems": 0,
+       "maxItems": 64,
+       "items": {
+        "type": "array",
+        "description": "[fraction of the length, radius as a fraction of the largest]",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       }
       },
       "seat_height": {
        "type": "number",
@@ -31894,6 +32286,22 @@
        "description": "taper: Galbert's reamer, 6 degrees (Fine Woodworking); Veritas 12.8 degrees included",
        "minimum": 0,
        "maximum": 100
+      },
+      "bow_path": {
+       "type": "array",
+       "description": "bow_path: bow centre line measured in its own plane (measure_part, bent), fitted between its feet on the arm rail; the spindle tops follow it; empty: the cited bow",
+       "minItems": 0,
+       "maxItems": 10000,
+       "items": {
+        "type": "array",
+        "description": "[x, z] or [x, 0, z] in metres",
+        "minItems": 2,
+        "maxItems": 3,
+        "items": {
+         "type": "number",
+         "description": "Metres."
+        }
+       }
       }
      },
      "additionalProperties": false
@@ -32342,6 +32750,40 @@
      "type": "boolean",
      "description": "Sand the turning after the tool: the feed ridges of the skew and gouge are taken off.",
      "default": false
+    },
+    "squares": {
+     "type": "array",
+     "description": "Spans the lathe leaves square, as a table leg's pommels and blocks; their station size is half the side.",
+     "minItems": 0,
+     "maxItems": 64,
+     "items": {
+      "type": "array",
+      "description": "[from, to] as fractions of the length",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
+    },
+    "octagons": {
+     "type": "array",
+     "description": "Spans planed octagonal; their station size is half the width across flats.",
+     "minItems": 0,
+     "maxItems": 64,
+     "items": {
+      "type": "array",
+      "description": "[from, to] as fractions of the length",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
     },
     "timeout_seconds": {
      "type": "number",

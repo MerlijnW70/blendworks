@@ -4,13 +4,14 @@ import os
 import bpy
 
 from ....core.errors import BridgeError, bad_args
-from ....core.limits import MAX_SEED
+from ....core.limits import MAX_CURVE_POINTS, MAX_SEED
 from ....core.registry import COMMANDS, command
-from ....core.schema import CREATES, described, integer, number, obj, ref, string
+from ....core.schema import CREATES, array, described, integer, number, obj, point2, ref, string
 from ....core.util import require_free_name
 from ..prop_build import run
 from ..limits_props import PROP_DIMENSION
-from ..limits_wood import YEARS
+from ..limits_wood import STATIONS, YEARS
+from ..wood_rebuild import tag_made
 from ..wood_recipe import RECIPES, RecipeError, calls, load
 from ..wood_roles import chosen_species, species_schema
 from ...materials.timber_scans import scan_for
@@ -23,11 +24,19 @@ def recipe_names():
     return sorted(name[:-5] for name in os.listdir(RECIPES) if name.endswith(".json"))
 
 
+def param_field(key, entry):
+    if entry.get("kind") == "stations":
+        return array(point2("[fraction of the length, radius as a fraction of the largest]"), f"{key}: {entry['source']}", 0, STATIONS)
+    if entry.get("kind") == "path":
+        return array(array(number("Metres."), "[x, z] or [x, 0, z] in metres", 2, 3), f"{key}: {entry['source']}", 0, MAX_CURVE_POINTS)
+    return number(f"{key}: {entry['source']}", 0.0, YEARS if key == "years" else PROP_DIMENSION)
+
+
 def param_fields():
     fields = {}
     for name in recipe_names():
         for key, entry in load(name).get("params", {}).items():
-            fields[key] = number(f"{key}: {entry['source']}", 0.0, YEARS if key == "years" else PROP_DIMENSION)
+            fields[key] = param_field(key, entry)
     return fields
 
 
@@ -55,6 +64,7 @@ def replay(ctx, recipe_name, prefix, params, seed, chosen=None):
     except RecipeError as error:
         raise bad_args(f"{recipe_name}: {error}") from error
     results = []
+    before = set(bpy.data.objects.keys())
     for tool, args in steps:
         if tool not in COMMANDS:
             raise bad_args(f"{recipe_name} calls {tool}, which this bridge does not have")
@@ -62,6 +72,7 @@ def replay(ctx, recipe_name, prefix, params, seed, chosen=None):
             results.append((tool, run(ctx, tool, **args)))
         except Exception as error:
             raise bad_args(f"{recipe_name} call {len(results) + 1} {tool} on {args.get('name') or args.get('member')}: {error}") from error
+    tag_made(before, recipe_name, prefix, params, seed, chosen)
     return recipe, results
 
 
@@ -113,7 +124,7 @@ def outside_range(recipe, given):
     out = {}
     for key, value in given.items():
         entry = recipe.get("params", {}).get(key, {})
-        if "low" in entry and "high" in entry and not entry["low"] <= value <= entry["high"]:
+        if "low" in entry and "high" in entry and isinstance(value, (int, float)) and not entry["low"] <= value <= entry["high"]:
             out[key] = {"value": value, "low": entry["low"], "high": entry["high"]}
     return out
 

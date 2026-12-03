@@ -14,6 +14,7 @@ mod glass_entries;
 mod scene_entries;
 mod entries;
 mod landform_entries;
+mod measure_entries;
 pub mod views;
 
 use std::cell::RefCell;

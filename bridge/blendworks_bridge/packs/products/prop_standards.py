@@ -196,6 +196,8 @@ def recipe_type(form):
     recipe = load(FORM_RECIPES[form])
     params, choices = {}, {}
     for name, entry in recipe.get("params", {}).items():
+        if entry.get("kind"):
+            continue
         key = f"{recipe['name']}:{name}"
         SOURCES[key] = entry["source"]
         params[name] = Param(float(entry["value"]), float(entry["low"]), float(entry["high"]), key)

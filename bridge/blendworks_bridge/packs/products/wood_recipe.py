@@ -7,6 +7,7 @@ import re
 
 import numpy
 
+from .wood_recipe_shapes import at_height, below, fitted, highest_at_x, meeting, ring_at, turning
 from .wood_roles import species_for
 
 RECIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recipes")
@@ -81,6 +82,7 @@ FUNCTIONS = {
     "unit": lambda a: listed(as_array(a) / numpy.linalg.norm(as_array(a))), "concat": lambda *parts: [item for part in parts for item in part],
     "reverse": lambda items: list(reversed(items)), "xyz": lambda point, z: [float(point[0]), float(point[1]), float(z)],
     "mirror_x": lambda point: [-float(point[0])] + [float(value) for value in point[1:]],
+    "turning": turning, "below": below, "ring_at": ring_at, "fitted": fitted, "highest_at_x": highest_at_x, "at_height": at_height, "meeting": meeting,
 }
 OPERATORS = {ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b, ast.Mult: lambda a, b: a * b, ast.Div: lambda a, b: a / b, ast.Pow: lambda a, b: a ** b,
              ast.Mod: lambda a, b: a % b, ast.FloorDiv: lambda a, b: a // b}
