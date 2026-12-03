@@ -395,5 +395,8 @@
   {"id":"measure_part-1","text":"Here is a photo of the chair I want; read the profile of its turned leg so the model matches","kind":"single","split":"tune","expect":["blender_measure_part"]},
   {"id":"measure_part-2","text":"Trace the bent back loop in this reference picture and give me its centre line and thickness","kind":"near-miss","split":"tune","expect":["blender_measure_part"],"confusable":"blender_wood_bend"},
   {"id":"measure_part-3","text":"Make the table leg like the one in this museum photograph","kind":"near-miss","split":"tune","expect":["blender_measure_part"],"confusable":"blender_wood_turn"},
-  {"id":"measure_part-4","text":"Take the outline of the sawn splat from the photo of the back","kind":"single","split":"tune","expect":["blender_measure_part"]}
+  {"id":"measure_part-4","text":"Take the outline of the sawn splat from the photo of the back","kind":"single","split":"tune","expect":["blender_measure_part"]},
+  {"id":"dataset_render-1","text":"Make a training set from this chair: images with segmentation masks of every part and COCO annotations","kind":"single","split":"tune","expect":["blender_dataset_render"]},
+  {"id":"dataset_render-2","text":"Render 200 labelled frames of the meadow from random viewpoints with depth, normals and instance masks","kind":"near-miss","split":"tune","expect":["blender_dataset_render"],"confusable":"blender_render_final"},
+  {"id":"dataset_render-3","text":"I need bounding boxes and part masks of the furniture in this room for a detector","kind":"single","split":"tune","expect":["blender_dataset_render"]}
 ]

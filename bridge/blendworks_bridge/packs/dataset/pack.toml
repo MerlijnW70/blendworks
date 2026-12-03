@@ -1,0 +1,9 @@
+id = "dataset"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = ["render"]
+limits = ["limits_dataset"]
+commands = [
+  "dataset_render",
+]

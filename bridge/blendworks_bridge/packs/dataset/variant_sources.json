@@ -1,0 +1,14 @@
+{
+  "records": [
+    {
+      "property": "wood_recipe",
+      "command": "wood_recipe",
+      "name_from": "prefix",
+      "keep": ["recipe", "params", "seed", "species"],
+      "seed": "seed",
+      "ranged": "params",
+      "choices": {"species": ["oak", "ash", "beech", "maple", "walnut", "cherry", "elm", "birch", "hickory", "white_oak"]},
+      "choice_share": 0.5
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "fields": {
+    "family": [
+      "recipe",
+      "family",
+      "preset"
+    ],
+    "species": [
+      "species",
+      "blendworks_species"
+    ],
+    "cut": [
+      "cut"
+    ],
+    "finish": [
+      "finish"
+    ],
+    "stain": [
+      "stain"
+    ],
+    "textile": [
+      "textile",
+      "fabric"
+    ],
+    "glass": [
+      "glass"
+    ],
+    "role": [
+      "role",
+      "part"
+    ],
+    "room": [
+      "room"
+    ],
+    "water_body": [
+      "blendworks_liquid"
+    ]
+  },
+  "kinds": [
+    {
+      "kind": "fastener",
+      "material": "hardware_",
+      "without": [
+        "species",
+        "cut",
+        "finish",
+        "stain"
+      ]
+    },
+    {
+      "kind": "weave",
+      "key": "textile"
+    },
+    {
+      "kind": "weave",
+      "material": "weave_"
+    },
+    {
+      "kind": "glass",
+      "key": "_glass_piece"
+    },
+    {
+      "kind": "glass",
+      "material": "glass_"
+    },
+    {
+      "kind": "water",
+      "key": "blendworks_liquid"
+    },
+    {
+      "kind": "wood",
+      "key": "wood_frame"
+    },
+    {
+      "kind": "leaf",
+      "attribute": "leaf_seed"
+    },
+    {
+      "kind": "tree",
+      "key": "blendworks_skeleton"
+    },
+    {
+      "kind": "ground_cover",
+      "attribute": "gc_blade"
+    },
+    {
+      "kind": "ground_cover",
+      "attribute": "gc_pick"
+    },
+    {
+      "kind": "terrain",
+      "key": "blendworks_terrain"
+    },
+    {
+      "kind": "room",
+      "key": "blendworks_room_shell"
+    },
+    {
+      "kind": "cloth",
+      "attribute": "fabric_edge"
+    },
+    {
+      "kind": "machine",
+      "key": "mount_points"
+    }
+  ],
+  "skip_tokens": [
+    "geometry",
+    "elements"
+  ],
+  "splits": [
+    {
+      "attribute": "lq_top",
+      "names": {
+        "1": "surface",
+        "0": "bed_wall"
+      }
+    }
+  ],
+  "skeletons": [
+    {
+      "key": "blendworks_skeleton",
+      "positions": "position",
+      "parents": "parent",
+      "order": "order",
+      "kind": "kind",
+      "names": {
+        "0": "trunk",
+        "1": "branch"
+      },
+      "deeper": "twig",
+      "kind_names": {
+        "1": "root"
+      }
+    }
+  ]
+}

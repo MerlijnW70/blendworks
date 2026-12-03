@@ -5424,6 +5424,242 @@
   }
  },
  {
+  "name": "blender_dataset_render",
+  "description": "Render a labelled dataset: frames with depth, normals, instance, class and part masks, boxes, 3D boxes, cameras, a manifest and COCO files. Instead: blender_render_final for one picture without labels.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "Output folder in the workspace; the dataset is written into it.",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "objects": {
+     "type": "array",
+     "description": "Objects to label with all their parts. Default: every visible object.",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "frames": {
+     "type": "integer",
+     "description": "Frames per variant.",
+     "minimum": 1,
+     "maximum": 500,
+     "default": 8
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the cameras, lights and variants; the same inputs and seed give the same labels and cameras.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "cameras": {
+     "type": "object",
+     "description": "Where the cameras stand: sampled around the subject (orbit, hemisphere) or the scene's own cameras (given). Default: orbit.",
+     "properties": {
+      "mode": {
+       "type": "string",
+       "description": "orbit: around the subject at a sampled height; hemisphere: anywhere above it; given: the named cameras in turn.",
+       "enum": [
+        "orbit",
+        "hemisphere",
+        "given"
+       ],
+       "default": "orbit"
+      },
+      "names": {
+       "type": "array",
+       "description": "given: cameras in the scene, used in turn.",
+       "minItems": 1,
+       "maxItems": 64,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255
+       }
+      },
+      "distance": {
+       "type": "array",
+       "description": "orbit, hemisphere: [nearest, farthest] distance; a camera never comes closer than the distance that keeps the subject in frame. Default: 1 to 1.35 times that distance.",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number",
+        "description": "Metres from the subject's centre.",
+        "minimum": 0,
+        "maximum": 1000000
+       }
+      },
+      "focal_mm": {
+       "type": "array",
+       "description": "orbit, hemisphere: [shortest, longest] lens sampled per frame (default [35, 60]).",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number",
+        "description": "Focal length in millimetres on a 36 mm sensor.",
+        "minimum": 8,
+        "maximum": 600
+       }
+      },
+      "elevation": {
+       "type": "array",
+       "description": "orbit, hemisphere: [lowest, highest] camera height angle (orbit default [10, 40], hemisphere [5, 85]).",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number",
+        "description": "Degrees above the horizon.",
+        "minimum": -89,
+        "maximum": 89
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "lighting": {
+     "type": "object",
+     "description": "Light variation sampled per frame from the seed; the scene's lights and world are restored after each frame. Default: none.",
+     "properties": {
+      "energy": {
+       "type": "array",
+       "description": "[lowest, highest] factor on every light's power, sampled per frame.",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number",
+        "description": "Factor on the scene's own value.",
+        "minimum": 0,
+        "maximum": 100
+       }
+      },
+      "world_strength": {
+       "type": "array",
+       "description": "[lowest, highest] factor on the world's background or sky strength, sampled per frame.",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number",
+        "description": "Factor on the scene's own value.",
+        "minimum": 0,
+        "maximum": 100
+       }
+      },
+      "turn_degrees": {
+       "type": "number",
+       "description": "Turn sun lights about the vertical by up to this many degrees either way, sampled per frame.",
+       "minimum": 0,
+       "maximum": 180
+      }
+     },
+     "additionalProperties": false
+    },
+    "width": {
+     "type": "integer",
+     "description": "Frame width in pixels.",
+     "minimum": 16,
+     "maximum": 2048,
+     "default": 640
+    },
+    "height": {
+     "type": "integer",
+     "description": "Frame height in pixels.",
+     "minimum": 16,
+     "maximum": 2048,
+     "default": 480
+    },
+    "samples": {
+     "type": "integer",
+     "description": "Beauty samples per pixel.",
+     "minimum": 1,
+     "maximum": 65536,
+     "default": 64
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Seconds of sampling per beauty render.",
+     "minimum": 0.01,
+     "maximum": 600,
+     "default": 60
+    },
+    "device": {
+     "type": "string",
+     "description": "auto: GPU when usable, else CPU; gpu; cpu. Default: BLENDWORKS_DEVICE or auto.",
+     "enum": [
+      "auto",
+      "gpu",
+      "cpu"
+     ]
+    },
+    "variations": {
+     "type": "integer",
+     "description": "Rebuild every labelled recipe object this many more times with other seeds, species and ages, and render every frame of each.",
+     "minimum": 0,
+     "maximum": 16,
+     "default": 0
+    },
+    "class_map": {
+     "type": "array",
+     "description": "Rename classes, at object and part level.",
+     "minItems": 1,
+     "maxItems": 4096,
+     "items": {
+      "type": "object",
+      "properties": {
+       "from": {
+        "type": "string",
+        "description": "A class name as the scene gives it: a recipe, a role, a kind or a name stem.",
+        "minLength": 1,
+        "maxLength": 255
+       },
+       "to": {
+        "type": "string",
+        "description": "The class to use instead.",
+        "minLength": 1,
+        "maxLength": 255
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "from",
+       "to"
+      ]
+     }
+    },
+    "overwrite": {
+     "type": "boolean",
+     "description": "Write into a folder that already holds a dataset.",
+     "default": false
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 1800, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_daylight",
   "description": "Daylight in rooms: sky portals over every window and the interior exposure set from the illuminance measured on the reference plane. Instead: blender_sky for the sky and sun outside; blender_camera_setup to set an exposure by hand.",
   "inputSchema": {
