@@ -1,0 +1,27 @@
+{
+ "birefnet": {
+  "role": "object matte without a hint",
+  "repo": "onnx-community/BiRefNet-ONNX",
+  "revision": "534d3c82d3bb8b2f0867db6dfbc3a525b8e42f67",
+  "licence": "MIT",
+  "licence_url": "https://github.com/ZhengPeng7/BiRefNet/blob/main/LICENSE",
+  "upstream": "https://github.com/ZhengPeng7/BiRefNet",
+  "files": [
+   {"path": "onnx/model.onnx", "bytes": 972666916, "sha256": "58f621f00f5d756097615970a88a791584600dcf7c45b18a0a6267535a1ebd3c"}
+  ]
+ },
+ "sam2": {
+  "role": "promptable masks for parts and the agreement check",
+  "repo": "onnx-community/sam2.1-hiera-tiny-ONNX",
+  "revision": "814a066640debee5a91e70aa401fb8e17e030503",
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/facebookresearch/sam2/blob/main/LICENSE",
+  "upstream": "https://huggingface.co/facebook/sam2.1-hiera-tiny",
+  "files": [
+   {"path": "onnx/vision_encoder.onnx", "bytes": 354238, "sha256": "4f30aacd3aaefbca81a0b7fe4c1fc96345570ea0a6f80ced599493d1b3be2e8c"},
+   {"path": "onnx/vision_encoder.onnx_data", "bytes": 134084864, "sha256": "e83df9866a5afe68ea7f0f721f18f65137fc3acbf0da1c74e946d363e09c69cc"},
+   {"path": "onnx/prompt_encoder_mask_decoder.onnx", "bytes": 213114, "sha256": "874414704c5d686db7d206a35f6e15d26563d50c8c4468fccc6739bd7e491dcf"},
+   {"path": "onnx/prompt_encoder_mask_decoder.onnx_data", "bytes": 20958208, "sha256": "e9874d900dd4134ed60eab1e97910327c2419e0b2954485d8fd6e7f1a1470f47"}
+  ]
+ }
+}

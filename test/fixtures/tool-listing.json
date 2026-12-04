@@ -28620,6 +28620,162 @@
   }
  },
  {
+  "name": "blender_segment",
+  "description": "Cut an object out of a photograph: mask, cut-out, a sub-pixel outline snapped to the image edges, part masks from points, and a quality report. Instead: blender_measure_part to measure a turned, bent or sawn part from a photograph.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "image": {
+     "type": "string",
+     "description": "Photograph in the workspace (png, jpg or webp).",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "box": {
+     "type": "array",
+     "description": "Box [x0, y0, x1, y1] around the object to pick among several; not needed for one object.",
+     "minItems": 4,
+     "maxItems": 4,
+     "items": {
+      "type": "number",
+      "description": "Pixels from the photograph's top left."
+     }
+    },
+    "points": {
+     "type": "array",
+     "description": "Points on the object to pick among several; not needed for one object.",
+     "minItems": 1,
+     "maxItems": 8,
+     "items": {
+      "type": "array",
+      "description": "Point [x, y] in pixels from the photograph's top left corner, x to the right, y down.",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
+    },
+    "negative": {
+     "type": "array",
+     "description": "Points on neighbours that do not belong to it, in pixels.",
+     "minItems": 0,
+     "maxItems": 8,
+     "items": {
+      "type": "array",
+      "description": "Point [x, y] in pixels from the photograph's top left corner, x to the right, y down.",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number",
+       "minimum": -200000,
+       "maximum": 200000
+      }
+     }
+    },
+    "parts": {
+     "type": "array",
+     "description": "Named parts, each with one or more points on it; each gets a mask, or a reason why it cannot be separated.",
+     "minItems": 0,
+     "maxItems": 16,
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Name of the part, used for its mask file.",
+        "minLength": 1,
+        "maxLength": 48
+       },
+       "points": {
+        "type": "array",
+        "description": "Points on the object, in pixels.",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+         "type": "array",
+         "description": "Point [x, y] in pixels from the photograph's top left corner, x to the right, y down.",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": -200000,
+          "maximum": 200000
+         }
+        }
+       },
+       "negative": {
+        "type": "array",
+        "description": "Points on neighbours that do not belong to it, in pixels.",
+        "minItems": 0,
+        "maxItems": 8,
+        "items": {
+         "type": "array",
+         "description": "Point [x, y] in pixels from the photograph's top left corner, x to the right, y down.",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": -200000,
+          "maximum": 200000
+         }
+        }
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "points"
+      ]
+     }
+    },
+    "out": {
+     "type": "string",
+     "description": "Folder in the workspace for the mask, cut-out, outline, parts and report; default segment/<photograph name>.",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "device": {
+     "type": "string",
+     "description": "auto uses the GPU when the runtime has one, else the CPU.",
+     "enum": [
+      "auto",
+      "gpu",
+      "cpu"
+     ],
+     "default": "auto"
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Seconds the models may run.",
+     "minimum": 10,
+     "maximum": 1500,
+     "default": 300
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 600, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "image"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_select",
   "description": "Select objects by name, replacing, adding to or removing from the selection; optionally set the active object. Instead: blender_mesh_query to pick faces inside a mesh; face tools take selectors.",
   "inputSchema": {

@@ -404,6 +404,10 @@
   {"id":"photo_fidelity-2","text":"Score the guitar build against the reference photograph, neck and head on their own","kind":"near-miss","split":"tune","expect":["blender_photo_fidelity"],"confusable":"blender_measure_part"},
   {"id":"measure_part-5","text":"Measure the outline of this lamp in the photo, with its depth from the side picture","kind":"near-miss","split":"tune","expect":["blender_measure_part"],"confusable":"blender_photo_fidelity"},
   {"id":"measure_part-4","text":"Take the outline of the sawn splat from the photo of the back","kind":"single","split":"tune","expect":["blender_measure_part"]},
+  {"id":"segment-1","text":"Cut the moka pot out of this photo and give me a clean mask","kind":"single","split":"tune","expect":["blender_segment"]},
+  {"id":"segment-2","text":"Remove the background from my product photograph so only the guitar is left","kind":"single","split":"tune","expect":["blender_segment"]},
+  {"id":"segment-3","text":"Give me the exact outline of the kettle in this picture so I can measure it","kind":"near-miss","split":"tune","expect":["blender_segment"],"confusable":"blender_measure_part"},
+  {"id":"segment-4","text":"Separate the handle and the lid knob from the body in this photo as their own masks","kind":"single","split":"tune","expect":["blender_segment"]},
   {"id":"dataset_render-1","text":"Make a training set from this chair: images with segmentation masks of every part and COCO annotations","kind":"single","split":"tune","expect":["blender_dataset_render"]},
   {"id":"dataset_render-2","text":"Render 200 labelled frames of the meadow from random viewpoints with depth, normals and instance masks","kind":"near-miss","split":"tune","expect":["blender_dataset_render"],"confusable":"blender_render_final"},
   {"id":"dataset_render-3","text":"I need bounding boxes and part masks of the furniture in this room for a detector","kind":"single","split":"tune","expect":["blender_dataset_render"]}

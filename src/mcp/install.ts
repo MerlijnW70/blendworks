@@ -173,3 +173,35 @@ export function cadSetupMain(): void {
     process.exitCode = 1;
   }
 }
+
+export const SEGMENT_ENV_VARIABLE = "BLENDWORKS_SEGMENT_ENV";
+export const SEGMENT_SETUP_SCRIPT = fileURLToPath(new URL("../../bridge/blendworks_bridge/packs/segment/runner/segment_setup.py", import.meta.url));
+export const SEGMENT_MODELS = fileURLToPath(new URL("../../bridge/blendworks_bridge/packs/segment/segment_models.json", import.meta.url));
+
+export function segmentEnvironmentDir(env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform, home: string = homedir()): string {
+  const requested = env[SEGMENT_ENV_VARIABLE]?.trim();
+  if (requested) return resolve(requested);
+  return join(dirname(cadEnvironmentDir({ ...env, [CAD_ENV_VARIABLE]: "" }, platform, home)), "segment-env");
+}
+
+export function setupSegment(deps: CadSetupDeps): number {
+  const python = deps.python();
+  deps.log(`Installing ONNX Runtime and the pinned segmentation models into their own environment ${deps.target}, with Blender's Python ${python}; Blender's own Python is not changed.`);
+  const status = deps.run(python, [SEGMENT_SETUP_SCRIPT, deps.target, SEGMENT_MODELS]);
+  if (status !== 0) deps.log(`The segmentation environment setup failed with exit code ${status}.`);
+  return status;
+}
+
+export function segmentSetupMain(): void {
+  try {
+    process.exitCode = setupSegment({
+      python: () => blenderPython(resolveBlender().path),
+      run: (command, args) => spawnSync(command, args, { stdio: "inherit" }).status ?? 1,
+      log: (line) => console.log(line),
+      target: segmentEnvironmentDir(),
+    });
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+}

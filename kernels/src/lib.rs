@@ -41,6 +41,8 @@ pub mod mesh_laws;
 pub mod order;
 pub mod parts;
 pub mod paths;
+pub mod photo_edges;
+pub mod photo_outline;
 pub mod pow;
 pub mod rays;
 pub mod scene_rays;

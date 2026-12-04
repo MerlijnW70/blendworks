@@ -29,7 +29,7 @@ describe("agents find the path from a photograph to a scored CAD build", workBud
 
   it("serves measure, build, score and adjust as the workflow for an object from a photograph", async () => {
     const workflow = WORKFLOWS.find((entry) => entry.id === "object-from-photo");
-    expect(workflow?.steps.slice(0, 3)).toEqual(["blender_measure_part", "blender_cad_build", "blender_photo_fidelity"]);
+    expect(workflow?.steps.slice(0, 4)).toEqual(["blender_segment", "blender_measure_part", "blender_cad_build", "blender_photo_fidelity"]);
     expect(workflow?.note).toMatch(/measurements[\s\S]*measured[\s\S]*build again, score again/);
     const client = await server.connect("measure-cad-goal", { toolsets: { kind: "core", families: [] } });
     try {
