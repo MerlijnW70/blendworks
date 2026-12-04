@@ -13,6 +13,7 @@ MOST_TRIANGLES = limit("cad_triangles", 3_000_000, "triangles", MEMORY, "Triangl
 COARSEST_TOLERANCE = limit("cad_tolerance", 0.005, "m", PHYSICAL, "Largest distance between a part's mesh and its exact surface; coarser meshes read as faceted.")
 FINEST_TOLERANCE = limit("cad_tolerance_min", 0.00005, "m", PHYSICAL, "Finer meshes than 0.05 mm add triangles nobody sees.")
 DEFAULT_TOLERANCE = 0.0005
+MOST_MASS_KG = limit("cad_mass_kg", 1_000_000.0, "kg", PHYSICAL, "Largest expected mass a build may state: a heavy machine, not a building.")
 RELATIVE_TOLERANCE = 0.002
 ANGULAR_TOLERANCE = 0.25
 OUTPUT_TAIL = 4000

@@ -21,7 +21,9 @@ MEANINGS = {
     "tips_over": "the centre of mass lies outside the feet's footprint on the ground: the object falls over",
     "no_feet": "nothing rigid touches the ground: the object lies on flexible parts only",
     "declared_apart": "a declared connection joins parts that do not touch: move them together or drop the connection",
+    "mass_outside_range": "the parts' total mass lies outside the expected range: check the materials, solid parts that should be shells, and the scale",
 }
+HEAVIEST_LISTED = 5
 FAILING = ("invalid_solid", "overlap", "floating", "tips_over", "no_feet")
 
 
@@ -49,13 +51,29 @@ def declared(connections):
     return kinds
 
 
-def overlap_findings(names, found, kinds):
-    out = []
-    for (a, b), entry in sorted(found.items()):
-        allowed = kinds.get(frozenset((names[a], names[b])), set()) & OVERLAP_KINDS
-        if entry["overlap"] > VISIBLE_OVERLAP and not allowed:
-            out.append(finding("overlap", [names[a], names[b]], mm3=round(entry["overlap"] * 1e9, 1)))
-    return out
+def overlap_findings(names, found, kinds, exact):
+    candidates = [(pair, entry) for pair, entry in sorted(found.items())
+                  if entry["overlap"] > VISIBLE_OVERLAP and not kinds.get(frozenset((names[pair[0]], names[pair[1]])), set()) & OVERLAP_KINDS]
+    volumes = exact([pair for pair, _ in candidates]) if exact is not None and candidates else [entry["overlap"] for _, entry in candidates]
+    out, dismissed = [], []
+    for ((a, b), entry), volume in zip(candidates, volumes):
+        measured = {"mm3": round(volume * 1e9, 1), "mesh_mm3": round(entry["overlap"] * 1e9, 1)}
+        if volume > VISIBLE_OVERLAP:
+            out.append(finding("overlap", [names[a], names[b]], **measured))
+        else:
+            dismissed.append({"parts": sorted([names[a], names[b]]), **measured})
+    return out, dismissed
+
+
+def heaviest(records):
+    weights = sorted(((record["volume"] * density(record["material"]), record) for record in records), key=lambda item: -item[0])
+    return [{"part": record["name"], "material": record["material"], "kg": round(weight, 3)} for weight, record in weights[:HEAVIEST_LISTED]]
+
+
+def mass_warnings(records, mass, mass_range):
+    if mass_range is None or mass_range[0] <= mass <= mass_range[1]:
+        return []
+    return [finding("mass_outside_range", [entry["part"] for entry in heaviest(records)], mass_kg=round(mass, 3), range_kg=[float(value) for value in mass_range])]
 
 
 def touching(found):
@@ -101,13 +119,15 @@ def masses(records):
     return total, centre
 
 
-def plausibility(records, meshes, connections):
+def plausibility(records, meshes, connections, exact=None, mass_range=None):
     began = time.perf_counter()
     names = [record["name"] for record in records]
     findings = [finding("invalid_solid", [record["name"]]) for record in records if not record["valid"] or record["volume"] <= 0.0]
     found = contacts(records, meshes)
     paired = time.perf_counter()
-    findings += overlap_findings(names, found, declared(connections))
+    overlaps, dismissed = overlap_findings(names, found, declared(connections), exact)
+    findings += overlaps
+    confirmed = time.perf_counter()
     ground, on_ground = grounded(records, meshes)
     findings += [finding("floating", [names[index]]) for index in floating_parts(len(records), touching(found), on_ground)]
     mass, centre = masses(records)
@@ -117,16 +137,18 @@ def plausibility(records, meshes, connections):
         findings.append(finding("no_feet", [names[index] for index in on_ground]))
     elif not standing["stands"]:
         findings.append(finding("tips_over", [names[index] for index in feet], margin_mm=standing["margin_mm"]))
-    warnings = apart_findings(names, found, connections)
+    warnings = apart_findings(names, found, connections) + mass_warnings(records, mass, mass_range)
     return {
         "plausible": not any(entry["code"] in FAILING for entry in findings),
         "findings": findings,
         "warnings": warnings,
         "mass_kg": round(mass, 3),
+        "heaviest": heaviest(records),
+        "overlaps_dismissed": {"pairs": dismissed, "meaning": "the meshes overlap visibly but the exact solids do not: tessellation, not the model"} if dismissed else None,
         "centre_of_mass": [round(float(value), 4) for value in centre],
         "feet": [names[index] for index in feet],
         "not_feet": [names[index] for index in on_ground if flexible(names[index])],
         "contacts": len(touching(found)),
-        "seconds": {"pairs": round(paired - began, 3), "total": round(time.perf_counter() - began, 3)},
+        "seconds": {"pairs": round(paired - began, 3), "exact": round(confirmed - paired, 3), "total": round(time.perf_counter() - began, 3)},
         "tolerances": {"touch_mm": TOUCH * 1000.0, "visible_overlap_mm3": VISIBLE_OVERLAP * 1e9, "ground_band_mm": GROUND_BAND * 1000.0, "source": TOLERANCES_SOURCE},
     }

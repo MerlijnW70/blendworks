@@ -16,7 +16,8 @@ from ..segment_parts import PART_NAME, judged_part
 from ..segment_photo import as_bytes, cutout_rgba, linear_luminance, mask_rgba, read_photo, write_json, write_png
 from ..segment_process import run_models
 from ..segment_quality import grown, quality
-from ..segment_regions import box_of, hole_masks, pieces
+from ..segment_lines import line_segmentation
+from ..segment_regions import box_of, hole_masks, iou, pieces
 
 DEVICES = ("auto", "gpu", "cpu")
 PIXEL = point2("Point [x, y] in pixels from the photograph's top left corner, x to the right, y down.")
@@ -91,7 +92,7 @@ def written(ctx, folder, rgb, matte, mask, matte_rings, refined_rings, parts):
 
 @command(
     "segment",
-    "Cut an object out of a photograph: mask, cut-out, a sub-pixel outline snapped to the image edges, part masks from points, and a quality report.",
+    "Cut an object out of a photograph, or a line drawing by closing its outline and filling from the border: mask, cut-out, sub-pixel outline, part masks, quality and the mode used.",
     {
         "image": string("Photograph in the workspace (png, jpg or webp).", max_length=PATH_LENGTH),
         "box": array(number("Pixels from the photograph's top left."), "Box [x0, y0, x1, y1] around the object to pick among several; not needed for one object.", 4, 4),
@@ -118,20 +119,25 @@ def segment(ctx, args):
     began = time.perf_counter()
     rgb = read_photo(ctx.workspace, args["image"])
     hint, parts = hint_of(args), checked_parts(args)
-    with tempfile.TemporaryDirectory(prefix="blendworks-segment-") as scratch:
-        result, matte, prompted, part_masks = run_models(scratch, as_bytes(rgb), hint, parts, args["device"], float(args["time_limit"]))
+    drawn, kind = line_segmentation(rgb, hint, parts)
+    if drawn is None:
+        with tempfile.TemporaryDirectory(prefix="blendworks-segment-") as scratch:
+            result, matte, prompted, part_masks = run_models(scratch, as_bytes(rgb), hint, parts, args["device"], float(args["time_limit"]))
+    else:
+        result, matte, prompted, part_masks, _ = drawn
     main, selected, everything, fragments = chosen_object(matte, prompted, hint)
+    agreement = iou(everything, prompted) if drawn is None else drawn[4]
     outline = matte_outline(matte, main)
     hole_rings = [hole_outline(matte, hole) for hole in hole_masks(main)]
     refined, refined_holes, refinement = refined_outline(linear_luminance(rgb), outline, hole_rings)
     selected = traced_mask(main.shape, refined, refined_holes) | (selected & ~main)
-    confidence, report = quality(matte, selected, prompted, everything, fragments, refined, refinement)
+    confidence, report = quality(matte, selected, agreement, everything, fragments, refined, refinement, kind)
     judged = [judged_part(part, mask, score, selected) for part, mask, score in zip(parts, part_masks, result["part_scores"])]
     folder = output_folder(args)
     files = written(ctx, folder, rgb, matte, selected, (outline, hole_rings), (refined, refined_holes), [(part["name"], clean) for part, (_, clean) in zip(parts, judged)])
     height, width = main.shape
     summary = {"image": args["image"], "image_size": [width, height], "object_box": box_of(selected), "object_pixels": int(selected.sum()),
-               "outline_points": int(len(refined)), "hole_outlines": len(refined_holes), "confidence": confidence, "quality": report, "parts": [entry for entry, _ in judged],
+               "mode": kind["mode"], "outline_points": int(len(refined)), "hole_outlines": len(refined_holes), "confidence": confidence, "quality": report, "parts": [entry for entry, _ in judged],
                "models": {"provider": result["provider"], "object_score": round(result["object_score"], 4), "prompt": result["object_prompt"],
                           "seconds": result["seconds"], "isolation": result["isolation"]},
                "files": files}

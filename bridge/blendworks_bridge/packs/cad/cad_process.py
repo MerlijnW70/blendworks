@@ -50,19 +50,17 @@ def launched(command, workspace, seconds):
     return done, time.perf_counter() - began
 
 
-def run_model(workspace, source, out, step, args, measurements=None):
+def launched_runner(workspace, out, request, seconds):
     found = environment()
     os.makedirs(out, exist_ok=True)
-    for stale in ("result.json", "meshes.npz"):
-        if os.path.exists(os.path.join(out, stale)):
-            os.remove(os.path.join(out, stale))
+    result_path = os.path.join(out, "result.json")
+    if os.path.exists(result_path):
+        os.remove(result_path)
     request_path = os.path.join(out, "request.json")
-    request = request_of(workspace, source, out, step, args, measurements or {})
     with open(request_path, "w", encoding="utf-8") as handle:
         json.dump(request, handle)
     command = [*Namespace.prefix(), found["python"], "-I", "-B", RUNNER, request_path]
-    done, seconds = launched(command, workspace, float(args["time_limit"]))
-    result_path = os.path.join(out, "result.json")
+    done, elapsed = launched(command, workspace, seconds)
     if not os.path.isfile(result_path):
         output = tail((done.stdout or "") + (done.stderr or ""))
         if "MemoryError" in output or "bad_alloc" in output:
@@ -71,10 +69,25 @@ def run_model(workspace, source, out, step, args, measurements=None):
     with open(result_path, encoding="utf-8") as handle:
         result = json.load(handle)
     result["printed"] = tail(done.stdout)
-    result["process_seconds"] = round(seconds, 3)
+    result["process_seconds"] = round(elapsed, 3)
     if not result["ok"]:
         error = result["error"]
         raise cad_error(error["code"], error["message"], error.get("line"))
+    return result
+
+
+def run_model(workspace, source, out, step, args, measurements=None):
+    if os.path.exists(os.path.join(out, "meshes.npz")):
+        os.remove(os.path.join(out, "meshes.npz"))
+    result = launched_runner(workspace, out, request_of(workspace, source, out, step, args, measurements or {}), float(args["time_limit"]))
     with numpy.load(os.path.join(out, "meshes.npz")) as stored:
         meshes = [(stored[f"v{index}"], stored[f"t{index}"]) for index in range(len(result["parts"]))]
     return result, meshes
+
+
+def exact_overlaps(workspace, out, args):
+    def volumes(pairs):
+        request = {"mode": "overlaps", "workspace": workspace, "out": out, "pairs": [[int(a), int(b)] for a, b in pairs],
+                   "memory_bytes": int(args["memory_mb"]) * 1024 * 1024, "network": "namespace and audited" if Namespace.prefix() else "audited"}
+        return launched_runner(workspace, out, request, float(args["time_limit"]))["volumes"]
+    return volumes

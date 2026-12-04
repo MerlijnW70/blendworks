@@ -15,6 +15,20 @@ RADIAL_SOURCE = ("the species scans are crown-cut veneers, a tangential face wit
                  "else the measured ring and ray field")
 
 
+FIGURES = {"flat_sawn": "tangential face: cathedral and flame figure", "slab": "tangential face: cathedral and flame figure",
+           "quarter_sawn": "radial face: straight stripes, pores and ray fleck", "rift_sawn": "radial face: straight stripes, pores and ray fleck",
+           "riven": "radial face split along the rays: straight stripes, pores and ray fleck", "round": "round section: rings around the pith"}
+
+
+def part_look(species_name, cut, note, radial):
+    entry = scan_entry(species_name, scan_choice(radial, species_name))
+    if entry is not None and note == entry["id"]:
+        look = {"made_from": "scan", "scan": note, "scan_shows": entry.get("face", f"the {species_name} figure")}
+    else:
+        look = {"made_from": "procedural ring and ray field" if note == RADIAL_NOTE else "procedural figure", "note": note}
+    return {"species": species_name, "cut": cut, "figure": FIGURES.get(cut, "cut unknown: the species' default figure"), "look": look}
+
+
 def material_name(species_name, finish, figure, stain, radial=False):
     name = f"timber_{species_name}_{finish}" + ("" if stain == "none" else f"_{stain}") + ("_radial" if radial else "")
     return name if abs(figure - FIGURE_AS_MEASURED) < 1e-6 else f"{name}_figure{figure:.2f}"

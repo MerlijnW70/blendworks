@@ -11,6 +11,7 @@ sys.path.insert(0, HERE)
 from cad_guard import Guard, Refused, wrap_cad_files
 from cad_memory import limit_memory
 import cad_parts
+from cad_exact import exact, save_solids
 from cad_measured import Measured, MeasurementError
 
 
@@ -77,6 +78,7 @@ def build(request):
     meshed = time.perf_counter()
     cad_parts.save_meshes(os.path.join(request["out"], "meshes.npz"), arrays)
     cad_parts.save_step(parts, request["step"])
+    save_solids(parts, request["out"])
     saved = time.perf_counter()
     seconds = {"model": loaded - began, "parts": shaped - loaded, "mesh": meshed - shaped, "step": saved - meshed}
     return {"ok": True, "parts": records, "connections": connections, "colors": colors, "finishes": finishes, "assumptions": model.measured.assumed, "seconds": {key: round(value, 3) for key, value in seconds.items()}}
@@ -92,9 +94,9 @@ def main():
     wrap_cad_files(cadquery, guard)
     guard.arm()
     try:
-        result = build(request)
+        result = exact(request) if request.get("mode") == "overlaps" else build(request)
     except (Exception, SystemExit) as error:
-        result = classified(request["source"], error)
+        result = classified(request.get("source", ""), error)
     result["isolation"] = {"memory": memory, "files": "audited", "network": request.get("network", "audited")}
     write_result(request["out"], result)
 

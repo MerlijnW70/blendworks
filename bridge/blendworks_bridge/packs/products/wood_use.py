@@ -54,7 +54,7 @@ SETTLING_SOURCE = ("dust settles and household grime is wiped into every surface
                    "darkens over decades, a film finish sheds most of it; scrubbed and soaped surfaces are washed clean again and again (conservators' descriptions of country furniture; rates are estimates)")
 WEAR_SPACING = 0.04
 REFINE_PASSES = 8
-WEAR_SPACING_SOURCE = "hands, seats and heels touch patches 5-20 cm across, so the surface that carries the doses is sampled at 40 mm or finer before they are written; finer sampling would multiply a chair's triangles; only edges between quads are split, so the grid stays closed"
+WEAR_SPACING_SOURCE = "hands, seats and heels touch patches 5-20 cm across, so the surface that carries the doses is sampled at 40 mm or finer before they are written; finer sampling would multiply a chair's triangles; edges between quads are split into a grid, and long edges between triangles (a tessellated CAD part) are bisected longest first with each triangle cut to its opposite corner, so the surface stays closed and stays triangles"
 DENTS_PER_YEAR = 0.8
 DENT_DEPTH = (0.0002, 0.0006)
 DENT_RADIUS = (0.002, 0.005)
@@ -213,18 +213,38 @@ def obstacles(objects):
     return BVHTree.FromPolygons(verts, polygons)
 
 
+def long_edges(bm, spacing, scale, corners):
+    return [edge for edge in bm.edges if edge.is_manifold and (edge.verts[0].co - edge.verts[1].co).length * scale > spacing
+            and all(len(face.verts) == corners and face.calc_area() > 0.0 for face in edge.link_faces)]
+
+
+def bisect_edge(edge):
+    _, middle = bmesh.utils.edge_split(edge, edge.verts[0], 0.5)
+    for face in list(middle.link_faces):
+        loop = next(item for item in face.loops if item.vert == middle)
+        bmesh.utils.face_split(face, middle, loop.link_loop_next.link_loop_next.vert)
+
+
+def bisect_triangles(bm, spacing, scale):
+    for edge in sorted(long_edges(bm, spacing, scale, 3), key=lambda item: -item.calc_length()):
+        if edge.is_valid and all(len(face.verts) == 3 for face in edge.link_faces):
+            bisect_edge(edge)
+
+
 def refine(obj, spacing=WEAR_SPACING):
     mesh = obj.data
     bm = bmesh.new()
     try:
         bm.from_mesh(mesh)
+        scale = max(obj.matrix_world.to_scale())
         for _ in range(REFINE_PASSES):
-            scale = obj.matrix_world.to_scale()
-            longest = [edge for edge in bm.edges if edge.is_manifold and ((edge.verts[0].co - edge.verts[1].co) * max(scale)).length > spacing
-                       and all(len(face.verts) == 4 and face.calc_area() > 0.0 for face in edge.link_faces)]
-            if not longest:
+            quads = long_edges(bm, spacing, scale, 4)
+            triangles = long_edges(bm, spacing, scale, 3)
+            if not quads and not triangles:
                 break
-            bmesh.ops.subdivide_edges(bm, edges=longest, cuts=1, use_grid_fill=True)
+            if quads:
+                bmesh.ops.subdivide_edges(bm, edges=quads, cuts=1, use_grid_fill=True)
+            bisect_triangles(bm, spacing, scale)
         bm.to_mesh(mesh)
     finally:
         bm.free()

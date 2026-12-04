@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 
@@ -61,7 +62,11 @@ def test_a_quarter_sawn_part_takes_the_straight_grained_scan_not_the_crown_cut_o
     assert any("library_download id plywood" in line for line in quarter["fallback"]), quarter
     fake_scan(bridge.workspace, "plywood")
     quarter = bridge.ok("wood_finish", names=["quarter"], finish="oil")
-    assert quarter["radial"]["quarter"] == "plywood" and "fallback" not in quarter, quarter
+    assert quarter["parts"]["quarter"]["cut"] == "quarter_sawn" and quarter["parts"]["quarter"]["species"] == "oak" and "fallback" not in quarter, quarter
+    assert quarter["parts"]["quarter"]["figure"].startswith("radial face") and quarter["parts"]["quarter"]["look"]["scan"] == "plywood", quarter
+    assert "plywood" not in json.dumps({key: value for key, value in quarter["parts"]["quarter"].items() if key != "look"}), quarter
+    flat_again = bridge.ok("wood_finish", names=["flat"], finish="oil")
+    assert flat_again["parts"]["flat"]["cut"] == "flat_sawn" and flat_again["parts"]["flat"]["figure"].startswith("tangential face"), flat_again
     assert [node.image.name for node in image_nodes(quarter["materials"]["quarter"])] != [node.image.name for node in image_nodes(flat["materials"]["flat"])]
     birch = board(bridge, "birch", "birch", cut="flat_sawn", seed=4, finish="lacquer")
     assert any("white_maple_veneer" in line for line in birch["fallback"]), "birch takes the maple scan as its measured stand-in"

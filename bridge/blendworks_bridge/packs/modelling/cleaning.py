@@ -3,6 +3,7 @@
 import math
 
 import bmesh
+import bpy
 import numpy
 
 from .flatfill import guarded
@@ -199,8 +200,21 @@ def recalc_normals(bm):
     return sum(1 for old, face in zip(before, bm.faces) if old.dot(face.normal) < 0)
 
 
-def clean_bmesh(bm, tolerance, merge_distance, area_floor=SLIVER_AREA, aspect_ceiling=None):
-    start = manifold_report(bm)
+SKIPPABLE = ((), ("merge",), ("merge", "sliver repair"))
+
+
+def restore(bm, snapshot):
+    mesh = bpy.data.meshes.new("cleaning_snapshot")
+    try:
+        snapshot.to_mesh(mesh)
+        bm.clear()
+        bm.from_mesh(mesh)
+    finally:
+        bpy.data.meshes.remove(mesh)
+
+
+def cleaned(bm, tolerance, merge_distance, area_floor, aspect_ceiling, skipped):
+    merge_distance = 0.0 if "merge" in skipped else merge_distance
     _, degenerate_before = sliver_faces(bm, tolerance)
     report = {"degenerate_triangles_before": degenerate_before}
     limits = Limits(max(merge_distance, tolerance), area_floor, aspect_ceiling or math.inf, tolerance)
@@ -213,14 +227,31 @@ def clean_bmesh(bm, tolerance, merge_distance, area_floor=SLIVER_AREA, aspect_ce
     guarded(bm, lambda target: bmesh.ops.dissolve_degenerate(target, dist=tolerance, edges=target.edges))
     report["dissolved_faces"] = faces - len(bm.faces)
     report["collinear_vertices_removed"] = dissolve_collinear(bm, tolerance)
-    report["faces_retriangulated"], report["edges_flipped"] = repair_slivers(bm, tolerance)
-    if aspect_ceiling is not None:
+    report["faces_retriangulated"], report["edges_flipped"] = repair_slivers(bm, tolerance) if "sliver repair" not in skipped else (0, 0)
+    if aspect_ceiling is not None and "sliver repair" not in skipped:
         for key, value in repair(bm, limits).items():
             report[key] = report.get(key, 0) + value
     extra_edges, extra_vertices = remove_loose(bm)
     report["loose_edges_removed"] = loose_edges + extra_edges
     report["loose_vertices_removed"] = loose_vertices + extra_vertices
-    closed = manifold_report(bm)["manifold"]
+    return report, manifold_report(bm)["manifold"]
+
+
+def clean_bmesh(bm, tolerance, merge_distance, area_floor=SLIVER_AREA, aspect_ceiling=None):
+    start = manifold_report(bm)
+    snapshot = bm.copy() if start["manifold"] else None
+    try:
+        for skipped in SKIPPABLE if snapshot is not None else ((),):
+            if skipped:
+                restore(bm, snapshot)
+            report, closed = cleaned(bm, tolerance, merge_distance, area_floor, aspect_ceiling, skipped)
+            if closed:
+                break
+    finally:
+        if snapshot is not None:
+            snapshot.free()
+    if skipped and closed:
+        report["steps_skipped"] = [{"step": step, "reason": "with it the cleaning would leave the closed mesh open"} for step in skipped]
     report["normals_flipped"] = recalc_normals(bm) if closed else 0
     _, report["degenerate_triangles_after"] = sliver_faces(bm, tolerance)
     if aspect_ceiling is not None:

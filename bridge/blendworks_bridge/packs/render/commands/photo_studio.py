@@ -1,3 +1,4 @@
+import json
 import math
 
 import bpy
@@ -9,7 +10,7 @@ from ..limits_render import (STUDIO_HIGHEST_VIEW, STUDIO_LEAST_FILL, STUDIO_LEAS
                              STUDIO_WIDEST_LENS)
 from ....core.photometry import scene_unit
 from ....core.registry import COMMANDS, command
-from ....core.schema import names, number, string, validate
+from ....core.schema import boolean, names, number, string, validate
 from .. import camera_exposure
 from ..studio_rig import (AMBIENT_SHARE, AMBIENT_SOURCE, BACKDROP_SOURCE, BACKDROPS, GREY_CARD_SOURCE, KEY_IRRADIANCE, RIG_SOURCE, card_irradiance, framing,
                           light_rig, subject_bounds, sweep)
@@ -17,6 +18,8 @@ from ..studio_rig import (AMBIENT_SHARE, AMBIENT_SOURCE, BACKDROP_SOURCE, BACKDR
 STUDIO_PARTS = ("studio_sweep", "studio_key", "studio_fill", "studio_rim")
 PAPER_MATERIAL = "studio_paper"
 VIEWS = {"three_quarter": 35.0, "front": 0.0, "side": 90.0, "back_three_quarter": 145.0}
+RIG_PROPERTY = "studio_rig"
+SAME_BOUNDS = 1e-6
 
 
 def run(ctx, command_name, **args):
@@ -66,6 +69,32 @@ def paper(reflectance):
     return material
 
 
+def kept_rig(subject):
+    if any(bpy.data.objects.get(name) is None for name in STUDIO_PARTS) or RIG_PROPERTY not in bpy.data.objects["studio_key"]:
+        return None
+    rig = json.loads(bpy.data.objects["studio_key"][RIG_PROPERTY])
+    same_bounds = all(abs(a - b) <= SAME_BOUNDS for old, new in zip(rig["bounds"], subject["bounds"]) for a, b in zip(old, new))
+    return rig if rig["subject"] == subject["subject"] and same_bounds else None
+
+
+def built_rig(ctx, args, subject, bounds, frame, azimuth):
+    low, high = bounds
+    verts, faces = sweep(low, high, frame["distance"], azimuth)
+    sweep_object = sweep_mesh(ctx, verts, faces)
+    sweep_object.data.materials.clear()
+    sweep_object.data.materials.append(paper(BACKDROPS[args["backdrop"]]))
+    centre = [float(a + b) / 2.0 for a, b in zip(low, high)]
+    lights = light_rig(centre, max(frame["size"], 0.05), azimuth, args["ratio"], args["rim"])
+    for light in lights:
+        run(ctx, "add_light", **light)
+    ambient = KEY_IRRADIANCE * AMBIENT_SHARE / math.pi
+    run(ctx, "set_world", color=[1.0, 1.0, 1.0], strength=ambient)
+    rig = {**subject, "azimuth": azimuth, "ratio": args["ratio"], "rim": args["rim"], "backdrop": args["backdrop"], "centre": centre, "ambient": ambient,
+           "lights": lights}
+    bpy.data.objects["studio_key"][RIG_PROPERTY] = json.dumps(rig)
+    return rig
+
+
 @command(
     "photo_studio",
     "Calibrated photo studio around any object: seamless paper floor and backdrop, key, fill and rim softboxes, framing camera, grey-card exposure.",
@@ -80,6 +109,8 @@ def paper(reflectance):
         "rim": number("Rim light as a share of the key.", 0.0, STUDIO_MOST_RIM, 0.7),
         "backdrop": string("Paper: white, light_grey, grey or dark.", list(BACKDROPS), "light_grey"),
         "camera": string("Name of the camera to make.", None, "studio_camera"),
+        "rebuild": boolean("Rebuild the backdrop and lights around this camera's side. By default a rig already set up for the same subject stays put, "
+                           "so earlier views keep their light (ratio, rim and backdrop then come from that rig); each camera records its rig.", False),
     },
     [],
     family="render",
@@ -95,30 +126,26 @@ def photo_studio(ctx, args):
     low, high = subject_bounds(objects)
     azimuth = args.get("azimuth", VIEWS[args["view"]])
     frame = framing(low, high, azimuth, args["elevation"], args["lens"], args["fill"])
-    replaced = cleared(list(STUDIO_PARTS) + [args["camera"]])
+    subject = {"subject": sorted(obj.name for obj in objects), "bounds": [[float(value) for value in low], [float(value) for value in high]]}
+    rig = None if args["rebuild"] else kept_rig(subject)
+    kept = rig is not None
+    replaced = cleared([args["camera"]] if kept else list(STUDIO_PARTS) + [args["camera"]])
     ctx.view_layer.objects.active = objects[0]
-    verts, faces = sweep(low, high, frame["distance"], azimuth)
-    sweep_object = sweep_mesh(ctx, verts, faces)
-    sweep_object.data.materials.clear()
-    sweep_object.data.materials.append(paper(BACKDROPS[args["backdrop"]]))
-    centre = [(a + b) / 2.0 for a, b in zip(low, high)]
-    size = max(frame["size"], 0.05)
-    lights = light_rig(centre, size, azimuth, args["ratio"], args["rim"])
-    for light in lights:
-        run(ctx, "add_light", **light)
-    ambient = KEY_IRRADIANCE * AMBIENT_SHARE / math.pi
-    run(ctx, "set_world", color=[1.0, 1.0, 1.0], strength=ambient)
+    if not kept:
+        rig = built_rig(ctx, args, subject, (low, high), frame, azimuth)
     run(ctx, "add_camera", name=args["camera"], location=frame["location"], target=frame["target"], lens=args["lens"])
     camera = bpy.data.objects[args["camera"]]
     camera.data.sensor_fit = "VERTICAL"
     camera.data.sensor_height = 36.0
-    illuminance = card_irradiance(lights, centre, frame["location"], ambient)
+    camera[RIG_PROPERTY] = json.dumps(rig)
+    illuminance = card_irradiance(rig["lights"], rig["centre"], frame["location"], rig["ambient"])
     exposure = camera_exposure.incident_exposure(illuminance)
     run(ctx, "camera_setup", name=args["camera"], exposure=exposure, view_transform=camera_exposure.CAMERA_VIEW_TRANSFORM, look=camera_exposure.CAMERA_LOOK)
     ctx.scene.camera = camera
     return {
         "camera": args["camera"], "replaced": replaced, "distance": round(frame["distance"], 4), "azimuth": azimuth, "elevation": args["elevation"],
-        "lights": {light["name"]: round(light["energy"], 3) for light in lights},
+        "rig": {"kept": kept, "azimuth": rig["azimuth"], "ratio": rig["ratio"], "rim": rig["rim"], "backdrop": rig["backdrop"]},
+        "lights": {light["name"]: round(light["energy"], 3) for light in rig["lights"]},
         "grey_card": {"illuminance_lux": round(illuminance * scene_unit(), 1), "exposure": round(exposure, 3), "source": GREY_CARD_SOURCE},
         "sources": {"lights": RIG_SOURCE, "ambient": AMBIENT_SOURCE, "backdrop": BACKDROP_SOURCE},
     }

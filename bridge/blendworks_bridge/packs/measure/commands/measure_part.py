@@ -31,7 +31,7 @@ VIEW = obj({"image": string("Another photograph of the same part, in the workspa
 SPAN = obj({"from": number("Start of the span as a share of the axis.", 0.0, FRACTION), "to": number("End of the span as a share of the axis.", 0.0, FRACTION),
             "kind": string("Section of the span: square blocks (pommels), octagonal, or round.", list(SECTION_KINDS), "round")}, ["from", "to"])
 KNOWN = obj({
-    "dimension": string("length: along the axis between its two points (turned), along the centre line (bent), or along the axis of a sawn outline; diameter: the largest turned diameter or the bent section; width: across a sawn outline, or a bent centre line's span across the photograph; height: the outline's or centre line's height in the photograph.", list(DIMENSIONS)),
+    "dimension": string("length: along the axis between its two points (turned), along the centre line (bent), along the axis of a sawn outline, or an object outline's overall extent along its long axis (a lying rifle butt to muzzle); diameter: the largest turned diameter or the bent section; width: across a sawn outline, or a bent centre line's span across the photograph; height: the outline's or centre line's height in the photograph; an outline's width is its widest row, and its result's scaled_by names the span used.", list(DIMENSIONS)),
     "metres": number("The real size in metres.", LEAST_KNOWN, MOST_KNOWN),
     "source": string("Where the size comes from: a catalogue entry, a cited standard, a museum record or an estimate and its reason.", max_length=PATH_LENGTH),
 }, ["dimension", "metres", "source"])

@@ -12,7 +12,7 @@ MEASUREMENT = obj({
 MEASUREMENTS = array(MEASUREMENT, "Photo measurements the CAD code reads as ready-made profiles in metres, through the global measured: "
                      "outline(name, plane='XZ', smooth=False, above=None, below=None) a closed wire, cut to a band of heights when given, extruded(name, depth, ...) a solid centred on the plane, profile(name) and revolved(name) "
                      "about Z from stations, sections(name, squareness=2) and lofted(name) from width and depth per height, path(name) a centre line for sweeps and swept(name, radius) a round bar along it, "
-                     "assume(quantity, metres, low, high, reason) returns and records a size the photographs do not give, with its plausible range (flagged when outside it), extents(name, heights) the [left, right] of the outline at each height (None above or below it), data(name) the whole result.", 0, MOST_MEASUREMENTS)
+                     "assume(quantity, metres, low, high, reason) returns and records a size the photographs do not give, with its plausible range (flagged when outside it), extents(name, heights) the [left, right] of the outline at each height (None above or below it), data(name) the result measure_part returned for that record, one shape for every kind: its fields at the top level (outline, stations, lathe, sweep, extrude_outline and the like, as that kind gives them) with kind naming the kind; a name not given or a field it does not hold is refused, naming what there is.", 0, MOST_MEASUREMENTS)
 
 
 RECORD_FORMAT = "blendworks-measure-1"

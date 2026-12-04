@@ -9,12 +9,17 @@ LEAST_ROWS = 8
 SIDE_HEIGHT_SPREAD = 0.05
 
 
-def outline_scale(known, rows, left, right):
+def spans_of(rows, left, right):
     height = float(rows.max() - rows.min() + 1)
-    width = float((right - left).max())
-    if known["dimension"] in ("height", "length"):
-        return known["metres"] / height
-    return known["metres"] / width
+    across = float(right.max() - left.min())
+    return {"height": (height, "the outline's height, bottom to top"), "width": (float((right - left).max()), "the widest row of the outline"),
+            "length": (max(height, across), "the outline's overall extent along its long axis, " + ("bottom to top" if height >= across else "leftmost to rightmost point"))}
+
+
+def outline_scale(known, rows, left, right):
+    dimension = "width" if known["dimension"] == "diameter" else known["dimension"]
+    pixels, measured_as = spans_of(rows, left, right)[dimension]
+    return known["metres"] / pixels, {"dimension": known["dimension"], "measured_as": measured_as, "pixels": round(pixels, 1)}
 
 
 def framed(view_mask, scale):
@@ -36,7 +41,7 @@ def outline_view(photo, crop, mask, view, known, most, matrix):
     rows, left, right = row_extents(straight["mask"])
     if len(rows) < LEAST_ROWS:
         raise ValueError(f"no object was found in the crop of {view['image']}; check the crop box")
-    scale = outline_scale(known, rows, left, right)
+    scale, scaled_by = outline_scale(known, rows, left, right)
     frame = framed(straight["mask"], scale)
     boundary = traced_boundary(straight["mask"])
     outline_px, tolerance = closed_outline(boundary, most)
@@ -52,7 +57,7 @@ def outline_view(photo, crop, mask, view, known, most, matrix):
     confidence = {"axis_tilt_deg": 0.0, "asymmetry": round(asymmetry, 4), "occluded_share": 0.0, "edge_noise": round(float(edge_noise(widths)), 4), "coverage": 1.0}
     return {"frame": frame, "straight": straight, "outline_m": to_metres(frame, outline_px), "tolerance_px": tolerance, "canvas": canvas,
             "confidence": confidence, "scale": scale, "height_m": (frame["rows"].max() - frame["rows"].min() + 1) * scale,
-            "width_m": float(widths.max()) * scale}
+            "width_m": float(widths.max()) * scale, "length_m": spans_of(frame["rows"], frame["left"], frame["right"])["length"][0] * scale, "scaled_by": scaled_by}
 
 
 def edge_noise(widths):
@@ -110,7 +115,7 @@ def outline_result(measured, stations_count, facing):
     stations, sections = outline_stations(front, side, stations_count, facing)
     result = {"outline": outline, "extrude_outline": {"outline": outline, "plane": "x right, z up, origin at the bottom centre of the object"},
               "stations": stations, "lathe": {"profile": revolve_profile(stations)},
-              "height_m": round(front["height_m"], 4), "width_m": round(front["width_m"], 4), "points": len(outline),
+              "height_m": round(front["height_m"], 4), "width_m": round(front["width_m"], 4), "length_m": round(front["length_m"], 4), "scaled_by": front["scaled_by"], "points": len(outline),
               "simplified_within_px": round(front["tolerance_px"], 2), "views": side_agreement(front, side)}
     if side is not None:
         result["sections"] = sections

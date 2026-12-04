@@ -5,16 +5,16 @@ import time
 from ....core.errors import bad_args
 from ....core.limits import PATH_LENGTH
 from ....core.registry import command
-from ....core.schema import REPLACES, number, ref, string, vector3
+from ....core.schema import REPLACES, array, number, ref, string, vector3
 from ..cad_check import plausibility
 from ..cad_errors import cad_error
 from ..cad_look import dress
 from ..cad_measurements import MEASUREMENTS, measurement_data
-from ..cad_process import run_model
+from ..cad_process import exact_overlaps, run_model
 from ..cad_scene import build_root, cad_root, free_names, part_objects, record_connections, record_finishes, remove_build
 from ..cad_vocabulary import KINDS, MATERIALS, SOFT
 from ..limits_cad import (COARSEST_TOLERANCE, DEFAULT_MEMORY_MB, DEFAULT_RUN_SECONDS, DEFAULT_TOLERANCE, FINEST_TOLERANCE, LEAST_MEMORY_MB, LEAST_RUN_SECONDS,
-                          MOST_MEMORY_MB, MOST_PARTS, NAME_CHARACTERS, MOST_RUN_SECONDS, MOST_TRIANGLES, SOURCE_CHARACTERS)
+                          MOST_MASS_KG, MOST_MEMORY_MB, MOST_PARTS, NAME_CHARACTERS, MOST_RUN_SECONDS, MOST_TRIANGLES, SOURCE_CHARACTERS)
 
 NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_\-]*$")
 CONTRACT = (f"CadQuery source (OpenCascade solids, metres, Z up, resting on z 0) defining parts() -> {{name: Workplane or Shape}}, "
@@ -60,6 +60,7 @@ def part_summary(objects, records):
         "tolerance": number("Largest distance between a part's mesh and its exact surface, metres; small parts get finer meshes.", FINEST_TOLERANCE, COARSEST_TOLERANCE, DEFAULT_TOLERANCE),
         "time_limit": number("Seconds the CAD code may run before it is stopped.", LEAST_RUN_SECONDS, MOST_RUN_SECONDS, DEFAULT_RUN_SECONDS),
         "memory_mb": number("Memory the CAD process may use, MB.", LEAST_MEMORY_MB, MOST_MEMORY_MB, DEFAULT_MEMORY_MB),
+        "mass_kg": array(number("Kilograms.", 0.0, MOST_MASS_KG), "Expected total mass [low, high] in kg (a published weight); a total outside it becomes a warning.", 2, 2),
     },
     ["name"],
     slow=True,
@@ -86,9 +87,12 @@ def cad_build(ctx, args):
     checked_size(result, meshes)
     existing = cad_root(name)
     if existing is not None:
-        remove_build(existing)
+        remove_build(ctx.view_layer, existing)
     free_names(name, result["parts"])
-    report = plausibility(result["parts"], meshes, result["connections"])
+    mass_range = args.get("mass_kg")
+    if mass_range is not None and mass_range[0] > mass_range[1]:
+        raise bad_args("mass_kg is [low, high] with low at most high")
+    report = plausibility(result["parts"], meshes, result["connections"], exact_overlaps(ctx.workspace.root, folder, args), mass_range)
     summary = {"source": ctx.workspace.relative(source), "step": ctx.workspace.relative(step), "parts": len(result["parts"]), "connections": len(result["connections"])}
     root = build_root(ctx, name, args["location"], summary)
     objects = part_objects(ctx, root, result["parts"], meshes)

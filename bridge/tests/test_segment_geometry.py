@@ -11,7 +11,7 @@ from blendworks_bridge.packs.segment.segment_outline import hole_outline, matte_
 from blendworks_bridge.packs.segment.segment_parts import judged_part
 from blendworks_bridge.packs.segment.segment_quality import quality
 from blendworks_bridge.packs.segment.segment_raster import filled
-from blendworks_bridge.packs.segment.segment_regions import hole_masks
+from blendworks_bridge.packs.segment.segment_regions import hole_masks, iou
 
 SIZE = 200
 
@@ -77,7 +77,7 @@ def test_the_quality_report_flags_a_cropped_object_fragments_holes_and_disagreem
     outline = matte_outline(matte, main)
     refinement = {"snapped_share": 1.0}
     other = soft_disc(60.0, centre=(70.0, 100.0)) > 0.5
-    confidence, report = quality(matte, main, other, mask, [{"pixels": int((mask & ~main).sum()), "box": None}], outline, refinement)
+    confidence, report = quality(matte, main, iou(mask, other), mask, [{"pixels": int((mask & ~main).sum()), "box": None}], outline, refinement, {"mode": "photo"})
     assert set(report["flags"]) == {"cropped", "low_agreement", "fragments", "holes"}, report["flags"]
     assert report["touches_frame"] == ["left"] and len(report["holes"]) == 1
     assert confidence < 0.5 * report["agreement_iou"] + 1e-9

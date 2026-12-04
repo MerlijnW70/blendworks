@@ -1,7 +1,7 @@
 import numpy
 
 from .limits_segment import BAND_STEPS, CROPPED_CONFIDENCE, LOW_AGREEMENT, SOFT_BAND, SOFT_EDGE_PIXELS
-from .segment_regions import dilated, holes, iou, touching_sides
+from .segment_regions import dilated, holes, touching_sides
 
 
 def outline_length(points):
@@ -20,8 +20,7 @@ def soft_edge_width(matte, mask, points):
     return float(soft.sum() / max(1.0, outline_length(points)))
 
 
-def quality(matte, mask, prompted, everything, fragments, points, refinement):
-    agreement = iou(everything, prompted)
+def quality(matte, mask, agreement, everything, fragments, points, refinement, drawing):
     sides = touching_sides(mask)
     width = soft_edge_width(matte, mask, points)
     found_holes = holes(mask)
@@ -39,7 +38,7 @@ def quality(matte, mask, prompted, everything, fragments, points, refinement):
         flags.append("holes")
     if width > SOFT_EDGE_PIXELS:
         flags.append("soft_edges")
-    report = {"agreement_iou": factors["agreement"], "edge_width_px": round(width, 3), "edge_refinement": refinement, "holes": found_holes,
+    report = {"drawing": drawing, "agreement_iou": factors["agreement"], "edge_width_px": round(width, 3), "edge_refinement": refinement, "holes": found_holes,
               "touches_frame": sides, "fragments": fragments, "fragment_share": round(fragment_share, 4), "flags": flags,
               "confidence_factors": factors}
     return round(float(numpy.prod(list(factors.values()))), 4), report

@@ -11,7 +11,7 @@ from ..wood_bark_shader import BARK_SHADER_SOURCE
 from ..wood_build import wood_parts
 from ..wood_finish_adopt import ADOPT_CUTS, ADOPTED_SECTION, GRAIN_SOURCE, adopt, is_wood
 from ..wood_finish_history import REFINISH_SOURCE, STAIN_KEY, refinish
-from ..wood_finish_look import RADIAL_NOTE, RADIAL_SOURCE, fallback_of, finished_material
+from ..wood_finish_look import RADIAL_SOURCE, fallback_of, finished_material, part_look
 from ..wood_grain import frame_of, respecies, store_frame
 from ..wood_roles import chosen_species, species_for, species_schema
 
@@ -102,8 +102,8 @@ def finish_part(ctx, obj, frame, args, report):
     obj.data.materials.clear()
     obj.data.materials.append(material)
     report["materials"][obj.name] = material.name
+    report.setdefault("parts", {})[obj.name] = part_look(frame["species"], frame.get("cut"), note, radial)
     if radial:
-        report.setdefault("radial", {})[obj.name] = "procedural ring and ray field" if note == RADIAL_NOTE else note
         report["radial_source"] = RADIAL_SOURCE
     else:
         report["scans"][frame["species"]] = note

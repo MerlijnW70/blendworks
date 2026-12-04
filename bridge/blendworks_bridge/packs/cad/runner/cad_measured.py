@@ -71,6 +71,16 @@ def superellipse(section, squareness, count=SECTION_POINTS):
     return points
 
 
+class MeasuredResult(dict):
+    def __init__(self, name, result):
+        super().__init__(result)
+        self.name = name
+
+    def __missing__(self, key):
+        held = ", ".join(sorted(str(entry) for entry in self))
+        raise MeasurementError(f"measurement {self.name!r} is a {self.get('kind')} measurement and holds no {key!r}; it holds {held}")
+
+
 class Measured:
     def __init__(self, records):
         self.records = records
@@ -88,20 +98,24 @@ class Measured:
     def names(self):
         return sorted(self.records)
 
-    def data(self, name):
+    def record(self, name):
         if name not in self.records:
             given = ", ".join(self.names()) or "none"
             raise MeasurementError(f"no measurement named {name!r}; cad_build measurements gave: {given}")
         return self.records[name]
 
+    def data(self, name):
+        record = self.record(name)
+        return MeasuredResult(name, {**record["result"], "kind": record["kind"]})
+
     def result(self, name, key, kinds):
-        record = self.data(name)
+        record = self.record(name)
         if record["kind"] not in kinds or key not in record["result"]:
             raise MeasurementError(f"measurement {name!r} is a {record['kind']} measurement and holds no {key}; that needs a {' or '.join(kinds)} measurement")
         return record["result"][key]
 
     def points(self, name, above=None, below=None):
-        record = self.data(name)
+        record = self.record(name)
         if record["kind"] == "sawn":
             points = [tuple(point) for point in record["result"]["extrude_outline"]["outline"]]
         else:
@@ -143,7 +157,7 @@ class Measured:
         return cq.Solid.revolve(face, 360.0, cq.Vector(0, 0, 0), cq.Vector(0, 0, 1))
 
     def section_records(self, name):
-        record = self.data(name)
+        record = self.record(name)
         if "sections" in record["result"]:
             return record["result"]["sections"]
         stations = self.result(name, "stations", ("outline",))
@@ -161,7 +175,7 @@ class Measured:
         return cq.Solid.makeLoft(self.sections(name, squareness), False)
 
     def path(self, name, smooth=True):
-        record = self.data(name)
+        record = self.record(name)
         if record["kind"] == "bent":
             points = [cq.Vector(*point) for point in deduplicated([tuple(p) for p in record["result"]["sweep"]["waypoints"]], False)]
         else:

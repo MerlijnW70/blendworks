@@ -161,5 +161,23 @@ def run_all():
     run(globals())
 
 
+def lying_bar_photo(bridge):
+    pixels = canvas(600, 800)
+    paint(pixels, polygon_cover(pixels, [[60.0, 470.0], [480.0, 470.0], [540.0, 420.0], [120.0, 420.0]]), WOOD)
+    return saved(bridge.workspace, "lying", pixels)
+
+
+def test_an_overall_length_scales_a_lying_outline_by_its_long_axis_and_height_and_width_keep_their_spans(bridge):
+    image = lying_bar_photo(bridge)
+    by_length = bridge.ok("measure_part", image=image, kind="outline", crop=[30, 380, 570, 500], known=known("length", 0.48), record="measure/by_length.json")
+    assert abs(by_length["length_m"] - 0.48) < 0.003 and abs(by_length["width_m"] - 0.42) < 0.008 and abs(by_length["height_m"] - 0.05) < 0.003
+    assert by_length["scaled_by"]["dimension"] == "length" and "long axis" in by_length["scaled_by"]["measured_as"]
+    assert by_length["dimensions"]["length"]["from"] == "given" and by_length["dimensions"]["width"]["from"] == "measured"
+    by_width = bridge.ok("measure_part", image=image, kind="outline", crop=[30, 380, 570, 500], known=known("width", 0.42), record="measure/by_width.json")
+    assert abs(by_width["length_m"] - 0.48) < 0.008 and by_width["scaled_by"]["measured_as"] == "the widest row of the outline"
+    by_height = bridge.ok("measure_part", image=image, kind="outline", crop=[30, 380, 570, 500], known=known("height", 0.05), record="measure/by_height.json")
+    assert abs(by_height["width_m"] - 0.42) < 0.01 and by_height["scaled_by"]["measured_as"] == "the outline's height, bottom to top"
+
+
 if __name__ == "__main__":
     run_all()

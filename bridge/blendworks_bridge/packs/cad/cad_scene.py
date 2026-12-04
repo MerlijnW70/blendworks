@@ -27,14 +27,12 @@ def cad_root(name):
     return obj
 
 
-def remove_build(root):
-    meshes = []
-    for obj in [root] + list(root.children_recursive):
-        if obj.type == "MESH" and obj.data.users == 1:
-            meshes.append(obj.data)
-        bpy.data.objects.remove(obj, do_unlink=True)
-    for mesh in meshes:
-        bpy.data.meshes.remove(mesh)
+def remove_build(view_layer, root):
+    doomed = [root] + list(root.children_recursive)
+    meshes = [obj.data for obj in doomed if obj.type == "MESH" and obj.data.users == 1]
+    bpy.data.batch_remove(doomed)
+    bpy.data.batch_remove(meshes)
+    view_layer.update()
 
 
 def part_object_name(root_name, part):

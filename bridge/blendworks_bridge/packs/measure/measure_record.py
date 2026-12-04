@@ -61,8 +61,8 @@ def record_view(workspace, record, role, path):
     raise bad_args(f"{path} holds no {role} view; measure the object as {kinds} (kind outline)")
 
 
-DIMENSIONS_OF = {"turned": ("length", "diameter"), "bent": ("length", "section"), "sawn": ("length", "width", "height"), "outline": ("height", "width", "depth")}
-GIVEN_AS = {"outline": {"length": "height", "diameter": "width"}, "bent": {"diameter": "section", "width": "length", "height": "length"}}
+DIMENSIONS_OF = {"turned": ("length", "diameter"), "bent": ("length", "section"), "sawn": ("length", "width", "height"), "outline": ("height", "width", "length", "depth")}
+GIVEN_AS = {"outline": {"diameter": "width"}, "bent": {"diameter": "section", "width": "length", "height": "length"}}
 
 
 def dimension_sources(kind, known, image, side):

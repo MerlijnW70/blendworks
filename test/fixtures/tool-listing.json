@@ -3306,7 +3306,7 @@
     },
     "measurements": {
      "type": "array",
-     "description": "Photo measurements the CAD code reads as ready-made profiles in metres, through the global measured: outline(name, plane='XZ', smooth=False, above=None, below=None) a closed wire, cut to a band of heights when given, extruded(name, depth, ...) a solid centred on the plane, profile(name) and revolved(name) about Z from stations, sections(name, squareness=2) and lofted(name) from width and depth per height, path(name) a centre line for sweeps and swept(name, radius) a round bar along it, assume(quantity, metres, low, high, reason) returns and records a size the photographs do not give, with its plausible range (flagged when outside it), extents(name, heights) the [left, right] of the outline at each height (None above or below it), data(name) the whole result.",
+     "description": "Photo measurements the CAD code reads as ready-made profiles in metres, through the global measured: outline(name, plane='XZ', smooth=False, above=None, below=None) a closed wire, cut to a band of heights when given, extruded(name, depth, ...) a solid centred on the plane, profile(name) and revolved(name) about Z from stations, sections(name, squareness=2) and lofted(name) from width and depth per height, path(name) a centre line for sweeps and swept(name, radius) a round bar along it, assume(quantity, metres, low, high, reason) returns and records a size the photographs do not give, with its plausible range (flagged when outside it), extents(name, heights) the [left, right] of the outline at each height (None above or below it), data(name) the result measure_part returned for that record, one shape for every kind: its fields at the top level (outline, stations, lathe, sweep, extrude_outline and the like, as that kind gives them) with kind naming the kind; a name not given or a field it does not hold is refused, naming what there is.",
      "minItems": 0,
      "maxItems": 16,
      "items": {
@@ -3368,6 +3368,18 @@
      "minimum": 512,
      "maximum": 8192,
      "default": 3072
+    },
+    "mass_kg": {
+     "type": "array",
+     "description": "Expected total mass [low, high] in kg (a published weight); a total outside it becomes a warning.",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "number",
+      "description": "Kilograms.",
+      "minimum": 0,
+      "maximum": 1000000
+     }
     },
     "timeout_seconds": {
      "type": "number",
@@ -8201,7 +8213,7 @@
     },
     "names": {
      "type": "array",
-     "description": "Objects to export. Default: every visible mesh, curve and text object.",
+     "description": "Objects to export, each with the hierarchy below it, as with collection. Default: every visible mesh, curve and text object.",
      "minItems": 1,
      "maxItems": 1000,
      "items": {
@@ -24854,7 +24866,7 @@
      "properties": {
       "dimension": {
        "type": "string",
-       "description": "length: along the axis between its two points (turned), along the centre line (bent), or along the axis of a sawn outline; diameter: the largest turned diameter or the bent section; width: across a sawn outline, or a bent centre line's span across the photograph; height: the outline's or centre line's height in the photograph.",
+       "description": "length: along the axis between its two points (turned), along the centre line (bent), along the axis of a sawn outline, or an object outline's overall extent along its long axis (a lying rifle butt to muzzle); diameter: the largest turned diameter or the bent section; width: across a sawn outline, or a bent centre line's span across the photograph; height: the outline's or centre line's height in the photograph; an outline's width is its widest row, and its result's scaled_by names the span used.",
        "enum": [
         "length",
         "diameter",
@@ -24993,7 +25005,7 @@
        "properties": {
         "dimension": {
          "type": "string",
-         "description": "length: along the axis between its two points (turned), along the centre line (bent), or along the axis of a sawn outline; diameter: the largest turned diameter or the bent section; width: across a sawn outline, or a bent centre line's span across the photograph; height: the outline's or centre line's height in the photograph.",
+         "description": "length: along the axis between its two points (turned), along the centre line (bent), along the axis of a sawn outline, or an object outline's overall extent along its long axis (a lying rifle butt to muzzle); diameter: the largest turned diameter or the bent section; width: across a sawn outline, or a bent centre line's span across the photograph; height: the outline's or centre line's height in the photograph; an outline's width is its widest row, and its result's scaled_by names the span used.",
          "enum": [
           "length",
           "diameter",
@@ -26628,6 +26640,11 @@
      "minLength": 1,
      "maxLength": 255,
      "default": "studio_camera"
+    },
+    "rebuild": {
+     "type": "boolean",
+     "description": "Rebuild the backdrop and lights around this camera's side. By default a rig already set up for the same subject stays put, so earlier views keep their light (ratio, rim and backdrop then come from that rig); each camera records its rig.",
+     "default": false
     },
     "timeout_seconds": {
      "type": "number",
@@ -28981,7 +28998,7 @@
  },
  {
   "name": "blender_segment",
-  "description": "Cut an object out of a photograph: mask, cut-out, a sub-pixel outline snapped to the image edges, part masks from points, and a quality report. Instead: blender_measure_part to measure a turned, bent or sawn part from a photograph.",
+  "description": "Cut an object out of a photograph, or a line drawing by closing its outline and filling from the border: mask, cut-out, sub-pixel outline, part masks, quality and the mode used. Instead: blender_measure_part to measure a turned, bent or sawn part from a photograph.",
   "inputSchema": {
    "type": "object",
    "properties": {

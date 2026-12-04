@@ -37,7 +37,7 @@ EXPORTABLE_TYPES = GEOMETRY_TYPES + ("EMPTY", "ARMATURE")
     {
         "path": string("File path inside the workspace, relative to it.", max_length=PATH_LENGTH),
         "format": string("File format. Default: from the path's extension.", list(EXPORT_FORMATS)),
-        "names": ref(names("Objects to export. Default: every visible mesh, curve and text object."), "object", EXISTS),
+        "names": ref(names("Objects to export, each with the hierarchy below it, as with collection. Default: every visible mesh, curve and text object."), "object", EXISTS),
         "collection": ref(string("Export the objects of this collection and its nested collections instead of the whole scene."), "collection", EXISTS),
         "ancestors": boolean("Also export the empties these objects are parented under, so the hierarchy survives.", True),
         **option_fields(),
@@ -106,22 +106,23 @@ def with_rigs(objects, scene):
 def chosen_objects(ctx, args):
     if "names" in args and "collection" in args:
         raise bad_args("give names or collection, not both")
+    named = get_objects(args["names"]) if "names" in args else []
+    hidden = [obj.name for obj in named if obj.type in EXPORTABLE_TYPES and not obj.visible_get(view_layer=ctx.view_layer)]
+    if hidden and not args["include_hidden"]:
+        raise bad_args(f"{', '.join(hidden)} is hidden; set include_hidden to export hidden objects")
     if "names" in args:
-        objects = get_objects(args["names"])
-        hidden = [obj.name for obj in objects if obj.type in EXPORTABLE_TYPES and not obj.visible_get(view_layer=ctx.view_layer)]
-        if hidden and not args["include_hidden"]:
-            raise bad_args(f"{', '.join(hidden)} is hidden; set include_hidden to export hidden objects")
+        pool = [child for obj in named for child in obj.children_recursive]
     else:
         pool = get_collection(ctx.scene, args["collection"]).all_objects if "collection" in args else ctx.scene.objects
-        objects = [
-            obj
-            for obj in pool
-            if obj.name in ctx.scene.objects
-            and obj.type in GEOMETRY_TYPES
-            and not any(skip(obj) for skip in hooks.EXPORT_SKIPS.contributions())
-            and (args["include_hidden"] or obj.visible_get(view_layer=ctx.view_layer))
-        ]
-    objects = [obj for obj in objects if obj.type in EXPORTABLE_TYPES]
+    objects = named + [
+        obj
+        for obj in pool
+        if obj.name in ctx.scene.objects
+        and obj.type in GEOMETRY_TYPES
+        and not any(skip(obj) for skip in hooks.EXPORT_SKIPS.contributions())
+        and (args["include_hidden"] or obj.visible_get(view_layer=ctx.view_layer))
+    ]
+    objects = [obj for obj in dict.fromkeys(objects) if obj.type in EXPORTABLE_TYPES]
     if not objects:
         raise bad_args("there is nothing to export")
     return objects
