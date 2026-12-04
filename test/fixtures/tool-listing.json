@@ -3294,7 +3294,7 @@
     },
     "source": {
      "type": "string",
-     "description": "CadQuery source (OpenCascade solids, metres, Z up, resting on z 0) defining parts() -> {name: Workplane or Shape}, materials() -> {name: material} for every part (wood, plywood, mdf, steel, stainless, iron, aluminium, brass, copper, plastic, rubber, glass, stone, ceramic, fabric, foam, leather, paper), connections() -> [{a, b, kind}] (glue, screw, bolt, nail, hinge, slide, pivot, press_fit, thread, weld, snap, stitch, rest, dado, interference_fit) and optionally colors() -> {name: [r, g, b]} (linear, paints metal and wood, dyes plastic, fabric, leather, ceramic).",
+     "description": "CadQuery source (OpenCascade solids, metres, Z up, resting on z 0) defining parts() -> {name: Workplane or Shape}, materials() -> {name: material} for every part (wood, plywood, mdf, steel, stainless, iron, aluminium, brass, copper, plastic, rubber, glass, stone, ceramic, fabric, foam, leather, paper), connections() -> [{a, b, kind}] (glue, screw, bolt, nail, hinge, slide, pivot, press_fit, thread, weld, snap, stitch, rest, dado, interference_fit) and optionally colors() -> {name: [r, g, b]} (linear, paints metal and wood, dyes plastic, fabric, leather, ceramic); photo measurements given in measurements are read through the global measured.",
      "minLength": 1,
      "maxLength": 200000
     },
@@ -3303,6 +3303,34 @@
      "description": "Instead of source: a .py file in the workspace with the same contract.",
      "minLength": 1,
      "maxLength": 1024
+    },
+    "measurements": {
+     "type": "array",
+     "description": "Photo measurements the CAD code reads as ready-made profiles in metres, through the global measured: outline(name, plane='XZ', smooth=False, above=None, below=None) a closed wire, cut to a band of heights when given, extruded(name, depth, ...) a solid centred on the plane, profile(name) and revolved(name) about Z from stations, sections(name, squareness=2) and lofted(name) from width and depth per height, path(name) a centre line for sweeps and swept(name, radius) a round bar along it, assume(quantity, metres, low, high, reason) returns and records a size the photographs do not give, with its plausible range (flagged when outside it), extents(name, heights) the [left, right] of the outline at each height (None above or below it), data(name) the whole result.",
+     "minItems": 0,
+     "maxItems": 16,
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Name the CAD code uses: measured.outline(name), measured.revolved(name) and the like.",
+        "minLength": 1,
+        "maxLength": 48
+       },
+       "record": {
+        "type": "string",
+        "description": "The record path measure_part returned (measure/<photo>_<kind>.json).",
+        "minLength": 1,
+        "maxLength": 1024
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "record"
+      ]
+     }
     },
     "location": {
      "type": "array",
@@ -8666,6 +8694,7 @@
        "glass",
        "ground_cover",
        "hierarchy",
+       "inspect",
        "interior",
        "library",
        "lighting",
@@ -8691,7 +8720,7 @@
       ]
      },
      "minItems": 1,
-     "maxItems": 33
+     "maxItems": 34
     },
     "limit": {
      "type": "integer",
@@ -24738,7 +24767,7 @@
  },
  {
   "name": "blender_measure_part",
-  "description": "Measure a part from a photograph: a turned profile for wood_turn or lathe, a bent path for wood_bend or sweep, a sawn outline; with an overlay, confidence and a verdict. Instead: blender_wood_turn to turn a part once its stations are known; blender_lathe to revolve a measured profile that is not wood.",
+  "description": "Measure a part or object from a photograph: turned profile, bent path, sawn outline, or object outline with width and depth per height; overlay, verdict and record. Instead: blender_wood_turn to turn a part once its stations are known; blender_lathe to revolve a measured profile that is not wood.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -24750,11 +24779,12 @@
     },
     "kind": {
      "type": "string",
-     "description": "turned: a lathe part, measured as a profile along its axis; bent: a steam-bent or swept member, a centre line and section; sawn: a flat part, its outline.",
+     "description": "turned: a lathe part, measured as a profile along its axis; bent: a steam-bent or swept member, a centre line and section; sawn: a flat part, its outline; outline: a whole object upright in the photograph, its silhouette in metres (x right, z up from its bottom centre) with width per height, and depth with a side photograph.",
      "enum": [
       "turned",
       "bent",
-      "sawn"
+      "sawn",
+      "outline"
      ]
     },
     "crop": {
@@ -24767,9 +24797,26 @@
       "description": "Pixels from the photograph's top left corner."
      }
     },
+    "point": {
+     "type": "array",
+     "description": "Instead of crop: a pixel [x, y] on the object; the object around it is found and cropped automatically.",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "mask": {
+     "type": "string",
+     "description": "Instead of segmenting: a mask image in the workspace, the photograph's size, white on the object and black elsewhere (from a segmentation tool).",
+     "minLength": 1,
+     "maxLength": 1024
+    },
     "axis": {
      "type": "array",
-     "description": "In pixels. turned: two points on the part's centre line, [start, end]; start becomes t 0 of the stations (a leg's foot), end t 1. sawn: optional grain direction, [from, to].",
+     "description": "In pixels. turned: two points on the part's centre line, [start, end]; start becomes t 0 of the stations (a leg's foot), end t 1. sawn: optional grain direction, [from, to]. outline: optional upright direction, [bottom, top]; default the photograph's vertical.",
      "minItems": 2,
      "maxItems": 2,
      "items": {
@@ -24895,7 +24942,7 @@
     },
     "stations": {
      "type": "integer",
-     "description": "turned: stations to return; beads and coves are kept first.",
+     "description": "turned: stations to return; beads and coves are kept first. outline: heights evenly spaced from bottom to top.",
      "minimum": 3,
      "maximum": 64,
      "default": 48
@@ -24910,6 +24957,101 @@
       "light"
      ],
      "default": "auto"
+    },
+    "perspective": {
+     "type": "string",
+     "description": "outline: none measures the photograph as it is and reports converging side edges; vertical_edges makes the object's straight side edges parallel first (a camera looking up or down at a box, bottle or cabinet).",
+     "enum": [
+      "none",
+      "vertical_edges"
+     ],
+     "default": "none"
+    },
+    "side": {
+     "type": "object",
+     "description": "outline: a photograph of the object from its side, for its depth per height; the result then holds sections for a loft.",
+     "properties": {
+      "image": {
+       "type": "string",
+       "description": "Photograph of the same object from its side, in the workspace.",
+       "minLength": 1,
+       "maxLength": 1024
+      },
+      "crop": {
+       "type": "array",
+       "description": "Box around the part: [x0, y0, x1, y1] in pixels from the photograph's top left; keep neighbouring parts out where you can.",
+       "minItems": 4,
+       "maxItems": 4,
+       "items": {
+        "type": "number",
+        "description": "Pixels from the photograph's top left corner."
+       }
+      },
+      "known": {
+       "type": "object",
+       "description": "A real size in the side photograph; default: the side view is scaled to the front view's height.",
+       "properties": {
+        "dimension": {
+         "type": "string",
+         "description": "length: along the axis between its two points (turned), along the centre line (bent), or along the axis of a sawn outline; diameter: the largest turned diameter or the bent section; width: across a sawn outline, or a bent centre line's span across the photograph; height: the outline's or centre line's height in the photograph.",
+         "enum": [
+          "length",
+          "diameter",
+          "width",
+          "height"
+         ]
+        },
+        "metres": {
+         "type": "number",
+         "description": "The real size in metres.",
+         "minimum": 0.001,
+         "maximum": 20
+        },
+        "source": {
+         "type": "string",
+         "description": "Where the size comes from: a catalogue entry, a cited standard, a museum record or an estimate and its reason.",
+         "minLength": 1,
+         "maxLength": 1024
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "dimension",
+        "metres",
+        "source"
+       ]
+      },
+      "point": {
+       "type": "array",
+       "description": "Instead of crop: a pixel [x, y] on the object; the object around it is found and cropped automatically.",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
+      },
+      "mask": {
+       "type": "string",
+       "description": "Instead of segmenting: a mask image in the workspace, the photograph's size, white on the object and black elsewhere (from a segmentation tool).",
+       "minLength": 1,
+       "maxLength": 1024
+      },
+      "facing": {
+       "type": "string",
+       "description": "Where the object's front points in the side photograph.",
+       "enum": [
+        "left",
+        "right"
+       ],
+       "default": "left"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "image"
+     ]
     },
     "views": {
      "type": "array",
@@ -24935,9 +25077,26 @@
          "description": "Pixels from the photograph's top left corner."
         }
        },
+       "point": {
+        "type": "array",
+        "description": "Instead of crop: a pixel [x, y] on the object; the object around it is found and cropped automatically.",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "mask": {
+        "type": "string",
+        "description": "Instead of segmenting: a mask image in the workspace, the photograph's size, white on the object and black elsewhere (from a segmentation tool).",
+        "minLength": 1,
+        "maxLength": 1024
+       },
        "axis": {
         "type": "array",
-        "description": "In pixels. turned: two points on the part's centre line, [start, end]; start becomes t 0 of the stations (a leg's foot), end t 1. sawn: optional grain direction, [from, to].",
+        "description": "In pixels. turned: two points on the part's centre line, [start, end]; start becomes t 0 of the stations (a leg's foot), end t 1. sawn: optional grain direction, [from, to]. outline: optional upright direction, [bottom, top]; default the photograph's vertical.",
         "minItems": 2,
         "maxItems": 2,
         "items": {
@@ -24972,14 +25131,19 @@
       },
       "additionalProperties": false,
       "required": [
-       "image",
-       "crop"
+       "image"
       ]
      }
     },
     "overlay": {
      "type": "string",
      "description": "Overlay image to write (png); default under measure/ in the workspace.",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "record": {
+     "type": "string",
+     "description": "Record to write (json) for cad_build and photo_fidelity; default measure/<photo>_<kind>.json, so name it when measuring several parts of one photograph.",
      "minLength": 1,
      "maxLength": 1024
     },
@@ -25013,7 +25177,6 @@
    "required": [
     "image",
     "kind",
-    "crop",
     "known"
    ],
    "additionalProperties": false
@@ -25894,6 +26057,127 @@
    },
    "required": [
     "date"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_photo_fidelity",
+  "description": "Score an object against a photograph: silhouette at the measured scale, best aligned; IoU overall and per region or part, outline distance in mm, difference image. Instead: blender_measure_part to measure the photograph first; blender_render_preview to look at the model.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Object to score; its child meshes count too (a CAD build's root).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "record": {
+     "type": "string",
+     "description": "The record measure_part returned for the photograph (kind outline).",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "view": {
+     "type": "string",
+     "description": "Score only this photograph of the record; default every one it holds (front, and side when measured with one).",
+     "enum": [
+      "front",
+      "side"
+     ]
+    },
+    "plane": {
+     "type": "string",
+     "description": "Object axes that run right and up in the front photograph; default XZ for the front view and YZ (or -YZ when the front faces right) for the side. XY: an object lying on its back photographed from above.",
+     "enum": [
+      "XZ",
+      "XY",
+      "YZ",
+      "-YZ",
+      "-XZ"
+     ]
+    },
+    "regions": {
+     "type": "array",
+     "description": "Regions to score on their own: bands of the height, or parts. Default: bottom, middle and top thirds.",
+     "minItems": 0,
+     "maxItems": 24,
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Name of the region in the report.",
+        "minLength": 1,
+        "maxLength": 255
+       },
+       "from": {
+        "type": "number",
+        "description": "Bottom of the band as a share of the photographed object's height, 0 at its bottom.",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "to": {
+        "type": "number",
+        "description": "Top of the band as a share of the height, 1 at its top.",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "part": {
+        "type": "string",
+        "description": "Instead of a band: a child object of the model; its rows in the view become the region.",
+        "minLength": 1,
+        "maxLength": 255
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "name"
+      ]
+     }
+    },
+    "exclude": {
+     "type": "array",
+     "description": "Child objects left out of the silhouette, such as a stand or a base the photograph does not show.",
+     "minItems": 0,
+     "maxItems": 24,
+     "items": {
+      "type": "string",
+      "description": "Object name pattern with * and ?.",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "rotate": {
+     "type": "boolean",
+     "description": "Also search a small rotation in the photograph's plane (up to about 5 degrees).",
+     "default": true
+    },
+    "image": {
+     "type": "string",
+     "description": "Difference image to write (png): red where the object is too wide, blue where too narrow. Default under measure/.",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "name",
+    "record"
    ],
    "additionalProperties": false
   }

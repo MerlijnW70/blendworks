@@ -6,4 +6,5 @@ requires = []
 limits = ["limits_measure"]
 commands = [
   "measure_part",
+  "photo_fidelity",
 ]

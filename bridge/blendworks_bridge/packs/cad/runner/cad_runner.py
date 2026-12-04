@@ -11,6 +11,7 @@ sys.path.insert(0, HERE)
 from cad_guard import Guard, Refused, wrap_cad_files
 from cad_memory import limit_memory
 import cad_parts
+from cad_measured import Measured, MeasurementError
 
 
 class ContractError(Exception):
@@ -51,21 +52,24 @@ def classified(source, error):
         return failure("cad_memory", "the model ran out of its memory limit", line)
     if isinstance(error, SyntaxError):
         return failure("cad_syntax", f"{type(error).__name__}: {error.msg}", line)
+    if isinstance(error, MeasurementError):
+        return failure("cad_measurement", str(error), line)
     if isinstance(error, ContractError):
         return failure("cad_contract", str(error), error.line if error.line is not None else line)
     return failure("cad_exception", f"{type(error).__name__}: {error}", line)
 
 
-def load_model(source):
+def load_model(source, measurements):
     spec = importlib.util.spec_from_file_location("cad_model", source)
     module = importlib.util.module_from_spec(spec)
+    module.measured = Measured(measurements)
     spec.loader.exec_module(module)
     return module
 
 
 def build(request):
     began = time.perf_counter()
-    model = load_model(request["source"])
+    model = load_model(request["source"], request.get("measurements", {}))
     loaded = time.perf_counter()
     parts, connections, materials, colors = cad_parts.contract(model, request, ContractError)
     shaped = time.perf_counter()
@@ -75,7 +79,7 @@ def build(request):
     cad_parts.save_step(parts, request["step"])
     saved = time.perf_counter()
     seconds = {"model": loaded - began, "parts": shaped - loaded, "mesh": meshed - shaped, "step": saved - meshed}
-    return {"ok": True, "parts": records, "connections": connections, "colors": colors, "seconds": {key: round(value, 3) for key, value in seconds.items()}}
+    return {"ok": True, "parts": records, "connections": connections, "colors": colors, "assumptions": model.measured.assumed, "seconds": {key: round(value, 3) for key, value in seconds.items()}}
 
 
 def main():

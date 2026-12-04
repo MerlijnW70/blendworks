@@ -8,6 +8,7 @@ SIGNATURES = {
     "bw_grid_cut": [ctypes.c_int64, ctypes.c_int64] + [kernel_loader.BUFFER] * 4,
     "bw_label_regions": [ctypes.c_int64, ctypes.c_int64, kernel_loader.BUFFER, ctypes.c_int64, kernel_loader.BUFFER, kernel_loader.OUT],
     "bw_distance_field": [ctypes.c_int64, ctypes.c_int64, kernel_loader.BUFFER, kernel_loader.BUFFER],
+    "bw_fill_triangles": [ctypes.c_int64, ctypes.c_int64, kernel_loader.BUFFER, kernel_loader.BUFFER],
 }
 
 
@@ -51,3 +52,12 @@ def distance_field(mask):
     out = numpy.zeros((rows, columns), dtype=numpy.float64)
     core().call("bw_distance_field", rows, columns, kernel_loader.describe(as_mask(mask)), kernel_loader.describe(out))
     return out
+
+
+def filled_triangles(corners, shape):
+    rows, columns = shape
+    mask = numpy.zeros((rows, columns), dtype=numpy.int32)
+    flat = numpy.ascontiguousarray(numpy.asarray(corners, dtype=numpy.float64).reshape(-1))
+    if len(flat):
+        core().call("bw_fill_triangles", rows, columns, kernel_loader.describe(flat), kernel_loader.describe(mask))
+    return mask.astype(bool)

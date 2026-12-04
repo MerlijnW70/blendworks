@@ -9,6 +9,7 @@ from ....core.schema import REPLACES, number, ref, string, vector3
 from ..cad_check import plausibility
 from ..cad_errors import cad_error
 from ..cad_look import dress
+from ..cad_measurements import MEASUREMENTS, measurement_data
 from ..cad_process import run_model
 from ..cad_scene import build_root, cad_root, free_names, part_objects, record_connections, remove_build
 from ..cad_vocabulary import KINDS, MATERIALS, SOFT
@@ -18,7 +19,8 @@ from ..limits_cad import (COARSEST_TOLERANCE, DEFAULT_MEMORY_MB, DEFAULT_RUN_SEC
 NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_\-]*$")
 CONTRACT = (f"CadQuery source (OpenCascade solids, metres, Z up, resting on z 0) defining parts() -> {{name: Workplane or Shape}}, "
             f"materials() -> {{name: material}} for every part ({', '.join(MATERIALS)}), connections() -> [{{a, b, kind}}] ({', '.join(KINDS)}) "
-            f"and optionally colors() -> {{name: [r, g, b]}} (linear, paints metal and wood, dyes plastic, fabric, leather, ceramic).")
+            f"and optionally colors() -> {{name: [r, g, b]}} (linear, paints metal and wood, dyes plastic, fabric, leather, ceramic); "
+            f"photo measurements given in measurements are read through the global measured.")
 
 
 def source_file(ctx, args, folder):
@@ -52,6 +54,7 @@ def part_summary(objects, records):
         "name": ref(string("Root object of the build; building again under the same name replaces that build.", max_length=NAME_CHARACTERS), "object", REPLACES),
         "source": string(CONTRACT, max_length=SOURCE_CHARACTERS),
         "path": string("Instead of source: a .py file in the workspace with the same contract.", max_length=PATH_LENGTH),
+        "measurements": MEASUREMENTS,
         "location": vector3("Where the model's origin goes in the scene, metres.", [0.0, 0.0, 0.0]),
         "tolerance": number("Largest distance between a part's mesh and its exact surface, metres; small parts get finer meshes.", FINEST_TOLERANCE, COARSEST_TOLERANCE, DEFAULT_TOLERANCE),
         "time_limit": number("Seconds the CAD code may run before it is stopped.", LEAST_RUN_SECONDS, MOST_RUN_SECONDS, DEFAULT_RUN_SECONDS),
@@ -77,7 +80,8 @@ def cad_build(ctx, args):
     os.makedirs(folder, exist_ok=True)
     source = source_file(ctx, args, folder)
     step = os.path.join(folder, f"{name}.step")
-    result, meshes = run_model(ctx.workspace.root, source, folder, step, args)
+    measurements = measurement_data(ctx.workspace, args.get("measurements"))
+    result, meshes = run_model(ctx.workspace.root, source, folder, step, args, measurements)
     checked_size(result, meshes)
     existing = cad_root(name)
     if existing is not None:
@@ -94,6 +98,14 @@ def cad_build(ctx, args):
     reply = {"name": root.name, **summary, "check": report, "parts_made": part_summary(objects, result["parts"]), "looks": look,
              "seconds": {"cad": result["process_seconds"], "cad_steps": result["seconds"], "check": report["seconds"]["total"], "total": round(time.perf_counter() - began, 3)},
              "isolation": result["isolation"]}
+    if measurements:
+        reply["measurements"] = {name: {"record": entry["record"], "dimensions": entry["result"].get("dimensions")} for name, entry in measurements.items()}
+        reply["next"] = "score it against the photograph with photo_fidelity and adjust the parts the difference image shows"
+    if measurements or result.get("assumptions"):
+        reply["assumptions"] = result.get("assumptions", [])
+        outside = [entry["quantity"] for entry in reply["assumptions"] if entry.get("outside_range")]
+        if outside:
+            reply["assumptions_outside_range"] = {"quantities": outside, "meaning": "these assumed sizes lie outside the range the code itself states; fix the value or the range"}
     if soft:
         reply["soft_parts"] = {"names": soft, "next": "drape them with cloth_drape over the solids beneath (colliders), so soft goods are not left as boxes"}
     if result.get("printed"):

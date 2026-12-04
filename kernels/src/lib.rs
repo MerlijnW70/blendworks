@@ -47,6 +47,7 @@ pub mod scene_rays;
 pub mod receivers;
 pub mod regions;
 pub mod shared;
+pub mod silhouette;
 pub mod talus;
 pub mod team;
 pub mod thermal;

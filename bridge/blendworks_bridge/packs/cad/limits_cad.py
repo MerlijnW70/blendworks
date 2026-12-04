@@ -16,3 +16,5 @@ DEFAULT_TOLERANCE = 0.0005
 RELATIVE_TOLERANCE = 0.002
 ANGULAR_TOLERANCE = 0.25
 OUTPUT_TAIL = 4000
+MEASUREMENT_NAME_CHARACTERS = limit("cad_measurement_name_characters", 48, "characters", PROTOCOL, "A measurement name is a key the CAD code types, as short as a part name.")
+MOST_MEASUREMENTS = limit("cad_measurements", 16, "records", PROTOCOL, "Photo measurements one build may read as ready-made profiles.")

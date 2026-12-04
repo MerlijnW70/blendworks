@@ -2,6 +2,10 @@ import numpy
 
 from .measure_bent import measured_tube
 from .measure_draw import BLUE, GREEN, MAGENTA, ORANGE, RED, Canvas
+from .measure_frame import turned_up, upright
+from .measure_hint import crop_from_point
+from .measure_outline import outline_view
+from .measure_perspective import estimated
 from .measure_photo import checked_crop, read_photo
 from .measure_sawn import sawn_output
 from .measure_segment import segment
@@ -27,10 +31,34 @@ def scale_of(known, length_px, radius_px):
     return known["metres"] / max(2.0 * radius_px, 1e-9)
 
 
+def given_mask(workspace, view, photo):
+    mask = read_photo(workspace, view["mask"]).mean(axis=2) > 0.5
+    if mask.shape != photo.shape[:2]:
+        raise ValueError(f"the mask {view['mask']} is {mask.shape[1]}x{mask.shape[0]} px but the photograph {view['image']} is {photo.shape[1]}x{photo.shape[0]} px")
+    if "crop" in view:
+        crop = checked_crop(view["crop"], photo, view["image"])
+        inside = numpy.zeros_like(mask)
+        inside[crop[1]:crop[3], crop[0]:crop[2]] = True
+        mask &= inside
+    rows, columns = numpy.nonzero(mask)
+    if len(rows) < 50:
+        raise ValueError(f"the mask {view['mask']} holds no object; white marks the object, black the background")
+    crop = view.get("crop") or [int(columns.min()), int(rows.min()), int(columns.max()) + 1, int(rows.max()) + 1]
+    crop = checked_crop(crop, photo, view["image"])
+    return photo, crop, mask, {"method": "mask", "mask": view["mask"], "pixels": int(mask.sum())}
+
+
 def segmented(workspace, view, method, guide=None):
     photo = read_photo(workspace, view["image"])
-    crop = checked_crop(view["crop"], photo, view["image"])
-    mask, report = segment(photo, crop, method, guide)
+    if "mask" in view:
+        return given_mask(workspace, view, photo)
+    if "crop" not in view and "point" not in view:
+        raise ValueError(f"give a crop box or a point on the object for {view['image']}")
+    found = view.get("crop") or crop_from_point(photo, view["point"], method)
+    crop = checked_crop(found, photo, view["image"])
+    mask, report = segment(photo, crop, method, guide, view.get("point"))
+    if "crop" not in view:
+        report["crop_found"] = [int(round(value)) for value in crop]
     if report["pixels"] < 50:
         raise ValueError(f"no part was found in the crop of {view['image']}; check the crop box")
     return photo, crop, mask, report
@@ -118,6 +146,17 @@ def sawn_view(workspace, view, known, method, most):
     return {"outline_m": local * scale, "scale": scale, "confidence": confidence, "segmentation": seg, "canvas": canvas,
             "boundary_px": boundary, "tolerance_px": tolerance, "size_m": extent * scale,
             "perspective": perspective(photo, crop, 0.0)}
+
+
+def outline_photo(workspace, view, known, method, most, mode):
+    photo, crop, mask, seg = segmented(workspace, view, method)
+    base = turned_up(view.get("axis"))
+    straight = upright(mask, photo, base)
+    correction, report = estimated(straight["mask"], mode)
+    matrix = correction @ straight["matrix"] if report["corrected"] else base
+    measured = outline_view(photo, crop, mask, view, known, most, matrix)
+    measured.update(segmentation=seg, perspective={**perspective(photo, crop, 0.0), **report})
+    return measured
 
 
 def polygon_area(points):

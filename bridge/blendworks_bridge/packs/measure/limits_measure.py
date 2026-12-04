@@ -11,3 +11,4 @@ MOST_CROP_PIXELS = limit("measure_crop_pixels", 6_000_000, "px", MEMORY, "Pixels
 LEAST_KNOWN = limit("measure_known_min", 0.001, "m", PHYSICAL, "A known dimension under a millimetre cannot scale a photograph.")
 MOST_KNOWN = limit("measure_known", 20.0, "m", PHYSICAL, "Made parts measured this way are shorter than about 20 m.")
 MOST_OUTLINE_POINTS = limit("measure_outline_points", 400, "points", PROTOCOL, "Outline points a sawn part returns.")
+MOST_REGIONS = limit("measure_fidelity_regions", 24, "regions", PROTOCOL, "Bands or parts one fidelity score reports on their own.")

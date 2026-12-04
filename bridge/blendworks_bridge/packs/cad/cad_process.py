@@ -20,11 +20,12 @@ def child_env(workspace):
     return env
 
 
-def request_of(workspace, source, out, step, args):
+def request_of(workspace, source, out, step, args, measurements):
     return {"source": source, "workspace": workspace, "out": out, "step": step, "memory_bytes": int(args["memory_mb"]) * 1024 * 1024,
             "linear_tolerance": args["tolerance"], "relative_tolerance": RELATIVE_TOLERANCE, "finest_tolerance": FINEST_TOLERANCE,
             "angular_tolerance": ANGULAR_TOLERANCE, "materials": list(MATERIALS), "kinds": list(KINDS),
-            "network": "namespace and audited" if Namespace.prefix() else "audited"}
+            "network": "namespace and audited" if Namespace.prefix() else "audited",
+            "measurements": {name: {"kind": entry["kind"], "result": entry["result"]} for name, entry in measurements.items()}}
 
 
 def environment():
@@ -49,14 +50,14 @@ def launched(command, workspace, seconds):
     return done, time.perf_counter() - began
 
 
-def run_model(workspace, source, out, step, args):
+def run_model(workspace, source, out, step, args, measurements=None):
     found = environment()
     os.makedirs(out, exist_ok=True)
     for stale in ("result.json", "meshes.npz"):
         if os.path.exists(os.path.join(out, stale)):
             os.remove(os.path.join(out, stale))
     request_path = os.path.join(out, "request.json")
-    request = request_of(workspace, source, out, step, args)
+    request = request_of(workspace, source, out, step, args, measurements or {})
     with open(request_path, "w", encoding="utf-8") as handle:
         json.dump(request, handle)
     command = [*Namespace.prefix(), found["python"], "-I", "-B", RUNNER, request_path]

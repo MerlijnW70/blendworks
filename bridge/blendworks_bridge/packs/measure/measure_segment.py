@@ -15,6 +15,8 @@ METHODS = ("auto", "cut", "dark", "light")
 SEED_RADIUS = 2
 LEAST_SEEDS = 50
 PIECE_SHARE = 0.05
+UNLIKE_SHARE = 0.3
+GROW_COLOUR = 0.08
 
 
 def window_of(shape, crop):
@@ -126,6 +128,15 @@ def seeded(shape, guide, offset, box):
     return seeds & box
 
 
+def unlike_background(colours, foreground, back):
+    inside_box = numpy.flatnonzero(foreground)
+    costs = cost_of(colours[inside_box], back)
+    chosen = inside_box[costs >= numpy.quantile(costs, 1.0 - UNLIKE_SHARE)]
+    picked = numpy.zeros(len(colours), dtype=bool)
+    picked[chosen] = True
+    return picked
+
+
 def cut(window, rect, seeds):
     box = inside(window.shape[:2], rect)
     colours = window.reshape(-1, 3)
@@ -137,8 +148,8 @@ def cut(window, rect, seeds):
         fore = fitted_mixture(colours[seeds.ravel()], seed=1)
         back = fitted_mixture(colours[~seeds.ravel()], seed=2)
     else:
-        fore = fitted_mixture(colours[foreground], seed=1)
-        back = fitted_mixture(colours[~foreground], seed=2)
+        back = fitted_mixture(colours[known_background], seed=2)
+        fore = fitted_mixture(colours[unlike_background(colours, foreground, back)], seed=1)
     right, down = neighbour_weights(window)
     mask = foreground.reshape(box.shape)
     for _ in range(CUT_ROUNDS):
@@ -202,7 +213,18 @@ def filled(mask, most_share=SMALL_HOLE):
     return mask | small[labels], int(small.sum())
 
 
-def segment(photo, crop, method="auto", guide=None):
+def grown(window, at, box):
+    rows, columns = window.shape[:2]
+    x, y = int(at[0]), int(at[1])
+    if not (0 <= x < columns and 0 <= y < rows):
+        return numpy.zeros((rows, columns), dtype=bool)
+    patch = window[max(0, y - 2):y + 3, max(0, x - 2):x + 3].reshape(-1, 3)
+    similar = (numpy.linalg.norm(window - numpy.median(patch, axis=0), axis=2) < GROW_COLOUR) & box
+    labels, _ = label_regions(similar, diagonal=False)
+    return (labels == labels[y, x]) & similar
+
+
+def segment(photo, crop, method="auto", guide=None, point=None):
     if method not in METHODS:
         raise ValueError(f"segmentation must be one of {', '.join(METHODS)}")
     wx0, wy0, wx1, wy1 = window_of(photo.shape, crop)
@@ -210,6 +232,8 @@ def segment(photo, crop, method="auto", guide=None):
     rect = (crop[0] - wx0, crop[1] - wy0, crop[2] - wx0, crop[3] - wy0)
     report = {}
     seeds = seeded(window.shape[:2], guide, numpy.array([wx0, wy0]), inside(window.shape[:2], rect))
+    if point is not None:
+        seeds |= grown(window, (point[0] - wx0, point[1] - wy0), inside(window.shape[:2], rect))
     if method in ("auto", "dark", "light"):
         mask, separation, plain = threshold(window, rect, method)
         report.update(separation=round(separation, 3), plain_border=round(plain, 3))

@@ -2,6 +2,7 @@ use super::{guarded, Buffers, BwBuffer};
 use crate::error::KernelError;
 use crate::grid_cut::grid_cut;
 use crate::regions::{distance_field, label_regions};
+use crate::silhouette::fill_triangles;
 
 type Buffer = *const BwBuffer;
 
@@ -43,5 +44,16 @@ pub extern "C" fn bw_distance_field(rows: i64, columns: i64, mask: Buffer, out: 
         let mask = buffers.i32s("mask", mask)?;
         let out = buffers.f64s_mut("out", out)?;
         distance_field(rows, columns, mask, out)
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn bw_fill_triangles(rows: i64, columns: i64, corners: Buffer, mask: Buffer) -> i32 {
+    guarded(|| unsafe {
+        let (rows, columns) = (size("rows", rows)?, size("columns", columns)?);
+        let mut buffers = Buffers::new();
+        let corners = buffers.f64s("corners", corners)?;
+        let mask = buffers.i32s_mut("mask", mask)?;
+        fill_triangles(rows, columns, corners, mask)
     })
 }

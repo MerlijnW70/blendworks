@@ -3,6 +3,7 @@ from ..modelling.refusals import ARGUMENT, CONSTRAINT, GEOMETRY, STATE, refusal
 HINTS = {
     "cad_syntax": (ARGUMENT, "fix the Python syntax at that line; the source must be a plain Python module that imports cadquery as cq"),
     "cad_exception": (GEOMETRY, "the CadQuery code failed at that line: check the dimensions (metres), that the faces you select exist and that fillets are smaller than the edges they round"),
+    "cad_measurement": (ARGUMENT, "use measured.<call>(name) with a name given in measurements, and the call that fits its kind: outline or extruded for outlines, profile or revolved for stations, sections or lofted for sections, path for centre lines"),
     "cad_contract": (ARGUMENT, "define parts() -> {name: Workplane or Shape}, materials() -> {name: material} for every part and connections() -> [{a, b, kind}] with names from parts()"),
     "cad_path": (CONSTRAINT, "read and write only files inside the workspace, with paths relative to it"),
     "cad_network": (CONSTRAINT, "the model runs without a network: put every value in the code"),
