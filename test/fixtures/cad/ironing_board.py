@@ -1,3 +1,4 @@
+import math
 import cadquery as cq
 R = 0.0125
 ZP0, ZP1 = (0.88, 0.883)

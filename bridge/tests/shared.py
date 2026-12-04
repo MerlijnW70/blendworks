@@ -252,5 +252,6 @@ def main(files):
 
 
 if __name__ == "__main__":
+    import numpy
 
     main(files_from_argv(sys.argv))
