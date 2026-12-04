@@ -9,10 +9,6 @@ GROWTH_SHARE = 0.01
 MOST_STEPS = 5000
 
 
-def gob_cylinder(volume, length):
-    return math.sqrt(volume / (math.pi * length))
-
-
 def drawn(glass, volume, start_length, length, temperature, seconds):
     lengths = numpy.full(STATIONS, start_length / STATIONS)
     volumes = numpy.full(STATIONS, volume / STATIONS)
