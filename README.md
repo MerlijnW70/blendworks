@@ -25,7 +25,7 @@ Other MCP clients: run `npm run build`, then start `node dist/mcp/index.js` over
 
 ## Use
 
-Ask your agent, for example: "Build a small pond at dawn with birches on the far bank, and render it."
+Ask your agent, for example: "Here is a photo of a moka pot. Build it as real parts, check that it holds together, and export it as a game-ready glb."
 
 - Every file is read from and written to `./workspace` (change it with `--workspace <dir>`).
 - Blender runs headless in the background; no window opens.
