@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildInstructions, WORKSPACE_RESERVE } from "../src/mcp/instructions.js";
 import { FAMILY_LINES } from "../src/mcp/routing/families.js";

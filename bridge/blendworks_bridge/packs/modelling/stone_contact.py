@@ -19,7 +19,7 @@ from mathutils.kdtree import KDTree
 
 from ...core import mesh_points
 from ...core.ground import Site, sample
-from ...core.nodes import Graph, find_socket
+from ...core.nodes import Graph
 
 FLAG = "blendworks_stone"
 CONTACT_ATTRIBUTE = "stone_contact"

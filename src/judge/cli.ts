@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { CLOSEUP_DEFAULTS, closeups, closeupsSummary } from "./closeups.js";
 import { DeviceError, deviceModeFromEnvironment, type DeviceMode } from "./device.js";
 import { diffReports, diffText, readReport, ReportError } from "./diff.js";
-import { PACKAGE_USAGE, PackageUsageError, packageAsset, parsePackage } from "../package/cli.js";
+import { PackageUsageError, packageAsset, parsePackage } from "../package/cli.js";
 import { INFRASTRUCTURE_EXIT, InfrastructureError } from "./isolation.js";
 import { DEFAULTS, judge } from "./run.js";
 import { SILHOUETTE_DEFAULTS, silhouettes, silhouettesSummary } from "./silhouettes.js";

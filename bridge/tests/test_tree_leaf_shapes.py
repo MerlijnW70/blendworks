@@ -10,7 +10,7 @@ import numpy
 from mathutils import Vector
 
 from blendworks_bridge.packs.trees.tree_crown import render_alpha, setup_scene
-from blendworks_bridge.packs.trees.tree_species import FOLIAGE, LEAF_MATERIALS, SPECIES_NAMES, foliage_settings
+from blendworks_bridge.packs.trees.tree_species import LEAF_MATERIALS, SPECIES_NAMES, foliage_settings
 from blendworks_bridge.packs.trees.tree_sprays import SprayStyle, make_leaves
 
 SIZE = 96

@@ -12,7 +12,7 @@ import numpy
 
 from blendworks_bridge.packs.cover.limits_meadow import MOST_RESPONSES
 from cover_helpers import attribute_of
-from meadow_helpers import fields_of, grid_mesh, instance_matrices, instance_positions, nearest_vertex_values, paths_of, vertices_of
+from meadow_helpers import fields_of, grid_mesh, instance_matrices, instance_positions, nearest_vertex_values, paths_of
 
 HEIGHT_FACTOR = 1.5
 DENSITY_FACTOR = 1.4

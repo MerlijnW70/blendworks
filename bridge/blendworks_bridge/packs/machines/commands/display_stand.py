@@ -4,7 +4,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-from ..display_stand import LETTER_SHARE, PLAQUE_HEIGHT_SHARE, TRIM_HEIGHT_SHARE, bracket_outline, default_mounts, footprint, hanging, outward_of, plinth_extent, rule, sizes
+from ..display_stand import LETTER_SHARE, TRIM_HEIGHT_SHARE, bracket_outline, default_mounts, footprint, hanging, outward_of, plinth_extent, rule, sizes
 from ..engine_materials import run
 from ..mesh_kit import box, boolean, new_object, prism, transformed
 from ....core.errors import bad_args

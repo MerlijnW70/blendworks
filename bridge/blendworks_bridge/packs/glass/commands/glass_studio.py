@@ -1,6 +1,5 @@
 import bpy
 
-from ....core.errors import bad_args
 from ....core.registry import command
 from ....core.schema import EXISTS, number, ref, string
 from ..glass_calls import run

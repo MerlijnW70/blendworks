@@ -19,7 +19,6 @@ import bpy
 import numpy
 
 from . import rock_joints, rock_shape, rock_uv
-from ..materials import rock_lithology
 from .fragments import fresh_material, write_solid
 from ...core.registry import COMMANDS
 from .rock_fresh import FRESH_FLAG, fresh_variant

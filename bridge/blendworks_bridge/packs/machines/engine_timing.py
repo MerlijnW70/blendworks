@@ -9,7 +9,7 @@ from ..modelling.gears import sprocket_outline
 from ..modelling.paths import point_along
 from ...core.meshdata import MeshData
 from .block_cavities import bank_matrix
-from .front_stack import crank_teeth, pitch_radius, plane_x, sizes, chain_pitch
+from .front_stack import crank_teeth, plane_x, sizes, chain_pitch
 from .engine_head import journal_radius
 from .mesh_kit import along_x, boolean, new_object, prism, revolve, shade, transformed
 

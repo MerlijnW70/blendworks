@@ -5,7 +5,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from harness import close, run
 
-import bpy
 import numpy
 from rock_helpers import report, mesh_of
 from blendworks_bridge.packs.modelling.commands.remesh import shell_count

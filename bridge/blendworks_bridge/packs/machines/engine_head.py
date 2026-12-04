@@ -2,7 +2,7 @@ import math
 
 from mathutils import Matrix
 
-from .block_cavities import YZ_TO_X, bank_matrix, head_bolt_points, liner_radius
+from .block_cavities import YZ_TO_X, bank_matrix, head_bolt_points
 from .crank_layout import block_length
 from .engine_block import deck_half_width
 from .mesh_kit import boolean, clip, new_object, pipe, prism, revolve, shade, smooth_path, transformed

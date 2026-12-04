@@ -11,7 +11,7 @@ import bpy
 import numpy as np
 
 from final_helpers import EXACT
-from harness import close, run
+from harness import run
 
 from blendworks_bridge.packs.cover import cover_blades, cover_culms, cover_ground, cover_kinds, cover_presets, cover_season, meadow_rules
 from blendworks_bridge.packs.cover.cover_panicles import HEAD_SLOT

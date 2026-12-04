@@ -6,7 +6,7 @@ import sys
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 PROPERTY = "blendworks_skeleton"
 RING = 64

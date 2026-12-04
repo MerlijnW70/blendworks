@@ -26,7 +26,6 @@ from judge_load import load_asset
 from judge_uv import UvGrid
 from package_export import export_glb
 from package_levels import LodError, build_lods, lod_name
-from package_surface import triangle_soup
 
 USAGE = "package_lods.py -- <asset> <out dir> --config <config.json> [--layout single|separate] [--stem name] [--max-triangles n] [--memory-mb n] [--memory-kind address-space|data]"
 LAYOUTS = ("single", "separate")

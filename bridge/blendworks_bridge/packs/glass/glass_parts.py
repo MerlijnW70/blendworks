@@ -3,7 +3,7 @@ import math
 import numpy
 
 from .glass_data import glass_type
-from .glass_drawing import drawing_heat, drawn, gob_cylinder
+from .glass_drawing import drawing_heat, drawn
 from .glass_wall import arrays, surfaces
 
 PROFILE_STEP = 0.0003

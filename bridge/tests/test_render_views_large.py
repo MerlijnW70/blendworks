@@ -3,8 +3,6 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import bpy
-import numpy as np
 
 from harness import run
 from view_helpers import look_down, peak_memory_gib, quad_grid, render, white_world

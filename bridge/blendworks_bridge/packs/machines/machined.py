@@ -5,7 +5,7 @@ from .block_cavities import bank_matrix
 from .crank_layout import block_length, main_bore, pin_bore, wrist_bore
 from .engine_crank import flange_radius, pin_centre
 from .engine_piston import ring_layout
-from .engine_head import cam_bore, head_top, journal_radius
+from .engine_head import cam_bore, head_top
 from .engine_manifolds import port_frame
 
 PLANE_TOLERANCE = 0.0003

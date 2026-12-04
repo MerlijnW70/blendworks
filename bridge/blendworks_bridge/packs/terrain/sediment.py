@@ -13,7 +13,6 @@ water line.
 Grain sizes are carried as the Wentworth phi scale (Krumbein 1934), phi = -log2(d / 1 mm): mud below 0.0625 mm (phi above
 4), sand to 2 mm, gravel to 64 mm, cobbles above. The meadow field `grain` holds (8 - phi) / 16 between 0 (0.004 mm,
 clay) and 1 (256 mm, boulders)."""
-import math
 
 import numpy
 

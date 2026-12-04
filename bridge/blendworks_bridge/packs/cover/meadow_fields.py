@@ -26,7 +26,6 @@ The meadow's structure fields: smooth, seeded fields over the ground that the co
   line, 1 at the middle of the water farthest from every shore; 0 on dry ground.
 """
 import json
-import math
 
 import numpy
 

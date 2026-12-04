@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadIntents } from "../bench/tool-selection/intents.js";
 import { buildInstructions } from "../src/mcp/instructions.js";
@@ -7,12 +6,6 @@ import { WORKFLOWS } from "../src/mcp/routing/workflows.js";
 
 const PATH_200 = `/${"w".repeat(199)}`;
 const TOOLS = ["blender_ground_element", "blender_ground_cover", "blender_ground_cover_export"];
-
-function presetNames(): string[] {
-  const source = readFileSync("bridge/blendworks_bridge/packs/cover/cover_presets.py", "utf8");
-  const table = /PRESET_POPULATIONS = \{([^}]*)\}/.exec(source)?.[1] ?? "";
-  return [...table.matchAll(/"([a-z_]+)":/g)].map((match) => match[1]!);
-}
 
 describe("ground cover in the MCP server and the docs", () => {
   it("names the ground cover tools in a family line that the instructions keep", () => {

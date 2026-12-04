@@ -7,7 +7,7 @@ from .wood_build import new_part
 from .wood_grain import frame_of, new_frame
 from .wood_joinery import crossings, cut, fit_of, remove, world_bvh
 from .wood_joinery_records import entries_of, parsed, record
-from .wood_joinery_shapes import block, centre_of, clean_cut, end_axis, grain_of, make, near_copy, solid, up_of, world_points
+from .wood_joinery_shapes import block, centre_of, clean_cut, end_axis, grain_of, make, near_copy, up_of, world_points
 from .wood_joinery_trim import extend, place, plane_trim
 from .wood_sections import shaped
 

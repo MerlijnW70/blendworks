@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy
 
 from harness import run
-from measure_helpers import WOOD, bead_and_cove, busy, canvas, paint, polygon_cover, saved, tube_cover, turned_cover
+from measure_helpers import WOOD, bead_and_cove, busy, canvas, paint, saved, tube_cover, turned_cover
 
 LENGTH_M = 0.5
 FOOT = (200.0, 860.0)

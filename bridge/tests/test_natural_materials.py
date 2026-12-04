@@ -9,7 +9,7 @@ import numpy
 from harness import close, run
 from blendworks_bridge.packs.materials import leaf_optics
 from natural_stats import baked_pixels, hard_edge_share, luminance_of, to_linear, variation
-from texture_helpers import linked_from, principled, world_state
+from texture_helpers import principled, world_state
 
 NATURAL = ["bark", "moss", "leaf", "soil", "sand", "grass_ground"]
 SIZE = 16

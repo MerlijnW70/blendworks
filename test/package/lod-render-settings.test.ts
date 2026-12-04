@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lodRenderSettings, PACKAGE_RENDER_BUDGET } from "../../src/package/blender-stages.js";
-import { JUDGE_RENDER, renderProfile, TEST_RENDER, TEST_RENDER_VARIABLE } from "../../src/judge/render-profile.js";
+import { JUDGE_RENDER, renderProfile, TEST_RENDER_VARIABLE } from "../../src/judge/render-profile.js";
 
 describe("the LOD-against-LOD0 renders of a package", () => {
   it("keep 512 px crops and 16 samples outside the test suite", () => {

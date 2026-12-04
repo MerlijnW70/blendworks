@@ -4,9 +4,9 @@ from mathutils import Matrix
 
 from ..modelling.gears import gear_outline
 from .block_cavities import YZ_TO_X
-from .crank_layout import flange_end, flange_start
+from .crank_layout import flange_end
 from .engine_block import crankcase_half_width
-from .engine_covers import RING_MODULE, flywheel_radius, ring_teeth
+from .engine_covers import RING_MODULE, ring_teeth
 from .engine_crank import flange_bolt_points
 from .front_stack import RIB_PITCH, RIBS, belt_width, belt_x
 from .mesh_kit import along_x, boolean, hull, loft, new_object, prism, revolve, shade, transformed

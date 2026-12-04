@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import type { NaturalMeasurements } from "../../src/judge/natural-schema.js";
 import { calibratedLimits, NATURAL_CLASSES, NATURAL_RULES, type NaturalClass } from "../../src/judge/natural-spec.js";

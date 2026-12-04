@@ -10,7 +10,7 @@ import bpy
 import numpy
 
 from noise_helpers import grid_plane
-from scatter_helpers import axes, copies, face_data, locations, make_bolt, make_ground, make_terrain, scales, smallest_distance
+from scatter_helpers import axes, copies, face_data, locations, make_bolt, make_ground, make_terrain, smallest_distance
 
 SLACK = 1e-4
 

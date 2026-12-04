@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Measurements } from "../../src/judge/measurements.js";
 import { summarize, type Report } from "../../src/judge/report.js";

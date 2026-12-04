@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ASSET_ID, FORMAT, isAllowedUrl, MD5, RESOLUTION } from "./common.js";
+import { ASSET_ID, isAllowedUrl, MD5 } from "./common.js";
 
 const polyHavenUrl = z.string().max(2048).refine(isAllowedUrl, { message: "is not an https URL on a Poly Haven host" });
 const assetId = z.string().regex(ASSET_ID);

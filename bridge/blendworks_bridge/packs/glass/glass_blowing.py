@@ -5,7 +5,7 @@ from . import glass_elementary as elementary
 from .glass_data import glass_type
 from .glass_heat import cooled, thermal_diffusivity, viscosity
 from .glass_native import chosen_kernels, native_blow
-from .glass_wall import cavity_volume, curvatures, glass_volume, normals, segment_lengths, surfaces
+from .glass_wall import cavity_volume, curvatures, segment_lengths, surfaces
 
 MOST_STEPS = 20000
 MEMBRANE_SOURCE = "thin viscous membrane: meridional stress P R2 / 2t, hoop stress (P R2 / t)(1 - R2 / 2R1), Trouton plane-stress strain rate (2 s_hoop - s_along) / 6 eta; a sphere gives dR/dt = P R^2 / (12 eta t), a tube P R^2 / (4 eta t)"

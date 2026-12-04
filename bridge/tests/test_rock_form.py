@@ -9,7 +9,6 @@ import numpy as np
 from harness import run
 from rock_helpers import jointed_block
 
-from blendworks_bridge.packs.rocks import abrasion
 from blendworks_bridge.packs.rocks import rock_joints, rock_rounding, rock_shape, rock_uv, stone_shape
 from blendworks_bridge.packs.materials.commands.uv import uv_report
 
