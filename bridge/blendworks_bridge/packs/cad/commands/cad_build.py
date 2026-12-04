@@ -11,7 +11,7 @@ from ..cad_errors import cad_error
 from ..cad_look import dress
 from ..cad_measurements import MEASUREMENTS, measurement_data
 from ..cad_process import run_model
-from ..cad_scene import build_root, cad_root, free_names, part_objects, record_connections, remove_build
+from ..cad_scene import build_root, cad_root, free_names, part_objects, record_connections, record_finishes, remove_build
 from ..cad_vocabulary import KINDS, MATERIALS, SOFT
 from ..limits_cad import (COARSEST_TOLERANCE, DEFAULT_MEMORY_MB, DEFAULT_RUN_SECONDS, DEFAULT_TOLERANCE, FINEST_TOLERANCE, LEAST_MEMORY_MB, LEAST_RUN_SECONDS,
                           MOST_MEMORY_MB, MOST_PARTS, NAME_CHARACTERS, MOST_RUN_SECONDS, MOST_TRIANGLES, SOURCE_CHARACTERS)
@@ -19,7 +19,8 @@ from ..limits_cad import (COARSEST_TOLERANCE, DEFAULT_MEMORY_MB, DEFAULT_RUN_SEC
 NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_\-]*$")
 CONTRACT = (f"CadQuery source (OpenCascade solids, metres, Z up, resting on z 0) defining parts() -> {{name: Workplane or Shape}}, "
             f"materials() -> {{name: material}} for every part ({', '.join(MATERIALS)}), connections() -> [{{a, b, kind}}] ({', '.join(KINDS)}) "
-            f"and optionally colors() -> {{name: [r, g, b]}} (linear, paints metal and wood, dyes plastic, fabric, leather, ceramic); "
+            f"optionally colors() -> {{name: [r, g, b]}} (linear, paints metal and wood, dyes plastic, fabric, leather, ceramic) "
+            f"and finishes() -> {{name: {{kind: organic, intent}}}} for parts built as simple envelopes and finished later (horns, claws, scrollwork); "
             f"photo measurements given in measurements are read through the global measured.")
 
 
@@ -93,6 +94,7 @@ def cad_build(ctx, args):
     objects = part_objects(ctx, root, result["parts"], meshes)
     ctx.view_layer.update()
     record_connections(objects, result["connections"])
+    finishes = record_finishes(objects, result.get("finishes", {}))
     look = dress(ctx, root, objects, result["parts"], result.get("colors", {}))
     soft = [objects[entry["name"]].name for entry in result["parts"] if entry["material"] in SOFT]
     reply = {"name": root.name, **summary, "check": report, "parts_made": part_summary(objects, result["parts"]), "looks": look,
@@ -108,6 +110,8 @@ def cad_build(ctx, args):
             reply["assumptions_outside_range"] = {"quantities": outside, "meaning": "these assumed sizes lie outside the range the code itself states; fix the value or the range"}
     if soft:
         reply["soft_parts"] = {"names": soft, "next": "drape them with cloth_drape over the solids beneath (colliders), so soft goods are not left as boxes"}
+    if finishes:
+        reply["finishes"] = {"parts": finishes, "next": "the check above holds for these envelopes; finish each with organic_finish, its intent as the guide, then read the check it returns"}
     if result.get("printed"):
         reply["printed"] = result["printed"]
     return reply

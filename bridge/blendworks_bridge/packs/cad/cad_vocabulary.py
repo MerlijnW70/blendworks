@@ -15,6 +15,7 @@ MATERIALS = tuple(DATA["materials"])
 KINDS = tuple(DATA["kinds"])
 OVERLAP_KINDS = frozenset(DATA["overlap_kinds"])
 FLEXIBLE_WORDS = frozenset(DATA["flexible_words"])
+FINISHES = ("organic",)
 SOFT = frozenset(name for name, entry in DATA["materials"].items() if entry.get("soft"))
 
 

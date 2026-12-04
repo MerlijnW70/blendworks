@@ -3294,7 +3294,7 @@
     },
     "source": {
      "type": "string",
-     "description": "CadQuery source (OpenCascade solids, metres, Z up, resting on z 0) defining parts() -> {name: Workplane or Shape}, materials() -> {name: material} for every part (wood, plywood, mdf, steel, stainless, iron, aluminium, brass, copper, plastic, rubber, glass, stone, ceramic, fabric, foam, leather, paper), connections() -> [{a, b, kind}] (glue, screw, bolt, nail, hinge, slide, pivot, press_fit, thread, weld, snap, stitch, rest, dado, interference_fit) and optionally colors() -> {name: [r, g, b]} (linear, paints metal and wood, dyes plastic, fabric, leather, ceramic); photo measurements given in measurements are read through the global measured.",
+     "description": "CadQuery source (OpenCascade solids, metres, Z up, resting on z 0) defining parts() -> {name: Workplane or Shape}, materials() -> {name: material} for every part (wood, plywood, mdf, steel, stainless, iron, aluminium, brass, copper, plastic, rubber, glass, stone, ceramic, fabric, foam, leather, paper), connections() -> [{a, b, kind}] (glue, screw, bolt, nail, hinge, slide, pivot, press_fit, thread, weld, snap, stitch, rest, dado, interference_fit) optionally colors() -> {name: [r, g, b]} (linear, paints metal and wood, dyes plastic, fabric, leather, ceramic) and finishes() -> {name: {kind: organic, intent}} for parts built as simple envelopes and finished later (horns, claws, scrollwork); photo measurements given in measurements are read through the global measured.",
      "minLength": 1,
      "maxLength": 200000
     },
@@ -25949,6 +25949,327 @@
    "required": [
     "name",
     "amplitude"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_organic_finish",
+  "description": "Finish a mesh part, such as a CAD envelope, into organic form: horns, teeth, crests, scrollwork, grooves, sockets, bulges, keeping its connections. Instead: blender_cad_build for the construction itself; build the envelope there first; blender_wood_carve for carving wooden parts with a tool; blender_noise_displace for random surface noise.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Mesh object to finish; its mesh is replaced, its name, materials and parent stay. Finishing it again starts from its first envelope.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "operations": {
+     "type": "array",
+     "description": "Operations in order, each blending smoothly into the form before it.",
+     "minItems": 1,
+     "maxItems": 64,
+     "items": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "description": "spike: horn, tooth, talon or spine; ridge: crest or fin along points; relief: raised bead or scroll along points; groove: cut along points; socket: smooth hollow (eye, nostril); bulge or pinch: push out or in around a point; smooth: smooths around a point.",
+        "enum": [
+         "spike",
+         "ridge",
+         "relief",
+         "groove",
+         "socket",
+         "bulge",
+         "pinch",
+         "smooth"
+        ]
+       },
+       "at": {
+        "type": "array",
+        "description": "spike, socket, bulge, pinch, smooth: point in the object's local frame, moved onto the envelope's surface unless on_surface is false.",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "points": {
+        "type": "array",
+        "description": "ridge, relief, groove: points of the curve in the local frame; the curve runs smoothly through them and lies on the surface.",
+        "minItems": 2,
+        "maxItems": 256,
+        "items": {
+         "type": "array",
+         "description": "Point [x, y, z] in metres.",
+         "minItems": 3,
+         "maxItems": 3,
+         "items": {
+          "type": "number",
+          "minimum": -200000,
+          "maximum": 200000
+         }
+        }
+       },
+       "on_surface": {
+        "type": "boolean",
+        "description": "Move at and points onto the envelope's surface first.",
+        "default": true
+       },
+       "direction": {
+        "type": "array",
+        "description": "spike: direction it grows in; default: the surface normal at its base.",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "length": {
+        "type": "number",
+        "description": "spike: from the surface to its tip, metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
+       "base_radius": {
+        "type": "number",
+        "description": "spike: radius at its base, metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
+       "tip_radius": {
+        "type": "number",
+        "description": "spike: radius of its rounded tip, metres; default 0.15 of the base radius.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
+       "bend": {
+        "type": "number",
+        "description": "spike: degrees its centre line turns from base to tip (a curved horn or claw).",
+        "minimum": -360,
+        "maximum": 360
+       },
+       "bend_toward": {
+        "type": "array",
+        "description": "spike: direction the tip bends toward; default: up, or +X for an upright spike.",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "height": {
+        "type": "number",
+        "description": "ridge, relief: height above the surface, metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
+       "width": {
+        "type": "number",
+        "description": "ridge, relief, groove: width at the surface, metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
+       "depth": {
+        "type": "number",
+        "description": "groove, socket: depth below the surface, metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
+       "height_profile": {
+        "type": "array",
+        "description": "ridge, relief: height multipliers spread evenly along the curve, such as [0.2, 1, 0.2].",
+        "minItems": 1,
+        "maxItems": 64,
+        "items": {
+         "type": "number",
+         "description": "Multiplier.",
+         "minimum": 0,
+         "maximum": 10
+        }
+       },
+       "width_profile": {
+        "type": "array",
+        "description": "ridge, relief, groove: width multipliers spread evenly along the curve.",
+        "minItems": 1,
+        "maxItems": 64,
+        "items": {
+         "type": "number",
+         "description": "Multiplier.",
+         "minimum": 0,
+         "maximum": 10
+        }
+       },
+       "depth_profile": {
+        "type": "array",
+        "description": "groove: depth multipliers spread evenly along the curve.",
+        "minItems": 1,
+        "maxItems": 64,
+        "items": {
+         "type": "number",
+         "description": "Multiplier.",
+         "minimum": 0,
+         "maximum": 10
+        }
+       },
+       "radius": {
+        "type": "number",
+        "description": "socket: radius of its opening; bulge, pinch, smooth: radius of the region, metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
+       "radii": {
+        "type": "array",
+        "description": "socket: two radii across the opening instead of radius, for an elliptical hollow (the first along orient).",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "description": "Radius.",
+         "exclusiveMinimum": 0,
+         "maximum": 1000000
+        }
+       },
+       "orient": {
+        "type": "array",
+        "description": "socket: direction of the first radius across the opening.",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "amount": {
+        "type": "number",
+        "description": "bulge, pinch: how far the surface moves at the centre, metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
+       "strength": {
+        "type": "integer",
+        "description": "smooth: smoothing rounds.",
+        "minimum": 1,
+        "maximum": 200,
+        "default": 10
+       },
+       "blend": {
+        "type": "number",
+        "description": "Radius over which the change blends into the surface, metres; default: from the operation's size.",
+        "minimum": 0,
+        "maximum": 1000000
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "kind"
+      ]
+     }
+    },
+    "resolution": {
+     "type": "integer",
+     "description": "Voxels of the distance field along its longest side; details smaller than one voxel vanish.",
+     "minimum": 32,
+     "maximum": 1024,
+     "default": 160
+    },
+    "triangles": {
+     "type": "integer",
+     "description": "Triangle budget of the finished mesh.",
+     "minimum": 500,
+     "maximum": 400000,
+     "default": 40000
+    },
+    "max_out": {
+     "type": "number",
+     "description": "How far the finished surface may grow out of the envelope, metres; default 0.35 of the envelope's longest side.",
+     "exclusiveMinimum": 0,
+     "maximum": 1000000
+    },
+    "max_in": {
+     "type": "number",
+     "description": "How deep the finished surface may cut into the envelope, metres; default half the envelope's thickest point.",
+     "exclusiveMinimum": 0,
+     "maximum": 1000000
+    },
+    "lock_margin": {
+     "type": "number",
+     "description": "Distance around each contact with another part (recorded connections and touching parts) that stays exactly as the envelope, metres.",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 0.002
+    },
+    "keep": {
+     "type": "array",
+     "description": "More regions that stay exactly as the envelope.",
+     "minItems": 0,
+     "maxItems": 64,
+     "default": [],
+     "items": {
+      "type": "object",
+      "properties": {
+       "at": {
+        "type": "array",
+        "description": "Centre of a region to keep exactly, local frame.",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "radius": {
+        "type": "number",
+        "description": "Radius of the region, metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "at",
+       "radius"
+      ]
+     }
+    },
+    "engine": {
+     "type": "string",
+     "description": "kernels: the native kernels; python: the reference path; auto: kernels when built.",
+     "enum": [
+      "auto",
+      "kernels",
+      "python"
+     ],
+     "default": "auto"
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "name",
+    "operations"
    ],
    "additionalProperties": false
   }

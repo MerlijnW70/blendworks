@@ -13,6 +13,8 @@ ROOT_PROPERTY = "blendworks_cad"
 PART_PROPERTY = "cad_part"
 MATERIAL_PROPERTY = "cad_material"
 CONNECTIONS_PROPERTY = "cad_connections"
+FINISH_KIND_PROPERTY = "cad_finish"
+FINISH_INTENT_PROPERTY = "cad_finish_intent"
 SHARP_ANGLE = 30.0
 
 
@@ -90,6 +92,16 @@ def record_connections(objects, connections):
         record(a, b, {"kind": entry["kind"], "mouth": contact_point(a, b), "radius": 0.0})
     for name, obj in objects.items():
         obj[CONNECTIONS_PROPERTY] = ";".join(lines[name])
+
+
+def record_finishes(objects, finishes):
+    listed = {}
+    for part, entry in finishes.items():
+        obj = objects[part]
+        obj[FINISH_KIND_PROPERTY] = entry["kind"]
+        obj[FINISH_INTENT_PROPERTY] = entry["intent"]
+        listed[obj.name] = {"part": part, **entry}
+    return listed
 
 
 def build_root(ctx, name, location, summary):

@@ -5,6 +5,7 @@ import numpy
 
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-]{0,47}$")
 WELD_DIGITS = 7
+FINISH_INTENT_CHARACTERS = 200
 
 
 def called(model, name, kind, error, required):
@@ -86,12 +87,30 @@ def checked_colors(raw, parts, error):
     return colors
 
 
+def checked_finishes(raw, parts, kinds, error):
+    finishes = {}
+    for name, value in raw.items():
+        if name not in parts:
+            raise error(f"finishes() names {name!r}, which parts() does not make")
+        if not isinstance(value, dict) or value.get("kind") not in kinds:
+            raise error(f"finishes() gives {name} {value!r}; give {{'kind': one of {', '.join(kinds)}, 'intent': what it becomes}}")
+        intent = value.get("intent")
+        if not isinstance(intent, str) or not intent.strip() or len(intent) > FINISH_INTENT_CHARACTERS:
+            raise error(f"finishes() gives {name} no intent; say in 1 to {FINISH_INTENT_CHARACTERS} characters what it becomes")
+        strangers = sorted(set(value) - {"kind", "intent"})
+        if strangers:
+            raise error(f"finishes() gives {name} unknown keys {', '.join(strangers)}; use kind and intent")
+        finishes[name] = {"kind": value["kind"], "intent": intent.strip()}
+    return finishes
+
+
 def contract(model, request, error):
     parts = checked_parts(called(model, "parts", dict, error, True), error)
     materials = checked_materials(called(model, "materials", dict, error, True), parts, request["materials"], error)
     connections = checked_connections(called(model, "connections", list, error, False), parts, request["kinds"], error)
     colors = checked_colors(called(model, "colors", dict, error, False), parts, error)
-    return parts, connections, materials, colors
+    finishes = checked_finishes(called(model, "finishes", dict, error, False), parts, request.get("finishes", ()), error)
+    return parts, connections, materials, colors, finishes
 
 
 def welded(vertices, triangles):

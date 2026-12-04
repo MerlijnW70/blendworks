@@ -1,0 +1,12 @@
+id = "organic"
+version = "1.0.0"
+layer = "domain"
+core = ">=1,<2"
+requires = ["cad"]
+limits = ["limits_organic"]
+commands = [
+  "organic_finish",
+]
+
+[reasons]
+cad = "finished parts keep the contacts and connections their CAD build recorded, and the build's plausibility check runs again on the finished meshes"

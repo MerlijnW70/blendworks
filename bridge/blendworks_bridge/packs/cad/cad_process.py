@@ -7,7 +7,7 @@ import numpy
 
 from .cad_env import RUNNER, SETUP_COMMAND, Namespace, env_dir, installed
 from .cad_errors import cad_error
-from .cad_vocabulary import KINDS, MATERIALS
+from .cad_vocabulary import FINISHES, KINDS, MATERIALS
 from .limits_cad import ANGULAR_TOLERANCE, FINEST_TOLERANCE, OUTPUT_TAIL, RELATIVE_TOLERANCE
 
 CLEAN_ENV = ("SYSTEMROOT", "SystemRoot", "WINDIR", "TEMP", "TMP", "PATH", "LANG", "LC_ALL")
@@ -23,7 +23,7 @@ def child_env(workspace):
 def request_of(workspace, source, out, step, args, measurements):
     return {"source": source, "workspace": workspace, "out": out, "step": step, "memory_bytes": int(args["memory_mb"]) * 1024 * 1024,
             "linear_tolerance": args["tolerance"], "relative_tolerance": RELATIVE_TOLERANCE, "finest_tolerance": FINEST_TOLERANCE,
-            "angular_tolerance": ANGULAR_TOLERANCE, "materials": list(MATERIALS), "kinds": list(KINDS),
+            "angular_tolerance": ANGULAR_TOLERANCE, "materials": list(MATERIALS), "kinds": list(KINDS), "finishes": list(FINISHES),
             "network": "namespace and audited" if Namespace.prefix() else "audited",
             "measurements": {name: {"kind": entry["kind"], "result": entry["result"]} for name, entry in measurements.items()}}
 

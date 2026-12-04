@@ -18,6 +18,7 @@ mod landform_entries;
 mod measure_entries;
 mod cad_entries;
 mod mesh_entries;
+mod organic_entries;
 mod segment_entries;
 pub mod views;
 

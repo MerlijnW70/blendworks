@@ -71,7 +71,7 @@ def build(request):
     began = time.perf_counter()
     model = load_model(request["source"], request.get("measurements", {}))
     loaded = time.perf_counter()
-    parts, connections, materials, colors = cad_parts.contract(model, request, ContractError)
+    parts, connections, materials, colors, finishes = cad_parts.contract(model, request, ContractError)
     shaped = time.perf_counter()
     records, arrays = cad_parts.measured(parts, materials, request)
     meshed = time.perf_counter()
@@ -79,7 +79,7 @@ def build(request):
     cad_parts.save_step(parts, request["step"])
     saved = time.perf_counter()
     seconds = {"model": loaded - began, "parts": shaped - loaded, "mesh": meshed - shaped, "step": saved - meshed}
-    return {"ok": True, "parts": records, "connections": connections, "colors": colors, "assumptions": model.measured.assumed, "seconds": {key: round(value, 3) for key, value in seconds.items()}}
+    return {"ok": True, "parts": records, "connections": connections, "colors": colors, "finishes": finishes, "assumptions": model.measured.assumed, "seconds": {key: round(value, 3) for key, value in seconds.items()}}
 
 
 def main():
