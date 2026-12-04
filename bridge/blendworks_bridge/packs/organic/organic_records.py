@@ -7,6 +7,7 @@ SHAPE_RECORD = 16
 LOCK_RECORD = 7
 BEHIND_STEPS = 2.0
 REPORT_RECORD = 6
+NEIGHBOUR_RECORD = 2
 ADD, CUT, DISPLACE, SMOOTH = 1.0, 2.0, 3.0, 4.0
 ROUND_CONE, ELLIPSOID = 1.0, 2.0
 REPORT_FIELDS = ("voxels_added", "voxels_removed", "voxels_locked", "growth", "cut", "voxels_changed")
@@ -55,6 +56,18 @@ class Work:
     shapes: numpy.ndarray
     locks: numpy.ndarray
     limits: numpy.ndarray
+    room: numpy.ndarray = None
+    nearest: numpy.ndarray = None
+    neighbours: int = 0
+
+    @property
+    def width(self):
+        return REPORT_RECORD + NEIGHBOUR_RECORD * self.neighbours
+
+    def room_rows(self):
+        if self.room is None:
+            return numpy.zeros(0), numpy.zeros(0)
+        return self.room, self.nearest
 
 
 def op_row(mode, blend, first=0, count=0, centre=(0.0, 0.0, 0.0), radius=0.0, amount=0.0, rounds=0):

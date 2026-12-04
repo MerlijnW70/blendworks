@@ -14,3 +14,4 @@ MOST_PROFILE_SCALE = limit("organic_profile_scale", 10.0, "", PHYSICAL, "A profi
 MOST_KEEPS = limit("organic_keeps", 64, "regions", PROTOCOL, "Extra regions one call keeps as they are, besides the recorded connections.")
 MOST_SMOOTH_ROUNDS = limit("organic_smooth_rounds", 200, "rounds", TIME, "Smoothing rounds of one operation; the field is relaxed once per round.")
 DEFAULT_LOCK_MARGIN = 0.002
+DEFAULT_CLEARANCE = 0.0005

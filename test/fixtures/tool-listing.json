@@ -26020,6 +26020,27 @@
         "description": "Move at and points onto the envelope's surface first.",
         "default": true
        },
+       "side": {
+        "type": "string",
+        "description": "Face that at and points go to: outer, the visible outside of a thin shell (its convex face); inner, the face toward the shell's hollow; nearest, the closest face. On solid parts all three give the closest face.",
+        "enum": [
+         "outer",
+         "inner",
+         "nearest"
+        ],
+        "default": "outer"
+       },
+       "along": {
+        "type": "array",
+        "description": "Move at and points along this direction onto the chosen side's face instead of to the closest point: outer takes the face looking against it, inner the face looking along it.",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
        "direction": {
         "type": "array",
         "description": "spike: direction it grows in; default: the surface normal at its base.",
@@ -26162,6 +26183,12 @@
         "maximum": 200,
         "default": 10
        },
+       "voxel": {
+        "type": "number",
+        "description": "ridge, relief, groove, socket, bulge, pinch: voxel size of the local field this operation is computed in when it is finer than the part's field, metres; default: a third of the operation's smallest size (width, depth, height, radius or amount).",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
        "blend": {
         "type": "number",
         "description": "Radius over which the change blends into the surface, metres; default: from the operation's size.",
@@ -26208,6 +26235,13 @@
      "maximum": 1000000,
      "default": 0.002
     },
+    "clearance": {
+     "type": "number",
+     "description": "Least gap the finished part keeps to neighbouring parts (recorded connections and parts within reach of its growth); growth closer than this is cut back, metres.",
+     "minimum": 0,
+     "maximum": 1000000,
+     "default": 0.0005
+    },
     "keep": {
      "type": "array",
      "description": "More regions that stay exactly as the envelope.",
@@ -26241,6 +26275,11 @@
        "radius"
       ]
      }
+    },
+    "local_fields": {
+     "type": "boolean",
+     "description": "Compute small operations in local fields at their own finer voxel size, merged into the part's field, so fine detail on a large part stays.",
+     "default": true
     },
     "engine": {
      "type": "string",

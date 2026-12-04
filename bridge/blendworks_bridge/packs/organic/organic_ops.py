@@ -65,9 +65,12 @@ def along_curve(op, name, along):
     return op[name] * profile(op.get(f"{name}_profile", [1.0]), along)
 
 
-def located(envelope, op, point):
-    point = numpy.asarray(point, dtype=float)
-    return envelope.project(point) if op.get("on_surface", True) else point
+def side_of(op):
+    return op.get("side", "outer")
+
+
+def direction_of(op):
+    return unit(op["along"]) if "along" in op else None
 
 
 class Compiler:
@@ -77,6 +80,30 @@ class Compiler:
         self.ops = []
         self.shapes = []
         self.placed = []
+        self.faces = []
+
+    def anchor(self, op, point):
+        point = numpy.asarray(point, dtype=float)
+        if not op.get("on_surface", True):
+            self.faces[-1]["off_surface"] = self.faces[-1].get("off_surface", 0) + 1
+            return point, self.envelope.normal(point), None
+        face = self.envelope.sides.anchor(point, side_of(op), direction_of(op))
+        if face is None:
+            return point, self.envelope.normal(point), None
+        self.faces[-1][face.label] = self.faces[-1].get(face.label, 0) + 1
+        return face.location, self.envelope.normal(face.location, face.normal), face.sheet
+
+    def followed(self, op, points, anchors, anchor_normals, sheets):
+        if not op.get("on_surface", True):
+            return points, numpy.array([self.envelope.normal(point) for point in points])
+        placed, normals = [], []
+        for point in points:
+            closest = int(numpy.argmin(numpy.linalg.norm(anchors - point, axis=1)))
+            face = self.envelope.sides.follow(point, side_of(op), anchor_normals[closest], direction_of(op), sheets[closest])
+            location, normal = (point, None) if face is None else (face.location, face.normal)
+            placed.append(location)
+            normals.append(self.envelope.normal(location, normal))
+        return numpy.array(placed), numpy.array(normals)
 
     def shaped(self, mode, blend, rows, placed):
         self.ops.append(op_row(mode, blend, len(self.shapes), len(rows)))
@@ -84,8 +111,7 @@ class Compiler:
         self.placed.append(placed)
 
     def spike(self, op):
-        base = located(self.envelope, op, op["at"])
-        normal = self.envelope.normal(base)
+        base, normal, _ = self.anchor(op, op["at"])
         direction = unit(op["direction"]) if "direction" in op else normal
         radius, tip = op["base_radius"], op.get("tip_radius", op["base_radius"] * TIP_SHARE)
         sink = radius * SPIKE_SINK
@@ -109,11 +135,9 @@ class Compiler:
     def curve(self, op):
         width = width_of(op)
         spacing = min(width / CURVE_SAMPLES_PER_WIDTH, self.step)
-        anchors = numpy.array([located(self.envelope, op, point) for point in op["points"]])
-        dense = catmull_rom(anchors, spacing)
-        if op.get("on_surface", True):
-            dense = numpy.array([self.envelope.project(point) for point in dense])
-        normals = numpy.array([self.envelope.normal(point) for point in dense])
+        placed = [self.anchor(op, point) for point in op["points"]]
+        anchors = numpy.array([point for point, _, _ in placed])
+        dense, normals = self.followed(op, catmull_rom(anchors, spacing), anchors, numpy.array([normal for _, normal, _ in placed]), [sheet for _, _, sheet in placed])
         along = lengths(dense)
         widths = along_curve(op, "width", along)
         return dense, normals, along, widths
@@ -147,25 +171,25 @@ class Compiler:
         self.shaped(ADD, op.get("blend", width_of(op) * DEFAULT_BLEND["ridge"]), rows, {"start": dense[0], "end": dense[-1], "samples": len(dense)})
 
     def socket(self, op):
-        centre = located(self.envelope, op, op["at"])
-        normal = self.envelope.normal(centre)
+        centre, normal, _ = self.anchor(op, op["at"])
         side = across(normal, op.get("orient"))
         radii = op.get("radii", [op["radius"], op["radius"]])
         row = ellipsoid_row(centre, normal, side, [op["depth"], radii[0], radii[1]])
         self.shaped(CUT, op.get("blend", op["radius"] * DEFAULT_BLEND["socket"]), [row], {"centre": centre})
 
     def displace(self, op, sign):
-        centre = located(self.envelope, op, op["at"])
+        centre, _, _ = self.anchor(op, op["at"])
         self.ops.append(op_row(DISPLACE, 0.0, centre=centre, radius=op["radius"], amount=sign * op["amount"]))
         self.placed.append({"centre": centre})
 
     def smooth(self, op):
-        centre = located(self.envelope, op, op["at"])
+        centre, _, _ = self.anchor(op, op["at"])
         self.ops.append(op_row(SMOOTH, 0.0, centre=centre, radius=op["radius"], rounds=op.get("strength", DEFAULT_SMOOTH_ROUNDS)))
         self.placed.append({"centre": centre})
 
     def add(self, index, op):
         checked(index, op)
+        self.faces.append({})
         kind = op["kind"]
         if kind in ("bulge", "pinch"):
             self.displace(op, 1.0 if kind == "bulge" else -1.0)
@@ -179,4 +203,4 @@ def compiled(envelope, step, operations):
         compiler.add(index, op)
     ops = numpy.array(compiler.ops, dtype=numpy.float64).reshape(-1, OP_RECORD)
     shapes = numpy.array(compiler.shapes, dtype=numpy.float64).reshape(-1, SHAPE_RECORD)
-    return ops, shapes, compiler.placed
+    return ops, shapes, compiler.placed, compiler.faces

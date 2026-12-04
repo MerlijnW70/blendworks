@@ -8,6 +8,7 @@ pub const REPORT_RECORD: usize = 6;
 pub const LOCK_RECORD: usize = 7;
 const BEHIND_STEPS: f64 = 2.0;
 pub const LIMITS_RECORD: usize = 3;
+pub const NEIGHBOUR_RECORD: usize = 2;
 pub const ADD: f64 = 1.0;
 pub const CUT: f64 = 2.0;
 pub const DISPLACE: f64 = 3.0;
@@ -191,12 +192,44 @@ fn smoothed(grid: &Grid3, op: &Op, span: &[[usize; 2]; 3], field: &mut [f64]) {
     }
 }
 
+pub struct Room<'a> {
+    pub room: &'a [f64],
+    pub nearest: &'a [f64],
+    pub neighbours: usize,
+}
+
+impl<'a> Room<'a> {
+    fn check(&self, grid: &Grid3) -> KernelResult<()> {
+        if self.room.is_empty() && self.nearest.is_empty() && self.neighbours == 0 {
+            return Ok(());
+        }
+        grid.check("the neighbour room", self.room)?;
+        grid.check("the nearest neighbour", self.nearest)?;
+        if !self.room.iter().all(|value| value.is_finite()) || !self.nearest.iter().all(|value| *value >= 0.0 && value.fract() == 0.0 && (*value as usize) < self.neighbours) {
+            return Err(KernelError::invalid(format!("the room must be finite and every nearest neighbour a whole number below {}", self.neighbours)));
+        }
+        Ok(())
+    }
+
+    fn at(&self, index: usize) -> Option<(f64, usize)> {
+        if self.room.is_empty() {
+            None
+        } else {
+            Some((self.room[index], self.nearest[index] as usize))
+        }
+    }
+}
+
 struct Tally {
-    row: [f64; REPORT_RECORD],
+    row: Vec<f64>,
 }
 
 impl Tally {
-    fn note(&mut self, before: f64, after: f64, envelope: f64, weight: f64) {
+    fn new(neighbours: usize) -> Tally {
+        Tally { row: vec![0.0; REPORT_RECORD + NEIGHBOUR_RECORD * neighbours] }
+    }
+
+    fn note(&mut self, before: f64, after: f64, envelope: f64, weight: f64, room: Option<(f64, usize)>) {
         if before == after {
             return;
         }
@@ -209,6 +242,13 @@ impl Tally {
         if now_inside {
             self.row[0] += 1.0;
             self.row[3] = self.row[3].max(envelope);
+            if let Some((room, neighbour)) = room {
+                if room < 0.0 && envelope >= 0.0 && weight >= HELD {
+                    let at = REPORT_RECORD + NEIGHBOUR_RECORD * neighbour;
+                    self.row[at] += 1.0;
+                    self.row[at + 1] = self.row[at + 1].max(-room);
+                }
+            }
         } else {
             self.row[1] += 1.0;
             self.row[4] = self.row[4].max(-envelope);
@@ -230,8 +270,8 @@ fn changed(op: &Op, before: f64, shape: f64, point: D3) -> f64 {
     }
 }
 
-fn apply(grid: &Grid3, op: &Op, envelope: &[f64], weights: &[f64], field: &mut [f64], threads: usize) -> [f64; REPORT_RECORD] {
-    let mut tally = Tally { row: [0.0; REPORT_RECORD] };
+fn apply(grid: &Grid3, op: &Op, envelope: &[f64], weights: &[f64], room: &Room, field: &mut [f64], threads: usize) -> Vec<f64> {
+    let mut tally = Tally::new(room.neighbours);
     let (low, high) = op_bounds(op, grid.step);
     let span = match grid.span(low, high) {
         Some(span) => span,
@@ -241,7 +281,7 @@ fn apply(grid: &Grid3, op: &Op, envelope: &[f64], weights: &[f64], field: &mut [
         let before: Vec<f64> = field.to_vec();
         smoothed(grid, op, &span, field);
         for index in 0..field.len() {
-            tally.note(before[index], field[index], envelope[index], weights[index]);
+            tally.note(before[index], field[index], envelope[index], weights[index], room.at(index));
         }
         return tally.row;
     }
@@ -253,7 +293,7 @@ fn apply(grid: &Grid3, op: &Op, envelope: &[f64], weights: &[f64], field: &mut [
                 let index = grid.index(x, y, z);
                 let shape = if scratch.is_empty() { 0.0 } else { scratch[((z - span[2][0]) * size[1] + (y - span[1][0])) * size[0] + (x - span[0][0])] };
                 let after = changed(op, field[index], shape, grid.point(x, y, z));
-                tally.note(field[index], after, envelope[index], weights[index]);
+                tally.note(field[index], after, envelope[index], weights[index], room.at(index));
                 field[index] = after;
             }
         }
@@ -265,7 +305,7 @@ fn on_boundary(grid: &Grid3, x: usize, y: usize, z: usize) -> bool {
     x == 0 || y == 0 || z == 0 || x + 1 == grid.size[0] || y + 1 == grid.size[1] || z + 1 == grid.size[2]
 }
 
-fn settle(grid: &Grid3, envelope: &[f64], weights: &[f64], limits: &Limits, field: &mut [f64]) {
+fn settle(grid: &Grid3, envelope: &[f64], weights: &[f64], limits: &Limits, room: &Room, field: &mut [f64]) {
     for z in 0..grid.size[2] {
         for y in 0..grid.size[1] {
             for x in 0..grid.size[0] {
@@ -273,6 +313,9 @@ fn settle(grid: &Grid3, envelope: &[f64], weights: &[f64], limits: &Limits, fiel
                 let base = envelope[index];
                 let mut value = base + weights[index] * (field[index] - base);
                 value = value.max(base - limits.out).min(base + limits.inward);
+                if let Some((room, _)) = room.at(index) {
+                    value = value.max(base.min(-room));
+                }
                 if on_boundary(grid, x, y, z) {
                     value = value.max(grid.step);
                 }
@@ -287,6 +330,7 @@ pub struct Work<'a> {
     pub shapes: &'a [f64],
     pub locks: &'a [f64],
     pub limits: Limits,
+    pub room: Room<'a>,
 }
 
 pub fn finish_field(grid: &Grid3, envelope: &[f64], work: &Work, threads: usize, field: &mut [f64], report: &mut [f64]) -> KernelResult<()> {
@@ -296,16 +340,18 @@ pub fn finish_field(grid: &Grid3, envelope: &[f64], work: &Work, threads: usize,
         return Err(KernelError::invalid(format!("operations are records of {} numbers and shapes of {}", OP_RECORD, SHAPE_RECORD)));
     }
     let count = work.ops.len() / OP_RECORD;
-    if report.len() != count * REPORT_RECORD {
-        return Err(KernelError::invalid(format!("the report holds {} numbers, not {} for {} operations", report.len(), count * REPORT_RECORD, count)));
+    let width = REPORT_RECORD + NEIGHBOUR_RECORD * work.room.neighbours;
+    if report.len() != count * width {
+        return Err(KernelError::invalid(format!("the report holds {} numbers, not {} for {} operations and {} neighbours", report.len(), count * width, count, work.room.neighbours)));
     }
+    work.room.check(grid)?;
     let ops = work.ops.chunks(OP_RECORD).map(|record| op_of(record, work.shapes)).collect::<KernelResult<Vec<Op>>>()?;
     let weights = lock_weights(grid, work.locks, work.limits.transition, threads)?;
     field.copy_from_slice(envelope);
     for (index, op) in ops.iter().enumerate() {
-        let row = apply(grid, op, envelope, &weights, field, threads);
-        report[index * REPORT_RECORD..(index + 1) * REPORT_RECORD].copy_from_slice(&row);
+        let row = apply(grid, op, envelope, &weights, &work.room, field, threads);
+        report[index * width..(index + 1) * width].copy_from_slice(&row);
     }
-    settle(grid, envelope, &weights, &work.limits, field);
+    settle(grid, envelope, &weights, &work.limits, &work.room, field);
     Ok(())
 }

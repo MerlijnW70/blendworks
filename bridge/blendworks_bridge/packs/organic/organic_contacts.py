@@ -7,6 +7,7 @@ from mathutils.bvhtree import BVHTree
 
 from ..cad.cad_scene import PART_PROPERTY, ROOT_PROPERTY, connections_of
 from .organic_mesh_io import envelope_mesh, mesh_arrays
+from .organic_neighbours import Neighbour
 
 TOUCH = 0.001
 SAMPLES_PER_MARGIN = 2.0
@@ -95,3 +96,20 @@ def contact_points(obj, vertices, triangles, margin):
     normals = rows[:, 3:] @ inverse[:3, :3].T
     normals = normals / numpy.linalg.norm(normals, axis=1, keepdims=True)
     return numpy.hstack([points, normals]), touched
+
+
+def neighbours_of(obj, vertices, reach):
+    matrix = numpy.array(obj.matrix_world)
+    inverse = numpy.linalg.inv(matrix)
+    world = vertices @ matrix[:3, :3].T + matrix[:3, 3]
+    low, high = world.min(axis=0) - reach, world.max(axis=0) + reach
+    found = []
+    for other in siblings(obj):
+        others, triangles = mesh_arrays(other.data)
+        if len(triangles) == 0:
+            continue
+        placed = others @ numpy.array(other.matrix_world)[:3, :3].T + numpy.array(other.matrix_world)[:3, 3]
+        if numpy.any(placed.max(axis=0) < low) or numpy.any(placed.min(axis=0) > high):
+            continue
+        found.append(Neighbour(other.name, placed @ inverse[:3, :3].T + inverse[:3, 3], triangles))
+    return found

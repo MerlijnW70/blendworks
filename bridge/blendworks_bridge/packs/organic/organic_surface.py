@@ -2,6 +2,8 @@ import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from .organic_side import Sides
+
 LEAST_NORMAL = 1e-12
 
 
@@ -27,6 +29,8 @@ class Envelope:
         self.tree = BVHTree.FromPolygons([Vector(vertex) for vertex in self.vertices], [tuple(int(i) for i in face) for face in self.triangles])
         self.grid = None
         self.field = None
+        low, high = self.bounds()
+        self.sides = Sides(self.tree, 2.0 * float(numpy.linalg.norm(high - low)) + 1e-6)
 
     def use_field(self, grid, field):
         self.grid, self.field = grid, field
@@ -41,14 +45,15 @@ class Envelope:
         found = self.tree.find_nearest(Vector(point))
         return numpy.array(found[1]) if found[1] is not None else numpy.array([0.0, 0.0, 1.0])
 
-    def normal(self, point):
+    def normal(self, point, face=None):
+        face = self.face_normal(point) if face is None else face
         if self.field is None:
-            return self.face_normal(point)
+            return face
         reach = self.grid.step
         gradient = numpy.array([trilinear(self.grid, self.field, point + reach * axis) - trilinear(self.grid, self.field, point - reach * axis) for axis in numpy.eye(3)])
         size = numpy.linalg.norm(gradient)
-        if size < LEAST_NORMAL:
-            return self.face_normal(point)
+        if size < LEAST_NORMAL or gradient @ face <= 0.0:
+            return face
         return gradient / size
 
     def depth(self):

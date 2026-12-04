@@ -3,7 +3,7 @@ use crate::error::KernelError;
 use crate::organic_envelope::{envelope_field, Surface};
 use crate::organic_grid::Grid3;
 use crate::organic_mesh::iso_mesh;
-use crate::organic_ops::{finish_field, Limits, Work};
+use crate::organic_ops::{finish_field, Limits, Room, Work};
 use crate::team::check_threads;
 
 type Buffer = *const BwBuffer;
@@ -20,13 +20,18 @@ pub extern "C" fn bw_organic_envelope(grid: Buffer, coords: Buffer, triangles: B
 }
 
 #[no_mangle]
-pub extern "C" fn bw_organic_finish(grid: Buffer, envelope: Buffer, ops: Buffer, shapes: Buffer, locks: Buffer, limits: Buffer, threads: i64, field: Buffer, report: Buffer) -> i32 {
+pub extern "C" fn bw_organic_finish(grid: Buffer, envelope: Buffer, ops: Buffer, shapes: Buffer, locks: Buffer, limits: Buffer, room: Buffer, nearest: Buffer, neighbours: i64, threads: i64, field: Buffer, report: Buffer) -> i32 {
     guarded(|| unsafe {
         let threads = check_threads(threads)?;
+        if neighbours < 0 {
+            return Err(KernelError::invalid("the neighbour count must not be negative"));
+        }
         let mut buffers = Buffers::new();
         let grid = Grid3::from_spec(buffers.f64s("grid", grid)?)?;
         let envelope = buffers.f64s("envelope", envelope)?;
-        let work = Work { ops: buffers.f64s("ops", ops)?, shapes: buffers.f64s("shapes", shapes)?, locks: buffers.f64s("locks", locks)?, limits: Limits::from_record(buffers.f64s("limits", limits)?)? };
+        let work = Work { ops: buffers.f64s("ops", ops)?, shapes: buffers.f64s("shapes", shapes)?, locks: buffers.f64s("locks", locks)?, limits: Limits::from_record(buffers.f64s("limits", limits)?)?,
+            room: Room { room: buffers.f64s("room", room)?, nearest: buffers.f64s("nearest", nearest)?, neighbours: neighbours as usize },
+        };
         let field = buffers.f64s_mut("field", field)?;
         let report = buffers.f64s_mut("report", report)?;
         finish_field(&grid, envelope, &work, threads, field, report)

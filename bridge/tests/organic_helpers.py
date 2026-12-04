@@ -69,8 +69,9 @@ def box_mesh(low, high):
 
 def finished(envelope, operations, resolution=96, engine="kernels", locks=(), **settings):
     vertices, triangles = envelope
+    neighbours = settings.pop("neighbours", ())
     work = Finish(vertices, triangles, operations, {"resolution": resolution, "lock_margin": settings.pop("lock_margin", 0.002), "engine": engine, **settings})
-    result = work.run(locks)
+    result = work.run(locks, neighbours)
     result["engine"] = work.engine
     return result
 
@@ -95,3 +96,81 @@ def mesh_object(name, envelope):
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
     return obj
+
+
+def lathe(profile, segments):
+    profile = numpy.asarray(profile, dtype=float)
+    angles = 2.0 * math.pi * numpy.arange(segments) / segments
+    first, last = profile[0], profile[-1]
+    rings = profile[1:-1]
+    vertices = [(0.0, 0.0, first[1])]
+    for radius, height in rings:
+        vertices += [(radius * math.cos(angle), radius * math.sin(angle), height) for angle in angles]
+    vertices.append((0.0, 0.0, last[1]))
+    triangles = [(0, 1 + (k + 1) % segments, 1 + k) for k in range(segments)]
+    for ring in range(len(rings) - 1):
+        a, b = 1 + ring * segments, 1 + (ring + 1) * segments
+        for k in range(segments):
+            n = (k + 1) % segments
+            triangles += [(a + k, a + n, b + n), (a + k, b + n, b + k)]
+    top = len(vertices) - 1
+    base = 1 + (len(rings) - 1) * segments
+    triangles += [(top, base + k, base + (k + 1) % segments) for k in range(segments)]
+    vertices, triangles = numpy.array(vertices), numpy.array(triangles, dtype=numpy.int32)
+    if volume(vertices, triangles) < 0.0:
+        triangles = triangles[:, ::-1].copy()
+    return vertices, triangles
+
+
+def dome_shell(outer=0.05, inner=0.046, rim=60.0, segments=128, rings=64):
+    angles = numpy.radians(numpy.linspace(0.0, rim, rings + 1))
+    profile = [(outer * math.sin(a), outer * math.cos(a)) for a in angles] + [(inner * math.sin(a), inner * math.cos(a)) for a in angles[::-1]]
+    return lathe(profile, segments)
+
+
+def long_capsule(radius, length, segments=96):
+    angles = numpy.radians(numpy.linspace(0.0, 90.0, segments // 4 + 1))
+    half = length / 2.0 - radius
+    profile = [(radius * math.sin(a), half + radius * math.cos(a)) for a in angles] + [(radius * math.cos(a), -half - radius * math.sin(a)) for a in angles]
+    return lathe(profile, segments)
+
+
+def radial(vertices):
+    return numpy.linalg.norm(numpy.asarray(vertices, dtype=float), axis=1)
+
+
+def torus(major, minor, segments=96, sides=48):
+    vertices = []
+    for i in range(segments):
+        u = 2.0 * math.pi * i / segments
+        for j in range(sides):
+            v = 2.0 * math.pi * j / sides
+            ring = major + minor * math.cos(v)
+            vertices.append((ring * math.cos(u), ring * math.sin(u), minor * math.sin(v)))
+    triangles = []
+    for i in range(segments):
+        for j in range(sides):
+            a, b = i * sides + j, i * sides + (j + 1) % sides
+            c, d = ((i + 1) % segments) * sides + j, ((i + 1) % segments) * sides + (j + 1) % sides
+            triangles += [(a, c, d), (a, d, b)]
+    vertices, triangles = numpy.array(vertices), numpy.array(triangles, dtype=numpy.int32)
+    if volume(vertices, triangles) < 0.0:
+        triangles = triangles[:, ::-1].copy()
+    return vertices, triangles
+
+
+def prism(outline, height, fan_from=0):
+    outline = numpy.asarray(outline, dtype=float)
+    count = len(outline)
+    vertices = numpy.vstack([numpy.c_[outline, numpy.zeros(count)], numpy.c_[outline, numpy.full(count, height)]])
+    triangles = []
+    for k in range(count):
+        n = (k + 1) % count
+        triangles += [(k, n, count + n), (k, count + n, count + k)]
+    for k in range(1, count - 1):
+        a, b = (fan_from + k) % count, (fan_from + k + 1) % count
+        triangles += [(fan_from, b, a), (count + fan_from, count + a, count + b)]
+    vertices, triangles = numpy.array(vertices), numpy.array(triangles, dtype=numpy.int32)
+    if volume(vertices, triangles) < 0.0:
+        triangles = triangles[:, ::-1].copy()
+    return vertices, triangles

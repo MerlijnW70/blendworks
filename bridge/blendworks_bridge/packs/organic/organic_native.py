@@ -4,12 +4,11 @@ import os
 import numpy
 
 from ...core import kernel_loader
-from .organic_records import REPORT_RECORD
 
 BUFFER = kernel_loader.BUFFER
 SIGNATURES = {
     "bw_organic_envelope": [BUFFER, BUFFER, BUFFER, ctypes.c_int64, BUFFER],
-    "bw_organic_finish": [BUFFER] * 6 + [ctypes.c_int64, BUFFER, BUFFER],
+    "bw_organic_finish": [BUFFER] * 8 + [ctypes.c_int64, ctypes.c_int64, BUFFER, BUFFER],
     "bw_organic_mesh": [BUFFER, BUFFER, BUFFER, BUFFER, kernel_loader.OUT, kernel_loader.OUT],
 }
 MOST_THREADS = 64
@@ -48,10 +47,10 @@ def envelope_field(grid, vertices, triangles):
 
 def finish_field(grid, envelope, work):
     field = numpy.zeros(grid.count, dtype=numpy.float64)
-    report = numpy.zeros(len(work.ops) * REPORT_RECORD, dtype=numpy.float64)
-    arrays = [grid.spec(), floats(envelope), floats(work.ops), floats(work.shapes), floats(work.locks), floats(work.limits)]
-    core().call("bw_organic_finish", *[kernel_loader.describe(array) for array in arrays], threads(), kernel_loader.describe(field), kernel_loader.describe(report))
-    return field.reshape(grid.shape), report.reshape(-1, REPORT_RECORD)
+    report = numpy.zeros(len(work.ops) * work.width, dtype=numpy.float64)
+    arrays = [grid.spec(), floats(envelope), floats(work.ops), floats(work.shapes), floats(work.locks), floats(work.limits), *[floats(rows) for rows in work.room_rows()]]
+    core().call("bw_organic_finish", *[kernel_loader.describe(array) for array in arrays], work.neighbours, threads(), kernel_loader.describe(field), kernel_loader.describe(report))
+    return field.reshape(grid.shape), report.reshape(-1, work.width)
 
 
 def iso_mesh(grid, field, vertex_room, triangle_room):

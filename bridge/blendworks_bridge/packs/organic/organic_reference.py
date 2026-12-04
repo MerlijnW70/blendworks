@@ -1,6 +1,6 @@
 import numpy
 
-from .organic_records import ADD, BEHIND_STEPS, CUT, LOCK_RECORD, OP_RECORD, REPORT_RECORD, ROUND_CONE, SHAPE_RECORD, SMOOTH
+from .organic_records import ADD, BEHIND_STEPS, CUT, LOCK_RECORD, NEIGHBOUR_RECORD, OP_RECORD, REPORT_RECORD, ROUND_CONE, SHAPE_RECORD, SMOOTH
 
 SMOOTH_RATE = 0.5
 HELD = 0.5
@@ -201,8 +201,8 @@ def smoothed(grid, op, span, field):
     return field
 
 
-def tally(before, after, envelope, weights):
-    row = numpy.zeros(REPORT_RECORD)
+def tally(before, after, envelope, weights, room=None):
+    row = numpy.zeros(REPORT_RECORD + (NEIGHBOUR_RECORD * room[2] if room is not None else 0))
     moved = before != after
     row[5] = moved.sum()
     added = moved & (before >= 0.0) & (after < 0.0)
@@ -212,18 +212,24 @@ def tally(before, after, envelope, weights):
     row[3] = envelope[added].max() if added.any() else 0.0
     row[4] = (-envelope[removed]).max() if removed.any() else 0.0
     row[3], row[4] = max(row[3], 0.0), max(row[4], 0.0)
+    if room is not None:
+        clipped = added & (room[0] < 0.0) & (envelope >= 0.0) & (weights >= HELD)
+        for neighbour in range(room[2]):
+            mine = clipped & (room[1] == neighbour)
+            at = REPORT_RECORD + NEIGHBOUR_RECORD * neighbour
+            row[at], row[at + 1] = mine.sum(), (-room[0][mine]).max() if mine.any() else 0.0
     return row
 
 
-def applied(grid, op, shapes, envelope, weights, field):
+def applied(grid, op, shapes, envelope, weights, field, room=None):
     low, high = op_bounds(op, shapes, grid.step)
     span = grid.span(low, high)
     if span is None:
-        return numpy.zeros(REPORT_RECORD)
+        return tally(field, field, envelope, weights, room)
     before = field.copy()
     if op[0] == SMOOTH:
         smoothed(grid, op, span, field)
-        return tally(before, field, envelope, weights)
+        return tally(before, field, envelope, weights, room)
     cut = region(span)
     if op[0] in (ADD, CUT):
         shape = splatted(grid, op, shapes, span)
@@ -231,12 +237,14 @@ def applied(grid, op, shapes, envelope, weights, field):
     else:
         distance = numpy.linalg.norm(grid.points(span) - op[4:7], axis=-1)
         field[cut] = field[cut] - op[8] * numpy.where(distance < op[7], falloff(distance, op[7]), 0.0)
-    return tally(before, field, envelope, weights)
+    return tally(before, field, envelope, weights, room)
 
 
-def settle(grid, envelope, weights, limits, field):
+def settle(grid, envelope, weights, limits, field, room=None):
     value = envelope + weights * (field - envelope)
     value = numpy.minimum(numpy.maximum(value, envelope - limits[0]), envelope + limits[1])
+    if room is not None:
+        value = numpy.maximum(value, numpy.minimum(envelope, -room[0]))
     for axis in range(3):
         for end in (0, -1):
             index = [slice(None)] * 3
@@ -250,5 +258,6 @@ def finish_field(grid, envelope, work):
     field = numpy.array(envelope, dtype=numpy.float64, copy=True)
     ops = numpy.asarray(work.ops, dtype=numpy.float64).reshape(-1, OP_RECORD)
     shapes = numpy.asarray(work.shapes, dtype=numpy.float64).reshape(-1)
-    report = numpy.array([applied(grid, op, shapes, envelope, weights, field) for op in ops]).reshape(-1, REPORT_RECORD)
-    return settle(grid, envelope, weights, work.limits, field), report
+    room = (numpy.asarray(work.room).reshape(grid.shape), numpy.asarray(work.nearest).reshape(grid.shape), work.neighbours) if work.room is not None else None
+    report = numpy.array([applied(grid, op, shapes, envelope, weights, field, room) for op in ops]).reshape(-1, work.width)
+    return settle(grid, envelope, weights, work.limits, field, room), report
