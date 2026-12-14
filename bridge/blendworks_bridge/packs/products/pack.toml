@@ -16,6 +16,7 @@ commands = [
   "wood_bend",
   "wood_saw",
   "wood_carve",
+  "wood_chip_carve",
   "wood_joint",
   "wood_recipe",
   "wood_assemble",

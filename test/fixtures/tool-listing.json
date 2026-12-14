@@ -34414,6 +34414,209 @@
   }
  },
  {
+  "name": "blender_wood_chip_carve",
+  "description": "Chip carve a flat face of a wood part with a knife: borders of teeth, diamonds and stars, star, compass and swirl rosettes, single chips. Instead: blender_engrave for lettering and lines cut into a surface; blender_wood_carve to hollow a seat.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Wood part to carve (from wood_stock, after wood_saw, wood_joint or wood_finish as you like).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "face": {
+     "type": "string",
+     "description": "Face to carve, in the part's grain frame: top (along its up), bottom, front (the long side facing -Y most), back, start or end (the end grain).",
+     "enum": [
+      "top",
+      "bottom",
+      "front",
+      "back",
+      "start",
+      "end"
+     ],
+     "default": "top"
+    },
+    "elements": {
+     "type": "array",
+     "description": "Ornaments laid out on the face: x along the grain from the middle of the part, y across it, in metres, as wood_saw uses them; on front and back y runs along the part's up, on start and end x runs across and y along up.",
+     "minItems": 1,
+     "maxItems": 200,
+     "items": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "description": "border: a straight band of repeated chips; rosette: chips round a circle; chip: one three-corner chip from its corners.",
+        "enum": [
+         "border",
+         "rosette",
+         "chip"
+        ]
+       },
+       "start": {
+        "type": "array",
+        "description": "border: where the band starts, [x, y] on the face in metres.",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "end": {
+        "type": "array",
+        "description": "border: where the band ends, [x, y] on the face in metres.",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "width": {
+        "type": "number",
+        "description": "border: width of the band in metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000,
+        "default": 0.01
+       },
+       "pitch": {
+        "type": "number",
+        "description": "border: length of one repeat of the motif in metres; the whole repeats that fit are centred on the band.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000,
+        "default": 0.01
+       },
+       "motif": {
+        "type": "string",
+        "description": "border: teeth (a row of chips, apex alternating), diamonds (two chips meeting at a ridge) or stars (four chips round a point).",
+        "enum": [
+         "teeth",
+         "diamonds",
+         "stars"
+        ],
+        "default": "teeth"
+       },
+       "centre": {
+        "type": "array",
+        "description": "rosette: centre of the circle, [x, y] on the face in metres.",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "radius": {
+        "type": "number",
+        "description": "rosette: radius of the circle in metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
+       "points": {
+        "type": "integer",
+        "description": "rosette: points round the circle.",
+        "minimum": 3,
+        "maximum": 48,
+        "default": 16
+       },
+       "style": {
+        "type": "string",
+        "description": "rosette: star (each point two chips meeting at a radial ridge), compass (radial chips between two rings) or swirl (curved chips all turning one way).",
+        "enum": [
+         "star",
+         "compass",
+         "swirl"
+        ],
+        "default": "star"
+       },
+       "rings": {
+        "type": "integer",
+        "description": "rosette: rings of the figure, each a smaller copy nested inside the last.",
+        "minimum": 1,
+        "maximum": 3,
+        "default": 1
+       },
+       "turn": {
+        "type": "number",
+        "description": "rosette: rotation of the first point from the face's x axis, in degrees.",
+        "minimum": -360,
+        "maximum": 360,
+        "default": 0
+       },
+       "corners": {
+        "type": "array",
+        "description": "chip: the three corners of one chip, [x, y] on the face in metres.",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+         "type": "array",
+         "description": "Point [x, y] in metres.",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": -200000,
+          "maximum": 200000
+         }
+        }
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "kind"
+      ]
+     }
+    },
+    "angle": {
+     "type": "number",
+     "description": "Knife angle to the face in degrees: every wall is stabbed in at it, so it sets how deep each chip goes.",
+     "minimum": 45,
+     "maximum": 80,
+     "default": 65
+    },
+    "hand": {
+     "type": "number",
+     "description": "How far the angle strays from chip to chip, in degrees, as a carver holding the knife by feel.",
+     "minimum": 0,
+     "maximum": 5,
+     "default": 1.5
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the hand's strays.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "name",
+    "elements"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_wood_export",
   "description": "Export an assembled wood piece as a game asset: PBR textures baked from its finish, LOD0 as its closed parts, joined LODs, .glb files; reports triangles and texture memory per level. Instead: blender_export to write a scene without baking.",
   "inputSchema": {

@@ -362,6 +362,7 @@
   {"id":"wood_shave-1","text":"Drawknife the riven ash blank down into a slightly tapered round spindle","kind":"single","split":"tune","expect":["blender_wood_shave"]},
   {"id":"wood_bend-1","text":"Steam the ash strip and bend it around the hoop form for the chair back","kind":"single","split":"tune","expect":["blender_wood_bend"]},
   {"id":"wood_carve-1","text":"Hollow the elm seat blank into a saddle with the adze and travisher","kind":"single","split":"tune","expect":["blender_wood_carve"]},
+  {"id":"wood_chip_carve-1","text":"Chip carve a border of little triangles and a star rosette into the beech lid with a knife","kind":"single","split":"tune","expect":["blender_wood_chip_carve"]},
   {"id":"wood_saw-1","text":"Cut the outline of the seat out of the elm plank with a bow saw","kind":"single","split":"tune","expect":["blender_wood_saw"]},
   {"id":"wood_joint-1","text":"Ream a tapered socket through the seat and wedge the leg tenon from above","kind":"single","split":"tune","expect":["blender_wood_joint"]},
   {"id":"wood_assemble-1","text":"Glue up all the turned and bent parts and check every joint is tight","kind":"single","split":"tune","expect":["blender_wood_assemble"]},
