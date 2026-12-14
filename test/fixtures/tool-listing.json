@@ -35586,6 +35586,224 @@
   }
  },
  {
+  "name": "blender_wood_relief",
+  "description": "Carve a relief panel into one flat face of a wood part: set-in walls, a gouged or punched ground, rosette, Tudor rose, acanthus or frieze, with tool facets. Instead: blender_wood_carve to hollow a seat; blender_engrave for cut lines and letters.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Wood part to carve (from wood_stock, sawn or jointed).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "face": {
+     "type": "string",
+     "description": "Face of the part in its grain frame: top along its up, bottom, front (the side facing -Y), back, start or end.",
+     "enum": [
+      "top",
+      "bottom",
+      "front",
+      "back",
+      "start",
+      "end"
+     ],
+     "default": "top"
+    },
+    "field": {
+     "type": "object",
+     "description": "The sunk ground on the face: a rect or a circle in the face's coordinates.",
+     "properties": {
+      "shape": {
+       "type": "string",
+       "description": "rect: corners; circle: centre and radius.",
+       "enum": [
+        "rect",
+        "circle"
+       ]
+      },
+      "corners": {
+       "type": "array",
+       "description": "Rect: two opposite corners [x, y] on the face in metres, x along the grain from the middle, y across, as wood_saw draws.",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "array",
+        "description": "Point [x, y] in metres.",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       }
+      },
+      "centre": {
+       "type": "array",
+       "description": "Circle: centre [x, y] on the face in metres.",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number",
+        "minimum": -200000,
+        "maximum": 200000
+       }
+      },
+      "radius": {
+       "type": "number",
+       "description": "Circle: radius in metres.",
+       "exclusiveMinimum": 0,
+       "maximum": 200000
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "shape"
+     ]
+    },
+    "depth": {
+     "type": "number",
+     "description": "Depth of the ground below the face, in metres.",
+     "exclusiveMinimum": 0,
+     "maximum": 0.04,
+     "default": 0.006
+    },
+    "motif": {
+     "type": "string",
+     "description": "rosette: rings of petals round a centre; tudor_rose: two rings of five heart petals with sepals; acanthus: lobed leaves round a flower; frieze: a running band of leaves.",
+     "enum": [
+      "rosette",
+      "tudor_rose",
+      "acanthus",
+      "frieze"
+     ],
+     "default": "rosette"
+    },
+    "scale": {
+     "type": "number",
+     "description": "Motif size in metres: the diameter of a rosette, rose or acanthus, the band height of a frieze. Default: fills the field.",
+     "exclusiveMinimum": 0,
+     "maximum": 200000
+    },
+    "seed": {
+     "type": "integer",
+     "description": "Seed of the hand variation in petals and lobes.",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0
+    },
+    "rings": {
+     "type": "integer",
+     "description": "Rosette: rings of petals.",
+     "minimum": 1,
+     "maximum": 4,
+     "default": 2
+    },
+    "petals": {
+     "type": "integer",
+     "description": "Rosette: petals a ring; acanthus: petals of the flower.",
+     "minimum": 4,
+     "maximum": 24,
+     "default": 12
+    },
+    "centre": {
+     "type": "string",
+     "description": "Centre of a rosette, rose or acanthus flower: dome, seeds (a hexagonal pattern of raised seeds) or button.",
+     "enum": [
+      "dome",
+      "seeds",
+      "button"
+     ],
+     "default": "seeds"
+    },
+    "leaves": {
+     "type": "integer",
+     "description": "Acanthus: leaves round the flower.",
+     "minimum": 4,
+     "maximum": 8,
+     "default": 6
+    },
+    "lobes": {
+     "type": "integer",
+     "description": "Acanthus and frieze: lobes a side of each leaf.",
+     "minimum": 3,
+     "maximum": 7,
+     "default": 5
+    },
+    "flower_rings": {
+     "type": "integer",
+     "description": "Acanthus: rings of petals of the centre flower.",
+     "minimum": 1,
+     "maximum": 2,
+     "default": 1
+    },
+    "draft": {
+     "type": "number",
+     "description": "Lean of the set-in walls off vertical, degrees.",
+     "minimum": 2,
+     "maximum": 10,
+     "default": 5
+    },
+    "gouge": {
+     "type": "object",
+     "description": "Gouge that grounds and models the panel; default a no. 3 sweep 12 mm wide.",
+     "properties": {
+      "sweep": {
+       "type": "integer",
+       "description": "Sheffield sweep number of the gouge.",
+       "minimum": 2,
+       "maximum": 9
+      },
+      "width": {
+       "type": "number",
+       "description": "Gouge width in metres.",
+       "minimum": 0.002,
+       "maximum": 0.04
+      }
+     },
+     "additionalProperties": false
+    },
+    "ground": {
+     "type": "string",
+     "description": "gouged: scallops from the gouge; punched: stippled with a 1.5 mm background punch; smooth.",
+     "enum": [
+      "gouged",
+      "punched",
+      "smooth"
+     ],
+     "default": "gouged"
+    },
+    "triangles": {
+     "type": "integer",
+     "description": "Most triangles the panel may spend.",
+     "minimum": 5000,
+     "maximum": 400000,
+     "default": 120000
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "name",
+    "field"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_wood_rive",
   "description": "Rive a round log or branch with froe and wedges into halves, quarters or more and keep one piece on the part's axis; its faces wander and twist with the fibres. Instead: blender_fracture for a broken rock or a shattered object.",
   "inputSchema": {
