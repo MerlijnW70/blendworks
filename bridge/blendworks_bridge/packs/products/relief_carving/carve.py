@@ -13,6 +13,8 @@ from .rosette import rosette, tudor_rose
 
 ROW_SHARE = 0.3
 FIT_SHARE = 0.92
+FIT_TRIES = 8
+FIT_LEAST = 0.5
 EYE_SIDES = 16
 EYE_LIFT = 0.002
 
@@ -40,7 +42,7 @@ def motif_parts(args, field, levels, inset):
     room = field.inner_size(inset)
     scale = args.get("scale", float(room[1] if args["motif"] == "frieze" else room.min()) * FIT_SHARE)
     blades, _ = motif_at(args, field, levels, inset, scale)
-    return scale, motif_at(args, field, levels, inset, scale * scale / footprint(args, field, blades))
+    return scale, scale * scale / footprint(args, field, blades)
 
 
 def eye_solid(point, radius, bottom):
@@ -74,9 +76,16 @@ def tooling_for(face, args, gouge, detail):
 def planned(face, field, args, gouge, levels, detail):
     tooling = tooling_for(face, args, gouge, detail)
     inset = args["depth"] * math.tan(math.radians(args["draft"]))
-    scale, (blades, eyes) = motif_parts(args, field, levels, inset)
-    solids = [blade_mesh(blade, tooling) for blade in blades]
-    overflow = max(float(field.outside(ground, inset).max()) for _, _, _, ground in solids)
+    scale, size = motif_parts(args, field, levels, inset)
+    reach = float(field.inner_size(inset).min()) / 2.0
+    for _ in range(FIT_TRIES):
+        blades, eyes = motif_at(args, field, levels, inset, size)
+        solids = [blade_mesh(blade, tooling) for blade in blades]
+        overflow = max(float(field.outside(ground, inset).max()) for _, _, _, ground in solids)
+        if overflow <= 1e-6 or "scale" in args:
+            break
+        shrink = max(FIT_LEAST, 1.0 - overflow / reach) * FIT_SHARE
+        scale, size = scale * shrink, size * shrink
     if overflow > 1e-6:
         raise bad_args(f"the {args['motif']} at scale {scale:.3f} m overflows its field by {overflow:.4f} m; make the field larger or the scale smaller")
     return tooling, scale, solids, eyes

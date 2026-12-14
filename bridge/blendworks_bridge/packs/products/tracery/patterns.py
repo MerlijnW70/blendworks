@@ -120,9 +120,14 @@ def tracery(spec):
     if pattern in ("trefoil", "quatrefoil", "cinquefoil"):
         count = {"trefoil": 3, "quatrefoil": 4, "cinquefoil": 5}[pattern]
         return [(pattern, foiled(spec["centre"], spec["radius"] - spec["bar"], count, spec["cusp"], phase))]
-    if pattern == "wheel":
-        return wheel(spec["centre"], spec["radius"], spec["bar"], spec["foils"], spec["cusp"], phase)
-    return rose(spec["centre"], spec["radius"], spec["bar"], spec["foils"], spec["cusp"], phase)
+    build = wheel if pattern == "wheel" else rose
+    made = build(spec["centre"], spec["radius"], spec["bar"], spec["foils"], spec["cusp"], phase)
+    bound = spec["radius"] - spec["bar"]
+    reach = max(float(numpy.linalg.norm(polygon(loop) - numpy.asarray(spec["centre"], dtype=float), axis=1).max()) for _, loop in made)
+    if reach > bound + CHORD_ERROR:
+        raise ValueError(f"a {pattern} of {spec['foils']} foils reaches {reach * 1000:.1f} mm from its centre, past its {bound * 1000:.1f} mm ring; "
+                         f"give it more foils")
+    return made
 
 
 def outline(points):

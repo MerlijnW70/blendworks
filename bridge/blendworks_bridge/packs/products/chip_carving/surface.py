@@ -75,24 +75,52 @@ class Rebuild:
                     flat.append(point)
                 ring.append(vert)
             chip_verts.append(ring)
-            edges += [(index_of[ring[k - 1]], index_of[ring[k]]) for k in range(len(ring))]
+            edges += [(index_of[ring[k]], index_of[ring[k - 1]]) for k in range(len(ring))]
         centre = numpy.mean(numpy.array(flat), axis=0)
         coords = [Vector((x - centre[0], y - centre[1])) for x, y in flat]
-        result = delaunay_2d_cdt(coords, sorted({tuple(sorted(edge)) for edge in edges}), [], HULL_TRIANGLES, EPSILON, True)
-        out_coords, _, triangles, sources = result[0], result[1], result[2], result[3]
+        constraints = [edge for edge in edges if edge[0] != edge[1]]
+        result = delaunay_2d_cdt(coords, constraints, [], HULL_TRIANGLES, EPSILON, True)
+        out_coords, out_edges, triangles, sources, edge_sources = result[0], result[1], result[2], result[3], result[4]
         if len(out_coords) != len(coords) or any(len(source) != 1 for source in sources):
             raise failed("the chip outlines cross the face's own edges; the face could not be rebuilt around them")
         remap = [source[0] for source in sources]
+        crossing = {}
+        for edge, source in zip(out_edges, edge_sources):
+            for index in source:
+                start, end = constraints[index]
+                crossing.setdefault(tuple(sorted(edge)), []).append((start, end))
+        triangles = [[remap[k] for k in triangle] for triangle in triangles]
         kept = []
-        for triangle in triangles:
-            ids = [remap[k] for k in triangle]
-            middle = tuple(sum(flat[k][axis] for k in ids) / 3.0 for axis in (0, 1))
-            owner = self.patch.owner(middle)
-            if owner is None or cut_away_strictly(middle, self.chips, self.boxes):
+        for ids, winding in zip(triangles, windings(triangles, crossing)):
+            if winding == 0:
                 continue
-            kept.append((ids, owner))
+            middle = tuple(sum(flat[k][axis] for k in ids) / 3.0 for axis in (0, 1))
+            kept.append((ids, self.patch.nearest(middle)))
         return verts, flat, kept, chip_verts
 
 
-def cut_away_strictly(point, made_chips, boxes):
-    return any(box[0] <= point[0] <= box[2] and box[1] <= point[1] <= box[3] and inside(point, made["outline"]) for made, box in zip(made_chips, boxes))
+def turn(triangle, directed):
+    start, end = directed
+    return sum(1 if (triangle[k - 1], triangle[k]) == (start, end) else -1 if (triangle[k - 1], triangle[k]) == (end, start) else 0 for k in range(3))
+
+
+def windings(triangles, crossing):
+    sides = {}
+    for index, triangle in enumerate(triangles):
+        for k in range(3):
+            sides.setdefault(tuple(sorted((triangle[k - 1], triangle[k]))), []).append(index)
+    state = [None] * len(triangles)
+    queue = []
+    for edge, owners in sides.items():
+        if len(owners) == 1 and state[owners[0]] is None:
+            state[owners[0]] = sum(turn(triangles[owners[0]], directed) for directed in crossing.get(edge, ()))
+            queue.append(owners[0])
+    while queue:
+        index = queue.pop()
+        for k in range(3):
+            edge = tuple(sorted((triangles[index][k - 1], triangles[index][k])))
+            for other in sides[edge]:
+                if state[other] is None:
+                    state[other] = state[index] + sum(turn(triangles[other], directed) for directed in crossing.get(edge, ()))
+                    queue.append(other)
+    return state

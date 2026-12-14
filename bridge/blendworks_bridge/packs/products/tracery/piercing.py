@@ -1,7 +1,8 @@
 from ..wood_build import mesh_volume, part_report, wood_part
 from ..wood_grain import frame_of, write_grain
-from ..wood_joinery import temporary
-from ..wood_joinery_shapes import clean_cut
+from ..carving_common.openings import earlier_carving, too_close
+from ..carving_common.tidy import positions, tidy_object
+from ..wood_joinery import cut, temporary
 from .board import Board
 from .curves import loop_area, polygon
 from .cutter import cutter, profile_depth
@@ -55,6 +56,15 @@ def joint_check(board, outer, lights):
                 raise ValueError(f"{light['name']} reaches {joint['name']}; keep it {light['bar'] * 1000:.1f} mm away")
 
 
+def carving_check(part, board, holes, lights):
+    carved = earlier_carving(part, board, [hole["polygon"] for hole in holes])
+    for light in lights:
+        near = too_close(light["polygon"], [plan for _, plan in carved], light["bar"])
+        if near is not None:
+            raise ValueError(f"{light['name']} comes within {near[1] * 1000:.1f} mm of carving already cut into the {carved[near[0]][0]} face; "
+                             f"keep it {light['bar'] * 1000:.1f} mm away")
+
+
 def rounded_bar(entry):
     return {"width": round(entry["width"], 5), "between": entry["between"], "at": [round(value, 4) for value in entry["at"]], "across_grain": entry["across_grain"]}
 
@@ -77,10 +87,13 @@ def pierce(ctx, args):
     outer, holes = board.outline_and_holes()
     joint_check(board, outer, lights)
     narrowest, fragile = checked(lights, outer, holes, board.thickness, edge, size)
+    carving_check(part, board, holes, lights)
     name = f"{part.name}__pierce"
     tool = temporary(ctx, name, cutter([light["loop"] for light in lights], edge, size, board.surface, board.matrix))
     tool.matrix_world = part.matrix_world.copy()
-    clean_cut(ctx, part.name, name, keep=False)
+    before = positions(part.data)
+    cut(ctx, part.name, name, keep=False)
+    tidy_object(part, before)
     write_grain(part)
     if not mesh_volume(part)[1]:
         raise RuntimeError(f"piercing {part.name} left its mesh open")

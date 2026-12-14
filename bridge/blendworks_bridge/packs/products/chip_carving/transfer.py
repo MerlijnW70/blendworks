@@ -3,7 +3,7 @@ from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 
 from ...materials.timber import ABRASION_ATTRIBUTE, DUST_ATTRIBUTE, GLUE_ATTRIBUTE, GRIME_ATTRIBUTE, PATINA_ATTRIBUTE, SCUFF_ATTRIBUTE, WEAR_ATTRIBUTE
-from .plane2d import bounds, inside
+from .plane2d import bounds, inside, segment_distance
 
 FRESH = (WEAR_ATTRIBUTE, ABRASION_ATTRIBUTE, SCUFF_ATTRIBUTE, DUST_ATTRIBUTE, GRIME_ATTRIBUTE, PATINA_ATTRIBUTE, GLUE_ATTRIBUTE)
 
@@ -43,6 +43,13 @@ class Patch:
                 return index
         return None
 
+    def nearest(self, point):
+        found = self.owner(point)
+        if found is not None:
+            return found
+        gaps = [min(segment_distance(point, entry["flat"][k - 1], entry["flat"][k]) for k in range(len(entry["flat"]))) for entry in self.entries]
+        return gaps.index(min(gaps))
+
     def weights(self, owner, point):
         entry = self.entries[owner]
         best = None
@@ -65,7 +72,7 @@ class Patch:
                 loop[layer].uv = tuple(numpy.array([x, y, 1.0]) @ solution)
 
     def carry(self, vert, point, fresh):
-        owner = self.owner(point)
+        owner = self.nearest(point)
         mix = self.weights(owner, point)
         for name, layer in self.point_layers:
             value = sum(self.entries[owner]["values"][name][index] * weight for index, weight in mix)

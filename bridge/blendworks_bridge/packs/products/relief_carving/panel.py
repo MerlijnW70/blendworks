@@ -4,18 +4,18 @@ import bmesh
 import bpy
 import numpy
 
-from ....core.errors import BridgeError, bad_args
-from ...modelling.commands.clean import clean_object
+from ....core.errors import bad_args
 from ...modelling.shading import apply_shading
 from ..prop_build import run
 from ..wood_build import part_report, wood_part
 from ..wood_grain import frame_of, write_grain
-from ..wood_joinery_shapes import flatten_needles
+from ..carving_common.tidy import positions, tidy
 from .booleans import GROUND, PANEL_ATTRIBUTE, WALL, panel_kinds, panel_triangles
 from .carve import carve_once
 from .face import depth_problem, face_of, flat_problem, joint_problem, probe_problem
 from .field import Field
 from .ground import gouge_radius
+from .neighbours import neighbour_problem
 from .limits import (DEFAULT_TRIANGLES, DEPTH_SOURCE, EYE_SOURCE, GOUGE_SOURCE, GROUNDING_SOURCE, MODELLING_SOURCE, PUNCH_SOURCE, SETTING_IN_SOURCE,
                      UNDERCUT, VARIATION_SOURCE)
 from .rosette import levels_of
@@ -23,9 +23,7 @@ from .rosette import levels_of
 SMOOTH_ANGLE = 35.0
 RIDGE_ANGLE = math.radians(14.0)
 RESOLUTION = 0.0001
-SLIVER = 1e-6
 DETAILS = (1.0, 1.4, 2.0, 2.8, 4.0)
-MERGES = (0.0,)
 DEFAULT_GOUGE = {"sweep": 3, "width": 0.012}
 
 
@@ -37,11 +35,13 @@ def carve_panel(ctx, args):
     cap = args.get("triangles", DEFAULT_TRIANGLES)
     face, inner, rim = face_of(obj, frame, args["face"], field)
     joint_problem(obj, face, field, args["depth"])
+    neighbour_problem(obj, face, field)
     flat_problem(face, inner, rim)
     depth_problem(face, args["depth"])
     probe_problem(obj, face, field, args["depth"], args["draft"])
+    before = positions(obj.data)
     carved = attempts(ctx, obj, face, field, args, gouge, cap)
-    finish(ctx, obj)
+    finish(ctx, obj, before)
     return report(obj, face, args, gouge, cap, carved, panel_triangles(obj.data))
 
 
@@ -75,19 +75,12 @@ def discard(obj, original):
         bpy.data.meshes.remove(spent)
 
 
-def finish(ctx, obj):
-    for merge in MERGES:
-        try:
-            clean_object(obj, merge_distance=merge)
-            break
-        except BridgeError:
-            continue
-    flatten_needles(obj)
+def finish(ctx, obj, before):
     mesh = obj.data
     bm = bmesh.new()
     try:
         bm.from_mesh(mesh)
-        bmesh.ops.dissolve_degenerate(bm, dist=SLIVER, edges=bm.edges)
+        tidy(bm, before)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         apply_shading(bm, "auto", SMOOTH_ANGLE)
         layer = bm.faces.layers.int.get(PANEL_ATTRIBUTE)

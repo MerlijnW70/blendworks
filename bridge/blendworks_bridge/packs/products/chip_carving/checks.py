@@ -2,6 +2,8 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from ....core.errors import bad_args
+from ..carving_common.openings import through_openings, to_local, too_close
+from ..tracery.limits import LEAST_BAR
 from .chips import wall_triangles
 from .plane2d import bounds, boxes_meet, crossing, edges_of, inside, overlap, segment_distance
 
@@ -24,7 +26,7 @@ def check_outline(made, face, label, part):
     for hole in holes:
         if any(inside(point, hole) for point in outline) or any(inside(point, outline) for point in hole) or \
                 any(crossing(a, b, c, d) for a, b in edges_of(outline) for c, d in edges_of(hole)) or any(gap(point, hole) < MARGIN for point in outline):
-            raise bad_args(f"{label} reaches a socket, mortise or tenon cut into the {face.name} face of {part}; move it clear of the joint")
+            raise bad_args(f"{label} reaches a socket, mortise or tenon cut into the {face.name} face of {part}, or carving already there; move it clear of them")
 
 
 def gap(point, loop):
@@ -87,3 +89,12 @@ def sunk_walls(made, face):
         centre = sum(wall) / 3.0
         sunk.append([point + (centre - point) * SINK * 10.0 - face.normal * SINK for point in wall])
     return sunk
+
+
+def check_openings(made_chips, labels, part, face):
+    board, openings = through_openings(part)
+    plans = [[face.flat(point) for point in to_local(board, opening)] for opening in openings]
+    for made, label in zip(made_chips, labels):
+        near = too_close(made["outline"], plans, float(LEAST_BAR))
+        if near is not None:
+            raise bad_args(f"{label} comes within {near[1] * 1000:.1f} mm of a pierced opening in {part.name}; leave a bar of at least {float(LEAST_BAR) * 1000:.1f} mm")

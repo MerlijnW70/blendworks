@@ -3,6 +3,7 @@ from mathutils import Vector
 
 from ....core.topology import manifold_report
 from ...modelling.shading import apply_shading
+from ..carving_common.tidy import tidy
 from .surface import Rebuild
 
 SMOOTH_ANGLE = 35.0
@@ -14,6 +15,7 @@ def oriented(face, flat, ids):
 
 
 def carve_mesh(obj, bm, face, made_chips):
+    before = {tuple(vert.co) for vert in bm.verts}
     rebuild = Rebuild(bm, face, made_chips)
     patch = rebuild.patch
     verts, flat, kept, chip_verts = rebuild.run()
@@ -26,7 +28,7 @@ def carve_mesh(obj, bm, face, made_chips):
         surface.append(polygon)
     for made, ring in zip(made_chips, chip_verts):
         inner = [bm.verts.new(Vector(point)) for point in made["inner"]]
-        owner = patch.owner(made["deepest"])
+        owner = patch.nearest(made["deepest"])
         for wall in made["walls"]:
             polygon = bm.faces.new([ring[index] if kind == "rim" else inner[index] for kind, index in wall])
             patch.finish(owner, polygon, smooth=False)
@@ -37,6 +39,7 @@ def carve_mesh(obj, bm, face, made_chips):
     loose_edges = [edge for vert in region_verts if vert.is_valid for edge in vert.link_edges if not edge.link_faces]
     bmesh.ops.delete(bm, geom=list(set(loose_edges)), context="EDGES")
     bmesh.ops.delete(bm, geom=[vert for vert in region_verts if vert.is_valid and not vert.link_faces], context="VERTS")
+    tidy(bm, before)
     if manifold_report(bm)["manifold"]:
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     apply_shading(bm, "auto", SMOOTH_ANGLE)
