@@ -25,6 +25,7 @@ WORN_THROUGH = 0.04
 UNWORN = 0.01
 WEAR_SHOWS = 8.0
 WEAR_HIDDEN = 1.5
+STAIN_KEEPS_FIGURE = 0.8
 CHART_MEAN = 7.0
 CHART_WORST = 14.0
 NEUTRAL_WORST = 3.5
@@ -46,6 +47,18 @@ def test_procedural_figure_contrast_falls_in_the_range_the_scans_measure(bridge)
         found[name] = round(cell_contrast(albedo_image("b", *BOARD), CELL_PIXELS), 4)
     low, high = SCAN_CONTRAST
     assert all(low <= value <= high for value in found.values()), (found, SCAN_CONTRAST)
+
+
+def test_stain_keeps_the_figure_of_hardwoods(bridge):
+    kept = {}
+    for name in ("beech", "maple", "oak"):
+        contrast = []
+        for stain in ("none", "walnut"):
+            bridge.ok("new_scene")
+            board(bridge, "b", name, finish="oil", stain=stain, seed=2)
+            contrast.append(cell_contrast(albedo_image("b", *BOARD), CELL_PIXELS))
+        kept[name] = round(contrast[1] / contrast[0], 3)
+    assert all(value >= STAIN_KEEPS_FIGURE for value in kept.values()), kept
 
 
 def test_rendered_species_colour_stays_within_the_cited_spread(bridge):

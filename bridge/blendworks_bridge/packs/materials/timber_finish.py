@@ -40,8 +40,8 @@ STAINS = {
     "ebony": {"on_maple": (24.0, 4.0, 7.0), "depth_um": 300.0},
 }
 PORE_UPTAKE = 1.8
-LATEWOOD_UPTAKE = 0.75
-UPTAKE_SOURCE = "open earlywood vessels and pores take up more stain than dense latewood, which is why stain raises the figure contrast of ring-porous woods (Flexner 2005)"
+LATEWOOD_UPTAKE = {"conifer": 0.75, "ring": 1.0, "semi": 1.0, "diffuse": 1.0}
+UPTAKE_SOURCE = ("open earlywood vessels and pores take up more stain than dense latewood, which is why stain raises the figure contrast of ring-porous woods; in softwoods without vessels the dense latewood itself takes less, so stained pine turns its figure over, while a hardwood's latewood fibres take it like the rest (Flexner 2005)")
 ABRASION_REFERENCE_UM = 50.0
 ABRASION_SOURCE = "one wear unit removes about one lacquer film: eight years of daily contact wears a 50 um film through on a seat front (use_dose LACQUER_WEAR_YEARS; Flexner 2005)"
 GRIME_ON_BARE = 1.6

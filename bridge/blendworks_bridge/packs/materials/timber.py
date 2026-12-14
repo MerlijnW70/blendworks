@@ -106,10 +106,10 @@ def per_channel(graph, vector, operation):
     return vec(graph, *(graph.math(operation, parts[axis]) for axis in "XYZ"))
 
 
-def stained_colour(graph, colour, stain, left, pores, latewood):
+def stained_colour(graph, colour, stain, left, pores, latewood, porosity):
     if stain == "none":
         return colour
-    uptake = graph.math("MULTIPLY_ADD", pores, PORE_UPTAKE - 1.0, graph.math("MULTIPLY_ADD", latewood, LATEWOOD_UPTAKE - 1.0, 1.0))
+    uptake = graph.math("MULTIPLY_ADD", pores, PORE_UPTAKE - 1.0, graph.math("MULTIPLY_ADD", latewood, LATEWOOD_UPTAKE[porosity] - 1.0, 1.0))
     log_transmit = [math.log(value) for value in stain_transmittance(stain)]
     exponent = graph.vector_math("SCALE", log_transmit, scale=graph.math("MULTIPLY", uptake, left))
     return scaled(graph, colour, per_channel(graph, exponent, "EXPONENT"))
@@ -167,7 +167,7 @@ def timber(graph, p):
     film_lost = layer_loss(graph, abrasion, finish["film_um"])
     film_left = graph.math("SUBTRACT", 1.0, film_lost)
     stain_left = graph.math("SUBTRACT", 1.0, layer_loss(graph, abrasion, finish["film_um"] + STAINS[stain]["depth_um"]))
-    colour = stained_colour(graph, colour, stain, stain_left, pores, latewood)
+    colour = stained_colour(graph, colour, stain, stain_left, pores, latewood, spec.porosity)
     film_bound = finish["film_um"] > 10.0
     colour = wetted_colour(graph, colour, finish, graph.math("MULTIPLY", film_left, finish["wetting"]) if film_bound else finish["wetting"])
     colour = fade(graph, film_left if film_bound else 1.0, colour, ratio(lab_shift(bare, 0.0, *finish["amber"]), bare))
