@@ -35146,6 +35146,145 @@
   }
  },
  {
+  "name": "blender_wood_pierce",
+  "description": "Saw openings right through a straight board, outlines or Gothic tracery (foils, wheels of mouchettes, roses), and finish their edges square, chamfered or moulded. Instead: blender_boolean to cut any mesh with another; blender_wood_saw to saw a board's outer outline.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Straight board to pierce (from wood_stock, optionally wood_saw).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "openings": {
+     "type": "array",
+     "description": "Openings on the board's face, x along the grain from the middle, y across, in metres.",
+     "minItems": 1,
+     "maxItems": 200,
+     "items": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "description": "outline: a closed polygon sawn straight through; tracery: a pattern struck inside a circle.",
+        "enum": [
+         "outline",
+         "tracery"
+        ]
+       },
+       "points": {
+        "type": "array",
+        "description": "outline: the closed polygon as [x, y] on the face, x along the grain from the middle, y across, in metres.",
+        "minItems": 3,
+        "maxItems": 1000,
+        "items": {
+         "type": "array",
+         "description": "Point [x, y] in metres.",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": -200000,
+          "maximum": 200000
+         }
+        }
+       },
+       "centre": {
+        "type": "array",
+        "description": "tracery: centre of the circle on the face, [x, y] in metres.",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "number",
+         "minimum": -200000,
+         "maximum": 200000
+        }
+       },
+       "radius": {
+        "type": "number",
+        "description": "tracery: radius of the circle in metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000
+       },
+       "pattern": {
+        "type": "string",
+        "description": "tracery: trefoil, quatrefoil or cinquefoil (one foiled opening), wheel (a ring of mouchettes turning one way round a foiled centre) or rose (a foiled centre, a ring of trefoil-headed lights and mouchettes in the spandrels).",
+        "enum": [
+         "trefoil",
+         "quatrefoil",
+         "cinquefoil",
+         "wheel",
+         "rose"
+        ]
+       },
+       "foils": {
+        "type": "integer",
+        "description": "tracery wheel and rose: mouchettes or lights in the ring, and foils of the centre.",
+        "minimum": 3,
+        "maximum": 12,
+        "default": 8
+       },
+       "bar": {
+        "type": "number",
+        "description": "Width of wood left between this opening and its neighbours or the board's edge, in metres; default 6% of the radius, at least 3 mm.",
+        "minimum": 0.003,
+        "maximum": 1000000
+       },
+       "cusp": {
+        "type": "number",
+        "description": "tracery: radius of the tips where foil arcs meet, in metres; 0 leaves them sharp.",
+        "minimum": 0,
+        "maximum": 0.02,
+        "default": 0.0015
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "kind"
+      ]
+     }
+    },
+    "edge": {
+     "type": "string",
+     "description": "How every opening is finished: square (saw cut), chamfer (both arrises at 45 degrees) or moulded (front hollow chamfer below a raised fillet).",
+     "enum": [
+      "square",
+      "chamfer",
+      "moulded"
+     ],
+     "default": "square"
+    },
+    "size": {
+     "type": "number",
+     "description": "chamfer and moulded: width of the chamfer or hollow in metres.",
+     "exclusiveMinimum": 0,
+     "maximum": 0.02,
+     "default": 0.002
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "name",
+    "openings"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_wood_recipe",
   "description": "Replay a woodworking recipe: the wood_ tool calls that make a piece (a Windsor chair, a ladder-back), with its cited dimensions or your own. Instead: blender_prop_family for a quick seeded chair, table or stool.",
   "inputSchema": {

@@ -26,6 +26,7 @@ commands = [
   "wood_rive",
   "wood_fasten",
   "wood_trim",
+  "wood_pierce",
 ]
 
 [[elements]]
