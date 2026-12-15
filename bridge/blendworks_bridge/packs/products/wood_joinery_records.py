@@ -8,13 +8,35 @@ JOINTS_PROPERTY = "wood_joints"
 MOUTH_DIGITS = 4
 
 
-def entry_text(kind, host, member, mouth, radius):
-    return f"{kind}:{host}:{member}:{','.join(f'{value:.5f}' for value in mouth)}:{radius:.5f}"
+def numbers(values):
+    return ",".join(f"{float(value):.9f}" for value in values)
+
+
+def volume_text(volume):
+    return "/".join([numbers(list(volume["origin"]) + [volume["radius"]])] + [numbers(list(axis) + list(span)) for axis, span in zip(volume["axes"], volume["ranges"])])
+
+
+def entry_text(kind, host, member, mouth, radius, volume=None):
+    text = f"{kind}:{host}:{member}:{','.join(f'{value:.5f}' for value in mouth)}:{radius:.5f}"
+    return text if volume is None else f"{text}:{volume_text(volume)}"
+
+
+def parsed_volume(text):
+    origin, *rows = [[float(value) for value in part.split(",")] for part in text.split("/")]
+    return {"origin": origin[:3], "radius": origin[3], "axes": [row[:3] for row in rows], "ranges": [row[3:] for row in rows]}
 
 
 def parsed(entry):
-    kind, host, member, mouth, radius = entry.split(":")
-    return {"kind": kind, "host": host, "member": member, "mouth": [float(value) for value in mouth.split(",")], "radius": float(radius)}
+    kind, host, member, mouth, radius, *volume = entry.split(":")
+    return {"kind": kind, "host": host, "member": member, "mouth": [float(value) for value in mouth.split(",")], "radius": float(radius),
+            "volume": parsed_volume(volume[0]) if volume else None}
+
+
+def moved_volume(volume, moved):
+    if volume is None:
+        return None
+    turn = moved.to_3x3()
+    return {"origin": list(moved @ Vector(volume["origin"])), "axes": [list(turn @ Vector(axis)) for axis in volume["axes"]], "ranges": volume["ranges"], "radius": volume["radius"]}
 
 
 def entries_of(obj):
@@ -22,7 +44,7 @@ def entries_of(obj):
 
 
 def record(host, member, entry):
-    text = entry_text(entry["kind"], host.name, member.name, entry["mouth"], entry.get("radius", 0.0))
+    text = entry_text(entry["kind"], host.name, member.name, entry["mouth"], entry.get("radius", 0.0), entry.get("volume"))
     for obj in (host, member):
         obj[JOINTS_PROPERTY] = ";".join(entries_of(obj) + [text])
 
@@ -58,7 +80,7 @@ def carry_joints(source, copy):
         joint = parsed(entry)
         host = copy.name if joint["host"] == source.name else joint["host"]
         member = copy.name if joint["member"] == source.name else joint["member"]
-        carried.append(entry_text(joint["kind"], host, member, list(moved @ Vector(joint["mouth"])), joint["radius"]))
+        carried.append(entry_text(joint["kind"], host, member, list(moved @ Vector(joint["mouth"])), joint["radius"], moved_volume(joint["volume"], moved)))
     copy[JOINTS_PROPERTY] = ";".join(carried)
     return {"joints_carried": len(carried)}
 

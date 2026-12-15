@@ -7,8 +7,7 @@ from mathutils.bvhtree import BVHTree
 
 from ....core.errors import bad_args
 from ..wood_grain import transported_frames
-from ..wood_holes import holes_of
-from ..wood_joinery_records import entries_of, parsed
+from ..carving_common.joints import JOINT_CLEARANCE, Region, too_near
 from .ground import prism
 from .limits import DEPTH_SHARE
 
@@ -17,9 +16,7 @@ FLAT_ANGLE = math.radians(2.0)
 FLAT_TOLERANCE = 0.0002
 SAMPLE_SPACING = 0.004
 INNER_SAMPLES = 15
-JOINT_CLEARANCE = 0.002
 PROBE_INSET = 0.0003
-BORE_SAMPLES = 9
 
 
 @dataclass
@@ -123,35 +120,12 @@ def depth_problem(face, depth):
                        f"carve at most {DEPTH_SHARE * face.thickness * 1000:.1f} mm deep")
 
 
-def clearance(face, field, depth, points, radius):
-    local = face.to_face(points)
-    flat = numpy.maximum(field.outside(local[:, :2]), 0.0)
-    height = numpy.maximum(numpy.maximum(local[:, 2], -depth - local[:, 2]), 0.0)
-    return float((numpy.hypot(flat, height) - radius).min())
-
-
-def cut_places(obj):
-    inverse = obj.matrix_world.inverted()
-    for entry in entries_of(obj):
-        joint = parsed(entry)
-        mouth = numpy.array(inverse @ Vector(joint["mouth"]))
-        yield f"the {joint['kind']} joint between {joint['host']} and {joint['member']}", mouth[None, :], joint["radius"]
-    for hole in holes_of(obj):
-        if hole["shape"] == "bore":
-            start, end = numpy.asarray(hole["start"]), numpy.asarray(hole["end"])
-            yield f"the hole bored for {hole['by']}", start[None, :] + numpy.linspace(0.0, 1.0, BORE_SAMPLES)[:, None] * (end - start)[None, :], hole["radius"]
-        else:
-            origin, axes = numpy.asarray(hole["origin"]), numpy.asarray(hole["axes"])
-            corners = [origin + sum(axis * span[corner >> index & 1] for index, (axis, span) in enumerate(zip(axes, hole["ranges"]))) for corner in range(8)]
-            yield f"the cut made for {hole['by']}", numpy.array(corners), 0.0
-
-
 def joint_problem(obj, face, field, depth):
-    for what, points, radius in cut_places(obj):
-        gap = clearance(face, field, depth, points, radius)
-        if gap < JOINT_CLEARANCE:
-            raise bad_args(f"the panel reaches {what}: it comes within {max(gap, 0.0) * 1000:.1f} mm of the socket, mortise or tenon; keep the field "
-                           f"{JOINT_CLEARANCE * 1000:.0f} mm clear of it")
+    near = too_near(obj, [Region(face.origin, face.axes.T, field.outline(), -depth, 0.0)])
+    if near is not None:
+        _, what, width = near
+        raise bad_args(f"the panel reaches {what}: it comes within {width * 1000:.1f} mm of the socket, mortise or tenon; keep the field "
+                       f"{JOINT_CLEARANCE * 1000:.0f} mm clear of it")
 
 
 def probe_problem(obj, face, field, depth, draft):

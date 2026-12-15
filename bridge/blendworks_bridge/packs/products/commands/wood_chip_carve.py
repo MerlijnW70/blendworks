@@ -7,7 +7,7 @@ from ....core.registry import command
 from ....core.schema import EXISTS, array, integer, number, obj, point2, points2, ref, string
 from ..carving_common.openings import PLAN_FACES
 from ..chip_carving.carve import carve_mesh
-from ..chip_carving.checks import check_depth, check_openings, check_outline, check_overlaps, check_sockets
+from ..chip_carving.checks import check_depth, check_joints, check_openings, check_outline, check_overlaps, check_sockets
 from ..chip_carving.face import FACES, face_axes, flat_faces
 from ..chip_carving.layout import degenerate, label, laid_out, layout_rules, summary
 from ..chip_carving.motifs import MOTIFS
@@ -72,6 +72,7 @@ def wood_chip_carve(ctx, args):
         for entry, name in zip(made, labels):
             check_outline(entry, face, name, part.name)
         check_overlaps(made, [element["kind"] for element in args["elements"]])
+        check_joints(made, labels, face, part)
         tree = BVHTree.FromBMesh(bm)
         for entry, name in zip(made, labels):
             check_depth(entry, face, tree, CHIP_DEPTH_SHARE, name, part.name)

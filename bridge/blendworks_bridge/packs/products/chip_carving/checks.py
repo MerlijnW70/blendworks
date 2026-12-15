@@ -1,7 +1,9 @@
+import numpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 from ....core.errors import bad_args
+from ..carving_common.joints import JOINT_CLEARANCE, Region, too_near
 from ..carving_common.openings import through_openings, to_local, too_close
 from ..tracery.limits import LEAST_BAR
 from .chips import wall_triangles
@@ -19,7 +21,7 @@ def named(element, kind):
 
 def check_outline(made, face, label, part):
     outline = made["outline"]
-    outer, holes = face.outer(), face.holes()
+    outer, holes = face.outer_around(outline[0]), face.holes()
     past = any(not inside(point, outer) or gap(point, outer) < MARGIN for point in outline)
     if past or any(crossing(a, b, c, d) for a, b in edges_of(outline) for c, d in edges_of(outer)):
         raise bad_args(f"{label} runs past the outline of the {face.name} face of {part}; keep every chip inside its flat face")
@@ -98,3 +100,27 @@ def check_openings(made_chips, labels, part, face):
         near = too_close(made["outline"], plans, float(LEAST_BAR))
         if near is not None:
             raise bad_args(f"{label} comes within {near[1] * 1000:.1f} mm of a pierced opening in {part.name}; leave a bar of at least {float(LEAST_BAR) * 1000:.1f} mm")
+
+
+def face_frame(face):
+    normal = numpy.asarray(face.normal, dtype=float)
+    along = face.u - normal * float(face.u @ normal)
+    along = along / numpy.linalg.norm(along)
+    axes = numpy.array([along, numpy.cross(normal, along), normal])
+    return face.origin + normal * (face.offset - float(normal @ face.origin)), axes
+
+
+def check_joints(made_chips, labels, face, part):
+    origin, axes = face_frame(face)
+    regions, names = [], []
+    for element in sorted({made["element"] for made in made_chips}):
+        own = [made for made in made_chips if made["element"] == element]
+        points = numpy.array([point for made in own for point in list(made["rim"]) + list(made["inner"])], dtype=float)
+        local = (points - origin) @ axes.T
+        regions.append(Region(origin, axes, local[:, :2], float(local[:, 2].min()), float(local[:, 2].max())))
+        names.append(labels[made_chips.index(own[0])])
+    near = too_near(part, regions)
+    if near is not None:
+        index, what, width = near
+        raise bad_args(f"{names[index]} reaches a socket, mortise or tenon of {part.name}: it comes within {width * 1000:.1f} mm of {what}; "
+                       f"keep it {JOINT_CLEARANCE * 1000:.0f} mm clear of it")

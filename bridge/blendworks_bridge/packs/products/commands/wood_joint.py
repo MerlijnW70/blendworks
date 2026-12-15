@@ -222,7 +222,9 @@ def wood_joint(ctx, args):
     if args["kind"] in ("through", "slot"):
         duplicate(ctx, member, f"{member.name}__copy")
         cut(ctx, host.name, f"{member.name}__copy", keep=False)
-        report.update(joint_tail(host, member, mouth, args, report, radius_at(member, mouth, axis) or 0.0))
+        radius = radius_at(member, mouth, axis) or 0.0
+        span = {"origin": list(mouth), "axes": [list(hits[-1][0] - mouth)], "ranges": [[0.0, 1.0]], "radius": radius}
+        report.update(joint_tail(host, member, mouth, args, report, radius, volume=span))
         return report
     exit_point = hits[1][0] if len(hits) > 1 else None
     if args["through"] and exit_point is None:
@@ -277,7 +279,8 @@ def wood_joint(ctx, args):
     if args["kind"] == "square":
         report.update({"across_width": round(sizes["across_width"], 4), "across_thickness": round(sizes["across_thickness"], 4),
                        "width_along": [round(v, 4) for v in side], "thickness_along": [round(v, 4) for v in up], "sizing": SQUARE_SOURCE})
-    report.update(joint_tail(host, member, mouth, args, report, radius, (mouth + axis * (length / 2.0), length / 2.0 + reach + ZONE_MARGIN)))
+    report.update(joint_tail(host, member, mouth, args, report, radius, (mouth + axis * (length / 2.0), length / 2.0 + reach + ZONE_MARGIN),
+                             socket_volume(args["kind"], mouth, axis, side, up, length, sizes, radius)))
     if warnings:
         report["warnings"] = warnings
     if housings:
@@ -285,10 +288,17 @@ def wood_joint(ctx, args):
     return report
 
 
-def joint_tail(host, member, mouth, args, report, radius=0.0, zone=None):
+def socket_volume(kind, mouth, axis, side, up, length, sizes, radius):
+    if kind == "square":
+        return {"origin": list(mouth), "axes": [list(axis), list(side), list(up)],
+                "ranges": [[0.0, length], [-sizes["across_width"] / 2.0, sizes["across_width"] / 2.0], [-sizes["across_thickness"] / 2.0, sizes["across_thickness"] / 2.0]], "radius": 0.0}
+    return {"origin": list(mouth), "axes": [list(axis * length)], "ranges": [[0.0, 1.0]], "radius": radius}
+
+
+def joint_tail(host, member, mouth, args, report, radius=0.0, zone=None, volume=None):
     write_grain(host)
     write_grain(member)
-    record(host, member, {"kind": args["kind"], "mouth": list(mouth), "radius": radius})
+    record(host, member, {"kind": args["kind"], "mouth": list(mouth), "radius": radius, "volume": volume})
     if args["kind"] in ("through", "slot"):
         fit, warning = misfit_warning(host, member)
         return {"fit": fit, "warnings": [warning]} if warning else {"fit": fit}

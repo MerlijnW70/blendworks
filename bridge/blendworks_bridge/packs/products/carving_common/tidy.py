@@ -1,3 +1,5 @@
+from collections import Counter
+
 import bmesh
 import numpy
 
@@ -57,7 +59,7 @@ def collapse_target(edge, fresh):
         return None
     opposite = {vert for face in edge.link_faces for vert in face.verts} - {a, b}
     shared = {other.other_vert(a) for other in a.link_edges} & {other.other_vert(b) for other in b.link_edges}
-    if shared != opposite:
+    if shared != opposite or set(a.link_faces) & set(b.link_faces) != set(edge.link_faces):
         return None
     around = [face for vert in (a, b) for face in vert.link_faces if face not in edge.link_faces]
     for keep, gone in ((a, b), (b, a)):
@@ -76,7 +78,7 @@ def pinch_target(face, edge, fresh):
     q = next(vert for vert in other.verts if vert not in edge.verts)
     if p is q or q in {item.other_vert(p) for item in p.link_edges}:
         return None
-    if {item.other_vert(p) for item in p.link_edges} & {item.other_vert(q) for item in q.link_edges} != set(edge.verts):
+    if {item.other_vert(p) for item in p.link_edges} & {item.other_vert(q) for item in q.link_edges} != set(edge.verts) or set(p.link_faces) & set(q.link_faces):
         return None
     for keep, gone in ((q, p), (p, q)):
         around = [item for item in gone.link_faces if item not in (face, other)]
@@ -100,7 +102,14 @@ def flippable(edge):
 
 
 def slivers(faces):
-    return [face for face in faces if face.is_valid and area(face) <= SLIVER_AREA]
+    live = [face for face in faces if face.is_valid]
+    triangles = [face for face in live if len(face.verts) == 3]
+    small = set()
+    if triangles:
+        points = numpy.array([corners_of(face) for face in triangles], dtype=float)
+        twice = numpy.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0])
+        small = {face for face, size in zip(triangles, numpy.linalg.norm(twice, axis=1) / 2.0) if size <= SLIVER_AREA}
+    return [face for face in live if (face in small if len(face.verts) == 3 else area(face) <= SLIVER_AREA)]
 
 
 def ring(verts):
@@ -187,10 +196,75 @@ def local_faces(fresh):
     return sorted({face for vert in fresh if vert.is_valid for face in vert.link_faces}, key=lambda face: face.index)
 
 
+def chords(face):
+    corners = list(face.verts)
+    beside = {vert: {corners[index - 1], corners[(index + 1) % len(corners)]} for index, vert in enumerate(corners)}
+    return {frozenset((vert, edge.other_vert(vert))) for vert in corners for edge in vert.link_edges
+            if edge.other_vert(vert) in beside and edge.other_vert(vert) not in beside[vert]}
+
+
+def ear_clipped(face, forbidden):
+    corners = list(face.verts)
+    face.normal_update()
+    normal = face.normal
+    across = normal.orthogonal().normalized()
+    other = normal.cross(across)
+    flat = {vert: (vert.co.dot(across), vert.co.dot(other)) for vert in corners}
+    left, triangles = list(corners), []
+    while len(left) > 3:
+        for index, vert in enumerate(left):
+            before, after = left[index - 1], left[(index + 1) % len(left)]
+            corner = (flat[before], flat[vert], flat[after])
+            if frozenset((before, after)) in forbidden or turn_of(*corner) <= 0.0:
+                continue
+            if any(inside_triangle(flat[point], *corner) for point in left if point not in (before, vert, after)):
+                continue
+            triangles.append((before, vert, after))
+            del left[index]
+            break
+        else:
+            return None
+    return triangles + [tuple(left)]
+
+
+def turn_of(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+
+def inside_triangle(point, a, b, c):
+    return turn_of(a, b, point) >= 0.0 and turn_of(b, c, point) >= 0.0 and turn_of(c, a, point) >= 0.0
+
+
+def split_clear_of(bm, face, forbidden):
+    triangles = ear_clipped(face, forbidden)
+    if triangles is None:
+        return
+    sources = {loop.vert: loop for loop in face.loops}
+    for corners in triangles:
+        made = bm.faces.new(corners, face)
+        for loop in made.loops:
+            loop.copy_from(sources[loop.vert])
+    bm.faces.remove(face)
+
+
+def triangulated(bm, faces):
+    ngons = set(faces)
+    careful = {face for face in faces if chords(face) or overlapping(face, ngons)}
+    plain = [face for face in faces if face not in careful]
+    for face in sorted(careful, key=lambda face: face.index):
+        split_clear_of(bm, face, chords(face))
+    bmesh.ops.triangulate(bm, faces=plain)
+
+
+def overlapping(face, ngons):
+    shared = Counter(other for vert in face.verts for other in vert.link_faces if other is not face and other in ngons)
+    return any(count > 2 for count in shared.values())
+
+
 def tidy(bm, before):
     fresh = fresh_verts(bm, before)
     bm.faces.index_update()
-    bmesh.ops.triangulate(bm, faces=[face for face in local_faces(fresh) if len(face.verts) > 3])
+    triangulated(bm, [face for face in local_faces(fresh) if len(face.verts) > 3])
     for _ in range(PASSES):
         batch = Batch()
         bm.faces.index_update()

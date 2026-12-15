@@ -20,6 +20,8 @@ MATE_REACH = 0.06
 FLOAT = 0.002
 ROOM = 0.01
 SEAT = 0.002
+STATIONS = 9
+SAME_FACE = 1e-4
 
 
 def spans_in(points, origin, axes):
@@ -79,7 +81,8 @@ def housing(ctx, host, member, args):
                 cut(ctx, cutter.name, f"{member.name}__run", operation="union", keep=False)
     clean_cut(ctx, host.name, cutter.name, keep=False)
     remove(f"{member.name}__notch_zone")
-    record(host, member, {"kind": "housing", "mouth": list(mouth + inward * (depth / 2.0) + side * ((s_lo + s_hi) / 2.0)), "radius": (s_hi - s_lo) / 2.0})
+    volume = {"origin": list(mouth), "axes": [list(inward), list(side), list(other)], "ranges": [[0.0, depth], [s_lo, s_hi], [u_lo, u_hi]], "radius": 0.0}
+    record(host, member, {"kind": "housing", "mouth": list(mouth + inward * (depth / 2.0) + side * ((s_lo + s_hi) / 2.0)), "radius": (s_hi - s_lo) / 2.0, "volume": volume})
     report["fit"] = fit_of(host, member)
     return report
 
@@ -101,14 +104,18 @@ def groove(ctx, host, boards, args, kind):
     inward, normal, grain = panel_frame(host, boards)
     centre, host_centre = centre_of(boards), centre_of([host])
     origin = centre + grain * (host_centre - centre).dot(grain)
-    hits = crossings(world_bvh(host), origin - inward * 2.0, inward, 4.0)
-    if len(hits) < 2:
-        raise refusal(GEOMETRY, f"the panel's plane does not cross {host.name}", at="member", got=None, required="the panel's edge laid into the host")
-    mouth, far = hits[0][0], hits[1][0]
-    thickness = (far - mouth).dot(inward)
     points = numpy.concatenate([world_points(board) for board in boards])
+    levels = host_levels(host, points, origin, inward, grain)
+    if levels is None:
+        raise refusal(GEOMETRY, f"the panel's plane does not cross {host.name}", at="member", got=None, required="the panel's edge laid into the host")
+    mouth = origin + inward * levels[0]
+    thickness = levels[1] - levels[0]
     p_in, p_normal, p_grain = spans_in(points, mouth, (inward, normal, grain))
     edge = (p_in > -0.05) & (p_in < thickness + ROOM)
+    if not edge.any():
+        raise refusal(GEOMETRY, f"the panel's edge does not reach {host.name}: it stops {float(-p_in.max()) * 1000:.1f} mm short of the face the {kind} is cut in",
+                      at="member", got={"short_mm": round(float(-p_in.max()) * 1000, 1)}, required="the panel's edge within 50 mm of the host",
+                      hint="move the panel up to the host before cutting the groove")
     n_lo, n_hi = float(p_normal[edge].min()), float(p_normal[edge].max())
     depth = args.get("depth") or min(thickness * GROOVE_SHARE, GROOVE_DEPTH)
     gap = args.get("gap") if args.get("gap") is not None else min(FLOAT, depth / 2.0)
@@ -148,10 +155,28 @@ def groove(ctx, host, boards, args, kind):
         remove(waste)
     clean_cut(ctx, host.name, cutter, keep=False)
     remove(f"{boards[0].name}__waste_zone")
+    volume = {"origin": list(mouth), "axes": [list(inward), list(normal), list(grain)], "ranges": [[0.0, depth], list(n_range), list(g_range)], "radius": 0.0}
     for board in boards:
-        record(host, board, {"kind": kind, "mouth": list(mouth + inward * (depth / 2.0) + normal * middle), "radius": width / 2.0})
+        record(host, board, {"kind": kind, "mouth": list(mouth + inward * (depth / 2.0) + normal * middle), "radius": width / 2.0, "volume": volume})
     return {"depth": round(depth, 4), "width": round(width, 4), "float": round(gap, 4), "panel": [board.name for board in boards], "source": GROOVE_SOURCE,
             "fit": [dict(fit_of(host, board), member=board.name) for board in boards]}
+
+
+def host_levels(host, points, origin, inward, grain):
+    along = spans_in(points, origin, (grain,))[0]
+    h_along = spans_in(world_points(host), origin, (grain,))[0]
+    low, high = max(float(along.min()), float(h_along.min())), min(float(along.max()), float(h_along.max()))
+    tree = world_bvh(host)
+    stations = sorted([0.0, *numpy.linspace(low, high, STATIONS)], key=abs) if high > low else [0.0]
+    levels = []
+    for station in stations:
+        hits = crossings(tree, origin + grain * float(station) - inward * 2.0, inward, 4.0)
+        if len(hits) >= 2:
+            levels.append(tuple(float((hit[0] - origin).dot(inward)) for hit in hits[:2]))
+    if not levels:
+        return None
+    face = min(near for near, _ in levels)
+    return next(level for level in levels if level[0] <= face + SAME_FACE)
 
 
 def hidden_run(host, line, grain, low, high):
