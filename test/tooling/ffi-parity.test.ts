@@ -17,7 +17,6 @@ const PACK_NATIVE_FILES = [
   "bridge/blendworks_bridge/packs/terrain/terrain_kernels.py",
   "bridge/blendworks_bridge/packs/textiles/cloth_native.py",
 ];
-const KNOWN_UNBOUND_EXPORTS = ["bw_judge_cast"];
 
 function countRustParams(raw: string): number {
   const trimmed = raw.trim();
@@ -100,7 +99,7 @@ describe("Rust-Python FFI ABI parity", () => {
     const py = pythonFfiBindings();
     expect(rust.size).toBeGreaterThanOrEqual(45);
     expect([...py.keys()].filter((name) => !rust.has(name)).sort()).toEqual([]);
-    expect([...rust.keys()].filter((name) => !py.has(name)).sort()).toEqual(KNOWN_UNBOUND_EXPORTS);
+    expect([...rust.keys()].filter((name) => !py.has(name)).sort()).toEqual([]);
     const mismatches = [...py.entries()].filter(([name, count]) => rust.get(name) !== count).map(([name, count]) => `${name}: rust=${rust.get(name)} python=${count}`);
     expect(mismatches).toEqual([]);
   });

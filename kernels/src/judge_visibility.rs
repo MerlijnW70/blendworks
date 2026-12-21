@@ -190,23 +190,6 @@ pub fn visibility(input: &VisibilityInput, threads: usize, out: &mut [i32]) -> K
     Ok(())
 }
 
-pub fn judge_cast(vertices: &[f64], triangles: &[i32], rays: &[f64], out: &mut [f64]) -> KernelResult<()> {
-    check(rays.len() % 7 == 0 && out.len() == 5 * (rays.len() / 7), || format!("{} ray values and {} outputs", rays.len(), out.len()))?;
-    let tree = CastTree::new(vertices, triangles)?;
-    for (ray, slot) in rays.chunks_exact(7).zip(out.chunks_exact_mut(5)) {
-        let cast = Ray::new(point_of([ray[0], ray[1], ray[2]]), point_of([ray[3], ray[4], ray[5]])).nearest(&tree, single(ray[6]));
-        match cast {
-            Some(hit) => {
-                slot[0] = hit.triangle as f64;
-                slot[1] = f64::from(hit.distance);
-                slot[2..5].copy_from_slice(&widened(hit.point));
-            }
-            None => slot.copy_from_slice(&[-1.0, 0.0, 0.0, 0.0, 0.0]),
-        }
-    }
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
