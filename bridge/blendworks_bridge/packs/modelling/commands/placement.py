@@ -195,7 +195,7 @@ def plan_copies(args, state):
 
 @command(
     "instances",
-    "Place linked copies of an object at points, along waypoints, a curve or edge loop, on a circle, or in a golden-angle phyllotaxis; realize merges them.",
+    "Place linked copies of an object at points, along waypoints, a curve or edge loop, on a circle, or arrange leaves, petals, scales or seeds in a golden-angle spiral phyllotaxis; realize merges them.",
     {
         **COMMON,
         "source": ref(string("Mesh object whose mesh is copied; its own transform is not used."), "object"),
@@ -211,7 +211,7 @@ def plan_copies(args, state):
     ["source"],
     slow=True,
     family="placement",
-    intents=("linked copies along a curve, edge loop or waypoints", "copies on a circle or at points", "scatter copies", "sunflower seeds, pine cone scales or a rosette in the golden angle"),
+    intents=("linked copies along a curve, edge loop or waypoints", "copies on a circle or at points", "scatter copies", "arrange sunflower seeds, petals, pine cone scales or leaves in a golden-angle spiral rosette"),
     nearest=(("duplicate", "for one copy"), ("rivet_line", "for rivets between two points")),
     plan=plan_copies,
 )
