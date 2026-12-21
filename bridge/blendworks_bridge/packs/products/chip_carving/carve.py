@@ -34,10 +34,10 @@ def carve_mesh(obj, bm, face, made_chips):
             patch.finish(owner, polygon, smooth=False)
         for vert in inner:
             patch.carry(vert, face.flat(vert.co), True)
-    for vert in set(rebuild.rim.values()):
+    for vert in dict.fromkeys(rebuild.rim.values()):
         patch.carry(vert, face.flat(vert.co), False)
     loose_edges = [edge for vert in region_verts if vert.is_valid for edge in vert.link_edges if not edge.link_faces]
-    bmesh.ops.delete(bm, geom=list(set(loose_edges)), context="EDGES")
+    bmesh.ops.delete(bm, geom=list(dict.fromkeys(loose_edges)), context="EDGES")
     bmesh.ops.delete(bm, geom=[vert for vert in region_verts if vert.is_valid and not vert.link_faces], context="VERTS")
     tidy(bm, before)
     if manifold_report(bm)["manifold"]:

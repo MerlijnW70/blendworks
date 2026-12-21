@@ -182,4 +182,25 @@ print("ok")
 `);
     expect(out).toBe("ok");
   });
+
+  it("exposes finder.create_module directly for aliased and parent specs", () => {
+    const out = runPython(`
+commands.alias_old_paths({"trees"})
+finder = sys.meta_path[0]
+spec = finder.find_spec("blendworks_bridge.edge_order", None)
+assert spec is not None
+module = finder.create_module(spec)
+target = importlib.import_module("blendworks_bridge.core.edge_order")
+assert module is target
+assert spec.loader_state is target.__spec__
+assert sys.modules["blendworks_bridge.core.edge_order"] is target
+assert importlib.import_module("blendworks_bridge.edge_order") is target
+assert sys.modules["blendworks_bridge.edge_order"] is target
+parent_spec = finder.find_spec("blendworks_bridge.packs.vegetation", None)
+assert parent_spec is not None
+assert finder.create_module(parent_spec) is None
+print("ok")
+`);
+    expect(out).toBe("ok");
+  });
 });
