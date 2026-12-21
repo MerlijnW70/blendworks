@@ -48,7 +48,7 @@ fn nearest_peak(field: &Field, point: (f64, f64), normal: (f64, f64), search: &S
 fn climbed(field: &Field, start: (i64, i64, f64), normal: (f64, f64)) -> (i64, i64, f64) {
     let mut found = start;
     for _ in 0..CLIMB_STEPS {
-        let (row, column, strength) = found;
+        let (row, column, _) = found;
         let best = [(-1, 0), (1, 0), (0, -1), (0, 1)].iter()
             .map(|&(down, right)| (row + down, column + right, strength_at_pixel(field, row + down, column + right, normal)))
             .fold(found, |best, next| if next.2 > best.2 { next } else { best });

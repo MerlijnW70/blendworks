@@ -60,7 +60,7 @@ impl Faces<'_> {
     }
 }
 
-fn start_of(axis: &Axis, other: &Axis, line: usize) -> usize {
+fn start_of(other: &Axis, line: usize) -> usize {
     line * other.stride
 }
 
@@ -72,7 +72,7 @@ fn sweep(axis: &Axis, other: &Axis, faces: &Faces, bed: &[f64], source: &[f64], 
     let mut upper = vec![0.0; n];
     let mut right = vec![0.0; n];
     for line in 0..axis.lines {
-        let first = start_of(axis, other, line);
+        let first = start_of(other, line);
         for k in 0..n {
             let cell = first + k * axis.stride;
             if outlet[cell] > 0.0 {

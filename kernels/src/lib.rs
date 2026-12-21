@@ -49,6 +49,7 @@ pub mod paths;
 pub mod photo_edges;
 pub mod photo_outline;
 pub mod pow;
+pub(crate) mod ray_math;
 pub mod rays;
 pub mod scene_rays;
 pub mod receivers;
