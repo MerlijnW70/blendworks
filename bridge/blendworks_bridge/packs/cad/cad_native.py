@@ -19,14 +19,10 @@ def bound():
     core = kernel_loader.kernels()
     if core is None:
         raise KernelMissing("the native kernel library is not built; run npm run build")
-    if FUNCTION not in core.functions:
-        try:
-            function = getattr(core.handle, FUNCTION)
-        except AttributeError as error:
-            raise KernelMissing(f"the native kernel library lacks {FUNCTION}; rebuild it with npm run build") from error
-        function.argtypes = SIGNATURE
-        function.restype = ctypes.c_int32
-        core.functions[FUNCTION] = function
+    try:
+        core.bind(FUNCTION, SIGNATURE)
+    except AttributeError as error:
+        raise KernelMissing(f"the native kernel library lacks {FUNCTION}; rebuild it with npm run build") from error
     return core
 
 

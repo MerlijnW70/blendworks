@@ -1,6 +1,5 @@
 """Rays through the whole visible scene in one batch: a triangle soup of every evaluated object and instance, cast natively."""
 
-import ctypes
 import os
 import weakref
 
@@ -25,11 +24,7 @@ def threads():
 
 def bound(core):
     for name, argtypes in SIGNATURES.items():
-        if name not in core.functions:
-            function = getattr(core.handle, name)
-            function.argtypes = argtypes
-            function.restype = ctypes.c_int32
-            core.functions[name] = function
+        core.bind(name, argtypes)
     return core
 
 

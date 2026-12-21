@@ -1,6 +1,5 @@
 """Dispatch of the terrain kernels to the native kernel library or the Python references."""
 
-import ctypes
 import os
 
 import numpy
@@ -249,11 +248,7 @@ def settle(heights, tangent, weight, margin, rate=0.5, iterations=1, spacing=(1.
 
 def bound(core):
     for name, argtypes in PACK_SIGNATURES.items():
-        if name not in core.functions:
-            function = getattr(core.handle, name)
-            function.argtypes = argtypes
-            function.restype = ctypes.c_int32
-            core.functions[name] = function
+        core.bind(name, argtypes)
     return core
 
 

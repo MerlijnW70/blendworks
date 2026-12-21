@@ -26,8 +26,7 @@ ERROR_NAMES = {1: "invalid argument", 2: "flow graph cycle", 3: "internal error"
 class NativeError(Exception):
     def __init__(self, code, message):
         super().__init__(f"{ERROR_NAMES.get(code, f'error {code}')}: {message}")
-        self.code = code
-        self.detail = message
+        self.code, self.detail = code, message
 
 
 class KernelsMissing(RuntimeError):
@@ -128,16 +127,17 @@ def loadable_copy(path, data=None):
 
 class Core:
     def __init__(self, handle, path):
-        self.handle = handle
-        self.path = path
-        self.functions = {}
+        self.handle, self.path, self.functions = handle, path, {}
         for name, argtypes in SIGNATURES.items():
-            function = getattr(handle, name)
-            function.argtypes = argtypes
-            function.restype = ctypes.c_int32
+            self.bind(name, argtypes)
+        handle.bw_last_error.argtypes, handle.bw_last_error.restype = [ctypes.c_char_p, ctypes.c_uint64], ctypes.c_uint64
+
+    def bind(self, name, argtypes, restype=ctypes.c_int32):
+        if name not in self.functions:
+            function = getattr(self.handle, name)
+            function.argtypes, function.restype = argtypes, restype
             self.functions[name] = function
-        handle.bw_last_error.argtypes = [ctypes.c_char_p, ctypes.c_uint64]
-        handle.bw_last_error.restype = ctypes.c_uint64
+        return self.functions[name]
 
     def last_error(self):
         size = int(self.handle.bw_last_error(None, 0))

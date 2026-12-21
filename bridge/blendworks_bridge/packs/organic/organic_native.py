@@ -19,14 +19,10 @@ def core():
     if found is None:
         return None
     for name, argtypes in SIGNATURES.items():
-        if name in found.functions:
-            continue
-        function = getattr(found.handle, name, None)
-        if function is None:
+        try:
+            found.bind(name, argtypes)
+        except AttributeError:
             return None
-        function.argtypes = argtypes
-        function.restype = ctypes.c_int32
-        found.functions[name] = function
     return found
 
 

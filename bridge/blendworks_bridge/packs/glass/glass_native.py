@@ -21,11 +21,7 @@ SIGNATURE = [ctypes.POINTER(BlowLaw)] + [kernel_loader.BUFFER] * 5
 
 
 def bound(core):
-    if BLOW_FUNCTION not in core.functions:
-        function = getattr(core.handle, BLOW_FUNCTION)
-        function.argtypes = SIGNATURE
-        function.restype = ctypes.c_int32
-        core.functions[BLOW_FUNCTION] = function
+    core.bind(BLOW_FUNCTION, SIGNATURE)
     return core
 
 

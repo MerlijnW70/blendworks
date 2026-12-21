@@ -16,15 +16,10 @@ REFINED_RECORD = 4
 def core():
     found = kernel_loader.require()
     for name, argtypes in SIGNATURES.items():
-        if name in found.functions:
-            continue
         try:
-            function = getattr(found.handle, name)
+            found.bind(name, argtypes)
         except AttributeError as error:
             raise kernel_loader.KernelsMissing(f"the native kernel library lacks the photo segmentation kernels; rebuild it with npm run build ({error})") from error
-        function.argtypes = argtypes
-        function.restype = ctypes.c_int32
-        found.functions[name] = function
     return found
 
 

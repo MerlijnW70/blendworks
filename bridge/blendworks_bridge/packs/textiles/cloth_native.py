@@ -21,11 +21,7 @@ SIGNATURE = [ctypes.POINTER(ClothLaw)] + [kernel_loader.BUFFER] * 27 + [QUERY]
 
 
 def bound(core):
-    if STEP_FUNCTION not in core.functions:
-        function = getattr(core.handle, STEP_FUNCTION)
-        function.argtypes = SIGNATURE
-        function.restype = ctypes.c_int32
-        core.functions[STEP_FUNCTION] = function
+    core.bind(STEP_FUNCTION, SIGNATURE)
     return core
 
 

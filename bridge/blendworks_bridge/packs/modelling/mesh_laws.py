@@ -29,11 +29,7 @@ def mesh_arrays(mesh):
 
 
 def bound(core):
-    if FUNCTION not in core.functions:
-        function = getattr(core.handle, FUNCTION)
-        function.argtypes = SIGNATURE
-        function.restype = ctypes.c_int32
-        core.functions[FUNCTION] = function
+    core.bind(FUNCTION, SIGNATURE)
     return core
 
 
