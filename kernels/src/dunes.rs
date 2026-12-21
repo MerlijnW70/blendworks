@@ -25,7 +25,7 @@ impl Random {
         Random { state: seed }
     }
 
-    pub fn next(&mut self) -> u64 {
+    pub fn next_u64(&mut self) -> u64 {
         self.state = self.state.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut value = self.state;
         value = (value ^ (value >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -34,7 +34,7 @@ impl Random {
     }
 
     pub fn uniform(&mut self) -> f64 {
-        (self.next() >> 11) as f64 * (1.0 / 9_007_199_254_740_992.0)
+        (self.next_u64() >> 11) as f64 * (1.0 / 9_007_199_254_740_992.0)
     }
 }
 
@@ -135,7 +135,7 @@ pub fn dune_field(grid: &Grid, ground: &[f64], sand: &mut [f64], plants: &[f64],
     let mut moved = 0usize;
     for _ in 0..law.picks {
         let hop = wind_of(law, random.uniform());
-        let cell = (random.next() % count) as usize;
+        let cell = (random.next_u64() % count) as usize;
         if sand[cell] < law.slab || plants[cell] >= law.held_cover || field.shadowed(sand, cell, hop, law) {
             continue;
         }

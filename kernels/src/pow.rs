@@ -5,10 +5,10 @@
 //! Taylor series after the reduction x = k ln 2 + r (the split ln 2 of fdlibm). The error is a
 //! few units in the last place, and pow(x, y) = exp(y ln x) adds |y ln x| of them.
 
-const LN2_HI: f64 = 6.931_471_803_691_238_164_90e-01;
-const LN2_LO: f64 = 1.908_214_929_270_587_700_02e-10;
-const INV_LN2: f64 = 1.442_695_040_888_963_387_00e+00;
-const SQRT_HALF: f64 = 0.707_106_781_186_547_524_40;
+const LN2_HI: f64 = 6.931_471_803_691_238e-1;
+const LN2_LO: f64 = 1.908_214_929_270_587_7e-10;
+const INV_LN2: f64 = std::f64::consts::LOG2_E;
+const SQRT_HALF: f64 = std::f64::consts::FRAC_1_SQRT_2;
 const TWO_54: f64 = 18_014_398_509_481_984.0;
 const EXP_MAX: f64 = 709.782_712_893_384;
 const EXP_MIN: f64 = -745.133_219_101_941_1;

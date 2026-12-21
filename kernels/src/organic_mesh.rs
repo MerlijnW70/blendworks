@@ -46,7 +46,7 @@ impl<'a> Builder<'a> {
         if let Some(found) = self.ids.get(&key) {
             return *found;
         }
-        let along = (low.value / (low.value - high.value)).max(EDGE_SLACK).min(1.0 - EDGE_SLACK);
+        let along = (low.value / (low.value - high.value)).clamp(EDGE_SLACK, 1.0 - EDGE_SLACK);
         let id = self.mesh.vertices.len() as u32;
         self.mesh.vertices.push(add(low.point, scale(sub(high.point, low.point), along)));
         self.ids.insert(key, id);

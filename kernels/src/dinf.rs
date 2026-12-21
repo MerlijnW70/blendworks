@@ -18,8 +18,8 @@ use crate::team::rows_mut2;
 /// Facets as (side slot, diagonal slot) in the grid's neighbour order.
 pub const FACETS: [(usize, usize); 8] = [(0, 1), (2, 1), (2, 3), (4, 3), (4, 5), (6, 5), (6, 7), (0, 7)];
 const ATAN_TERMS: usize = 24;
-const QUARTER_PI: f64 = 0.785_398_163_397_448_3;
-const HALF_PI: f64 = 1.570_796_326_794_896_6;
+const QUARTER_PI: f64 = std::f64::consts::FRAC_PI_4;
+const HALF_PI: f64 = std::f64::consts::FRAC_PI_2;
 const TAN_EIGHTH_PI: f64 = 0.414_213_562_373_095_03;
 
 /// atan(t) for t >= 0: reduced to |u| <= tan(pi/8) by atan(t) = pi/2 - atan(1/t) and

@@ -187,7 +187,7 @@ impl<'a> MeshView<'a> {
             areas[self.face_of[triangle] as usize] += dot(normal, normal).sqrt() / 2.0;
             six_volume += dot(pa, cross(pb, pc));
         }
-        let degenerate = areas.iter().filter(|&&area| !(area > DEGENERATE_AREA)).count();
+        let degenerate = areas.iter().filter(|&&area| area.partial_cmp(&DEGENERATE_AREA) != Some(std::cmp::Ordering::Greater)).count();
         let least = areas.iter().cloned().fold(f64::INFINITY, f64::min);
         (six_volume / 6.0, degenerate, if least.is_finite() { least } else { 0.0 })
     }

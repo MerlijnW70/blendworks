@@ -236,7 +236,7 @@ mod tests {
         let status = grid.status(&heights, 1);
         for threads in [1usize, 3] {
             let mut basin = vec![0i32; 9];
-            let error = label_basins(&grid, &status, &receivers, threads, &mut basin).err().expect("a cycle must fail");
+            let error = label_basins(&grid, &status, &receivers, threads, &mut basin).expect_err("a cycle must fail");
             assert_eq!(error.code, CYCLE, "{}", error.message);
         }
     }

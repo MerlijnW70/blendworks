@@ -166,8 +166,8 @@ pub fn order(grid: &Grid, receivers: &[i32], width: usize, threads: usize, order
             if width > 1 {
                 for cell in cells.iter() {
                     let cell = *cell as usize;
-                    for index in donor_start[cell] as usize..donor_start[cell + 1] as usize {
-                        remaining.take_one(donors[index] as usize / width);
+                    for &edge in &donors[donor_start[cell] as usize..donor_start[cell + 1] as usize] {
+                        remaining.take_one(edge as usize / width);
                     }
                 }
                 barrier.wait();
@@ -203,8 +203,8 @@ pub fn order(grid: &Grid, receivers: &[i32], width: usize, threads: usize, order
 }
 
 fn visit_donors<J: Fn(usize, usize) -> bool>(donor_start: &[i32], donors: &[i32], width: usize, cell: usize, remaining: &SharedU32, next: &mut Vec<u32>, joins: &J) {
-    for index in donor_start[cell] as usize..donor_start[cell + 1] as usize {
-        let donor = donors[index] as usize / width;
+    for &edge in &donors[donor_start[cell] as usize..donor_start[cell + 1] as usize] {
+        let donor = edge as usize / width;
         if width > 1 {
             remaining.take_one(donor);
         }
@@ -215,8 +215,8 @@ fn visit_donors<J: Fn(usize, usize) -> bool>(donor_start: &[i32], donors: &[i32]
 }
 
 fn collect_joined<J: Fn(usize, usize) -> bool>(donor_start: &[i32], donors: &[i32], width: usize, cell: usize, bank: &mut Vec<u32>, joins: &J) {
-    for index in donor_start[cell] as usize..donor_start[cell + 1] as usize {
-        let donor = donors[index] as usize / width;
+    for &edge in &donors[donor_start[cell] as usize..donor_start[cell + 1] as usize] {
+        let donor = edge as usize / width;
         if joins(donor, cell) {
             bank.push(donor as u32);
         }

@@ -22,7 +22,7 @@ pub fn check_donors(count: usize, width: usize, donor_start: &[i32], donors: &[i
 
 #[allow(clippy::too_many_arguments)]
 pub fn accumulate(count: usize, width: usize, shares: &[f64], levels: &Levels, donor_start: &[i32], donors: &[i32], weights: &[f64], threads: usize, total: &mut [f64]) -> KernelResult<()> {
-    check(width >= 1 && width <= 8, || format!("a receiver table has 1 to 8 slots per cell, got {}", width))?;
+    check((1..=8).contains(&width), || format!("a receiver table has 1 to 8 slots per cell, got {}", width))?;
     check(weights.len() == count && total.len() == count, || format!("weights and totals must hold {} values, got {} and {}", count, weights.len(), total.len()))?;
     check(width == 1 || shares.len() == count * width, || format!("shares must hold {} values, got {}", count * width, shares.len()))?;
     check_donors(count, width, donor_start, donors, threads)?;

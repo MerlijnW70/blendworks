@@ -30,6 +30,10 @@ impl<'a> Surface<'a> {
         self.triangles.len() / 3
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
     pub fn corner(&self, triangle: usize, corner: usize) -> D3 {
         let index = self.triangles[triangle * 3 + corner] as usize * 3;
         [self.coords[index], self.coords[index + 1], self.coords[index + 2]]
@@ -258,7 +262,10 @@ mod tests {
         let coords = [1.0, 1.0, 1.0, 6.0, 1.0, 1.0, 6.0, 6.0, 1.0, 1.0, 6.0, 1.0, 1.0, 1.0, 3.0, 6.0, 1.0, 3.0, 6.0, 6.0, 3.0, 1.0, 6.0, 3.0];
         let triangles = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7];
         let grid = Grid3 { origin: [0.0, 0.0, 0.0], step: 1.0, size: [8, 8, 6] };
-        let inside = inside_signs(&grid, &Surface::checked(&coords, &triangles).expect("surface"));
+        let surface = Surface::checked(&coords, &triangles).expect("surface");
+        assert!(!surface.is_empty());
+        assert!(Surface { coords: &[], triangles: &[] }.is_empty());
+        let inside = inside_signs(&grid, &surface);
         for z in 0..6 {
             for y in 0..8 {
                 for x in 0..8 {

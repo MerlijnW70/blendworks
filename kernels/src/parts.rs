@@ -28,7 +28,7 @@ where
     T: Send,
     F: Fn(usize, &mut [T]) + Sync,
 {
-    let rows = if width == 0 { 0 } else { data.len() / width };
+    let rows = data.len().checked_div(width).unwrap_or(0);
     let parts = parts(data.len(), threads).min(rows.max(1));
     if parts == 1 {
         work(0, data);
@@ -98,7 +98,7 @@ pub fn copy_into<T: Copy + Send + Sync>(source: &[T], target: &mut [T], threads:
 
 /// True when `valid(i)` holds for every index below `len`, checked one span per thread.
 pub fn all_of<F: Fn(usize) -> bool + Sync>(len: usize, threads: usize, valid: F) -> bool {
-    spans(len, threads, |_, range| range.into_iter().all(|index| valid(index))).into_iter().all(|found| found)
+    spans(len, threads, |_, range| range.into_iter().all(&valid)).into_iter().all(|found| found)
 }
 
 /// Runs `work(item)` on one thread per item, for items that are already one thread's share.
@@ -134,7 +134,7 @@ where
     B: Send,
     F: Fn(usize, &mut [A], &mut [B]) + Sync,
 {
-    let rows = if width_a == 0 { 0 } else { a.len() / width_a };
+    let rows = a.len().checked_div(width_a).unwrap_or(0);
     let parts = parts(a.len(), threads).min(rows.max(1));
     let mut blocks: Vec<(usize, &mut [A], &mut [B])> = Vec::with_capacity(parts);
     let (mut rest_a, mut rest_b) = (a, b);

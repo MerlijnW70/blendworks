@@ -11,7 +11,7 @@ use crate::grid::Grid;
 use crate::team::{rows_mut, span, spans};
 
 pub fn check_table(grid: &Grid, receivers: &[i32], width: usize, threads: usize) -> KernelResult<()> {
-    check(width >= 1 && width <= 8, || format!("a receiver table has 1 to 8 slots per cell, got {}", width))?;
+    check((1..=8).contains(&width), || format!("a receiver table has 1 to 8 slots per cell, got {}", width))?;
     grid.expect_len("receivers", receivers.len(), width)?;
     let count = grid.count();
     check(count.checked_mul(width).map_or(false, |edges| edges <= i32::MAX as usize), || "the receiver table has more entries than the core indexes".to_string())?;

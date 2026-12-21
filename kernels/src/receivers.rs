@@ -93,7 +93,7 @@ fn spread(grid: &Grid, heights: &[f64], exponent: f64, distances: &[f64; 8], cel
             used += 1;
         }
     });
-    if used == 0 || !(total > 0.0) {
+    if used == 0 || total.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         receivers[0] = single;
         shares[0] = 1.0;
         return;

@@ -67,7 +67,7 @@ pub fn closest_on_triangle(p: D3, a: D3, b: D3, c: D3) -> D3 {
 }
 
 fn clamp01(value: f64) -> f64 {
-    value.max(0.0).min(1.0)
+    value.clamp(0.0, 1.0)
 }
 
 pub fn segment_segment_squared(p1: D3, q1: D3, p2: D3, q2: D3) -> f64 {

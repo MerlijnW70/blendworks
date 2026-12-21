@@ -55,7 +55,7 @@ pub struct BwGrid {
 }
 
 thread_local! {
-    static LAST_ERROR: RefCell<String> = RefCell::new(String::new());
+    static LAST_ERROR: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
 fn remember(message: String) {
@@ -214,8 +214,10 @@ pub extern "C" fn bw_abi_version() -> u32 {
     ABI_VERSION
 }
 
+/// # Safety
+/// If `out` is not null and `capacity > 0`, `out` must be valid for writes of at least `capacity` bytes.
 #[no_mangle]
-pub extern "C" fn bw_last_error(out: *mut u8, capacity: u64) -> u64 {
+pub unsafe extern "C" fn bw_last_error(out: *mut u8, capacity: u64) -> u64 {
     LAST_ERROR.with(|last| {
         let message = last.borrow();
         let bytes = message.as_bytes();
@@ -236,7 +238,7 @@ mod tests {
 
     fn last_error() -> String {
         let mut text = vec![0u8; 256];
-        let size = bw_last_error(text.as_mut_ptr(), text.len() as u64) as usize;
+        let size = unsafe { bw_last_error(text.as_mut_ptr(), text.len() as u64) } as usize;
         String::from_utf8_lossy(&text[..size.min(255)]).into_owned()
     }
 

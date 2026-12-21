@@ -21,7 +21,7 @@ pub const NEWTON_TOLERANCE: f64 = 1e-12;
 pub const NEWTON_STEPS: usize = 100;
 
 pub fn solve_cell(start: f64, below: f64, factor: f64, exponent: f64) -> f64 {
-    if !(start > below) || !(factor > 0.0) {
+    if start.partial_cmp(&below) != Some(std::cmp::Ordering::Greater) || factor.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return start;
     }
     if exponent == 1.0 {

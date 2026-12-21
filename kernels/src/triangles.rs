@@ -177,8 +177,8 @@ impl Bvh {
 
     fn box_distance(node: &Node, point: [f64; 3]) -> f64 {
         let mut total = 0.0;
-        for axis in 0..3 {
-            let outside = (node.low[axis] - point[axis]).max(point[axis] - node.high[axis]).max(0.0);
+        for (axis, &coord) in point.iter().enumerate() {
+            let outside = (node.low[axis] - coord).max(coord - node.high[axis]).max(0.0);
             total += outside * outside;
         }
         total.sqrt()
@@ -282,7 +282,7 @@ mod tests {
             ((state >> 11) as f64 / (1u64 << 53) as f64) * 10.0 - 5.0
         };
         let coords: Vec<f64> = (0..900).map(|_| next()).collect();
-        let triangles: Vec<i32> = (0..300).map(|index| index as i32).collect();
+        let triangles: Vec<i32> = (0..300).collect();
         let points: Vec<f64> = (0..3000).map(|_| next() * 2.0).collect();
         let mut out = vec![0.0; 1000];
         triangle_distances(&coords, &triangles, &points, 3, &mut out).unwrap();

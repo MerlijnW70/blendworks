@@ -62,7 +62,7 @@ impl Grid3 {
         for axis in 0..3 {
             let first = ((low[axis] - self.origin[axis]) / self.step).ceil().max(0.0);
             let last = ((high[axis] - self.origin[axis]) / self.step).floor().min((self.size[axis] - 1) as f64);
-            if !(first <= last) {
+            if matches!(first.partial_cmp(&last), None | Some(std::cmp::Ordering::Greater)) {
                 return None;
             }
             span[axis] = [first as usize, last as usize + 1];
@@ -117,6 +117,6 @@ pub fn falloff(distance: f64, radius: f64) -> f64 {
 }
 
 pub fn smoothstep(x: f64) -> f64 {
-    let t = x.max(0.0).min(1.0);
+    let t = x.clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }

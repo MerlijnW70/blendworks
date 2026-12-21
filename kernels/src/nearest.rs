@@ -72,8 +72,8 @@ impl Tree {
 
     fn box_distance(&self, node: usize, point: [f64; 2]) -> f64 {
         let mut total = 0.0;
-        for axis in 0..2 {
-            let outside = (self.low[node][axis] - point[axis]).max(point[axis] - self.high[node][axis]).max(0.0);
+        for (axis, &coord) in point.iter().enumerate() {
+            let outside = (self.low[node][axis] - coord).max(coord - self.high[node][axis]).max(0.0);
             total += outside * outside;
         }
         total.sqrt()

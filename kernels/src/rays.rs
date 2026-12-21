@@ -236,7 +236,7 @@ mod tests {
             ((state >> 11) as f64 / (1u64 << 53) as f64) * 10.0 - 5.0
         };
         let coords: Vec<f64> = (0..1800).map(|_| next()).collect();
-        let triangles: Vec<i32> = (0..600).map(|index| index as i32).collect();
+        let triangles: Vec<i32> = (0..600).collect();
         let mesh = mesh_of(&coords, &triangles).unwrap();
         let tree = Bvh::new(&mesh);
         let origins: Vec<f64> = (0..6000).map(|_| next() * 1.5).collect();

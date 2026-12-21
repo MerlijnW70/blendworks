@@ -28,7 +28,7 @@ fn filled(corners: &[[f64; 2]; 3], rows: usize, columns: usize, mask: &mut [i32]
     let bottom = corners.iter().map(|c| c[1]).fold(f64::NEG_INFINITY, f64::max);
     let first = (top - 0.5).ceil().max(0.0);
     let last = (bottom - 0.5).floor().min(rows as f64 - 1.0);
-    if !(first <= last) {
+    if matches!(first.partial_cmp(&last), None | Some(std::cmp::Ordering::Greater)) {
         return;
     }
     for row in first as usize..=last as usize {
@@ -70,7 +70,7 @@ mod tests {
         fill_triangles(6, 6, &square, &mut mask).unwrap();
         let covered: i32 = mask.iter().sum();
         assert_eq!(covered, 4 * 3);
-        assert_eq!(mask[1 * 6 + 1], 1);
+        assert_eq!(mask[6 + 1], 1);
         assert_eq!(mask[0], 0);
         assert_eq!(mask[4 * 6 + 1], 0);
     }

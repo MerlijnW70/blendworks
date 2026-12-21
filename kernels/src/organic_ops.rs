@@ -59,7 +59,7 @@ fn op_of(record: &[f64], shapes: &[f64]) -> KernelResult<Op> {
     if !shaped && mode != DISPLACE && mode != SMOOTH {
         return Err(KernelError::invalid(format!("operation mode {} is not add (1), cut (2), displace (3) or smooth (4)", mode)));
     }
-    if !shaped && !(record[7] > 0.0) {
+    if !shaped && record[7].partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return Err(KernelError::invalid("a displace or smooth operation needs a positive radius"));
     }
     if mode == SMOOTH && !(record[9] >= 1.0 && record[9] <= MOST_SMOOTH_ROUNDS) {
