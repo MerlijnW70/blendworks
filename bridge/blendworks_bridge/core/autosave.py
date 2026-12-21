@@ -11,15 +11,8 @@ import bpy
 from .blendfile import open_blend, open_snapshot, read_json, remove_quietly, write_json_atomically, write_snapshot
 from .errors import BridgeError
 from .journal import FileHashes, JournalFile, content_changed, encode_line, journal_name, read_journal, stat_changed
-from .limits import (
-    AUTOSAVE_IDLE_SECONDS,
-    DEFAULT_AUTOSAVE_SECONDS,
-    MAX_JOURNAL_BYTES,
-    MAX_LISTED_NAMES,
-    MAX_REPLAY_SECONDS,
-    REPLAY_BUDGET_FLOOR_SECONDS,
-    REPLAY_BUDGET_RATIO,
-)
+from .limits import (AUTOSAVE_IDLE_SECONDS, DEFAULT_AUTOSAVE_SECONDS, MAX_JOURNAL_BYTES, MAX_LISTED_NAMES,
+                     MAX_REPLAY_SECONDS, REPLAY_BUDGET_FLOOR_SECONDS, REPLAY_BUDGET_RATIO)
 from .policy import NO_SNAPSHOT, REPLACES_FILE
 
 ENVIRONMENT = "BLENDWORKS_AUTOSAVE_SECONDS"
@@ -77,18 +70,11 @@ class Autosave:
         self.folder = folder or os.path.join(workspace.root, FOLDER)
         self.meta = os.path.join(self.folder, META)
         self.hashes = FileHashes()
-        self.record = None
-        self.journal = None
-        self.entries = 0
-        self.replay_seconds = 0.0
+        self.record = self.journal = self.last_snapshot = self.idle_failed = self.error = None
+        self.entries = self.saves = 0
+        self.replay_seconds = self.seconds = self.snapshot_seconds = 0.0
         self.inputs = {}
-        self.last_snapshot = None
-        self.idle_failed = None
         self.last_request = time.monotonic()
-        self.error = None
-        self.saves = 0
-        self.seconds = 0.0
-        self.snapshot_seconds = 0.0
         if self.enabled:
             self.remove_uncommitted()
 
@@ -97,9 +83,7 @@ class Autosave:
         return self.interval is not None
 
     def snapshot_path(self, record):
-        if record is None or not record.get("snapshot"):
-            return None
-        return os.path.join(self.folder, record["snapshot"])
+        return os.path.join(self.folder, record["snapshot"]) if record and record.get("snapshot") else None
 
     def journal_path(self, generation):
         return os.path.join(self.folder, journal_name(generation))
@@ -114,10 +98,7 @@ class Autosave:
         if not os.path.isdir(self.folder):
             return
         record = self.committed()
-        if record is not None:
-            keep = {record["snapshot"], journal_name(record["generation"])}
-        else:
-            keep = {LEGACY}
+        keep = {record["snapshot"], journal_name(record["generation"])} if record is not None else {LEGACY}
         for name in os.listdir(self.folder):
             if OWN_FILE.match(name) and name not in keep:
                 remove_quietly(os.path.join(self.folder, name))
@@ -125,14 +106,16 @@ class Autosave:
     def touch(self):
         self.last_request = time.monotonic()
 
-    def before(self, command):
-        if not self.enabled or not journaled(command):
-            return
+    def _timed(self, fn, *args):
         started = time.perf_counter()
         try:
-            self.prepare(command)
+            return fn(*args)
         finally:
             self.seconds += time.perf_counter() - started
+
+    def before(self, command):
+        if self.enabled and journaled(command):
+            self._timed(self.prepare, command)
 
     def prepare(self, command):
         if self.journal is None:
@@ -143,13 +126,8 @@ class Autosave:
             self.snapshot(f"before {command.name}: {changed} changed since it was journaled")
 
     def after(self, command, args, reads, seconds):
-        if not self.enabled:
-            return
-        started = time.perf_counter()
-        try:
-            self.record_request(command, args, reads, seconds)
-        finally:
-            self.seconds += time.perf_counter() - started
+        if self.enabled:
+            self._timed(self.record_request, command, args, reads, seconds)
 
     def record_request(self, command, args, reads, seconds):
         if not journaled(command):
@@ -220,10 +198,7 @@ class Autosave:
         wait = self.idle_wait()
         if wait is None or wait > 0.0:
             return False
-        started = time.perf_counter()
-        saved = self.snapshot("when idle")
-        self.seconds += time.perf_counter() - started
-        if saved:
+        if self._timed(self.snapshot, "when idle"):
             return True
         self.idle_failed = time.monotonic()
         return False
@@ -238,15 +213,9 @@ class Autosave:
             unused, unsaved = write_snapshot(target)
             journal = JournalFile.create(self.journal_path(generation), generation)
             record = {
-                "generation": generation,
-                "snapshot": name,
-                "saved_at": now_text(),
-                "reason": reason,
-                "bytes": os.path.getsize(target),
-                "seconds": round(time.perf_counter() - started, 6),
-                "objects": len(bpy.context.scene.objects),
-                "unused": unused,
-                "unsaved_images": unsaved,
+                "generation": generation, "snapshot": name, "saved_at": now_text(), "reason": reason,
+                "bytes": os.path.getsize(target), "seconds": round(time.perf_counter() - started, 6),
+                "objects": len(bpy.context.scene.objects), "unused": unused, "unsaved_images": unsaved,
             }
             write_json_atomically(self.meta, record)
         except (BridgeError, OSError) as error:
@@ -266,30 +235,20 @@ class Autosave:
         return record["generation"] if record else 0
 
     def attach(self, record, journal, entries, replay_seconds, inputs):
-        self.record = record
-        self.journal = journal.open()
-        self.entries = entries
-        self.replay_seconds = replay_seconds
-        self.inputs = inputs
+        self.record, self.journal, self.entries = record, journal.open(), entries
+        self.replay_seconds, self.inputs = replay_seconds, inputs
         self.last_snapshot = time.monotonic()
-        self.idle_failed = None
-        self.error = None
+        self.idle_failed = self.error = None
 
     def status(self):
         if not self.enabled:
             return {"enabled": False}
         path = self.snapshot_path(self.record)
         status = {
-            "enabled": True,
-            "path": self.workspace.relative(path) if path else None,
-            "interval_seconds": self.interval,
-            "idle_seconds": self.idle_seconds,
-            "journal": {
-                "requests": self.entries,
-                "replay_seconds": round(self.replay_seconds, 3),
-                "replay_budget_seconds": round(self.replay_budget(), 3),
-                "bytes": self.journal.bytes if self.journal else 0,
-            },
+            "enabled": True, "path": self.workspace.relative(path) if path else None,
+            "interval_seconds": self.interval, "idle_seconds": self.idle_seconds,
+            "journal": {"requests": self.entries, "replay_seconds": round(self.replay_seconds, 3),
+                        "replay_budget_seconds": round(self.replay_budget(), 3), "bytes": self.journal.bytes if self.journal else 0},
             "last": self.record,
             "spent": {"seconds": round(self.seconds, 3), "snapshots": self.saves, "snapshot_seconds": round(self.snapshot_seconds, 3)},
         }
@@ -363,10 +322,7 @@ class Autosave:
         if problem is not None:
             how += f"; the journal was not replayed: {problem}"
         result = {
-            "restored": True,
-            "path": self.workspace.relative(path),
-            "saved_at": record.get("saved_at"),
-            "reason": how,
+            "restored": True, "path": self.workspace.relative(path), "saved_at": record.get("saved_at"), "reason": how,
             "objects": len(bpy.context.scene.objects),
             "snapshot": {key: record.get(key) for key in ("generation", "saved_at", "reason", "bytes", "objects")},
             "replayed": {"requests": len(replayed), "seconds": round(sum(float(entry.get("seconds") or 0.0) for entry in replayed), 3)},

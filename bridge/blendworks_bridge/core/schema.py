@@ -13,17 +13,12 @@ BOUND_KEYWORDS = ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", 
 LIMIT_TAGS = "x-limits"
 
 
+def _field(kind, description, **extras):
+    return {"type": kind, "description": description, **{key: value for key, value in extras.items() if value is not None}}
+
+
 def number(description, minimum=None, maximum=None, default=None, exclusive_minimum=None):
-    schema = {"type": "number", "description": description}
-    if minimum is not None:
-        schema["minimum"] = minimum
-    if exclusive_minimum is not None:
-        schema["exclusiveMinimum"] = exclusive_minimum
-    if maximum is not None:
-        schema["maximum"] = maximum
-    if default is not None:
-        schema["default"] = default
-    return schema
+    return _field("number", description, minimum=minimum, exclusiveMinimum=exclusive_minimum, maximum=maximum, default=default)
 
 
 def length(description, default=None, maximum=MAX_LENGTH):
@@ -31,54 +26,28 @@ def length(description, default=None, maximum=MAX_LENGTH):
 
 
 def integer(description, minimum=None, maximum=None, default=None):
-    schema = {"type": "integer", "description": description}
-    if minimum is not None:
-        schema["minimum"] = minimum
-    if maximum is not None:
-        schema["maximum"] = maximum
-    if default is not None:
-        schema["default"] = default
-    return schema
+    return _field("integer", description, minimum=minimum, maximum=maximum, default=default)
 
 
 def string(description, enum=None, default=None, max_length=NAME_LENGTH):
-    schema = {"type": "string", "description": description}
-    if enum is not None:
-        schema["enum"] = list(enum)
-    else:
-        schema["minLength"] = 1
-        schema["maxLength"] = max_length
-    if default is not None:
-        schema["default"] = default
-    return schema
+    extra = {"enum": list(enum)} if enum is not None else {"minLength": 1, "maxLength": max_length}
+    return _field("string", description, **extra, default=default)
 
 
 def boolean(description, default=None):
-    schema = {"type": "boolean", "description": description}
-    if default is not None:
-        schema["default"] = default
-    return schema
+    return _field("boolean", description, default=default)
 
 
 def array(items, description, min_items=None, max_items=None, default=None):
-    schema = {"type": "array", "description": description, "items": items}
-    if min_items is not None:
-        schema["minItems"] = min_items
-    if max_items is not None:
-        schema["maxItems"] = max_items
-    if default is not None:
-        schema["default"] = default
-    return schema
+    return _field("array", description, items=items, minItems=min_items, maxItems=max_items, default=default)
 
 
 def vector3(description, default=None, minimum=-MAX_COORDINATE, maximum=MAX_COORDINATE):
-    item = {"type": "number", "minimum": minimum, "maximum": maximum}
-    return array(item, description, 3, 3, default)
+    return array({"type": "number", "minimum": minimum, "maximum": maximum}, description, 3, 3, default)
 
 
 def color(description, default=None, allow_alpha=True):
-    item = {"type": "number", "minimum": 0.0, "maximum": FRACTION}
-    return array(item, description, 3, 4 if allow_alpha else 3, default)
+    return array({"type": "number", "minimum": 0.0, "maximum": FRACTION}, description, 3, 4 if allow_alpha else 3, default)
 
 
 def names(description, min_items=1, max_items=MAX_NAMES):
@@ -86,27 +55,17 @@ def names(description, min_items=1, max_items=MAX_NAMES):
 
 
 def domain_bound(schema, keyword):
-    """True for bounds that define what kind of value a field holds rather than limit it: the sign of a quantity
-    (minimum or exclusiveMinimum 0), at least one of a count (integer minimum 1), a non-empty string, a list that may
-    be empty or needs one item, the arity of a short tuple such as a vector or a colour (at most 4 items), a list
-    of choices no longer than the choices themselves, and a maximum of 0 (the sign of a quantity)."""
     value = schema.get(keyword)
-    if keyword in ("minimum", "exclusiveMinimum") and value == 0:
+    if keyword in ("minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum") and value == 0:
         return True
     if keyword == "minimum" and value == 1 and schema.get("type") == "integer":
         return True
-    if keyword == "minLength" and value == 1:
-        return True
-    if keyword == "minItems" and value <= 1:
+    if (keyword == "minLength" and value == 1) or (keyword == "minItems" and value <= 1):
         return True
     if keyword in ("minItems", "maxItems") and schema.get("maxItems", math.inf) <= 4:
         return True
     items = schema.get("items")
-    if keyword == "maxItems" and isinstance(items, dict) and "enum" in items and value <= len(items["enum"]):
-        return True
-    if keyword in ("maximum", "exclusiveMaximum") and value == 0:
-        return True
-    return False
+    return keyword == "maxItems" and isinstance(items, dict) and "enum" in items and value <= len(items["enum"])
 
 
 def bounds(schema, where="args"):
@@ -158,12 +117,7 @@ def obj(properties, required=()):
             raise ValueError(f"required field {name} is not a property")
     for field in properties.values():
         tag_limits(field)
-    return {
-        "type": "object",
-        "properties": properties,
-        "required": list(required),
-        "additionalProperties": False,
-    }
+    return {"type": "object", "properties": properties, "required": list(required), "additionalProperties": False}
 
 
 def validate(schema, value):
@@ -195,9 +149,7 @@ def more_problems(count, where="args", cap=MAX_PROBLEMS):
 
 class _Checker:
     def __init__(self, most=MAX_PROBLEMS):
-        self.problems = []
-        self.most = most
-        self.dropped = 0
+        self.problems, self.most, self.dropped = [], most, 0
 
     def listed(self):
         return self.problems + ([more_problems(self.dropped)] if self.dropped else [])
@@ -225,19 +177,13 @@ class _Checker:
 
     def check(self, schema, value, where):
         kind = schema["type"]
-        if kind == "object":
-            return self.check_object(schema, value, where)
-        if kind == "array":
-            return self.check_array(schema, value, where)
-        if kind == "string":
-            return self.check_string(schema, value, where)
         if kind == "boolean":
-            if not isinstance(value, bool):
-                return self.fail(where, f"must be true or false; got {_short(value)}", value)
-            return value
-        if kind in ("number", "integer"):
-            return self.check_number(schema, value, where)
-        raise ValueError(f"unknown schema type {kind}")
+            return value if isinstance(value, bool) else self.fail(where, f"must be true or false; got {_short(value)}", value)
+        handler = {"object": self.check_object, "array": self.check_array, "string": self.check_string,
+                   "number": self.check_number, "integer": self.check_number}.get(kind)
+        if handler is None:
+            raise ValueError(f"unknown schema type {kind}")
+        return handler(schema, value, where)
 
     def check_object(self, schema, value, where):
         if not isinstance(value, dict):
@@ -267,12 +213,10 @@ class _Checker:
     def check_array(self, schema, value, where):
         if not isinstance(value, list):
             return self.fail(where, f"must be an array; got {_short(value)}", value)
-        if "minItems" in schema and len(value) < schema["minItems"]:
-            return self.fail(where, f"needs at least {schema['minItems']} item(s); got {len(value)}", value, schema,
-                             "minItems", shown=len(value))
-        if "maxItems" in schema and len(value) > schema["maxItems"]:
-            return self.fail(where, f"allows at most {schema['maxItems']} item(s); got {len(value)}", value, schema,
-                             "maxItems", shown=len(value))
+        for keyword, broken, verb in (("minItems", len(value) < schema.get("minItems", -1), "needs at least"),
+                                      ("maxItems", len(value) > schema.get("maxItems", math.inf), "allows at most")):
+            if keyword in schema and broken:
+                return self.fail(where, f"{verb} {schema[keyword]} item(s); got {len(value)}", value, schema, keyword, shown=len(value))
         return [self.check(schema["items"], item, f"{where}[{index}]") for index, item in enumerate(value)]
 
     def check_string(self, schema, value, where):
@@ -300,21 +244,18 @@ class _Checker:
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             return self.fail(where, f"must be a number; got {_short(value)}", value)
         if schema["type"] == "integer":
-            if isinstance(value, float):
-                if not value.is_integer():
-                    return self.fail(where, f"must be a whole number; got {value}", value)
-                value = int(value)
+            if isinstance(value, float) and not value.is_integer():
+                return self.fail(where, f"must be a whole number; got {value}", value)
+            value = int(value)
         elif not math.isfinite(value):
             return self.fail(where, f"must be finite; got {value}", value)
         else:
             value = float(value)
-        if "minimum" in schema and value < schema["minimum"]:
-            return self.fail(where, f"must be at least {schema['minimum']}; got {value}", value, schema, "minimum")
-        if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
-            return self.fail(where, f"must be greater than {schema['exclusiveMinimum']}; got {value}", value, schema,
-                             "exclusiveMinimum")
-        if "maximum" in schema and value > schema["maximum"]:
-            return self.fail(where, f"must be at most {schema['maximum']}; got {value}", value, schema, "maximum")
+        for keyword, test, phrase in (("minimum", lambda v, b: v < b, "at least"),
+                                      ("exclusiveMinimum", lambda v, b: v <= b, "greater than"),
+                                      ("maximum", lambda v, b: v > b, "at most")):
+            if keyword in schema and test(value, schema[keyword]):
+                return self.fail(where, f"must be {phrase} {schema[keyword]}; got {value}", value, schema, keyword)
         return value
 
 
@@ -325,23 +266,23 @@ def _short(value):
 
 def _limit_note(schema, keyword):
     name = schema.get(LIMIT_TAGS, {}).get(keyword)
-    if name is None or name not in LIMITS:
+    if name not in LIMITS:
         return ""
     entry = LIMITS[name].describe()
-    note = f" (limit {name}: {entry['reason']}"
-    if "instead" in entry:
-        note += f" Use instead: {entry['instead']}."
-    return note + ")"
+    instead = f" Use instead: {entry['instead']}." if "instead" in entry else ""
+    return f" (limit {name}: {entry['reason']}{instead})"
+
+
+def _point(size, description, fallback):
+    return array({"type": "number", "minimum": -MAX_COORDINATE, "maximum": MAX_COORDINATE}, description or fallback, size, size)
 
 
 def point2(description=None):
-    item = {"type": "number", "minimum": -MAX_COORDINATE, "maximum": MAX_COORDINATE}
-    return array(item, description or "Point [x, y] in metres.", 2, 2)
+    return _point(2, description, "Point [x, y] in metres.")
 
 
 def point3(description=None):
-    item = {"type": "number", "minimum": -MAX_COORDINATE, "maximum": MAX_COORDINATE}
-    return array(item, description or "Point [x, y, z] in metres.", 3, 3)
+    return _point(3, description, "Point [x, y, z] in metres.")
 
 
 def points2(description, min_items, max_items, default=None):
