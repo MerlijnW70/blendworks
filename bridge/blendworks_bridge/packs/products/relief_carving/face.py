@@ -9,7 +9,7 @@ from ....core.errors import bad_args
 from ..wood_grain import transported_frames
 from ..carving_common.joints import JOINT_CLEARANCE, Region, too_near
 from .ground import prism
-from .limits import DEPTH_SHARE
+from .limits import DEPTH_SHARE, MOST_DEPTH
 
 FACES = ("top", "bottom", "front", "back", "start", "end")
 FLAT_ANGLE = math.radians(2.0)
@@ -115,6 +115,9 @@ def flat_problem(face, inner, rim):
 
 
 def depth_problem(face, depth):
+    if depth > MOST_DEPTH:
+        raise bad_args(f"a {depth * 1000:.1f} mm ground is deeper than the {MOST_DEPTH * 1000:.0f} mm relief carving limit; "
+                       f"carve at most {MOST_DEPTH * 1000:.0f} mm deep")
     if depth > DEPTH_SHARE * face.thickness + 1e-12:
         raise bad_args(f"a {depth * 1000:.1f} mm ground is more than {DEPTH_SHARE * 100:.0f}% of the {face.thickness * 1000:.1f} mm the part is thick under the panel; "
                        f"carve at most {DEPTH_SHARE * face.thickness * 1000:.1f} mm deep")

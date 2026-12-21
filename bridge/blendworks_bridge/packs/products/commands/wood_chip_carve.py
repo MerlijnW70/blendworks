@@ -2,7 +2,7 @@ import bmesh
 from mathutils.bvhtree import BVHTree
 
 from ....core.errors import bad_args
-from ....core.limits import MAX_LENGTH, MAX_SEED
+from ....core.limits import MAX_LENGTH, MAX_SEED, TURN
 from ....core.registry import command
 from ....core.schema import EXISTS, array, integer, number, obj, point2, points2, ref, string
 from ..carving_common.openings import PLAN_FACES
@@ -30,7 +30,7 @@ ELEMENT = obj({
     "style": string("rosette: star (each point two chips meeting at a radial ridge), compass (radial chips between two rings) or swirl (curved chips all turning one way).",
                     list(STYLES), "star"),
     "rings": integer("rosette: rings of the figure, each a smaller copy nested inside the last.", 1, CHIP_RINGS, 1),
-    "turn": number("rosette: rotation of the first point from the face's x axis, in degrees.", -360.0, 360.0, 0.0),
+    "turn": number("rosette: rotation of the first point from the face's x axis, in degrees.", -TURN, TURN, 0.0),
     "corners": points2("chip: the three corners of one chip, [x, y] on the face in metres.", 3, 3),
 }, ["kind"])
 

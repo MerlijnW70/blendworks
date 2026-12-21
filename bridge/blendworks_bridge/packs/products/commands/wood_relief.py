@@ -1,9 +1,10 @@
-from ....core.limits import MAX_COORDINATE, MAX_SEED
+from ....core.errors import bad_args
+from ....core.limits import MAX_LENGTH, MAX_SEED
 from ....core.registry import command
 from ....core.schema import EXISTS, described, integer, length, number, obj, point2, points2, ref, string
 from ..relief_carving.face import FACES
 from ..relief_carving.limits import (DEFAULT_TRIANGLES, FIELD_POINTS, LEAST_DRAFT, LEAST_FLOWER_RINGS, LEAST_GOUGE, LEAST_LEAVES, LEAST_LOBES, LEAST_PETALS,
-                                     LEAST_RINGS, LEAST_SWEEP, LEAST_TRIANGLES, MOST_DEPTH, MOST_DRAFT, MOST_FLOWER_RINGS, MOST_GOUGE, MOST_LEAVES, MOST_LOBES,
+                                     LEAST_RINGS, LEAST_SWEEP, LEAST_TRIANGLES, MOST_DRAFT, MOST_FLOWER_RINGS, MOST_GOUGE, MOST_LEAVES, MOST_LOBES,
                                      MOST_PETALS, MOST_RINGS, MOST_SWEEP, MOST_TRIANGLES)
 from ..relief_carving.panel import carve_panel
 
@@ -20,12 +21,12 @@ MOTIFS = ("rosette", "tudor_rose", "acanthus", "frieze")
             "shape": string("rect: corners; circle: centre and radius.", ["rect", "circle"]),
             "corners": points2("Rect: two opposite corners [x, y] on the face in metres, x along the grain from the middle, y across, as wood_saw draws.", FIELD_POINTS, FIELD_POINTS),
             "centre": point2("Circle: centre [x, y] on the face in metres."),
-            "radius": length("Circle: radius in metres.", maximum=MAX_COORDINATE),
+            "radius": length("Circle: radius in metres."),
         }, ["shape"]), "The sunk ground on the face: a rect or a circle in the face's coordinates."),
-        "depth": length("Depth of the ground below the face, in metres.", 0.006, MOST_DEPTH),
+        "depth": length("Depth of the ground below the face, in metres.", 0.006),
         "motif": string("rosette: rings of petals round a centre; tudor_rose: two rings of five heart petals with sepals; acanthus: lobed leaves round a flower; frieze: a running band of leaves.",
                         list(MOTIFS), "rosette"),
-        "scale": length("Motif size in metres: the diameter of a rosette, rose or acanthus, the band height of a frieze. Default: fills the field.", maximum=MAX_COORDINATE),
+        "scale": length("Motif size in metres: the diameter of a rosette, rose or acanthus, the band height of a frieze. Default: fills the field."),
         "seed": integer("Seed of the hand variation in petals and lobes.", 0, MAX_SEED, 0),
         "rings": integer("Rosette: rings of petals.", LEAST_RINGS, MOST_RINGS, 2),
         "petals": integer("Rosette: petals a ring; acanthus: petals of the flower.", LEAST_PETALS, MOST_PETALS, 12),
@@ -36,7 +37,7 @@ MOTIFS = ("rosette", "tudor_rose", "acanthus", "frieze")
         "draft": number("Lean of the set-in walls off vertical, degrees.", LEAST_DRAFT, MOST_DRAFT, 5.0),
         "gouge": described(obj({
             "sweep": integer("Sheffield sweep number of the gouge.", LEAST_SWEEP, MOST_SWEEP),
-            "width": number("Gouge width in metres.", LEAST_GOUGE, MOST_GOUGE),
+            "width": number("Gouge width in metres.", LEAST_GOUGE, MAX_LENGTH),
         }), "Gouge that grounds and models the panel; default a no. 3 sweep 12 mm wide."),
         "ground": string("gouged: scallops from the gouge; punched: stippled with a 1.5 mm background punch; smooth.", ["gouged", "punched", "smooth"], "gouged"),
         "triangles": integer("Most triangles the panel may spend.", LEAST_TRIANGLES, MOST_TRIANGLES, DEFAULT_TRIANGLES),
@@ -48,4 +49,7 @@ MOTIFS = ("rosette", "tudor_rose", "acanthus", "frieze")
     nearest=(("wood_carve", "to hollow a seat"), ("engrave", "for cut lines and letters")),
 )
 def wood_relief(ctx, args):
+    width = args.get("gouge", {}).get("width")
+    if width is not None and width > MOST_GOUGE:
+        raise bad_args(f"a {width * 1000:.1f} mm gouge is wider than the {MOST_GOUGE * 1000:.0f} mm relief carving limit; use at most {MOST_GOUGE * 1000:.0f} mm")
     return carve_panel(ctx, args)
