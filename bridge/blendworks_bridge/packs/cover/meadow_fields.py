@@ -32,21 +32,28 @@ import numpy
 from ...core import mesh_points
 from .meadow_grid import curvature, height_grid, relative_height, slope_tangent, wetness_index
 from .meadow_inputs import canopy_shadow, caster_points, footprint, incidence, sun_direction, terrain_shadow, water_measures
-from .cover_kernels import nearest_distances
+from .meadow_fields_helpers import (
+    CURRENT_SPAN as CURRENT_SPAN,
+    FORMED_RELIEF as FORMED_RELIEF,
+    SEDIMENT_BAND as SEDIMENT_BAND,
+    STREAM_DEPTH_SPAN as STREAM_DEPTH_SPAN,
+    WATER_REACH_SPAN as WATER_REACH_SPAN,
+    grain_near as grain_near,
+    offshore_distance as offshore_distance,
+    read_attribute as read_attribute,
+    sediment_relief as sediment_relief,
+    share_of_body as share_of_body,
+    smoothstep as smoothstep,
+    stream_fields as stream_fields,
+)
 from .meadow_paths import path_distance, path_network
 from .cover_water import site_drought
-from ...core.ground import Site, sample as ground_sample
-from ..terrain.grain_scale import FINEST_GRAIN, SEDIMENT_CLASSES, grain_field, grain_of_field
+from ...core.ground import Site
 from ...core.noise_stack import stack_value
 
 FIELDS = ("moisture", "soil", "disturbance", "shade", "grazing", "water_height", "water_reach", "grain", "current", "stream_depth", "offshore", "offshore_share", "drought")
 DERIVED = ("drought",)
-CURRENT_SPAN = 1.0
-STREAM_DEPTH_SPAN = 1.0
 WATER_HEIGHT_SPAN = (-1.0, 2.0)
-WATER_REACH_SPAN = 20.0
-FORMED_RELIEF = "ground_relief_formed"
-SEDIMENT_BAND = (0.3, 0.7)
 PREFIX = "meadow_"
 PRESENCE = "meadow_fields"
 CANOPY_INPUT = "meadow_canopy"
@@ -82,11 +89,6 @@ def noise(points, scale, octaves, seed, hurst=0.6):
     params = {"seed": int(seed), "basis": "perlin", "scale": scale, "octaves": octaves, "lacunarity": 2.0, "hurst": hurst, "mode": "fbm", "ridge_offset": 1.0}
     flat = numpy.column_stack([points[:, 0], points[:, 1], numpy.zeros(len(points))])
     return numpy.clip(stack_value(flat, params) / 0.6, -1.0, 1.0)
-
-
-def smoothstep(low, high, values):
-    t = numpy.clip((values - low) / (high - low), 0.0, 1.0)
-    return t * t * (3.0 - 2.0 * t)
 
 
 class Settings:
@@ -202,91 +204,6 @@ class Terrain:
         }
 
 
-def offshore_distance(grid, wet):
-    """Per cell: the horizontal distance from a wet cell to the nearest dry one (the water line), 0 on dry ground."""
-    result = numpy.zeros(grid.shape)
-    if not wet.any() or wet.all():
-        return result
-    padded = numpy.pad(wet, 1, mode="edge")
-    neighbour_dry = ~(padded[:-2, 1:-1] & padded[2:, 1:-1] & padded[1:-1, :-2] & padded[1:-1, 2:])
-    xs, ys = grid.centres()
-    dry = ~wet
-    shore = numpy.column_stack([xs[dry & neighbour_dry], ys[dry & neighbour_dry]]) if (dry & neighbour_dry).any() else numpy.column_stack([xs[dry], ys[dry]])
-    rows, columns = numpy.nonzero(wet)
-    result[rows, columns] = nearest_distances(shore, numpy.column_stack([xs[rows, columns], ys[rows, columns]]))
-    return result
-
-
-def share_of_body(offshore, wet):
-    """Each wet cell's distance from the shore over the greatest one in its connected water body (4-neighbour)."""
-    from collections import deque
-
-    result = numpy.zeros(offshore.shape)
-    seen = numpy.zeros(offshore.shape, dtype=bool)
-    rows, columns = offshore.shape
-    for start in zip(*numpy.nonzero(wet)):
-        if seen[start]:
-            continue
-        body, queue = [], deque([start])
-        seen[start] = True
-        while queue:
-            row, column = queue.popleft()
-            body.append((row, column))
-            for near in ((row - 1, column), (row + 1, column), (row, column - 1), (row, column + 1)):
-                if 0 <= near[0] < rows and 0 <= near[1] < columns and wet[near] and not seen[near]:
-                    seen[near] = True
-                    queue.append(near)
-        index = tuple(numpy.array(body).T)
-        greatest = float(offshore[index].max())
-        if greatest > 0.0:
-            result[index] = offshore[index] / greatest
-    return result
-
-
-def stream_fields(ground, points, elevation):
-    """The local speed of the flow under water and the depth where the water flows."""
-    speed = numpy.zeros(len(points))
-    wet = numpy.nonzero(elevation < 0.0)[0]
-    if len(wet):
-        speed[wet] = ground_sample(points[wet], ["current"], ground, {"water_depth": -elevation[wet]})["current"]
-    flowing = speed > 0.0
-    return {
-        "current": numpy.clip(speed / CURRENT_SPAN, 0.0, 1.0),
-        "stream_depth": numpy.where(flowing, numpy.clip(-elevation / STREAM_DEPTH_SPAN, 0.0, 1.0), 0.0),
-    }
-
-
-def grain_near(ground, points, elevation, distance):
-    """The grain field where the water reaches (within WATER_REACH_SPAN), the finest grain elsewhere."""
-    millimetres = numpy.full(len(points), FINEST_GRAIN)
-    near = numpy.nonzero(distance < WATER_REACH_SPAN)[0]
-    if len(near):
-        millimetres[near] = ground_sample(points[near], ["sediment_grain"], ground, {"water_depth": -elevation[near]})["sediment_grain"]
-    return grain_field(millimetres)
-
-
-def sediment_relief(mesh, values):
-    """Formed ground (ground_form) carries its micro-relief as ground_relief; near the water the surface is sediment, so its
-    relief there follows the sediment's class (ground_form.ROUGHNESS: mud, gravel, and sand as soil), blended over the
-    same band in which the ground layer turns to sediment. The formed relief is kept apart, so recomputing never compounds."""
-    from ..terrain import ground_form
-    from . import riparian
-
-    relief = read_attribute(mesh, ground_form.RELIEF_ATTRIBUTE, len(mesh.vertices))
-    if relief is None or len(values["grain"]) != len(mesh.vertices):
-        return
-    formed = read_attribute(mesh, FORMED_RELIEF, len(mesh.vertices))
-    if formed is None:
-        formed = relief
-        mesh_points.write_point_attribute(mesh, FORMED_RELIEF, formed)
-    grain = grain_of_field(values["grain"])
-    rough = numpy.where(grain < SEDIMENT_CLASSES["sand"][0], ground_form.ROUGHNESS["mud"],
-                        numpy.where(grain < SEDIMENT_CLASSES["gravel"][0], ground_form.ROUGHNESS["soil"], ground_form.ROUGHNESS["gravel"]))
-    low, high = (riparian.height(value) for value in SEDIMENT_BAND)
-    shore = 1.0 - smoothstep(low, high, values["water_height"])
-    mesh_points.write_point_attribute(mesh, ground_form.RELIEF_ATTRIBUTE, formed * (1.0 - shore) + rough * shore)
-
-
 def geometry_signature(points):
     return mesh_points.signature(points, "meadow")
 
@@ -307,15 +224,6 @@ def write_fields(obj, values, points, lines):
     mesh[PATHS_PROPERTY] = json.dumps(lines)
     mesh[SIGNATURE_PROPERTY] = geometry_signature(points)
     mesh.update()
-
-
-def read_attribute(mesh, name, count):
-    attribute = mesh.attributes.get(name)
-    if attribute is None or attribute.domain != "POINT" or attribute.data_type != "FLOAT" or len(attribute.data) != count:
-        return None
-    values = numpy.zeros(count, dtype=numpy.float32)
-    attribute.data.foreach_get("value", values)
-    return values.astype(float)
 
 
 def stored_fields(obj, points):
