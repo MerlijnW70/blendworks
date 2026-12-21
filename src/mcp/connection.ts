@@ -1,84 +1,10 @@
+import { type CallOutcome, callWithin, Cancelled, CLOSE_LIMIT_MS, Closed, type ConnectionOptions, type Job, message, type Progress, PROGRESS_INTERVAL_MS, type RequestOptions, RESTART_DELAYS_MS, seconds, Timeout, within, withNotices } from "./connection-helpers.js";
 import { BLENDER_FIX, FailureLog } from "./failure-log.js";
 import { type BridgeArgs, BridgeError, type BridgeLink } from "./protocol.js";
 import { RECOVER_COMMAND, RECOVER_TIMEOUT_MS, recoverScene } from "./recovery.js";
 import { type BridgeCommand, FALLBACK_TIMEOUT_MS } from "./schema.js";
 
-export const PROGRESS_INTERVAL_MS = 10_000;
-export const CLOSE_LIMIT_MS = 6_000;
-export const RESTART_DELAYS_MS = [500, 2_000];
-
-export interface ConnectionOptions {
-  open: () => Promise<BridgeLink>;
-  owned: boolean;
-  label: string;
-  timeoutFor?: (cmd: string) => number;
-  progressIntervalMs?: number;
-  closeLimitMs?: number;
-  restartDelaysMs?: number[];
-  deadAfterFailures?: number;
-  failureWindowMs?: number;
-  deadCooldownMs?: number;
-  sleep?: (ms: number) => Promise<void>;
-  now?: () => number;
-}
-
-export interface Progress {
-  state: "queued" | "running";
-  cmd: string;
-  elapsedMs: number;
-  timeoutMs: number;
-  ahead: number;
-}
-
-export interface RequestOptions {
-  timeoutMs?: number;
-  signal?: AbortSignal;
-  onProgress?: (progress: Progress) => void;
-}
-
-export interface CallOutcome {
-  result: Record<string, unknown>;
-  notices: string[];
-}
-
-class Interrupt extends Error {}
-class Timeout extends Interrupt {}
-class Cancelled extends Interrupt {}
-class Closed extends Interrupt {}
-
-interface Job {
-  cmd: string;
-  args: BridgeArgs;
-  options: RequestOptions;
-  timeoutMs: number;
-  queuedAt: number;
-  startedAt: number | undefined;
-  resolve: (outcome: CallOutcome) => void;
-  reject: (error: unknown) => void;
-  interrupt: (reason: Interrupt) => void;
-  cleanup: () => void;
-}
-
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function withNotices(error: unknown, notices: string[]): unknown {
-  if (notices.length === 0 || !(error instanceof BridgeError)) return error;
-  return new BridgeError(error.code, `${notices.join(" ")} ${error.message}`, error.detail);
-}
-
-function seconds(ms: number): string {
-  return `${Math.round(ms / 100) / 10} s`;
-}
-
-function within<T>(work: Promise<T>, limitMs: number): Promise<T | undefined> {
-  let timer: NodeJS.Timeout | undefined;
-  const late = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => resolve(undefined), limitMs);
-  });
-  return Promise.race([work, late]).finally(() => clearTimeout(timer));
-}
+export { type CallOutcome, CLOSE_LIMIT_MS, type ConnectionOptions, type Progress, PROGRESS_INTERVAL_MS, type RequestOptions, RESTART_DELAYS_MS } from "./connection-helpers.js";
 
 export class BridgeConnection {
   private link: BridgeLink | undefined;
@@ -254,25 +180,13 @@ export class BridgeConnection {
       if (job.options.signal?.aborted) throw new BridgeError("cancelled", `${job.cmd} was cancelled before it reached Blender`);
       job.startedAt = Date.now();
       try {
-        job.resolve({ result: await this.callWithin(link, job), notices });
+        job.resolve({ result: await callWithin(link, job), notices });
       } catch (error) {
         throw await this.recoverFrom(error, link, job).catch((failure: unknown) => failure);
       }
     } catch (error) {
       job.reject(withNotices(error, notices));
     }
-  }
-
-  private callWithin(link: BridgeLink, job: Job): Promise<Record<string, unknown>> {
-    let timer: NodeJS.Timeout | undefined;
-    const stopped = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Timeout()), job.timeoutMs);
-      job.interrupt = (reason) => reject(reason);
-    });
-    return Promise.race([link.call(job.cmd, job.args), stopped]).finally(() => {
-      clearTimeout(timer);
-      job.interrupt = () => undefined;
-    });
   }
 
   private timeoutHint(cmd: string): string {
