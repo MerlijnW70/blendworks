@@ -9,7 +9,9 @@ import bpy
 import numpy
 
 from .errors import failed
-from .workers import write_json as write_json_atomically
+from .workers import write_json
+
+write_json_atomically = write_json
 
 BLEND_MAGIC = b"BLENDER"
 COMPRESSED_MAGICS = (b"\x28\xb5\x2f\xfd", b"\x1f\x8b")

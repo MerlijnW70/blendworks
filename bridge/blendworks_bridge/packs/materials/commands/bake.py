@@ -161,14 +161,14 @@ def make_plan(ctx, args):
             raise bad_args("bake sources must be meshes")
     elif args["cage_extrusion"] != 0.05 or args["max_ray_distance"] != 0.0:
         raise bad_args("cage_extrusion and max_ray_distance belong to a selected-to-active bake with source")
-    for obj in targets:
-        if len(obj.data.polygons) == 0:
-            raise bad_args(f"{obj.name} has no faces to bake")
-        layers = obj.data.uv_layers
+    for target in targets:
+        if len(target.data.polygons) == 0:
+            raise bad_args(f"{target.name} has no faces to bake")
+        layers = target.data.uv_layers
         if "uv_map" in args and args["uv_map"] not in layers:
-            raise bad_args(f"{obj.name} has no UV map named {args['uv_map']}")
+            raise bad_args(f"{target.name} has no UV map named {args['uv_map']}")
         if len(layers) == 0:
-            raise bad_args(f"{obj.name} has no UV map; unwrap it first")
+            raise bad_args(f"{target.name} has no UV map; unwrap it first")
     if "material" in args and not args["rewire"]:
         raise bad_args("material names the rewired material; set rewire to true")
     shading = sources or targets
@@ -192,8 +192,8 @@ def make_plan(ctx, args):
 
 def baked_materials(targets):
     found = []
-    for obj in targets:
-        for slot in obj.material_slots:
+    for target in targets:
+        for slot in target.material_slots:
             if slot.material is not None and slot.material not in found:
                 found.append(slot.material)
     return found

@@ -35,8 +35,8 @@ def plan_fracture(args, state):
     """The pieces are name_piece_000 and on, as many as asked for (fewer only when min_size leaves no room; with joints as
     many as the joints cut, at most pieces); the source goes unless keep_original."""
     plan_fresh_material(args, state)
-    for number in range(args["pieces"]):
-        state.add("object", piece_name(args["name"], number))
+    for index in range(args["pieces"]):
+        state.add("object", piece_name(args["name"], index))
     if not args["keep_original"]:
         state.remove("object", args["name"])
 

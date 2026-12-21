@@ -89,9 +89,9 @@ def woodland(ctx, args):
     if bpy.data.collections.get(f"{name}_variants") is not None:
         raise bad_args(f"a collection named {name}_variants already exists")
     ground = [get_object(entry) for entry in args["ground"]]
-    for obj in ground:
-        if obj.type != "MESH":
-            raise bad_args(f"{obj.name} is not a mesh")
+    for surface in ground:
+        if surface.type != "MESH":
+            raise bad_args(f"{surface.name} is not a mesh")
     edge = {**EDGE_DEFAULTS, **args.get("edge", {})}
     budget = {"triangles": DEFAULT_WOODLAND_TRIANGLES, "plants": DEFAULT_WOODLAND_PLANTS, "memory": DEFAULT_WOODLAND_MEMORY, **args.get("budget", {})}
     depsgraph = ctx.view_layer.depsgraph

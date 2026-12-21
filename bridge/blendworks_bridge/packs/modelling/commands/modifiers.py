@@ -5,9 +5,12 @@ from ....core.errors import BridgeError, bad_args, failed, not_found
 from ....core.limits import FRACTION, MAX_LENGTH, MAX_MESH_VERTICES, MAX_NAMES, MAX_SCALE_FACTOR, PAIR
 from ..modifier_growth import check_growth, input_shape
 from ..modifier_ops import (
-    add_modifier, apply_modifiers, dispose_cutters, drop_unused_empty_slots,
-    evaluated_counts, evaluated_report, finish_modifier, remove_stand_in,
-    replace_geometry, union_of_cutters,
+    add_modifier, apply_modifiers, dispose_cutters,
+    drop_unused_empty_slots as drop_unused_empty_slots,
+    evaluated_counts as evaluated_counts,
+    evaluated_report, finish_modifier, remove_stand_in,
+    replace_geometry as replace_geometry,
+    union_of_cutters,
 )
 from ..modifier_specs import SPECS, configure, kind_schemas
 from ....core.registry import command

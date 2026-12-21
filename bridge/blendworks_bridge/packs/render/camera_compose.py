@@ -8,8 +8,15 @@ import numpy
 
 from . import camera_frame, camera_rules
 from .camera_compose_helpers import (
-    FOCAL_MARKS, HORIZONS, Request, SUBJECT_SAMPLES,
-    path_lines, scene_footprints, subject_points, toward_sun, water_lines,
+    FOCAL_MARKS as FOCAL_MARKS,
+    HORIZONS as HORIZONS,
+    Request as Request,
+    SUBJECT_SAMPLES as SUBJECT_SAMPLES,
+    path_lines as path_lines,
+    scene_footprints,
+    subject_points as subject_points,
+    toward_sun as toward_sun,
+    water_lines as water_lines,
 )
 from .camera_frame import Frame
 from .camera_sight import GROUND, KIND_NAMES, OBJECT, SKY, WATER

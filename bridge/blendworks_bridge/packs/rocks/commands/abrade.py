@@ -38,8 +38,8 @@ def require_closed(mesh, name):
 def write_back(mesh, local, triangles, uvs, materials, smooth):
     data = MeshData()
     data.verts = [Vector(point) for point in local]
-    for number, face in enumerate(triangles.tolist()):
-        data.face(face, uvs[number], 0, int(materials[number]), bool(smooth[number]))
+    for index, face in enumerate(triangles.tolist()):
+        data.face(face, uvs[index], 0, int(materials[index]), bool(smooth[index]))
     data.to_mesh(mesh, mesh.uv_layers.active.name if mesh.uv_layers.active is not None else "UVMap")
     mesh.update()
 

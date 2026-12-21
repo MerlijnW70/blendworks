@@ -12,7 +12,7 @@ from .prop_build import make_object, run
 from .prop_checks import Solid, pair_fit
 from .prop_shapes import aligned, turned
 from .wood_grain import frame_of
-from .wood_joinery_records import record
+from .wood_joinery_records import record as record
 
 SEGMENTS = 48
 SMOOTH_ANGLE = 35.0

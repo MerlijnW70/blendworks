@@ -11,8 +11,21 @@ Kinds of reason:
 - blender: a limit of Blender itself;
 - protocol: a limit of the request format.
 """
-from .limit_base import (BLENDER, FloatLimit, INSTEAD, IntLimit, KINDS, LIMITS, MEMORY, PHYSICAL, PROTOCOL, TIME, limit,
-                         limit_of, table)
+from .limit_base import (
+    BLENDER,
+    FloatLimit as FloatLimit,
+    INSTEAD as INSTEAD,
+    IntLimit as IntLimit,
+    KINDS as KINDS,
+    LIMITS as LIMITS,
+    MEMORY,
+    PHYSICAL,
+    PROTOCOL,
+    TIME,
+    limit,
+    limit_of as limit_of,
+    table as table,
+)
 
 MAX_COORDINATE = limit("coordinate", 200_000.0, "m", PHYSICAL,
                        "A view from a mountain reaches past 100 km; 200 km from the origin holds such a view around a "

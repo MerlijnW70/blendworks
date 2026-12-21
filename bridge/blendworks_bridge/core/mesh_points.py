@@ -4,7 +4,9 @@ import hashlib
 
 import numpy
 
-from .mesh_attributes import write_float_attribute as write_point_attribute
+from .mesh_attributes import write_float_attribute
+
+write_point_attribute = write_float_attribute
 
 
 def vertex_points(obj, depsgraph=None):

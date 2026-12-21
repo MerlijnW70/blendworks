@@ -1,6 +1,10 @@
 """Imports the core command modules, then the command modules of every pack found through its pack.toml, and checks each pack registers exactly the commands its manifest lists."""
 
-import importlib, json, os, sys, tomllib
+import importlib
+import json
+import os
+import sys
+import tomllib
 from importlib.machinery import ModuleSpec, PathFinder
 from ..registry import COMMANDS
 

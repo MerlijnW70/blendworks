@@ -2,7 +2,7 @@ import math
 
 import numpy
 
-from ..render.studio_rig import aimed, subject_bounds
+from ..render.studio_rig import aimed, subject_bounds as subject_bounds
 
 SENSOR_WIDTH = 36.0
 ASPECT = 16.0 / 9.0
