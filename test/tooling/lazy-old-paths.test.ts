@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = resolve(import.meta.dirname, "..", "..");
+const PYTHON = process.env["PYTHON"] ?? (process.platform === "win32" ? "python" : "python3");
 
 function runPython(body: string): string {
   const preamble = [
@@ -16,9 +17,10 @@ function runPython(body: string): string {
     "mathutils = types.ModuleType('mathutils')",
     "for attr in ('Vector', 'Matrix', 'Euler', 'Quaternion'): setattr(mathutils, attr, type(attr, (), {}))",
     "sys.modules['mathutils'] = mathutils",
+    "try:\n    import numpy\nexcept ModuleNotFoundError:\n    numpy = types.ModuleType('numpy')\n    class _DType:\n        def __init__(self, name, itemsize=8): self.name, self.itemsize = name, itemsize\n        def __hash__(self): return hash(self.name)\n        def __eq__(self, other): return isinstance(other, _DType) and self.name == other.name\n        def __call__(self, value=0): return value\n    for _n, _s in (('float64', 8), ('float32', 4), ('int32', 4), ('int64', 8), ('uint64', 8)): setattr(numpy, _n, _DType(_n, _s))\n    numpy.bool_, numpy.ndarray = bool, list\n    numpy.dtype = lambda value: value if isinstance(value, _DType) else _DType(str(value))\n    numpy.array = lambda value, dtype=None: list(value) if hasattr(value, '__iter__') else [value]\n    numpy.asarray = numpy.array\n    sys.modules['numpy'] = numpy",
     "from blendworks_bridge.core import commands",
   ].join("\n");
-  const result = spawnSync("python", ["-c", `${preamble}\n${body}`], {
+  const result = spawnSync(PYTHON, ["-c", `${preamble}\n${body}`], {
     cwd: ROOT,
     encoding: "utf8",
   });

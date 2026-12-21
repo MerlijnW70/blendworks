@@ -1,7 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { repoRoot } from "../../scripts/lib/paths.js";
+
+const PYTHON = process.env["PYTHON"] ?? (process.platform === "win32" ? "python" : "python3");
 
 function runPython(script: string): string {
   const prelude = `import sys, types
@@ -27,8 +29,60 @@ sys.modules["mathutils"] = mathutils
 sys.modules["mathutils.bvhtree"] = bvhtree
 sys.modules["mathutils.geometry"] = geometry
 sys.modules["bmesh"] = types.ModuleType("bmesh")
+try:
+    import numpy
+    HAS_NUMPY = True
+except ModuleNotFoundError:
+    HAS_NUMPY = False
+    numpy = types.ModuleType("numpy")
+    class _DType:
+        def __init__(self, name, itemsize=8):
+            self.name, self.itemsize = name, itemsize
+        def __hash__(self):
+            return hash(self.name)
+        def __eq__(self, other):
+            return isinstance(other, _DType) and self.name == other.name
+        def __call__(self, value=0):
+            return value
+    for _name, _size in (("float64", 8), ("float32", 4), ("int32", 4), ("int64", 8), ("uint64", 8)):
+        setattr(numpy, _name, _DType(_name, _size))
+    numpy.bool_ = bool
+    numpy.dtype = lambda value: value if isinstance(value, _DType) else _DType(str(value))
+    class _FakeArray:
+        def __init__(self, shape, dtype):
+            self.shape, self.dtype = shape, dtype
+            self.size = 1
+            for dim in shape:
+                self.size *= dim
+            self.flags = SimpleNamespace(c_contiguous=True, writeable=True)
+            self.ctypes = SimpleNamespace(data=0)
+        def __len__(self):
+            return self.shape[0]
+        def __getitem__(self, item):
+            return self
+        def __add__(self, other):
+            return self
+        def __mul__(self, other):
+            return self
+        def astype(self, dtype):
+            return _FakeArray(self.shape, numpy.dtype(dtype))
+    def _shape(value):
+        if isinstance(value, _FakeArray):
+            return value.shape
+        if isinstance(value, (list, tuple)):
+            return (len(value), *_shape(value[0])) if value and isinstance(value[0], (list, tuple)) else (len(value),)
+        return (1,)
+    numpy.ndarray = _FakeArray
+    numpy.array = lambda value, dtype=None: _FakeArray(_shape(value), numpy.dtype(dtype or numpy.float64))
+    numpy.asarray = lambda value, dtype=None: value if isinstance(value, _FakeArray) else numpy.array(value, dtype)
+    numpy.ascontiguousarray = numpy.asarray
+    numpy.zeros = lambda shape, dtype=None: _FakeArray((shape,) if isinstance(shape, int) else tuple(shape), numpy.dtype(dtype or numpy.float64))
+    sys.modules["numpy"] = numpy
 `;
-  return execFileSync("python", ["-c", `${prelude}${script}`], { cwd: repoRoot, env: { ...process.env, PYTHONPATH: join(repoRoot, "bridge") }, encoding: "utf8" });
+  const pythonPath = process.env["PYTHONPATH"]
+    ? `${process.env["PYTHONPATH"]}${delimiter}${join(repoRoot, "bridge")}`
+    : join(repoRoot, "bridge");
+  return execFileSync(PYTHON, ["-c", `${prelude}${script}`], { cwd: repoRoot, env: { ...process.env, PYTHONPATH: pythonPath }, encoding: "utf8" });
 }
 
 describe("python bugbear fixes", () => {
@@ -36,6 +90,13 @@ describe("python bugbear fixes", () => {
     const out = runPython(`
 import gc, weakref
 from blendworks_bridge.packs.materials import phenology
+if not HAS_NUMPY:
+    class _StubYear:
+        def __init__(self, climate, key):
+            self.climate, self.key = climate, key
+        def state(self, day):
+            return {"day": day}
+    phenology.GrassYear = phenology.TreeYear = _StubYear
 
 f1 = phenology.Field(None)
 f2 = phenology.Field(None)
@@ -163,9 +224,11 @@ assert set((round(x, 6), round(y, 6)) for x, y in clipped) == {(0.0, 0.0), (1.0,
 
 verts = numpy.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
 tris = numpy.array([[0, 1, 2]], dtype=numpy.int64)
-saved_split, saved_edges, saved_off, saved_str = organic_refine.split_round, organic_refine.edges_to_split, organic_refine.offsets_of, organic_refine.stretched
+saved_split, saved_edges, saved_off, saved_str, saved_norm = organic_refine.split_round, organic_refine.edges_to_split, organic_refine.offsets_of, organic_refine.stretched, organic_refine.vertex_normals
 seen = []
 try:
+    if not HAS_NUMPY:
+        organic_refine.vertex_normals = lambda v, t: v
     organic_refine.edges_to_split = lambda v, e, g, c, b: (seen.append(("edges", v.shape[0])), numpy.zeros(len(e), dtype=bool))[1]
     organic_refine.split_round = lambda v, n, t, fn: (fn(numpy.array([[0, 1]])), None)[1]
     organic_refine.refined(verts, tris, None, None, [])
@@ -173,7 +236,7 @@ try:
     organic_refine.stretched = lambda b, n, o, e, bl: (seen.append(("stretched", b.shape[0], n.shape[0], o.shape[0])), numpy.zeros(len(e), dtype=bool))[1]
     organic_refine.detailed(verts, tris, None, None, [object()])
 finally:
-    organic_refine.split_round, organic_refine.edges_to_split, organic_refine.offsets_of, organic_refine.stretched = saved_split, saved_edges, saved_off, saved_str
+    organic_refine.split_round, organic_refine.edges_to_split, organic_refine.offsets_of, organic_refine.stretched, organic_refine.vertex_normals = saved_split, saved_edges, saved_off, saved_str, saved_norm
 assert seen == [("edges", 3), ("edges", 3), ("stretched", 3, 3, 3)]
 print("ok")
 `);

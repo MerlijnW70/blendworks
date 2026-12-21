@@ -6,7 +6,7 @@ import { repoRoot } from "../../scripts/lib/paths.js";
 import { judgeKernel, type JudgeKernelOptions } from "../../src/judge/judge-kernels.js";
 
 const FFI_DIR = join(repoRoot, "kernels", "src", "ffi");
-const PYTHON = process.env["PYTHON"] ?? "python";
+const PYTHON = process.env["PYTHON"] ?? (process.platform === "win32" ? "python" : "python3");
 
 const BRIDGE_PREAMBLE = `
 import ctypes, importlib, json, math, sys, types
@@ -18,7 +18,75 @@ for pkg, rel in (("blendworks_bridge", "bridge/blendworks_bridge"), ("blendworks
     mod = types.ModuleType(pkg)
     mod.__path__ = [rel]
     sys.modules[pkg] = mod
-import numpy
+try:
+    import numpy
+except ModuleNotFoundError:
+    numpy = types.ModuleType("numpy")
+    class _DType:
+        def __init__(self, name, ctype):
+            self.name, self.ctype, self.itemsize = name, ctype, ctypes.sizeof(ctype)
+        def __hash__(self):
+            return hash(self.name)
+        def __eq__(self, other):
+            return isinstance(other, _DType) and self.name == other.name
+        def __call__(self, value=0):
+            return value
+    for _n, _c in (("float64", ctypes.c_double), ("float32", ctypes.c_float), ("int32", ctypes.c_int32), ("int64", ctypes.c_int64), ("uint64", ctypes.c_uint64)):
+        setattr(numpy, _n, _DType(_n, _c))
+    numpy.bool_ = bool
+    numpy.dtype = lambda v: v if isinstance(v, _DType) else _DType(str(v), ctypes.c_double)
+    def _flat(v):
+        if isinstance(v, _Arr):
+            return list(v._buf), v.shape
+        if isinstance(v, (list, tuple)):
+            if v and isinstance(v[0], (list, tuple)):
+                rows = [_flat(r) for r in v]
+                return [x for d, _ in rows for x in d], (len(v), *rows[0][1])
+            return list(v), (len(v),)
+        return [v], (1,)
+    class _Arr:
+        def __init__(self, buf, shape, dtype, c_contig=True):
+            self._buf, self.shape, self.dtype = buf, shape, dtype
+            self.size = len(buf)
+            self.flags = types.SimpleNamespace(c_contiguous=c_contig, writeable=True)
+            self.ctypes = types.SimpleNamespace(data=ctypes.addressof(buf) if self.size else 0)
+        def __len__(self):
+            return self.shape[0]
+        def __getitem__(self, idx):
+            return self._buf[idx[0] * self.shape[1] + idx[1]] if isinstance(idx, tuple) else self._buf[idx]
+        def reshape(self, *dims):
+            d = dims[0] if len(dims) == 1 and isinstance(dims[0], tuple) else dims
+            if -1 in d:
+                known = math.prod(x for x in d if x != -1)
+                d = tuple(self.size // known if x == -1 else x for x in d)
+            return _Arr(self._buf, d, self.dtype, self.flags.c_contiguous)
+        def astype(self, dtype):
+            dt = numpy.dtype(dtype)
+            cast = int if dt.ctype in (ctypes.c_int32, ctypes.c_int64, ctypes.c_uint64) else float
+            return _Arr((dt.ctype * self.size)(*(cast(x) for x in self._buf)), self.shape, dt)
+        def __add__(self, other):
+            o = other._buf
+            return _Arr((self.dtype.ctype * self.size)(*(self._buf[i] + o[i % len(o)] for i in range(self.size))), self.shape, self.dtype)
+    numpy.ndarray = _Arr
+    def _make(data, shape, dtype, c_contig=True):
+        dt = numpy.dtype(dtype or numpy.float64)
+        cast = int if dt.ctype in (ctypes.c_int32, ctypes.c_int64, ctypes.c_uint64) else float
+        return _Arr((dt.ctype * len(data))(*(cast(x) for x in data)), shape, dt, c_contig)
+    numpy.array = lambda v, dtype=None: _make(*_flat(v), dtype)
+    numpy.asarray = lambda v, dtype=None: v if isinstance(v, _Arr) and (dtype is None or v.dtype == numpy.dtype(dtype)) else numpy.array(v, dtype)
+    numpy.ascontiguousarray = numpy.asarray
+    numpy.asfortranarray = lambda v: _make(list(v._buf), v.shape, v.dtype, False)
+    numpy.zeros = lambda n, dtype=None: _make([0] * (n if isinstance(n, int) else math.prod(n)), (n,) if isinstance(n, int) else tuple(n), dtype)
+    numpy.full = lambda n, fill, dtype=None: _make([fill] * (n if isinstance(n, int) else math.prod(n)), (n,) if isinstance(n, int) else tuple(n), dtype)
+    numpy.concatenate = lambda seq: _make([x for s in seq for x in _flat(s)[0]], (sum(len(_flat(s)[0]) for s in seq),), seq[0].dtype if isinstance(seq[0], _Arr) else numpy.float64)
+    def _cumsum(seq):
+        acc, out = 0, []
+        for x in seq:
+            acc += x
+            out.append(acc)
+        return _make(out, (len(out),), numpy.int64)
+    numpy.cumsum = _cumsum
+    sys.modules["numpy"] = numpy
 kernel_loader = importlib.import_module("blendworks_bridge.core.kernel_loader")
 `;
 

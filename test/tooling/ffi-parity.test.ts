@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { repoRoot } from "../../scripts/lib/paths.js";
 
 const FFI_DIR = join(repoRoot, "kernels", "src", "ffi");
-const PYTHON = process.env["PYTHON"] ?? "python";
+const PYTHON = process.env["PYTHON"] ?? (process.platform === "win32" ? "python" : "python3");
 const PACK_NATIVE_FILES = [
   "bridge/blendworks_bridge/packs/cad/cad_native.py",
   "bridge/blendworks_bridge/packs/glass/glass_native.py",
@@ -133,6 +133,26 @@ for pkg, rel in (("blendworks_bridge", "bridge/blendworks_bridge"), ("blendworks
     m = types.ModuleType(pkg)
     m.__path__ = [rel]
     sys.modules[pkg] = m
+try:
+    import numpy
+except ModuleNotFoundError:
+    numpy = types.ModuleType("numpy")
+    class _DType:
+        def __init__(self, name, itemsize=8):
+            self.name, self.itemsize = name, itemsize
+        def __hash__(self):
+            return hash(self.name)
+        def __eq__(self, other):
+            return isinstance(other, _DType) and self.name == other.name
+        def __call__(self, value=0):
+            return value
+    for _name, _size in (("float64", 8), ("float32", 4), ("int32", 4), ("int64", 8), ("uint64", 8)):
+        setattr(numpy, _name, _DType(_name, _size))
+    numpy.bool_, numpy.ndarray = bool, list
+    numpy.dtype = lambda value: value if isinstance(value, _DType) else _DType(str(value))
+    numpy.array = lambda value, dtype=None: list(value) if hasattr(value, "__iter__") else [value]
+    numpy.asarray = numpy.array
+    sys.modules["numpy"] = numpy
 kernel_loader = importlib.import_module("blendworks_bridge.core.kernel_loader")
 err = kernel_loader.NativeError(1, "bad input")
 assert err.code == 1 and err.detail == "bad input"
