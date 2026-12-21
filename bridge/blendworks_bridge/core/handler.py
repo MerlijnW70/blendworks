@@ -193,7 +193,10 @@ def valid_id(value):
 
 
 def error_reply(request_id, error, where=None):
-    return {"id": request_id, "ok": False, "error": {"code": error.code, "message": error.message, **{"detail": describe(error, where) for describe in hooks.ERROR_DETAIL.contributions()}}}
+    body = {"code": error.code, "message": error.message}
+    for describe in hooks.ERROR_DETAIL.contributions():
+        body["detail"] = describe(error, where)
+    return {"id": request_id, "ok": False, "error": body}
 
 
 def encode(reply):

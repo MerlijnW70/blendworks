@@ -145,7 +145,7 @@ def refined(vertices, triangles, coarse_grid, coarse, blocks):
     triangles = numpy.asarray(triangles, dtype=numpy.int64)
     normals = vertex_normals(vertices, triangles)
     for _ in range(MOST_SPLIT_ROUNDS):
-        step = split_round(vertices, normals, triangles, lambda edges: edges_to_split(vertices, edges, coarse_grid, coarse, blocks))
+        step = split_round(vertices, normals, triangles, lambda edges, vertices=vertices: edges_to_split(vertices, edges, coarse_grid, coarse, blocks))
         if step is None:
             break
         vertices, normals, triangles = step
@@ -197,7 +197,7 @@ def detailed(vertices, triangles, coarse_grid, coarse, blocks):
     base, normals, triangles = refined(vertices, triangles, coarse_grid, coarse, blocks)
     offsets = offsets_of(base, normals, coarse_grid, coarse, blocks)
     for _ in range(MOST_SPLIT_ROUNDS):
-        step = split_round(base, normals, triangles, lambda edges: stretched(base, normals, offsets, edges, blocks))
+        step = split_round(base, normals, triangles, lambda edges, base=base, normals=normals, offsets=offsets: stretched(base, normals, offsets, edges, blocks))
         if step is None:
             break
         first = len(base)

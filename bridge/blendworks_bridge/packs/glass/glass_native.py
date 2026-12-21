@@ -38,7 +38,7 @@ def chosen_kernels(engine):
         return bound(found)
     except AttributeError as error:
         if demanded:
-            raise kernel_loader.KernelsMissing(f"the native kernel library lacks the glass blow; rebuild it with npm run build ({error})")
+            raise kernel_loader.KernelsMissing(f"the native kernel library lacks the glass blow; rebuild it with npm run build ({error})") from error
         return None
 
 

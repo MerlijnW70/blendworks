@@ -17,6 +17,7 @@ FERRULE_WALL = 0.0009
 CLEARANCE = 0.0002
 TANG = 0.6
 TIP_RINGS = 12
+ARC_STEP = math.radians(7.5)
 
 
 def flute(data, low, high, count, depth):
@@ -131,7 +132,7 @@ def screwdriver(variant):
     return Plan(parts, joints, extent, notes, frame=Matrix.Rotation(math.radians(90.0) + tilt, 4, "Y"))
 
 
-def arc(centre, radius, start, end, step=math.radians(7.5)):
+def arc(centre, radius, start, end, step=ARC_STEP):
     """Points on a circle counter-clockwise from angle start to end, both included."""
     while end <= start:
         end += math.tau

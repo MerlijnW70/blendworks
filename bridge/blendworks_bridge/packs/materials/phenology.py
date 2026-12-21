@@ -29,14 +29,18 @@ class Field:
         self.date = found["date"]
         self.day = day_of_year(found["date"])
         self.climate = Climate(found["climate"], float(found["latitude"]), found.get("temperatures"))
+        self._grass_years = {}
+        self._tree_years = {}
 
-    @functools.lru_cache(maxsize=None)
     def grass_year(self, group):
-        return GrassYear(self.climate, group)
+        if group not in self._grass_years:
+            self._grass_years[group] = GrassYear(self.climate, group)
+        return self._grass_years[group]
 
-    @functools.lru_cache(maxsize=None)
     def tree_year(self, species):
-        return TreeYear(self.climate, species)
+        if species not in self._tree_years:
+            self._tree_years[species] = TreeYear(self.climate, species)
+        return self._tree_years[species]
 
     def grass(self, group):
         return self.grass_year(group).state(self.day)

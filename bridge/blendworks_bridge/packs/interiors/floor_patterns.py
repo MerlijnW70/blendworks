@@ -26,7 +26,7 @@ def clip(subject, window):
             return []
         source, output = output, []
 
-        def side(p):
+        def side(p, a=a, b=b):
             return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
 
         for j, current in enumerate(source):

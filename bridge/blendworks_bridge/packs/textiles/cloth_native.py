@@ -38,7 +38,7 @@ def chosen_kernels(engine):
         return bound(found)
     except AttributeError as error:
         if demanded:
-            raise kernel_loader.KernelsMissing(f"the native kernel library lacks the cloth step; rebuild it with npm run build ({error})")
+            raise kernel_loader.KernelsMissing(f"the native kernel library lacks the cloth step; rebuild it with npm run build ({error})") from error
         return None
 
 
@@ -112,7 +112,7 @@ class NativeStep:
             self.core.call(STEP_FUNCTION, ctypes.byref(self.law), *arguments, self.query)
         except kernel_loader.NativeError:
             if self.error is not None:
-                raise self.error
+                raise self.error from None
             raise
         if self.out[1] >= 0.0 and run.cloth.self_contact is not None:
             run.cloth.self_contact.pairs = int(self.out[1])
