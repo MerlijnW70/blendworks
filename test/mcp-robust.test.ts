@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { ToolListChangedNotificationSchema } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { badArguments, SCHEMA_ECHO_CHARS } from "../src/mcp/errors.js";
+import { badArguments, PROBLEMS_SHOWN, SCHEMA_ECHO_CHARS } from "../src/mcp/errors.js";
 import { BridgeConnection } from "../src/mcp/connection.js";
 import { installProcessGuards } from "../src/mcp/hygiene.js";
 import { createBootedServer } from "../src/mcp/server.js";
@@ -295,17 +295,85 @@ describe("error texts", () => {
     expect(texts(result)).toMatch(/ To wait longer, pass timeout_seconds \(at most 600 s for slow\)\.$/);
   });
 
-  it("bad_args lists the failing fields first and caps the schema echo", async () => {
+  it("bad_args lists the failing fields first and summarizes a wide schema compactly", async () => {
     harness = await headlessHarness({ wide: true });
     const result = await call(harness.client, "blender_wide_schema", { setting_3: 5, setting_9: true });
     expect(result.isError).toBe(true);
     const text = texts(result);
-    expect(text).toMatch(/^bad_args: blender_wide_schema refused these arguments: setting_3: .*; setting_9: .*\. Its schema: \{/);
-    expect(text).toContain("[cut: the schema has");
-    expect(text.length).toBeLessThan(SCHEMA_ECHO_CHARS + 700);
+    expect(text).toMatch(/^bad_args: blender_wide_schema refused these arguments: setting_3: .*; setting_9: .*\. Args: /);
+    expect(text).toContain("setting_0 (string)");
+    expect(text).toContain('call blender_find_tools with names: ["blender_wide_schema"] for the full schema');
+    expect(text).not.toContain("[cut: the schema has");
+    expect(text).not.toContain("timeout_seconds");
+    expect(text).not.toContain("dry (");
+    expect(text).not.toContain("expect (");
   });
 
-  it("bad_args shows a short schema whole", () => {
+  it("bad_args strips guard fields before checking length and switches to Args only above SCHEMA_ECHO_CHARS", () => {
+    const withGuards = {
+      type: "object",
+      properties: {
+        path: { type: "string", description: "x".repeat(SCHEMA_ECHO_CHARS - 120) },
+        timeout_seconds: { type: "number", description: "y".repeat(200) },
+        dry: { type: "boolean", description: "dry run" },
+        expect: { type: "string", description: "fingerprint" },
+      },
+    };
+    const small = badArguments("blender_x", ["path: Required"], withGuards);
+    expect(small).toContain("Its schema: {");
+    expect(small).not.toContain("timeout_seconds");
+    expect(small).not.toContain('"dry"');
+    expect(small).not.toContain('"expect"');
+
+    const exactPad = SCHEMA_ECHO_CHARS - JSON.stringify({ type: "object", properties: { p: { type: "string", description: "" } } }).length;
+    const atLimit = { type: "object", properties: { p: { type: "string", description: "a".repeat(exactPad) } } };
+    expect(badArguments("blender_x", ["p: Required"], atLimit)).toContain("Its schema: {");
+    const overLimit = { type: "object", properties: { p: { type: "string", description: "a".repeat(exactPad + 1) } } };
+    expect(badArguments("blender_x", ["p: Required"], overLimit)).toBe(
+      'bad_args: blender_x refused these arguments: p: Required. Args: p (string) (call blender_find_tools with names: ["blender_x"] for the full schema)',
+    );
+  });
+
+  it("bad_args suggests close non-guard keys for unrecognized keys and omits hints for unrelated or guard keys", () => {
+    const schema = {
+      type: "object",
+      properties: {
+        block: { type: "string" },
+        location: { type: "array", items: { type: "number" } },
+        path: { type: "string" },
+        formed: { type: "string" },
+        format: { type: "string" },
+        abcdefghij: { type: "string" },
+        timeout_seconds: { type: "number" },
+        dry: { type: "boolean" },
+        expect: { type: "string" },
+      },
+    };
+    expect(badArguments("blender_export", ['arguments: Unrecognized key: "json_path"'], schema)).toContain('(did you mean path?)');
+    expect(badArguments("blender_export", ['arguments: Unrecognized keys: "json_path", "file_path"'], schema)).toContain('(did you mean path?)');
+    expect(badArguments("blender_export", ['arguments: Unrecognized keys: "json_path", "formt"'], schema)).toContain('(did you mean path, format?)');
+    expect(badArguments("blender_export", ['Unrecognized key: "Path"'], schema)).toContain('(did you mean path?)');
+    expect(badArguments("blender_export", ['Unrecognized key: "loc"'], schema)).toContain('(did you mean location?)');
+    expect(badArguments("blender_export", ['Unrecognized key: "location_x"'], schema)).toContain('(did you mean location?)');
+    expect(badArguments("blender_export", ['Unrecognized key: "foramt"'], schema)).toContain('(did you mean format?)');
+    expect(badArguments("blender_export", ['Unrecognized key: "poth"'], schema)).toContain('(did you mean path?)');
+    expect(badArguments("blender_export", ['Unrecognized key: "zzz_unrelated"'], schema)).not.toContain("did you mean");
+    expect(badArguments("blender_export", ['Unrecognized key: "foobar"'], schema)).not.toContain("did you mean");
+    expect(badArguments("blender_export", ['Unrecognized key: "lo"'], schema)).not.toContain("did you mean");
+    expect(badArguments("blender_export", ['Unrecognized key: "abcdefgxyz"'], schema)).not.toContain("did you mean");
+    expect(badArguments("blender_export", ['Unrecognized keys: "timeout_sec", "dry_run", "expected"'], schema)).not.toContain("did you mean");
+  });
+
+  it("bad_args handles non-object or empty schemas and caps shown problems at PROBLEMS_SHOWN", () => {
     expect(badArguments("blender_x", ["size: Too small"], { type: "object" })).toBe('bad_args: blender_x refused these arguments: size: Too small. Its schema: {"type":"object"}');
+    expect(badArguments("blender_x", ['Unrecognized key: "foo"'], {})).toBe('bad_args: blender_x refused these arguments: Unrecognized key: "foo". Its schema: {}');
+    expect(badArguments("blender_x", ['Unrecognized key: "foo"'], null)).toBe('bad_args: blender_x refused these arguments: Unrecognized key: "foo". Its schema: null');
+    expect(badArguments("blender_x", ["bad"], ["a"])).toBe('bad_args: blender_x refused these arguments: bad. Its schema: ["a"]');
+    const many = Array.from({ length: PROBLEMS_SHOWN + 2 }, (_, i) => `p${i}: bad`);
+    const capped = badArguments("blender_x", many, { type: "object" });
+    expect(capped).toContain("p9: bad; and 2 more. Its schema:");
+    expect(capped).not.toContain("p10: bad");
+    const exactTen = Array.from({ length: PROBLEMS_SHOWN }, (_, i) => `p${i}: bad`);
+    expect(badArguments("blender_x", exactTen, { type: "object" })).not.toContain("and 0 more");
   });
 });

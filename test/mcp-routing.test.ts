@@ -81,8 +81,16 @@ describe("a tool found through blender_find_tools", () => {
     expect(refused.isError).toBe(true);
     expect(texts(refused)).toMatch(/^bad_args: blender_slow refused these arguments: ms: .*>=0/);
     expect(texts(refused)).toContain('Its schema: {"type":"object"');
+    expect(texts(refused)).not.toContain('"timeout_seconds"');
+    expect(texts(refused)).not.toContain('"dry"');
+    expect(texts(refused)).not.toContain('"expect"');
     const unknownField = await call(harness.client, "blender_call", { tool: "slow", arguments: { seconds: 1 } });
     expect(texts(unknownField)).toMatch(/seconds/);
+    expect(texts(unknownField)).not.toContain("did you mean");
+    const typoField = await call(harness.client, "blender_call", { tool: "blender_export", arguments: { json_path: "out.glb" } });
+    expect(typoField.isError).toBe(true);
+    expect(texts(typoField)).toContain("(did you mean path?)");
+    expect(texts(typoField)).not.toContain('"timeout_seconds"');
     expect(harness.bridge.requests.map((request) => request.cmd)).not.toContain("slow");
     const done = await call(harness.client, "blender_call", { tool: "slow", arguments: { ms: 1 } });
     expect(done.isError).toBeFalsy();
