@@ -12407,6 +12407,96 @@
   }
  },
  {
+  "name": "blender_ground_place",
+  "description": "Snap an object or rigid group onto a ground mesh surface by vertical raycast, with optional slope alignment and embed. Instead: blender_transform to move or rotate by explicit coordinates; blender_attach to place one part onto another part's anchor; blender_scatter to scatter many copies over a surface.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "target": {
+     "type": "string",
+     "description": "Ground mesh object to raycast onto, in world space (modifiers included).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "name": {
+     "type": "string",
+     "description": "Primary object to place on the ground surface.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "names": {
+     "type": "array",
+     "description": "Object names moved together as a rigid group anchored at the primary object.",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "xy": {
+     "type": "array",
+     "description": "Target world [x, y] coordinates in metres; defaults to the primary object's current world X and Y.",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "number",
+      "minimum": -200000,
+      "maximum": 200000
+     }
+    },
+    "align": {
+     "type": "string",
+     "description": "Orientation on the surface: up keeps world +Z, normal aligns +Z to the surface normal, blend mixes them by align_factor.",
+     "enum": [
+      "up",
+      "normal",
+      "blend"
+     ],
+     "default": "up"
+    },
+    "align_factor": {
+     "type": "number",
+     "description": "Blend factor between upright (0) and surface normal (1) when align is blend.",
+     "minimum": 0,
+     "maximum": 1,
+     "default": 0.5
+    },
+    "embed": {
+     "type": "number",
+     "description": "Depth in metres to sink below the hit surface along world Z; negative lifts above.",
+     "minimum": -20000,
+     "maximum": 20000,
+     "default": 0
+    },
+    "use_bottom": {
+     "type": "boolean",
+     "description": "Seat the lowest world-Z vertex of the primary object's evaluated mesh on the surface instead of its world origin.",
+     "default": false
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 120, at most 600.",
+     "exclusiveMinimum": 0,
+     "maximum": 600
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "target"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "blender_grow_tree",
   "description": "Grow a tree skeleton by space colonisation or Weber-Penn levels, with roots and pipe-model radii, weeping, gnarled or wind-bent; stores it on a preview curve and pages its nodes. Instead: blender_curve_from_points for one curve through points you give; blender_scatter to place finished trees over terrain; blender_sweep to sweep one profile along a path.",
   "inputSchema": {
@@ -31480,6 +31570,171 @@
      "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "blender_terrain_grade",
+  "description": "Grade flat site pads and crowned or cut paths into heightfield tiles or general terrain meshes, writing grading masks and optional face materials. Instead: blender_heightfield to build the terrain mesh first; blender_erode for natural thermal and hydraulic weathering.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Terrain mesh object to grade (heightfield tile or general mesh).",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "names": {
+     "type": "array",
+     "description": "Neighbouring heightfield tiles to grade together with name as one grid, keeping shared edges equal.",
+     "minItems": 1,
+     "maxItems": 64,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
+    },
+    "pads": {
+     "type": "array",
+     "description": "Flat or levelled site pads to grade into the terrain.",
+     "maxItems": 1000,
+     "items": {
+      "type": "object",
+      "properties": {
+       "polygon": {
+        "type": "array",
+        "description": "Pad outline [x, y] points in world metres (at least 3).",
+        "minItems": 3,
+        "maxItems": 10000,
+        "items": {
+         "type": "array",
+         "description": "Point [x, y] in metres.",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": -200000,
+          "maximum": 200000
+         }
+        }
+       },
+       "height": {
+        "type": "number",
+        "description": "Target world Z in metres; defaults to mean Z inside polygon or nearest vertex Z.",
+        "minimum": -200000,
+        "maximum": 200000
+       },
+       "blend": {
+        "type": "number",
+        "description": "Smooth transition width outside the pad in metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000,
+        "default": 2
+       },
+       "material": {
+        "type": "string",
+        "description": "Existing material name to assign to faces inside the pad.",
+        "minLength": 1,
+        "maxLength": 255
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "polygon"
+      ]
+     }
+    },
+    "paths": {
+     "type": "array",
+     "description": "Paths, tracks or roads to cut or crown along polylines.",
+     "maxItems": 1000,
+     "items": {
+      "type": "object",
+      "properties": {
+       "points": {
+        "type": "array",
+        "description": "Path centreline [x, y] points in world metres (at least 2).",
+        "minItems": 2,
+        "maxItems": 10000,
+        "items": {
+         "type": "array",
+         "description": "Point [x, y] in metres.",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": -200000,
+          "maximum": 200000
+         }
+        }
+       },
+       "width": {
+        "type": "number",
+        "description": "Full path width in metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000,
+        "default": 2
+       },
+       "blend": {
+        "type": "number",
+        "description": "Smooth transition width outside the path edges in metres.",
+        "exclusiveMinimum": 0,
+        "maximum": 1000000,
+        "default": 1.5
+       },
+       "depth": {
+        "type": "number",
+        "description": "Signed Z offset at the path edges in metres (negative cuts down).",
+        "minimum": -1000000,
+        "maximum": 1000000,
+        "default": -0.08
+       },
+       "crown": {
+        "type": "number",
+        "description": "Signed Z arch added at the path centreline in metres.",
+        "minimum": -1000000,
+        "maximum": 1000000,
+        "default": 0.02
+       },
+       "material": {
+        "type": "string",
+        "description": "Existing material name to assign to faces within width / 2 of the path.",
+        "minLength": 1,
+        "maxLength": 255
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "points"
+      ]
+     }
+    },
+    "mask": {
+     "type": "string",
+     "description": "Vertex group or float point attribute (0 to 1) scaling how much each vertex may change; 0 protects it.",
+     "minLength": 1,
+     "maxLength": 255
+    },
+    "timeout_seconds": {
+     "type": "number",
+     "description": "Seconds to wait for Blender before this call is stopped. Default 300, at most 1800.",
+     "exclusiveMinimum": 0,
+     "maximum": 1800
+    },
+    "dry": {
+     "type": "boolean",
+     "description": "true: check the call and report what would change, changing nothing."
+    },
+    "expect": {
+     "type": "string",
+     "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
+    }
+   },
+   "required": [
+    "name"
+   ],
    "additionalProperties": false
   }
  },
