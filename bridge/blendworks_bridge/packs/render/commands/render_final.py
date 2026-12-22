@@ -275,12 +275,15 @@ def meter_frame(scene, view_layer, camera, folder, haze, transparent):
     scope.keep(cycles, "samples", "use_adaptive_sampling", "use_denoising", "time_limit", "seed")
 
     seed = cycles.seed
+    depth = None
 
     def pixels(samples, offset):
+        nonlocal depth
         cycles.samples = samples
         cycles.seed = seed + offset
-        path = render_outputs.render_layers(scene, view_layer, folder, ["depth"] if haze is not None else [], "meter.exr")
-        layers = exr_read.read_exr(path, render_outputs.beauty_channels(view_layer.name, haze is not None))
+        path = render_outputs.render_layers(scene, view_layer, folder, ["depth"], "meter.exr")
+        layers = exr_read.read_exr(path, render_outputs.beauty_channels(view_layer.name, True))
+        depth = layers.channel(f"{view_layer.name}.Depth.Z")
         return render_outputs.beauty_pixels(scene, camera, layers, view_layer.name, haze)
 
     try:
@@ -290,7 +293,9 @@ def meter_frame(scene, view_layer, camera, folder, haze, transparent):
         cycles.use_adaptive_sampling = False
         cycles.use_denoising = False
         cycles.time_limit = METER_SECONDS
-        key, convergence = camera_meter.reading(pixels, mode, lambda rgba: rgba[..., 3] if transparent else None, METER_SAMPLES)
+        key, convergence = camera_meter.reading(
+            pixels, mode, lambda rgba: camera_meter.frame_coverage(rgba, depth, transparent, mode), METER_SAMPLES
+        )
     finally:
         scope.restore()
     report = camera_exposure.metered(key, mode, compensation, camera_device.read(camera))

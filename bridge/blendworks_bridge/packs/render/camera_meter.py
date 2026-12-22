@@ -10,6 +10,8 @@ ZONES = (2, 4, 8)
 MATRIX_SPAN = 2.0
 CONVERGED_STOPS = 1.0 / 12.0
 MOST_SAMPLES = 256
+FAR_DEPTH = 1e9
+DARK_BACKGROUND_RATIO = 0.01
 SOURCES = {
     "key": "Reinhard, Stark, Shirley and Ferwerda 2002, Photographic tone reproduction for digital images: the log-average luminance as the key",
     "calibration": "ISO 2720:1974 reflected-light meter calibration constant K = 12.5 cd s m-2",
@@ -31,6 +33,24 @@ def zone_means(luminance, weights, zone):
     pixels = numpy.maximum(numpy.bincount(labels, minlength=count).astype(float), 1.0)
     weight = numpy.bincount(labels, weights.ravel(), minlength=count)
     return numpy.bincount(labels, luminance.ravel(), minlength=count) / pixels, weight
+
+
+def frame_coverage(rgba, depth, transparent, mode):
+    rgba = numpy.asarray(rgba, dtype=numpy.float64)
+    coverage = numpy.clip(rgba[..., 3], 0.0, 1.0) if transparent else numpy.ones(rgba.shape[:2], dtype=numpy.float64)
+    if depth is None:
+        return coverage
+    is_fg = numpy.asarray(depth, dtype=numpy.float64) < FAR_DEPTH
+    if not is_fg.any():
+        return coverage
+    if mode == "foreground":
+        return numpy.where(is_fg, coverage, 0.0)
+    luminance = numpy.maximum(rgba[..., :3] @ LUMINANCE, 0.0)
+    fg_lum = float(numpy.median(luminance[is_fg]))
+    if fg_lum <= LOG_FLOOR:
+        return coverage
+    dark_bg = (~is_fg) & (luminance <= max(LOG_FLOOR, fg_lum * DARK_BACKGROUND_RATIO))
+    return numpy.where(dark_bg, 0.0, coverage)
 
 
 def luminance_and_weights(rgb, mode, coverage):

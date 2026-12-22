@@ -157,4 +157,100 @@ def test_the_metered_shutter_gives_back_the_metered_ev100(bridge):
         assert abs(camera_exposure.exposure_from_ev(ev) - (camera_exposure.REFERENCE_EV - ev)) < 1e-12
 
 
+def test_frame_coverage_masks_dark_backgrounds_and_foreground_mode(bridge):
+    assert "foreground" in camera_exposure.METERING_MODES
+    fg_weights = camera_exposure.metering_weights(16, 24, "foreground")
+    cw_weights = camera_exposure.metering_weights(16, 24, "centre_weighted")
+    spot_weights = camera_exposure.metering_weights(16, 24, "spot")
+    assert np.allclose(fg_weights, cw_weights)
+    assert not np.allclose(fg_weights, spot_weights)
+
+    rgba = np.zeros((4, 4, 4), dtype=np.float64)
+    rgba[..., 3] = 1.0
+    rgba[:2, :, :3] = 0.5
+    rgba[0, 0, :3] = 0.0
+    rgba[2, :2, :3] = 0.005
+    rgba[2, 2:, :3] = 0.006
+    rgba[3, :, :3] = 0.0
+    depth = np.full((4, 4), camera_meter.FAR_DEPTH, dtype=np.float64)
+    depth[:2, :] = 5.0
+
+    for mode in ("centre_weighted", "matrix"):
+        mask = camera_meter.frame_coverage(rgba, depth, False, mode)
+        assert np.all(mask[:2, :] == 1.0), (mode, mask)
+        assert np.all(mask[2, :2] == 0.0), (mode, mask)
+        assert np.all(mask[2, 2:] == 1.0), (mode, mask)
+        assert np.all(mask[3, :] == 0.0), (mode, mask)
+
+    bright = np.ones((4, 4, 4), dtype=np.float64)
+    bright[:2, :, :3] = 0.1
+    assert np.all(camera_meter.frame_coverage(bright, depth, False, "centre_weighted") == 1.0)
+    fg_mask = camera_meter.frame_coverage(bright, depth, False, "foreground")
+    assert np.all(fg_mask[:2, :] == 1.0) and np.all(fg_mask[2:, :] == 0.0)
+
+    all_bg = np.full((4, 4), camera_meter.FAR_DEPTH, dtype=np.float64)
+    for mode in ("centre_weighted", "foreground"):
+        fallback = camera_meter.frame_coverage(bright, all_bg, False, mode)
+        assert np.all(fallback == 1.0)
+        found, _, _, _ = camera_meter.key(bright[..., :3], mode, fallback)
+        assert math.isfinite(found) and found > 0.0
+
+    black = np.zeros((4, 4, 4), dtype=np.float64)
+    black[..., 3] = 1.0
+    assert np.all(camera_meter.frame_coverage(black, depth, False, "centre_weighted") == 1.0)
+
+    dim = np.zeros((4, 4, 4), dtype=np.float64)
+    dim[..., 3] = 1.0
+    dim[:2, :, :3] = 1e-5
+    dim[2, :, :3] = 5e-7
+    dim[3, :, :3] = 2e-6
+    dim_mask = camera_meter.frame_coverage(dim, depth, False, "centre_weighted")
+    assert np.all(dim_mask[:2, :] == 1.0)
+    assert np.all(dim_mask[2, :] == 0.0)
+    assert np.all(dim_mask[3, :] == 1.0)
+
+    alpha = bright.copy()
+    alpha[:2, :2, 3] = 0.5
+    alpha[:2, 2:, 3] = 1.5
+    alpha[2:, :, 3] = 0.25
+    t_cw = camera_meter.frame_coverage(alpha, depth, True, "centre_weighted")
+    assert np.allclose(t_cw[:2, :2], 0.5) and np.allclose(t_cw[:2, 2:], 1.0) and np.allclose(t_cw[2:, :], 0.25)
+    t_fg = camera_meter.frame_coverage(alpha, depth, True, "foreground")
+    assert np.allclose(t_fg[:2, :2], 0.5) and np.allclose(t_fg[:2, 2:], 1.0) and np.all(t_fg[2:, :] == 0.0)
+    t_none = camera_meter.frame_coverage(alpha, None, True, "centre_weighted")
+    assert np.allclose(t_none[:2, :2], 0.5) and np.allclose(t_none[:2, 2:], 1.0) and np.allclose(t_none[2:, :], 0.25)
+    assert np.all(camera_meter.frame_coverage(alpha, None, False, "centre_weighted") == 1.0)
+
+
+def test_a_lit_card_against_a_black_world_meters_the_subject(bridge):
+    strength = 4.0
+    bridge.ok("add_primitive", type="plane", name="Card", size=3.0, location=[0.0, 6.0, 0.0], rotation=[90.0, 0.0, 0.0])
+    bpy.data.objects["Card"].data.materials.append(lambert("Card", ALBEDO))
+    sky(0.0)
+    sun(bridge, strength, (90.0, 0.0, 0.0))
+    camera(bridge, (0.0, 0.0, 0.0), (90.0, 0.0, 0.0))
+    target = ALBEDO * strength / math.pi
+    for mode in ("centre_weighted", "matrix"):
+        exposure = metered_candela(bridge, mode)
+        delta = stops(exposure["key_luminance"], target * scene_unit())
+        print(f"meter black_world {mode}: {delta:+.3f} stops (samples {exposure['meter']['samples']})")
+        assert abs(delta) <= THIRD_STOP, (mode, delta, exposure)
+        assert exposure["meter"]["converged"], (mode, exposure)
+        assert exposure["meter"]["samples"] < 2 * camera_meter.MOST_SAMPLES, (mode, exposure)
+
+
+def test_foreground_mode_meters_a_dark_card_against_a_bright_sky(bridge):
+    radiance, albedo = 1.0, 0.1
+    bridge.ok("add_primitive", type="plane", name="Card", size=3.0, location=[0.0, 6.0, 0.0], rotation=[90.0, 0.0, 0.0])
+    bpy.data.objects["Card"].data.materials.append(lambert("Card", albedo))
+    sky(radiance)
+    sun(bridge, 4.0, (-80.0, 0.0, 0.0))
+    camera(bridge, (0.0, 0.0, 0.0), (90.0, 0.0, 0.0))
+    target = albedo * radiance
+    exposure = metered_candela(bridge, "foreground")
+    delta = stops(exposure["key_luminance"], target * scene_unit())
+    print(f"meter foreground backlit: {delta:+.3f} stops (samples {exposure['meter']['samples']})")
+    assert abs(delta) <= THIRD_STOP, (delta, exposure)
+
+
 run(globals())

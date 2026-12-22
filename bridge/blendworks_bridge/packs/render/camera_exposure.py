@@ -43,7 +43,7 @@ LOOKS = (
     "very_low_contrast",
 )
 INCIDENT_CONSTANT = 250.0
-METERING_MODES = ("centre_weighted", "average", "spot", "matrix")
+METERING_MODES = ("centre_weighted", "average", "spot", "matrix", "foreground")
 DEFAULT_METERING = "centre_weighted"
 CENTRE_SHARE = 0.75
 CENTRE_DIAMETER = 12.0 / 24.0
@@ -97,7 +97,7 @@ def metering_weights(height, width, mode):
     rows = (numpy.arange(height) + 0.5 - height / 2.0) / height
     columns = (numpy.arange(width) + 0.5 - width / 2.0) / height
     radius = numpy.hypot(*numpy.meshgrid(columns, rows))
-    diameter = CENTRE_DIAMETER if mode == "centre_weighted" else SPOT_DIAMETER
+    diameter = CENTRE_DIAMETER if mode in ("centre_weighted", "foreground") else SPOT_DIAMETER
     inside = radius <= diameter / 2.0
     if not inside.any():
         inside[height // 2, width // 2] = True

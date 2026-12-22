@@ -68,7 +68,8 @@ PHYSICAL["description"] = "Exposure from a real camera: EV100 = log2(N^2 / t) - 
         "gamma": number("Display gamma; 1 is neutral.", LEAST_DISPLAY_GAMMA, MAX_DISPLAY_GAMMA),
         "metering": string(
             "Automatic exposure: render_final meters each frame with this pattern and puts the scene's key at 18 % grey "
-            "(centre_weighted: 75 % of the weight in the central circle; average; spot). The sky and weather commands turn "
+            "(centre_weighted: 75 % of the weight in the central circle; average; spot; matrix: limits extreme zones; "
+            "foreground: centre-weighted on scene geometry only, ignoring the background). The sky and weather commands turn "
             "it on with centre_weighted; exposure or physical turn it off.",
             camera_exposure.METERING_MODES,
         ),
