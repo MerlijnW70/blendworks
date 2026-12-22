@@ -48,7 +48,7 @@ def plan_liquid_body(args, state):
         "ground": ref(names("Terrain or surface objects the water rests on (needed for lakes, ponds, rivers and puddles)."), "object", EXISTS),
         "level": number("Water level, world z in metres.", -MAX_COORDINATE, MAX_COORDINATE),
         "depth": length("Lake, pond, puddle: depth above the lowest ground of the hollow; river: depth of the channel.", None, MAX_LENGTH),
-        "point": point3("Lake, pond, puddle: a spot in the hollow to fill; river: the source when no path is given."),
+        "point": point3("Lake, pond, puddle: a spot in the hollow to fill (for lake and pond, omit to fill the deepest closed hollow automatically); river: the source when no path is given."),
         "radius": length("Puddle: half the side of the area searched for the puddle (default 2 m)."),
         "resolution": length("Grid cell in metres. Default: a 400-node grid over the ground, 1 cm for puddles."),
         "overlap": number("How far the surface reaches under the ground at the shore, in metres, so the shoreline has no gap.", 0.0, MAX_RELIEF),

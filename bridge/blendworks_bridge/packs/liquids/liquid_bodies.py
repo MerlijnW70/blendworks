@@ -13,6 +13,7 @@ PUDDLE_CELL = 0.01
 PUDDLE_RADIUS = 2.0
 OVERLAP_CELLS = 0.25
 SPILL_MARGIN = 0.03
+MAX_BASIN_CANDIDATES = 32
 
 
 def default_cell(low, high, nodes):
@@ -103,11 +104,39 @@ def local_node(heights, node):
         j, i = best[1], best[2]
 
 
+def find_deepest_basin(heights):
+    rows, cols = heights.shape
+    if rows < 3 or cols < 3:
+        return None
+    filled = numpy.where(numpy.isfinite(heights), heights, numpy.inf)
+    center = filled[1:-1, 1:-1]
+    is_min = numpy.isfinite(center)
+    for dj, di in EIGHT:
+        is_min &= center <= filled[1 + dj:rows - 1 + dj, 1 + di:cols - 1 + di]
+    js, is_ = numpy.nonzero(is_min)
+    if len(js) == 0:
+        return None
+    js = js + 1
+    is_ = is_ + 1
+    order = numpy.argsort(heights[js, is_])
+    best_node = None
+    best_depth = 0.0
+    for index in order[:MAX_BASIN_CANDIDATES]:
+        node = (int(js[index]), int(is_[index]))
+        spill = liquid_grid.spill_level(heights, node)
+        if math.isfinite(spill):
+            depth = float(spill - heights[node])
+            if depth > best_depth:
+                best_depth = depth
+                best_node = node
+    return best_node
+
+
 def fill_basin(ground, args, kind):
     point = args.get("point")
-    if point is None:
-        raise bad_args(f"a {kind} needs point: a spot in the hollow to fill")
     if kind == "puddle":
+        if point is None:
+            raise bad_args(f"a {kind} needs point: a spot in the hollow to fill")
         radius = args.get("radius", PUDDLE_RADIUS)
         low = (point[0] - radius, point[1] - radius)
         high = (point[0] + radius, point[1] + radius)
@@ -117,7 +146,12 @@ def fill_basin(ground, args, kind):
         cell = args.get("resolution", default_cell(low, high, LAKE_NODES))
     grid = liquid_grid.Grid.covering(low, high, cell)
     heights = grid.sample(ground)
-    seed_node = grid.index_of(point[0], point[1])
+    if point is None:
+        seed_node = find_deepest_basin(heights)
+        if seed_node is None:
+            raise bad_args("no closed hollow found on ground; give point or build a terrain with a basin")
+    else:
+        seed_node = grid.index_of(point[0], point[1])
     level = resolve_level(heights, seed_node, args, kind)
     wet = liquid_grid.flood(~numpy.isnan(heights) & (heights < level), [seed_node, local_node(heights, seed_node)])
     if not wet.any():
