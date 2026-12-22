@@ -1,3 +1,4 @@
+import math
 import os
 import sys
 
@@ -10,7 +11,7 @@ from mathutils.geometry import intersect_point_tri
 
 from harness import run
 from texture_helpers import world_state
-from texture_stats import gradient_share, vein_statistics
+from texture_stats import gradient_share, luminance, vein_statistics
 
 from blendworks_bridge.packs.materials.presets import PRESETS
 
@@ -219,6 +220,83 @@ def test_brass_has_typed_parameters_and_refuses_bad_ones(bridge):
     for name in ("brass", "worn_metal"):
         bridge.ok("material_procedural", name="Turned", **{name: {"scratch_direction": "around_z", "coordinates": "uv"}})
     bridge.ok("material_procedural", name="Planar", brass={"scratch_direction": "y", "coordinates": "uv"})
+
+
+def source_node(socket):
+    return socket.links[0].from_node if socket.is_linked else None
+
+
+def shallow_dome(bridge, radius=0.08, height=0.015, rings=24, segments=64):
+    vertices = [[0.0, 0.0, height]]
+    for ring in range(1, rings + 1):
+        fraction = ring / rings
+        r = radius * fraction
+        z = height * (1.0 - fraction * fraction)
+        for seg in range(segments):
+            angle = 2.0 * math.pi * seg / segments
+            vertices.append([r * math.cos(angle), r * math.sin(angle), z])
+    faces = [[0, 1 + seg, 1 + (seg + 1) % segments] for seg in range(segments)]
+    for ring in range(1, rings):
+        inner = 1 + (ring - 1) * segments
+        outer = 1 + ring * segments
+        for seg in range(segments):
+            nxt = (seg + 1) % segments
+            faces.append([inner + seg, outer + seg, outer + nxt, inner + nxt])
+    bridge.ok("mesh_from_data", name="Dome", vertices=vertices, faces=faces)
+    bridge.ok("shade_smooth", name="Dome")
+    mesh = bpy.data.objects["Dome"].data
+    uv_layer = mesh.uv_layers.new(name="UVMap").data
+    for loop in mesh.loops:
+        co = mesh.vertices[loop.vertex_index].co
+        uv_layer[loop.index].uv = (0.5 + 0.45 * co.x / radius, 0.5 + 0.45 * co.y / radius)
+
+
+def test_brass_masks_use_smootherstep_and_dome_profile_has_no_sharp_step(bridge):
+    bridge.ok("material_procedural", name="DomeBrass", brass={"patina": 0.55, "polish": 0.65})
+    nodes = bpy.data.materials["DomeBrass"].node_tree.nodes
+    map_ranges = [node for node in nodes if node.bl_idname == "ShaderNodeMapRange"]
+    spread_nodes = [node for node in map_ranges if getattr(source_node(node.inputs["Value"]), "operation", None) == "MULTIPLY_ADD"]
+    assert len(spread_nodes) == 1, spread_nodes
+    spread = spread_nodes[0]
+    assert spread.interpolation_type == "SMOOTHERSTEP", spread.interpolation_type
+    assert abs(spread.inputs["From Min"].default_value - 0.05) < 1e-6, spread.inputs["From Min"].default_value
+    assert abs(spread.inputs["From Max"].default_value - 0.55) < 1e-6, spread.inputs["From Max"].default_value
+    recess = source_node(spread.inputs["Value"])
+    stains = source_node(recess.inputs[0])
+    assert stains is not None and stains.bl_idname == "ShaderNodeMapRange", stains
+    assert stains.interpolation_type == "SMOOTHERSTEP", stains.interpolation_type
+    assert abs(stains.inputs["From Min"].default_value - 0.3) < 1e-6, stains.inputs["From Min"].default_value
+    assert abs(stains.inputs["From Max"].default_value - 0.7) < 1e-6, stains.inputs["From Max"].default_value
+    stain_noise = source_node(stains.inputs["Value"])
+    assert stain_noise is not None and stain_noise.bl_idname == "ShaderNodeTexNoise", stain_noise
+    assert abs(stain_noise.inputs["Scale"].default_value - 2.5) < 1e-6
+    assert abs(stain_noise.inputs["Detail"].default_value - 6.0) < 1e-6
+    assert abs(stain_noise.inputs["Roughness"].default_value - 0.6) < 1e-6
+    edge_nodes = []
+    for node in map_ranges:
+        upstream = source_node(node.inputs["Value"])
+        if upstream is None or upstream.bl_idname != "ShaderNodeMapRange":
+            continue
+        sub = source_node(upstream.inputs["Value"])
+        ao = source_node(sub.inputs[1]) if sub is not None and len(sub.inputs) > 1 else None
+        if ao is not None and ao.bl_idname == "ShaderNodeAmbientOcclusion" and ao.inside:
+            edge_nodes.append((node, ao))
+    assert len(edge_nodes) == 1, edge_nodes
+    edges, edge_ao = edge_nodes[0]
+    assert edges.interpolation_type == "SMOOTHERSTEP", edges.interpolation_type
+    assert abs(edges.inputs["From Min"].default_value - 0.0) < 1e-6, edges.inputs["From Min"].default_value
+    assert abs(edges.inputs["From Max"].default_value - 0.5) < 1e-6, edges.inputs["From Max"].default_value
+    assert abs(edge_ao.inputs["Distance"].default_value - 0.012) < 1e-6, edge_ao.inputs["Distance"].default_value
+    shallow_dome(bridge)
+    bake(bridge, "DomeBrass", "Dome", ["base_color"], size=SIZE, samples=16)
+    lum = luminance("Swatch_base_color", SIZE)
+    grid = (numpy.arange(SIZE) + 0.5) / SIZE - 0.5
+    yy, xx = numpy.meshgrid(grid, grid, indexing="ij")
+    radial = numpy.hypot(xx, yy) / 0.45
+    ring_edges = numpy.linspace(0.05, 0.90, 25)
+    radial_profile = numpy.array([lum[(radial >= lo) & (radial < hi)].mean() for lo, hi in zip(ring_edges[:-1], ring_edges[1:])])
+    max_step = float(numpy.abs(numpy.diff(radial_profile)).max())
+    assert max_step <= 0.03, (max_step, radial_profile.tolist())
 
 
 run(globals())
