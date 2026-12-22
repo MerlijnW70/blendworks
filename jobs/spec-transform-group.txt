@@ -1,0 +1,50 @@
+# Multi-Object Group Support in `blender_transform`
+
+Why: `blender_transform` currently accepts only a single `name`, requiring N separate calls to move multi-object assets (such as a tree skeleton, bark, and leaves) even though `blender_delete` and `blender_ground_place` support `names` groups.
+
+## Requirements
+
+R1: Update `transform` in `bridge/blendworks_bridge/packs/modelling/commands/transforms.py` to make `name` optional and add optional `names` (`ref(names("Objects to transform together as a group."), "object")`, using `MAX_NAMES` via `names(...)` from `core/schema.py` so `test_world_scale` passes).
+
+R2: Resolve the target objects from `name` and/or `names` in order (primary is `name` if given else `names[0]`), verify every named object exists via `get_object`, and filter duplicates and parented descendants using `filter_root_objects` from `..ground_place_math` so Blender parent-child hierarchies are never double-transformed.
+
+R3: Apply `location`, `rotation`, and `scale` (respecting `relative`) to every root object in the resolved group:
+- When only `name` is given (and `names` is omitted), return the exact existing dict `{"name": obj.name, "location": ..., "rotation": ..., "scale": ...}` for 100% backwards compatibility.
+- When `names` is given, return `{"name": primary.name, "transformed": [obj.name for obj in roots], "location": vec(primary.location), "rotation": degrees(primary.rotation_euler), "scale": vec(primary.scale)}`.
+
+R4: Comply with `node scripts/rules.mjs` (at most 400 lines per file, zero `#` code comments, valid UTF-8).
+
+R5: Add tests in `bridge/tests/test_transform_group.py` covering single-object `name` (backwards-compatible return dict), multi-object `names` absolute & relative location/rotation/scale, duplicate deduplication, parent+child in `names` (child not double-moved), and error cases.
+
+## Edge cases
+
+E1: Calling `transform` with neither `name` nor `names` (or empty `names`) raises `bad_args`.
+
+E2: Calling `transform` without any of `location`, `rotation`, or `scale` raises `bad_args`.
+
+E3: Calling `transform` with any zero scale factor raises `bad_args`.
+
+E4: Passing duplicate names across `name` and `names` with `relative=True` transforms the object exactly once.
+
+E5: Passing both a Blender parent and its child in `names` with `relative=True` translates the parent only so the child moves once, not twice.
+
+```lightjob-context
+bridge/blendworks_bridge/packs/modelling/commands/transforms.py:1-55
+bridge/blendworks_bridge/packs/modelling/ground_place_math.py:1-52
+```
+
+```lightjob-scope
+bridge/blendworks_bridge/packs/modelling/commands/transforms.py
+bridge/tests/test_transform_group.py
+```
+
+```lightjob-gate
+warm: true
+fast: npm run test:bridge -- test_transform_group
+mutants: 6
+mutants-budget: 180
+max-diff: 250
+powershell -NoProfile -Command "if (-not (Test-Path node_modules)) { New-Item -ItemType Junction -Path node_modules -Target F:\blendworks\node_modules | Out-Null }"
+node scripts/rules.mjs
+npm run test:bridge -- test_transform_group test_scene test_world_scale
+```

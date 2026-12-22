@@ -1,0 +1,57 @@
+# Compact Response Option for `blender_render_final`
+
+Why: `blender_render_final` returns ~5 KB of inline telemetry JSON on every render even though the full telemetry and camera data are already written to `.telemetry.json` and `.camera.json` on disk.
+
+## Requirements
+
+R1: Add an optional boolean parameter `compact` (default `False`) to `render_final` in `bridge/blendworks_bridge/packs/render/commands/render_final.py` described as returning a compact response with key render metrics and file paths while full details remain in the `.telemetry.json` and `.camera.json` files.
+
+R2: When `compact` is `False` (the default), `render_final` returns the exact existing full dictionary unchanged so all existing callers and tests stay backwards-compatible.
+
+R3: When `compact` is `True`, `render_final` still writes all requested output files, `.camera.json`, and preview (if `preview=True`), and returns a compact dictionary containing only:
+- `files`
+- `passes`
+- `width`
+- `height`
+- `samples`: `{"cap": ..., "rendered": ..., "mean": ...}` (where `mean` is `samples["per_pixel"]["mean"]` if present else `samples["rendered"]`)
+- `sampling_seconds`: `result["time_budget"]["sampling_seconds"]`
+- `device_label`
+- `camera`: `result["camera"]["name"]`
+- `camera_truth`
+- `checks`: `{"findings": checked["findings"], "triangles": checked["budget"]["triangles"], "memory_mb": checked["budget"]["memory_mb"]}` (when `checked` has `budget`, else `{"findings": checked["findings"]}`)
+- `preview` (included only when present in `result`)
+- `overwritten`
+- `compact`: `True`
+
+R4: Comply with `node scripts/rules.mjs` (at most 400 lines per file, zero `#` code comments, valid UTF-8).
+
+R5: Add tests in `bridge/tests/test_render_final.py` verifying that `compact=True` returns the exact compact keys, omits verbose fields (`exposure`, `light_paths`, `checks.budget.largest`, `nondeterministic_because`), still writes `.png` and `.camera.json`, and is strictly smaller in serialized JSON length than `compact=False`.
+
+## Edge cases
+
+E1: Calling `render_final` with `compact=True` and `preview=False` omits `"preview"` from the returned dict.
+
+E2: Calling `render_final` with `compact=True` and `checks="off"` handles `checked` cleanly without `KeyError` (if `budget` is absent, returns `{"findings": checked["findings"]}`).
+
+E3: Calling `render_final` without `compact` (default `False`) returns all full fields unchanged (`exposure`, `light_paths`, `camera`, `checks`, `device`).
+
+```lightjob-context
+bridge/blendworks_bridge/packs/render/commands/render_final.py:44-216
+bridge/tests/test_render_final.py:1-60
+```
+
+```lightjob-scope
+bridge/blendworks_bridge/packs/render/commands/render_final.py
+bridge/tests/test_render_final.py
+```
+
+```lightjob-gate
+warm: true
+fast: npm run test:bridge -- test_render_final
+mutants: 6
+mutants-budget: 180
+max-diff: 250
+powershell -NoProfile -Command "if (-not (Test-Path node_modules)) { New-Item -ItemType Junction -Path node_modules -Target F:\blendworks\node_modules | Out-Null }"
+node scripts/rules.mjs
+npm run test:bridge -- test_render_final test_world_scale
+```
