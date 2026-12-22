@@ -417,5 +417,6 @@
   {"id":"segment-4","text":"Separate the handle and the lid knob from the body in this photo as their own masks","kind":"single","split":"tune","expect":["blender_segment"]},
   {"id":"dataset_render-1","text":"Make a training set from this chair: images with segmentation masks of every part and COCO annotations","kind":"single","split":"tune","expect":["blender_dataset_render"]},
   {"id":"dataset_render-2","text":"Render 200 labelled frames of the meadow from random viewpoints with depth, normals and instance masks","kind":"near-miss","split":"tune","expect":["blender_dataset_render"],"confusable":"blender_render_final"},
-  {"id":"dataset_render-3","text":"I need bounding boxes and part masks of the furniture in this room for a detector","kind":"single","split":"tune","expect":["blender_dataset_render"]}
+  {"id":"dataset_render-3","text":"I need bounding boxes and part masks of the furniture in this room for a detector","kind":"single","split":"tune","expect":["blender_dataset_render"]},
+  {"id":"terrain_grade-1","text":"Flatten a house pad and cut a gravel driveway across the hillside terrain","kind":"single","split":"tune","expect":["blender_terrain_grade"]}
 ]

@@ -17,6 +17,7 @@ commands = [
   "heightfield",
   "landform",
   "shore_stones",
+  "terrain_grade",
 ]
 
 [reasons]

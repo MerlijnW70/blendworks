@@ -19,7 +19,7 @@ DESIGN_COMMANDS = {
     "shade_smooth", "shade_flat", "recalc_normals", "merge_by_distance", "apply_modifier",
     "mesh_from_data", "curve_from_points", "text_object",
     "lathe", "sweep", "loft", "extrude_outline", "gear", "sprocket", "roller_chain", "prop_family",
-    "instances", "rivet_line", "generate_lods", "add_modifier", "mesh_query", "transform_selection", "displace_noise", "noise_displace", "heightfield", "fluvial_terrain", "landform", "export_ground", "scatter", "erode", "shell",
+    "instances", "rivet_line", "generate_lods", "add_modifier", "mesh_query", "transform_selection", "displace_noise", "noise_displace", "heightfield", "fluvial_terrain", "landform", "export_ground", "scatter", "erode", "terrain_grade", "shell",
     "grow_tree", "tree_skeleton", "lsystem", "tree_mesh", "tree_leaves", "grow_trees", "woodland",
     "fracture", "chip", "abrade", "remesh", "cloth_drape", "cloth_item", "drape_test", "blob",
     "add_material", "assign_material", "vertex_colors",
@@ -56,7 +56,7 @@ DECLARED_METADATA = {
     "boolean": dict(SLOW, destructive=True, destructive_when="cutter_action is delete"),
     "image_save": {"writes_files": True, "destructive": True, "destructive_when": "the file already exists", "slow": False},
     **{name: SLOW for name in ("decimate", "import", "uv_pack", "set_world_hdri", "apply_modifier", "sweep", "loft", "instances",
-                               "rivet_line", "roller_chain", "prop_family", "displace_noise", "noise_displace", "heightfield", "scatter", "erode", "shell", "grow_tree", "tree_mesh", "tree_leaves", "lsystem", "fracture", "chip", "abrade", "remesh", "blob", "mesh_from_data", "generate_lods", "clean_mesh", "engrave", "skin_bind", "ground_element", "ground_cover", "meadow_fields", "clouds", "weather", "liquid_body", "liquid_fill", "distant_land", "distant_forest", "land_cover", "valley_mist", "engine", "display_stand")},
+                               "rivet_line", "roller_chain", "prop_family", "displace_noise", "noise_displace", "heightfield", "scatter", "erode", "terrain_grade", "shell", "grow_tree", "tree_mesh", "tree_leaves", "lsystem", "fracture", "chip", "abrade", "remesh", "blob", "mesh_from_data", "generate_lods", "clean_mesh", "engrave", "skin_bind", "ground_element", "ground_cover", "meadow_fields", "clouds", "weather", "liquid_body", "liquid_fill", "distant_land", "distant_forest", "land_cover", "valley_mist", "engine", "display_stand")},
     "ground_cover_export": dict(SLOW, writes_files=True, destructive=True, destructive_when="the file already exists"),
     "fluvial_terrain": dict(SLOW, writes_files=True, destructive=True, destructive_when="path names an existing file"),
 }
