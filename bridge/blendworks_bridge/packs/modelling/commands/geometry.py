@@ -68,6 +68,7 @@ DATA_FIELDS = {
     ),
 }
 DATA_SCHEMA = object_schema(DATA_FIELDS)
+PATH_OVERRIDES = frozenset(("smooth", "materials"))
 
 
 def read_data_file(ctx, path):
@@ -153,7 +154,7 @@ def mesh_data_from(data):
     with_placement(
         {
             "name": ref(string("Object name; must be unused.", default="Mesh"), "object", CREATES),
-            "path": string("JSON file in the workspace holding vertices, faces and the optional fields below, instead of giving them here.", max_length=limits.PATH_LENGTH),
+            "path": string("JSON file in the workspace holding vertices, faces and the optional fields below, instead of giving them here; smooth and materials may still be given alongside path to override the file.", max_length=limits.PATH_LENGTH),
             "form": string("What the mesh claims to be, checked after the call: solid (closed, outward, positive volume), surface (open sheet, at most two faces per edge), "
                            "cards (loose faces) or points. Default: what it is.", list(FORMS)),
             **DATA_FIELDS,
@@ -169,9 +170,9 @@ def mesh_from_data(ctx, args):
     require_free_name(args["name"])
     fields = {key: args[key] for key in DATA_FIELDS if key in args}
     if "path" in args:
-        if fields:
+        if set(fields) - PATH_OVERRIDES:
             raise bad_args("give the mesh in path or in the fields, not both")
-        fields = read_data_file(ctx, args["path"])
+        fields = {**read_data_file(ctx, args["path"]), **fields}
     if "vertices" not in fields:
         raise bad_args("give vertices, or a path to a file that has them")
     materials = [bpy.data.materials.get(name) for name in fields.get("materials", [])]

@@ -145,4 +145,56 @@ def test_failed_mesh_from_data_leaves_the_scene_unchanged(bridge):
     assert "A" not in bpy.data.meshes
 
 
+def test_path_allows_smooth_and_materials_overrides(bridge):
+    bridge.ok("add_material", name="Red", base_color=[1.0, 0.0, 0.0])
+    bridge.ok("add_material", name="Blue", base_color=[0.0, 0.0, 1.0])
+    bridge.ok("add_material", name="Green", base_color=[0.0, 1.0, 0.0])
+    plain = write_json(bridge, "plain.json", STRIP)
+    flat = write_json(bridge, "flat.json", {**STRIP, "smooth": False})
+    smooth = write_json(bridge, "smooth.json", {**STRIP, "smooth": True})
+    painted = write_json(bridge, "painted.json", {**STRIP, "material_indices": [0, 1], "materials": ["Green", "Green"]})
+
+    bridge.ok("mesh_from_data", name="PlainSmooth", path=plain, smooth=True)
+    assert [polygon.use_smooth for polygon in bpy.data.objects["PlainSmooth"].data.polygons] == [True, True]
+
+    bridge.ok("mesh_from_data", name="OverrideTrue", path=flat, smooth=True)
+    assert [polygon.use_smooth for polygon in bpy.data.objects["OverrideTrue"].data.polygons] == [True, True]
+
+    bridge.ok("mesh_from_data", name="OverrideFalse", path=smooth, smooth=False)
+    assert [polygon.use_smooth for polygon in bpy.data.objects["OverrideFalse"].data.polygons] == [False, False]
+
+    bridge.ok("mesh_from_data", name="OverrideMats", path=painted, materials=["Red", "Blue"], smooth=True)
+    mesh = bpy.data.objects["OverrideMats"].data
+    assert [material.name for material in mesh.materials] == ["Red", "Blue"]
+    assert [polygon.material_index for polygon in mesh.polygons] == [0, 1]
+    assert [polygon.use_smooth for polygon in mesh.polygons] == [True, True]
+
+    before = settled_snapshot()
+    bridge.refuse("mesh_from_data", "not_found", name="MissingMat", path=plain, materials=["NonExistent"])
+    assert settled_snapshot() == before
+    assert "MissingMat" not in bpy.data.meshes
+
+
+def test_path_refuses_smooth_faces_conflict_and_index_coupled_fields(bridge):
+    plain = write_json(bridge, "quad_plain.json", QUAD)
+    with_smooth_faces = write_json(bridge, "strip_smooth_faces.json", {**STRIP, "smooth_faces": [0]})
+    before = settled_snapshot()
+
+    message = bridge.refuse("mesh_from_data", "bad_args", name="Conflict", path=with_smooth_faces, smooth=True)
+    assert "give smooth or smooth_faces, not both" in message
+    assert "Conflict" not in bpy.data.meshes
+
+    for extra in (
+        {"vertices": QUAD["vertices"]},
+        {"faces": QUAD["faces"]},
+        {"uvs": [[0, 0], [1, 0], [1, 1], [0, 1]]},
+        {"smooth_faces": [0]},
+        {"smooth": True, "vertices": QUAD["vertices"]},
+    ):
+        refused = bridge.refuse("mesh_from_data", "bad_args", name="Mixed", path=plain, **extra)
+        assert "give the mesh in path or in the fields, not both" in refused
+    assert settled_snapshot() == before
+    assert "Mixed" not in bpy.data.meshes
+
+
 run(globals())
