@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { buildInstructions, serverInstructions, UPFRONT_TEXT_LIMIT } from "../src/mcp/instructions.js";
 import { parseOptions } from "../src/mcp/options.js";
 import { ALWAYS_LOAD_META, parseToolsets, resolveToolsets } from "../src/mcp/routing/disclosure.js";
+import { detailFooter, formatArgs, stripGuardFields } from "../src/mcp/routing/format.js";
 import { toolNameOf } from "../src/mcp/routing/names.js";
+import { MAX_LIMIT, find, readFindArgs } from "../src/mcp/routing/router.js";
+import { ToolSearch } from "../src/mcp/routing/search.js";
 import { headlineGoals, WORKFLOWS } from "../src/mcp/routing/workflows.js";
 import { call, type Harness, headlessHarness, scratchDir, texts } from "./mcp-helpers.js";
 
@@ -101,8 +104,137 @@ describe("a tool found through blender_find_tools", () => {
     harness = await headlessHarness();
     expect(texts(await call(harness.client, "blender_call", { tool: "blender_exprt", arguments: {} }))).toMatch(/Unknown tool blender_exprt/);
     expect(texts(await call(harness.client, "blender_call", { tool: "blender_find_tools", arguments: { query: "x" } }))).toMatch(/directly/);
-    expect(texts(await call(harness.client, "blender_find_tools", {}))).toMatch(/give a query, a goal, or both/);
+    expect(texts(await call(harness.client, "blender_find_tools", {}))).toMatch(/give a query, a goal, or names/);
     expect(texts(await call(harness.client, "blender_find_tools", { query: "x", families: ["nope"] }))).toMatch(/unknown families nope/);
+  });
+});
+
+describe("blender_find_tools detail modes and exact lookup", () => {
+  it("uses auto detail: full stripped schema for 1 tool, compact args for 2+ tools", async () => {
+    harness = await headlessHarness();
+    const single = texts(await call(harness.client, "blender_find_tools", { query: "wait before replying", limit: 1 }));
+    expect(single).toContain("   Schema: ");
+    expect(single).toContain('"ms":{"type":"integer"');
+    expect(single).not.toContain('"timeout_seconds"');
+    expect(single).not.toContain('"dry"');
+    expect(single).not.toContain('"expect"');
+    expect(single).toContain(detailFooter("full"));
+    const multi = texts(await call(harness.client, "blender_find_tools", { query: "render preview or export", limit: 3 }));
+    expect(multi).toContain("   Args: ");
+    expect(multi).not.toContain("   Schema: ");
+    expect(multi).not.toContain("timeout_seconds");
+    expect(multi).not.toContain("dry (");
+    expect(multi).not.toContain("expect (");
+    expect(multi).toContain(detailFooter("compact"));
+  });
+
+  it("honors explicit detail compact and full regardless of result count", async () => {
+    harness = await headlessHarness();
+    const compactOne = texts(await call(harness.client, "blender_find_tools", { query: "wait before replying", limit: 1, detail: "compact" }));
+    expect(compactOne).toContain("   Args: ms (integer)");
+    expect(compactOne).not.toContain("   Schema: ");
+    expect(compactOne).toContain('names: ["<tool>"]');
+    expect(compactOne).toContain('detail: "full"');
+    const fullMany = texts(await call(harness.client, "blender_find_tools", { query: "render preview or export", limit: 2, detail: "full" }));
+    expect(fullMany.match(/   Schema: /g)?.length).toBe(2);
+    expect(fullMany).not.toContain("   Args: ");
+    expect(fullMany).not.toContain('"timeout_seconds"');
+    expect(fullMany).toContain(detailFooter("full"));
+  });
+
+  it("looks up exact tools by prefixed or bare name, deduplicates, activates them, and reports unknown names with suggestions", async () => {
+    harness = await headlessHarness();
+    expect(await names(harness)).not.toContain("blender_slow");
+    const deduped = texts(await call(harness.client, "blender_find_tools", { names: ["slow", "blender_slow"] }));
+    expect(deduped.match(/blender_slow \(unsorted\):/g)?.length).toBe(1);
+    expect(deduped).toContain("1. blender_slow");
+    expect(deduped).toContain("   Schema: ");
+    expect(deduped).toContain('"ms":{"type":"integer"');
+    expect(deduped).not.toContain('"timeout_seconds"');
+    expect(await names(harness)).toContain("blender_slow");
+
+    const two = texts(await call(harness.client, "blender_find_tools", { names: ["slow", "blender_export"] }));
+    expect(two).toContain("1. blender_slow");
+    expect(two).toContain("2. blender_export");
+    expect(two).toContain("   Args: ");
+    expect(two).not.toContain("   Schema: ");
+
+    const unknownWithHint = texts(await call(harness.client, "blender_find_tools", { names: ["exprt"] }));
+    expect(unknownWithHint).toContain("Unknown tool blender_exprt");
+    const unknownPlain = texts(await call(harness.client, "blender_find_tools", { names: ["no_such_tool"] }));
+    expect(unknownPlain).toContain("Unknown tool blender_no_such_tool");
+    expect(unknownPlain).not.toContain(detailFooter("compact"));
+    expect(unknownPlain).not.toContain(detailFooter("full"));
+    const unknownSuggested = texts(await call(harness.client, "blender_find_tools", { names: ["render_prevew"] }));
+    expect(unknownSuggested).toMatch(/Unknown tool blender_render_prevew\. Similar: .*blender_render_preview/);
+    const emptySearch = find(new ToolSearch([]), { names: ["no_such_tool"], limit: 5 });
+    expect(texts(emptySearch.result)).toContain("Unknown tool blender_no_such_tool.");
+    expect(texts(emptySearch.result)).not.toContain("Similar:");
+  });
+
+  it("formats compact args and strips guard fields for every schema shape including guard-only tools", () => {
+    const guardOnly = {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        timeout_seconds: { type: "number" },
+        dry: { type: "boolean" },
+        expect: { type: "string" },
+      },
+    };
+    expect(formatArgs(guardOnly)).toBe("(none)");
+    expect(stripGuardFields(guardOnly)).toEqual({ type: "object", additionalProperties: false, properties: {} });
+    expect(formatArgs({ type: "object" })).toBe("(none)");
+    expect(stripGuardFields({ type: "object" })).toEqual({ type: "object" });
+
+    const rich = {
+      type: "object",
+      additionalProperties: false,
+      required: ["mode", "points"],
+      properties: {
+        mode: { type: "string", enum: ["a", "b", "c", "d"] },
+        many: { type: "string", enum: ["one", "two", "three", "four", "five"] },
+        points: { type: "array", items: { type: "number" } },
+        untyped_arr: { type: "array" },
+        raw: {},
+        weird: null,
+        timeout_seconds: { type: "number" },
+        dry: { type: "boolean" },
+        expect: { type: "string" },
+      },
+    };
+    expect(formatArgs(rich)).toBe("mode* (a|b|c|d), many (one|two|three|four|...), points* (number[]), untyped_arr (array), raw (any), weird (any)");
+    const stripped = stripGuardFields(rich);
+    expect(Object.keys(stripped["properties"] as Record<string, unknown>)).toEqual(["mode", "many", "points", "untyped_arr", "raw", "weird"]);
+    expect(stripped["required"]).toEqual(["mode", "points"]);
+    expect(stripped["additionalProperties"]).toBe(false);
+  });
+
+  it("validates names, detail, families, and empty args in readFindArgs and over MCP", async () => {
+    const known = new Set(["mesh", "uv"]);
+    expect(readFindArgs({}, known)).toBe("give a query, a goal, or names");
+    expect(readFindArgs({ names: [] }, known)).toMatch(/names must be a list/);
+    expect(readFindArgs({ names: [""] }, known)).toMatch(/names must be a list/);
+    expect(readFindArgs({ names: ["   "] }, known)).toMatch(/names must be a list/);
+    expect(readFindArgs({ names: [123] }, known)).toMatch(/names must be a list/);
+    expect(readFindArgs({ names: "slow" }, known)).toMatch(/names must be a list/);
+    expect(readFindArgs({ names: Array.from({ length: MAX_LIMIT + 1 }, (_, i) => `t${i}`) }, known)).toMatch(/names must be a list/);
+    expect(readFindArgs({ names: ["x".repeat(129)] }, known)).toMatch(/names must be a list/);
+    expect(readFindArgs({ query: "x", detail: "verbose" }, known)).toMatch(/detail must be one of/);
+    expect(readFindArgs({ query: "x", detail: 1 }, known)).toMatch(/detail must be one of/);
+    expect(readFindArgs({ query: "x", families: "mesh" }, known)).toMatch(/families must be a list/);
+    expect(readFindArgs({ query: "x", families: [1] }, known)).toMatch(/families must be a list/);
+    expect(readFindArgs({ names: [" slow "], detail: "compact" }, known)).toEqual({ names: ["slow"], limit: 5, detail: "compact" });
+    expect(readFindArgs({ names: Array.from({ length: MAX_LIMIT }, (_, i) => `t${i}`) }, known)).toEqual({
+      names: Array.from({ length: MAX_LIMIT }, (_, i) => `t${i}`),
+      limit: 5,
+      detail: "auto",
+    });
+
+    harness = await headlessHarness();
+    expect((await call(harness.client, "blender_find_tools", { names: [] })).isError).toBe(true);
+    expect((await call(harness.client, "blender_find_tools", { names: [""] })).isError).toBe(true);
+    expect((await call(harness.client, "blender_find_tools", { query: "wait", detail: "verbose" })).isError).toBe(true);
   });
 });
 
