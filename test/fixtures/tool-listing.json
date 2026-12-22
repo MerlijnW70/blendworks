@@ -15262,7 +15262,7 @@
  },
  {
   "name": "blender_instances",
-  "description": "Place linked copies of an object at points, along waypoints, a curve or edge loop, on a circle, or in a golden-angle phyllotaxis; realize merges them. Instead: blender_duplicate for one copy; blender_rivet_line for rivets between two points.",
+  "description": "Place linked copies of an object at points, along waypoints, a curve or edge loop, on a circle, or arrange leaves, petals, scales or seeds in a golden-angle spiral phyllotaxis; realize merges them. Instead: blender_duplicate for one copy; blender_rivet_line for rivets between two points.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -35654,7 +35654,7 @@
        "type": "number",
        "description": "Circle: radius in metres.",
        "exclusiveMinimum": 0,
-       "maximum": 200000
+       "maximum": 1000000
       }
      },
      "additionalProperties": false,
@@ -35666,7 +35666,7 @@
      "type": "number",
      "description": "Depth of the ground below the face, in metres.",
      "exclusiveMinimum": 0,
-     "maximum": 0.04,
+     "maximum": 1000000,
      "default": 0.006
     },
     "motif": {
@@ -35684,7 +35684,7 @@
      "type": "number",
      "description": "Motif size in metres: the diameter of a rosette, rose or acanthus, the band height of a frieze. Default: fills the field.",
      "exclusiveMinimum": 0,
-     "maximum": 200000
+     "maximum": 1000000
     },
     "seed": {
      "type": "integer",
@@ -35759,7 +35759,7 @@
        "type": "number",
        "description": "Gouge width in metres.",
        "minimum": 0.002,
-       "maximum": 0.04
+       "maximum": 1000000
       }
      },
      "additionalProperties": false
