@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import tempfile
@@ -277,6 +278,81 @@ def test_render_final_refuses_bad_requests(bridge):
     bridge.refuse("render_final", "bad_args", path="a.png", depth=12)
     bpy.context.scene.camera = None
     bridge.refuse("render_final", "bad_args", path="a.png")
+
+
+COMPACT_KEYS = {
+    "files", "passes", "width", "height", "samples", "sampling_seconds",
+    "device_label", "camera", "camera_truth", "checks", "overwritten", "compact",
+}
+
+
+def test_render_final_compact_response_and_edge_cases(bridge):
+    two_objects(bridge)
+    schema = COMMANDS["render_final"].schema["properties"]["compact"]
+    assert schema["type"] == "boolean" and schema["default"] is False
+    options = dict(width=32, height=24, samples=8, seed=5, device="cpu")
+    full = bridge.ok("render_final", path="full.png", preview=True, **options)
+    assert "compact" not in full
+    for key in ("exposure", "light_paths", "camera", "checks", "device", "nondeterministic_because"):
+        assert key in full, key
+    assert isinstance(full["camera"], dict) and "budget" in full["checks"] and "largest" in full["checks"]["budget"]
+
+    compact = bridge.ok("render_final", path="compact.png", preview=True, compact=True, **options)
+    assert set(compact) == COMPACT_KEYS | {"preview", "telemetry"}
+    for omitted in ("exposure", "light_paths", "nondeterministic_because", "device", "view", "colour", "white_balance"):
+        assert omitted not in compact, omitted
+    assert compact["files"] == {"png": "compact.png"}
+    assert compact["passes"] == {}
+    assert compact["width"] == 32 and compact["height"] == 24
+    assert compact["samples"] == {
+        "cap": full["samples"]["cap"],
+        "rendered": full["samples"]["rendered"],
+        "mean": full["samples"]["per_pixel"]["mean"],
+    }
+    assert isinstance(compact["sampling_seconds"], (int, float)) and compact["sampling_seconds"] >= 0
+    assert compact["device_label"] == full["device_label"]
+    assert compact["camera"] == full["camera"]["name"]
+    assert compact["camera_truth"] == "compact.camera.json"
+    assert compact["telemetry"] == "compact.telemetry.json"
+    assert compact["checks"] == {
+        "findings": full["checks"]["findings"],
+        "triangles": full["checks"]["budget"]["triangles"],
+        "memory_mb": full["checks"]["budget"]["memory_mb"],
+    }
+    assert compact["preview"]["mimeType"] == "image/jpeg" and compact["preview"]["width"] == 32
+    assert compact["overwritten"] == []
+    assert compact["compact"] is True
+    assert os.path.isfile(os.path.join(bridge.workspace, "compact.png"))
+    assert os.path.isfile(os.path.join(bridge.workspace, "compact.camera.json"))
+    assert os.path.isfile(os.path.join(bridge.workspace, "compact.telemetry.json"))
+    assert len(json.dumps(compact)) < len(json.dumps(full))
+
+    no_preview = bridge.ok("render_final", path="compact.png", preview=False, compact=True, **options)
+    assert set(no_preview) == COMPACT_KEYS | {"telemetry"} and "preview" not in no_preview
+    assert no_preview["overwritten"] == ["compact.png"]
+
+    checks_off = bridge.ok("render_final", path="off.png", preview=False, checks="off", compact=True, **options)
+    assert set(checks_off) == COMPACT_KEYS | {"telemetry"} and checks_off["checks"] is None
+
+    assert render_final.compact_checks(None) is None
+    assert render_final.compact_checks({"findings": [{"code": "warn"}]}) == {"findings": [{"code": "warn"}]}
+    fallback_input = {
+        "files": {"png": "a.png"}, "passes": {}, "width": 16, "height": 12,
+        "samples": {"cap": 16, "rendered": 12, "per_pixel": None},
+        "time_budget": {"sampling_seconds": 1.25},
+        "device_label": "CPU", "camera": {"name": "Cam"}, "camera_truth": "a.camera.json",
+        "checks": {"findings": [{"code": "x"}]}, "overwritten": ["a.png"],
+    }
+    fallback = render_final.compact_result(fallback_input)
+    assert set(fallback) == COMPACT_KEYS
+    assert fallback["samples"] == {"cap": 16, "rendered": 12, "mean": 12}
+    assert fallback["sampling_seconds"] == 1.25
+    assert fallback["checks"] == {"findings": [{"code": "x"}]}
+    assert "preview" not in fallback and fallback["compact"] is True
+    with_mean = dict(fallback_input, samples={"cap": 16, "rendered": 12, "per_pixel": {"mean": 5.5}}, preview={"mimeType": "image/jpeg"})
+    with_mean_out = render_final.compact_result(with_mean)
+    assert set(with_mean_out) == COMPACT_KEYS | {"preview"}
+    assert with_mean_out["samples"]["mean"] == 5.5 and with_mean_out["preview"] == {"mimeType": "image/jpeg"}
 
 
 run(globals())

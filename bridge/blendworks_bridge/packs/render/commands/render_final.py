@@ -100,6 +100,7 @@ MOTION["description"] = "Motion blur for animated scenes: objects, cameras and d
         ),
         "wire_triangles": boolean("shading wireframe: also draw the diagonals the renderer cuts each quad and n-gon into.", False),
         "dispersion": boolean("Render once per spectral band of the dispersive materials (glass with dispersion bands) and sum the bands, so refraction splits light into colour.", False),
+        "compact": boolean("Return a compact response with key render metrics and file paths; full details remain in the .telemetry.json and .camera.json files.", False),
     },
     ["path"],
     mutates=False,
@@ -211,7 +212,39 @@ def render_final(ctx, args):
     result["liquids"] = liquids
     if result["clouds"] is not None and cloud_form.active:
         result["clouds"]["rendered_as"] = cloud_form.report()
+    if args["compact"]:
+        return compact_result(result)
     return result
+
+
+def compact_checks(checked):
+    if checked is None:
+        return None
+    if "budget" in checked:
+        return {"findings": checked["findings"], "triangles": checked["budget"]["triangles"], "memory_mb": checked["budget"]["memory_mb"]}
+    return {"findings": checked["findings"]}
+
+
+def compact_result(result):
+    samples = result["samples"]
+    per_pixel = samples.get("per_pixel") or {}
+    compact = {
+        "files": result["files"],
+        "passes": result["passes"],
+        "width": result["width"],
+        "height": result["height"],
+        "samples": {"cap": samples["cap"], "rendered": samples["rendered"], "mean": per_pixel.get("mean", samples["rendered"])},
+        "sampling_seconds": result["time_budget"]["sampling_seconds"],
+        "device_label": result["device_label"],
+        "camera": result["camera"]["name"],
+        "camera_truth": result["camera_truth"],
+        "checks": compact_checks(result["checks"]),
+        "overwritten": result["overwritten"],
+        "compact": True,
+    }
+    if "preview" in result:
+        compact["preview"] = result["preview"]
+    return compact
 
 
 def camera_settings(scope, scene):
