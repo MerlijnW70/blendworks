@@ -28,6 +28,7 @@ commands = [
   "extrude_outline",
   "gear",
   "generate_lods",
+  "ground_place",
   "inset",
   "instances",
   "join",

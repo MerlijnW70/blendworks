@@ -418,5 +418,6 @@
   {"id":"dataset_render-1","text":"Make a training set from this chair: images with segmentation masks of every part and COCO annotations","kind":"single","split":"tune","expect":["blender_dataset_render"]},
   {"id":"dataset_render-2","text":"Render 200 labelled frames of the meadow from random viewpoints with depth, normals and instance masks","kind":"near-miss","split":"tune","expect":["blender_dataset_render"],"confusable":"blender_render_final"},
   {"id":"dataset_render-3","text":"I need bounding boxes and part masks of the furniture in this room for a detector","kind":"single","split":"tune","expect":["blender_dataset_render"]},
-  {"id":"terrain_grade-1","text":"Flatten a house pad and cut a gravel driveway across the hillside terrain","kind":"single","split":"tune","expect":["blender_terrain_grade"]}
+  {"id":"terrain_grade-1","text":"Flatten a house pad and cut a gravel driveway across the hillside terrain","kind":"single","split":"tune","expect":["blender_terrain_grade"]},
+  {"id":"ground_place-1","text":"Rest the cabin and porch group on the hillside at x 12, y -4 so its base sits flush with the terrain","kind":"near-miss","split":"tune","expect":["blender_ground_place"],"confusable":"blender_transform"}
 ]
