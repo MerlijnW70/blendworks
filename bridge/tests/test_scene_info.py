@@ -118,4 +118,93 @@ def test_full_detail_leaves_out_the_glass_piece_record(bridge):
     assert len(json.dumps(full)) < 6000, len(json.dumps(full))
 
 
+def mixed_scene(bridge):
+    bridge.ok("add_primitive", type="cube", name="OakTrunk", location=[1.5, -2.0, 3.25])
+    bridge.ok("add_primitive", type="cube", name="PineTrunk", location=[-1.0, 0.5, 0.0])
+    cam_data = bpy.data.cameras.new("OakCam")
+    cam = bpy.data.objects.new("OakCam", cam_data)
+    cam.location = (4.0, 5.0, 6.0)
+    bpy.context.scene.collection.objects.link(cam)
+    bpy.context.scene.camera = cam
+    light_data = bpy.data.lights.new("SunKey", type="SUN")
+    light = bpy.data.objects.new("SunKey", light_data)
+    light.location = (0.0, 0.0, 10.0)
+    bpy.context.scene.collection.objects.link(light)
+    empty = bpy.data.objects.new("OakAnchor", None)
+    empty.location = (2.0, 2.0, 0.0)
+    bpy.context.scene.collection.objects.link(empty)
+
+
+def test_names_detail_on_empty_scene(bridge):
+    info = bridge.ok("scene_info", detail="names")
+    assert info["detail"] == "names"
+    assert info["objects"] == []
+    assert info["page"] == {"offset": 0, "limit": 100, "returned": 0, "matched": 0, "next_offset": None}
+    assert info["totals"]["objects"] == 0
+    assert info["active_camera"] is None
+    assert "notes" not in info
+    assert {"detail", "totals", "objects", "page", "active_camera"} <= set(info.keys())
+    for key in ("bounds", "materials", "used_materials", "collections", "cameras", "lights", "cursor", "units", "checkpoints", "autosave", "material_details"):
+        assert key not in info
+
+
+def test_names_detail_payload_shape_compactness_and_pagination(bridge):
+    mixed_scene(bridge)
+    compact = bridge.ok("scene_info", detail="names")
+    full_objects = bridge.ok("scene_info", detail="objects")
+    assert compact["detail"] == "names"
+    assert compact["active_camera"] == "OakCam"
+    assert compact["totals"] == full_objects["totals"]
+    assert "notes" not in compact
+    assert {"detail", "totals", "objects", "page", "active_camera"} <= set(compact.keys())
+    for key in ("bounds", "materials", "used_materials", "collections", "cameras", "lights", "cursor", "units", "checkpoints", "autosave", "material_details"):
+        assert key not in compact
+    assert [entry["name"] for entry in compact["objects"]] == ["OakAnchor", "OakCam", "OakTrunk", "PineTrunk", "SunKey"]
+    for entry in compact["objects"]:
+        assert set(entry.keys()) == {"name", "type", "location"}
+    by_name = {entry["name"]: entry for entry in compact["objects"]}
+    assert by_name["OakTrunk"]["type"] == "mesh"
+    close(by_name["OakTrunk"]["location"], [1.5, -2.0, 3.25])
+    assert by_name["OakCam"]["type"] == "camera"
+    close(by_name["OakCam"]["location"], [4.0, 5.0, 6.0])
+    assert by_name["SunKey"]["type"] == "light"
+    assert by_name["OakAnchor"]["type"] == "empty"
+    assert len(json.dumps(compact)) < len(json.dumps(full_objects))
+    paged = bridge.ok("scene_info", detail="names", limit=2, offset=1)
+    assert [entry["name"] for entry in paged["objects"]] == ["OakCam", "OakTrunk"]
+    assert paged["page"] == {"offset": 1, "limit": 2, "returned": 2, "matched": 5, "next_offset": 3}
+    assert any("offset 3" in note for note in paged["notes"])
+
+
+def test_types_filter_alone_with_names_glob_and_pagination(bridge):
+    mixed_scene(bridge)
+    cams = bridge.ok("scene_info", types=["CAMERA"])
+    assert [entry["name"] for entry in cams["objects"]] == ["OakCam"]
+    assert cams["page"] == {"offset": 0, "limit": 100, "returned": 1, "matched": 1, "next_offset": None, "types": ["CAMERA"]}
+    assert cams["totals"]["objects"] == 5
+    oak_meshes = bridge.ok("scene_info", names="Oak*", types=["MESH"])
+    assert [entry["name"] for entry in oak_meshes["objects"]] == ["OakTrunk"]
+    assert oak_meshes["page"] == {"offset": 0, "limit": 100, "returned": 1, "matched": 1, "next_offset": None, "names": "Oak*", "types": ["MESH"]}
+    oak_names = bridge.ok("scene_info", detail="names", names="Oak*", types=["MESH"])
+    assert [entry["name"] for entry in oak_names["objects"]] == ["OakTrunk"]
+    assert oak_names["page"] == {"offset": 0, "limit": 100, "returned": 1, "matched": 1, "next_offset": None, "names": "Oak*", "types": ["MESH"]}
+    multi = bridge.ok("scene_info", detail="names", types=["MESH", "LIGHT"], limit=2, offset=0)
+    assert [entry["name"] for entry in multi["objects"]] == ["OakTrunk", "PineTrunk"]
+    assert multi["page"] == {"offset": 0, "limit": 2, "returned": 2, "matched": 3, "next_offset": 2, "types": ["MESH", "LIGHT"]}
+    assert any("offset 2" in note for note in multi["notes"])
+    second = bridge.ok("scene_info", detail="names", types=["MESH", "LIGHT"], limit=2, offset=2)
+    assert [entry["name"] for entry in second["objects"]] == ["SunKey"]
+    assert second["page"] == {"offset": 2, "limit": 2, "returned": 1, "matched": 3, "next_offset": None, "types": ["MESH", "LIGHT"]}
+    assert "notes" not in second
+    all_types = bridge.ok("scene_info", detail="names", types=["MESH", "CAMERA", "LIGHT", "CURVE", "EMPTY", "ARMATURE", "FONT"])
+    assert all_types["page"]["matched"] == 5
+
+
+def test_types_filter_validation(bridge):
+    bridge.refuse("scene_info", "bad_args", types=["INVALID"])
+    bridge.refuse("scene_info", "bad_args", types=["mesh"])
+    bridge.refuse("scene_info", "bad_args", types=[])
+    bridge.refuse("scene_info", "bad_args", types=["MESH"] * 8)
+
+
 run(globals())

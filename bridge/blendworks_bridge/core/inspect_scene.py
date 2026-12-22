@@ -9,7 +9,8 @@ from .limits import MAX_LISTED_NAMES
 from . import hooks
 from .util import bounds_dict, object_summary, scene_bounds, triangle_count, vec
 
-DETAILS = ("summary", "objects", "full")
+DETAILS = ("summary", "names", "objects", "full")
+OBJECT_TYPES = ("MESH", "CAMERA", "LIGHT", "CURVE", "EMPTY", "ARMATURE", "FONT")
 
 
 class Listing:
@@ -61,14 +62,17 @@ def collection_entries(scene, listing):
     return entries[:MAX_LISTED_NAMES]
 
 
-def matching(scene, pattern):
+def matching(scene, pattern, types=None):
     ordered = sorted(scene.objects, key=lambda obj: obj.name)
+    if types is not None:
+        allowed = set(types)
+        ordered = [obj for obj in ordered if obj.type in allowed]
     if pattern is None:
         return ordered
     return [obj for obj in ordered if fnmatch.fnmatchcase(obj.name, pattern)]
 
 
-def page_of(matched, offset, limit, pattern, listing):
+def page_of(matched, offset, limit, pattern, listing, types=None):
     chosen = matched[offset : offset + limit]
     end = offset + len(chosen)
     page = {
@@ -80,6 +84,8 @@ def page_of(matched, offset, limit, pattern, listing):
     }
     if pattern is not None:
         page["names"] = pattern
+    if types is not None:
+        page["types"] = list(types)
     if page["next_offset"] is not None:
         listing.notes.append(
             f"showing objects {offset + 1} to {end} of {len(matched)}; call scene_info with offset {end} for the next "
@@ -113,15 +119,23 @@ def full_entry(entry, obj):
     return entry
 
 
-def scene_report(ctx, detail, pattern, limit, offset, checkpoints):
+def scene_report(ctx, detail, pattern, limit, offset, checkpoints, types=None):
     scene = ctx.scene
     listing = Listing()
     cache = {}
     hint = "they are all counted in totals"
     report = {"detail": detail, "totals": totals(scene)}
+    if detail == "names":
+        chosen, page = page_of(matching(scene, pattern, types), offset, limit, pattern, listing, types)
+        report["objects"] = [{"name": obj.name, "type": obj.type.lower(), "location": vec(obj.location)} for obj in chosen]
+        report["page"] = page
+        report["active_camera"] = scene.camera.name if scene.camera else None
+        if listing.notes:
+            report["notes"] = listing.notes
+        return report
     if detail != "summary":
         depsgraph = ctx.depsgraph()
-        chosen, page = page_of(matching(scene, pattern), offset, limit, pattern, listing)
+        chosen, page = page_of(matching(scene, pattern, types), offset, limit, pattern, listing, types)
         objects = [object_summary(obj, ctx.view_layer, depsgraph, cache) for obj in chosen]
         if detail == "full":
             objects = [full_entry(entry, obj) for entry, obj in zip(objects, chosen)]

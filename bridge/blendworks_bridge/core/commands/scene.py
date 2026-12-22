@@ -5,9 +5,9 @@ import bpy
 from .. import limits
 from .. import kernel_loader
 from .. import hooks
-from ..inspect_scene import DETAILS, scene_report
+from ..inspect_scene import DETAILS, OBJECT_TYPES, scene_report
 from ..registry import command
-from ..schema import integer, names, ref, string
+from ..schema import array, integer, names, ref, string
 from ..util import get_object, get_objects
 from .checkpoints import list_checkpoints
 
@@ -51,8 +51,9 @@ def describe(ctx, args):
     "scene_info",
     "Report totals, a page of objects (counts, bounds, materials), materials, cameras, lights, units and checkpoints.",
     {
-        "detail": string("summary: totals only; objects: plus a page of objects; full: plus custom properties and materials.", DETAILS, "objects"),
+        "detail": string("summary: totals only; names: compact name, type and location page; objects: plus a page of objects; full: plus custom properties and materials.", DETAILS, "objects"),
         "names": string("Only objects whose name matches this glob, for example Bolt* or *_low."),
+        "types": array(string("Blender object type.", OBJECT_TYPES), "Only objects whose type is in this list.", 1, len(OBJECT_TYPES)),
         "limit": integer("Objects per page.", 1, limits.MAX_SCENE_INFO_LIMIT, limits.DEFAULT_SCENE_INFO_LIMIT),
         "offset": integer("Objects to skip, for the next page.", 0, None, 0),
     },
@@ -62,7 +63,7 @@ def describe(ctx, args):
     nearest=(("mesh_query", "for single faces of one mesh"),),
 )
 def scene_info(ctx, args):
-    report = scene_report(ctx, args["detail"], args.get("names"), args["limit"], args["offset"], list_checkpoints(ctx.workspace))
+    report = scene_report(ctx, args["detail"], args.get("names"), args["limit"], args["offset"], list_checkpoints(ctx.workspace), args.get("types"))
     report["native_kernels"] = kernel_loader.report()
     return report
 
