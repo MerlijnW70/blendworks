@@ -376,4 +376,24 @@ describe("error texts", () => {
     const exactTen = Array.from({ length: PROBLEMS_SHOWN }, (_, i) => `p${i}: bad`);
     expect(badArguments("blender_x", exactTen, { type: "object" })).not.toContain("and 0 more");
   });
+
+  it("bad_args resolves nested sub-schemas for hints, targeted Args, array items, cap, and fallback", () => {
+    const big = {
+      type: "object",
+      properties: {
+        metal: { type: "object", description: "x".repeat(SCHEMA_ECHO_CHARS), properties: { base_color: { type: "array", items: { type: "number" } }, roughness: { type: "number" } } },
+        sun: { type: "object", properties: { elevation: { type: "number" }, detail: { type: "object", properties: { angle: { type: "number" } } } } },
+        layers: { type: "array", items: { type: "object", properties: { blend: { type: "string" }, meta: { type: "object", properties: { label: { type: "string" } } } } } },
+        extra: { type: "object", properties: { weight: { type: "number" } } },
+        arguments: { type: "object", properties: { inner_only: { type: "string" } } },
+      },
+    };
+    const nested = badArguments("blender_mat", ['metal: Unrecognized keys: "color", "rough"', "metal: Invalid", 'sun.detail: Unrecognized key: "angl"', 'layers.0: Unrecognized key: "blnd"', 'extra: Unrecognized key: "wght"'], big);
+    for (const part of ["(did you mean base_color, roughness?)", "(did you mean angle?)", "(did you mean blend?)", "(did you mean weight?)", 'metal Args: base_color (number[]), roughness (number); sun.detail Args: angle (number); layers.0 Args: blend (string), meta (object) (call blender_find_tools with names: ["blender_mat"] for the full schema)']) expect(nested).toContain(part);
+    expect(nested).not.toContain("extra Args:");
+    const itemProp = badArguments("blender_mat", ['layers.meta: Unrecognized key: "labl"'], big);
+    for (const part of ["(did you mean label?)", "layers.meta Args: label (string)"]) expect(itemProp).toContain(part);
+    const fallback = badArguments("blender_mat", ['missing: Unrecognized key: "metl"', "sun.elevation: Too big", 'arguments: Unrecognized key: "metl"'], big);
+    for (const part of ['missing: Unrecognized key: "metl" (did you mean metal?)', 'arguments: Unrecognized key: "metl" (did you mean metal?)', ". Args: metal (object), sun (object), layers (object[]), extra (object), arguments (object) "]) expect(fallback).toContain(part);
+  });
 });

@@ -320,3 +320,37 @@ describe("server instructions", () => {
     expect(buildInstructions(harness.started.workspace.root).dropped).toEqual(buildInstructions("/w").dropped);
   });
 });
+
+describe("exact-name search boost", () => {
+  const mkRoute = (name: string, family: string, summary: string, intents: string[]) => ({
+    name,
+    family,
+    summary,
+    intents,
+    nearest: [],
+    command: name.replace(/^blender_/, ""),
+    tool: { name, description: summary, inputSchema: { type: "object" as const, properties: {} } },
+  });
+
+  it("promotes exact full, bare, and space-separated tool names ahead of other matches without duplicating", () => {
+    const search = new ToolSearch([
+      mkRoute("blender_engrave", "mesh", "Engrave text or use engrave_scale for dial tick marks and engrave_scale rings", ["engrave_scale dial ticks", "engrave scale markings", "engrave_scale"]),
+      mkRoute("blender_engrave_scale", "mesh", "Place radial graduation ticks", ["tick marks around a bezel"]),
+      mkRoute("blender_material_pbr", "materials", "Build a PBR material", ["make a glossy material"]),
+      mkRoute("blender_run_python", "python", "Run Python code", ["execute blender python script"]),
+    ]);
+    for (const q of ["blender_engrave_scale", "engrave_scale", "  Engrave Scale  ", "BLENDER_ENGRAVE_SCALE"]) {
+      const hits = search.search(q);
+      expect(hits[0]?.name, q).toBe("blender_engrave_scale");
+      expect(hits.filter((hit) => hit.name === "blender_engrave_scale"), q).toHaveLength(1);
+      if (hits.length > 1) expect(hits[0]!.score, q).toBeGreaterThanOrEqual(hits[1]!.score);
+    }
+    expect(search.search("engrave_scale", { limit: 1 }).map((hit) => hit.name)).toEqual(["blender_engrave_scale"]);
+    expect(search.search("engrave_scale", { families: ["mesh"] })[0]?.name).toBe("blender_engrave_scale");
+    expect(search.search("engrave_scale", { families: ["materials"] }).map((hit) => hit.name)).not.toContain("blender_engrave_scale");
+    expect(search.search("blender_engrave_scale", { families: ["materials"] }).map((hit) => hit.name)).not.toContain("blender_engrave_scale");
+    expect(search.search("blender_run_python")[0]?.name).toBe("blender_run_python");
+    expect(search.search("run_python")[0]?.name).toBe("blender_run_python");
+    expect(search.search("run python script to engrave dial ticks and make a glossy material")[0]?.name).not.toBe("blender_run_python");
+  });
+});

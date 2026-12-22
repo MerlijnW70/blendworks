@@ -57,6 +57,15 @@ function bareName(name: string): string {
   return name.replace(/^(blender|library)_/, "").replace(/_/g, " ");
 }
 
+function exactKey(text: string): string {
+  return text.trim().toLowerCase().replace(/[\s_]+/g, " ");
+}
+
+function promoteExact(ranked: Ranked[], exactName: string): Ranked[] {
+  if (ranked[0]?.key === exactName) return ranked;
+  return [{ key: exactName, score: (ranked[0]?.score ?? 0) + 1 }, ...ranked.filter((entry) => entry.key !== exactName)];
+}
+
 export const LAST_RESORT_RANK = 2;
 
 export function lastResortAfter(ranked: Ranked[]): Ranked[] {
@@ -70,6 +79,7 @@ export class ToolSearch {
   private readonly index: Bm25Index;
   private readonly goals: Bm25Index;
   private readonly families: Map<string, string>;
+  private readonly exact: Map<string, string>;
 
   constructor(
     readonly routes: Route[],
@@ -79,6 +89,12 @@ export class ToolSearch {
   ) {
     this.index = new Bm25Index(options);
     this.families = new Map(routes.map((route) => [route.name, route.family]));
+    this.exact = new Map();
+    for (const route of routes) this.exact.set(exactKey(route.name), route.name);
+    for (const route of routes) {
+      const bare = exactKey(bareName(route.name));
+      if (!this.exact.has(bare)) this.exact.set(bare, route.name);
+    }
     const pointers = new Map<string, string[]>();
     for (const route of routes) {
       for (const entry of route.nearest) {
@@ -125,7 +141,12 @@ export class ToolSearch {
   search(text: string, options: SearchOptions = {}): Match[] {
     const families = options.families === undefined || options.families.length === 0 ? undefined : new Set(options.families);
     const ranked = lastResortAfter(this.index.score(this.query(text), families === undefined ? undefined : (key) => families.has(this.families.get(key) ?? "")));
-    return ranked.slice(0, options.limit ?? ranked.length).map((entry: Ranked) => ({ name: entry.key, score: Math.round(entry.score * 1000) / 1000 }));
+    const exactName = this.exact.get(exactKey(text));
+    const promoted =
+      exactName !== undefined && (families === undefined || families.has(this.families.get(exactName) ?? ""))
+        ? promoteExact(ranked, exactName)
+        : ranked;
+    return promoted.slice(0, options.limit ?? promoted.length).map((entry: Ranked) => ({ name: entry.key, score: Math.round(entry.score * 1000) / 1000 }));
   }
 
   goal(text: string): { workflow: Workflow; score: number } | undefined {
