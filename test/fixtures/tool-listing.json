@@ -8661,7 +8661,7 @@
  },
  {
   "name": "blender_find_tools",
-  "description": "Find the Blender tools for a task when the one you need is not listed: query by intent (\"round the edges\", \"cut text into a ring\") returns the best tools with their full schemas and an example call; goal (\"engraved brass dial\", \"rock set\") returns a workflow's tool sequence and notes, and goal \"list\" names every workflow. Then call a tool by name, or through blender_call.",
+  "description": "Find the Blender tools for a task when the one you need is not listed: query by intent (\"round the edges\", \"cut text into a ring\") returns matching tools (compact args for 2+, full schema for 1); names ([\"bevel\"]) looks up exact tools with their schemas; goal (\"engraved brass dial\", \"rock set\") returns a workflow's tool sequence and notes, and goal \"list\" names every workflow. Then call a tool by name, or through blender_call.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -8676,6 +8676,17 @@
      "description": "The asset or result you are building, for a whole workflow; \"list\" names every workflow.",
      "minLength": 1,
      "maxLength": 300
+    },
+    "names": {
+     "type": "array",
+     "description": "Exact tool names to look up (with or without blender_ prefix).",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+     },
+     "minItems": 1,
+     "maxItems": 10
     },
     "families": {
      "type": "array",
@@ -8728,6 +8739,16 @@
      "minimum": 1,
      "maximum": 10,
      "default": 5
+    },
+    "detail": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "compact",
+      "full"
+     ],
+     "default": "auto",
+     "description": "Schema detail: auto (full for 1 tool, compact for 2+), compact, or full."
     }
    },
    "additionalProperties": false
