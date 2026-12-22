@@ -1,0 +1,47 @@
+# Auto-Basin Discovery for Lakes and Ponds in `blender_liquid_body`
+
+Why: `blender_liquid_body` with `kind="lake"` or `"pond"` currently fails when `point` is omitted, forcing agents to guess hollow `(x, y)` coordinates blindly on generated heightfields even though `liquid_bodies` already samples the ground grid and computes spill levels.
+
+## Requirements
+
+R1: Add `find_deepest_basin(heights)` in `bridge/blendworks_bridge/packs/liquids/liquid_bodies.py` that inspects interior finite cells of `heights` (excluding the outer border `0` and `-1` rows/columns), identifies interior local minima (cells strictly or weakly lower than all 8 neighbours that are not on the border), evaluates `spill = liquid_grid.spill_level(heights, node)` for candidate minima (ordered lowest-first, checking up to 32 distinct minima), and returns the node `(j, i)` with the largest positive basin depth `spill - heights[j, i]` (or `None` when no interior closed hollow exists).
+
+R2: Update `fill_basin(ground, args, kind)` in `bridge/blendworks_bridge/packs/liquids/liquid_bodies.py`:
+- Keep `puddle` requiring `point` (raising `bad_args` if omitted).
+- For `lake` and `pond`, when `point` is omitted, sample `heights` over `ground.low[:2]..ground.high[:2]` and call `find_deepest_basin(heights)`; if `None`, raise `bad_args("no closed hollow found on ground; give point or build a terrain with a basin")`; otherwise use the found `(j, i)` as `seed_node` and continue through `resolve_level`, `flood`, and `touches_edge` as usual.
+
+R3: Update the `point` parameter description in `bridge/blendworks_bridge/packs/liquids/commands/liquid_body.py` to note that for `lake` and `pond`, omitting `point` fills the deepest closed hollow automatically.
+
+R4: Comply with `node scripts/rules.mjs` (at most 400 lines per file, zero `#` code comments, valid UTF-8).
+
+R5: Add tests in `bridge/tests/test_liquid_auto_basin.py` covering `find_deepest_basin` directly on synthetic numpy grids (single bowl, two bowls picking the deeper closed one, tilted ramp with no closed hollow returning `None`) and live `liquid_body(kind="lake", ground=[...])` and `kind="pond"` without `point` or `level`.
+
+## Edge cases
+
+E1: Calling `liquid_body(kind="puddle", ground=[...])` without `point` still raises `bad_args`.
+
+E2: Calling `liquid_body(kind="lake", ground=[...])` without `point` on a flat plane or tilted ramp with no closed hollow raises `bad_args` stating no closed hollow was found.
+
+E3: Calling `liquid_body(kind="lake", ground=[...])` with an explicit `point` preserves exact existing behavior (all existing tests in `test_liquid_bodies.py` pass).
+
+```lightjob-context
+bridge/blendworks_bridge/packs/liquids/liquid_bodies.py:70-132
+bridge/blendworks_bridge/packs/liquids/commands/liquid_body.py:41-56
+```
+
+```lightjob-scope
+bridge/blendworks_bridge/packs/liquids/liquid_bodies.py
+bridge/blendworks_bridge/packs/liquids/commands/liquid_body.py
+bridge/tests/test_liquid_auto_basin.py
+```
+
+```lightjob-gate
+warm: true
+fast: npm run test:bridge -- test_liquid_auto_basin
+mutants: 6
+mutants-budget: 180
+max-diff: 250
+powershell -NoProfile -Command "if (-not (Test-Path node_modules)) { New-Item -ItemType Junction -Path node_modules -Target F:\blendworks\node_modules | Out-Null }"
+node scripts/rules.mjs
+npm run test:bridge -- test_liquid_auto_basin test_liquid_bodies test_world_scale
+```

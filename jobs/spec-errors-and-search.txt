@@ -1,0 +1,54 @@
+# Nested Sub-Schema Refusal Hints and Exact-Name ToolSearch Boost
+
+Why: On large nested-preset schemas such as `blender_material_procedural` (61 KB), `badArguments` currently matches unknown keys against root properties and displays only root `Args:` instead of the failing nested sub-object, and `ToolSearch.search` can rank a tool that merely mentions another tool's name in its description ahead of an exact name match (for example `"blender_engrave_scale"` losing to `"blender_engrave"`).
+
+## Requirements
+
+R1: Update `badArguments` in `src/mcp/errors.ts`:
+- Extract the field path prefix before `: ` from each problem string (for example `"metal"` from `metal: Unrecognized keys: "color", "roughness"` or `"sun.elevation"` from `sun.elevation: ...`).
+- Resolve that dot-separated path into `stripped` (walking `properties[segment]` and `items.properties[segment]` when present) to obtain the target sub-schema for that problem.
+- Pass that sub-schema's own property keys (or root keys when the path is `"arguments"` or unresolved) to `annotateProblem` so `Unrecognized key` errors inside nested objects receive accurate `(did you mean ...?)` hints from the nested sub-object.
+- When the stripped root schema exceeds `SCHEMA_ECHO_CHARS` and one or more problems resolve to distinct nested object sub-schemas (with `properties`), include those targeted sub-schema summaries in the suffix as `<path> Args: <formatArgs(subSchema)>` (capped at 3 distinct paths) before the `(call blender_find_tools with names: ["<name>"] for the full schema)` hint; when no problem resolves to a nested object sub-schema, keep the existing root `Args: <formatArgs(stripped)>` suffix.
+
+R2: Update `ToolSearch.search` in `src/mcp/routing/search.ts` so when the trimmed, lowercased query (with spaces/underscores normalized) exactly matches a route's full name (for example `blender_engrave_scale`), bare name (`engrave_scale`), or space-separated bare name (`engrave scale`) — and that route passes any active `families` filter — that exact route is promoted to index 0 ahead of all other matches (without duplicating it and while keeping `PYTHON_TOOL` subject to `lastResortAfter` when not exact-matched).
+
+R3: Add unit and integration tests in `test/mcp-robust.test.ts` and `test/mcp-routing.test.ts` verifying:
+- nested unrecognized-key errors inside a large schema (`> SCHEMA_ECHO_CHARS`) produce nested `(did you mean ...?)` hints from the nested object and include `<path> Args: ...` in the refusal message,
+- searching `"blender_engrave_scale"` or `"engrave_scale"` via `ToolSearch.search` ranks `blender_engrave_scale` first even when another tool (`blender_engrave`) mentions `"engrave_scale"` in its description and intents,
+- all existing routing and held-out benchmark tests in `test/mcp-routing-bench.test.ts` continue to pass unchanged.
+
+R4: Comply with `node scripts/rules.mjs` (at most 400 lines per file, zero `//` or `/*` code comments, valid UTF-8) and `npm run typecheck`.
+
+## Edge cases
+
+E1: A problem path that does not exist in `stripped.properties` falls back cleanly to root keys and root `Args:` without throwing.
+
+E2: Exact-name promotion in `ToolSearch.search` respects the `families` filter: if `families` excludes the exact-named tool's family, it is not forced into the filtered results.
+
+E3: Exact-name promotion preserves `limit` (e.g., `limit: 1` returns only the exact match).
+
+```lightjob-context
+src/mcp/errors.ts:1-76
+src/mcp/routing/search.ts:55-137
+test/mcp-robust.test.ts:1-80
+test/mcp-routing.test.ts:59-136
+```
+
+```lightjob-scope
+src/mcp/errors.ts
+src/mcp/routing/search.ts
+test/mcp-robust.test.ts
+test/mcp-routing.test.ts
+```
+
+```lightjob-gate
+warm: true
+fast: npx vitest run test/mcp-robust.test.ts test/mcp-routing.test.ts
+mutants: 6
+mutants-budget: 180
+max-diff: 250
+powershell -NoProfile -Command "if (-not (Test-Path node_modules)) { New-Item -ItemType Junction -Path node_modules -Target F:\blendworks\node_modules | Out-Null }"
+node scripts/rules.mjs
+npm run typecheck
+npx vitest run test/mcp-robust.test.ts test/mcp-routing.test.ts test/mcp-routing-bench.test.ts
+```
