@@ -27665,6 +27665,11 @@
      "description": "Render once per spectral band of the dispersive materials (glass with dispersion bands) and sum the bands, so refraction splits light into colour.",
      "default": false
     },
+    "compact": {
+     "type": "boolean",
+     "description": "Return a compact response with key render metrics and file paths; full details remain in the .telemetry.json and .camera.json files.",
+     "default": false
+    },
     "timeout_seconds": {
      "type": "number",
      "description": "Seconds to wait for Blender before this call is stopped. Default 900, at most 1800.",
@@ -29045,9 +29050,10 @@
    "properties": {
     "detail": {
      "type": "string",
-     "description": "summary: totals only; objects: plus a page of objects; full: plus custom properties and materials.",
+     "description": "summary: totals only; names: compact name, type and location page; objects: plus a page of objects; full: plus custom properties and materials.",
      "enum": [
       "summary",
+      "names",
       "objects",
       "full"
      ],
@@ -29058,6 +29064,25 @@
      "description": "Only objects whose name matches this glob, for example Bolt* or *_low.",
      "minLength": 1,
      "maxLength": 255
+    },
+    "types": {
+     "type": "array",
+     "description": "Only objects whose type is in this list.",
+     "minItems": 1,
+     "maxItems": 7,
+     "items": {
+      "type": "string",
+      "description": "Blender object type.",
+      "enum": [
+       "MESH",
+       "CAMERA",
+       "LIGHT",
+       "CURVE",
+       "EMPTY",
+       "ARMATURE",
+       "FONT"
+      ]
+     }
     },
     "limit": {
      "type": "integer",
@@ -31857,7 +31882,7 @@
  },
  {
   "name": "blender_transform",
-  "description": "Set (or with relative, add to) an object's location in metres, rotation in degrees and scale. Instead: blender_transform_selection to move faces or vertices inside a mesh.",
+  "description": "Set (or with relative, add to) an object's or group's location in metres, rotation in degrees and scale. Instead: blender_transform_selection to move faces or vertices inside a mesh.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -31866,6 +31891,17 @@
      "description": "Object to transform.",
      "minLength": 1,
      "maxLength": 255
+    },
+    "names": {
+     "type": "array",
+     "description": "Objects to transform together as a group.",
+     "minItems": 1,
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     }
     },
     "location": {
      "type": "array",
@@ -31920,9 +31956,6 @@
      "description": "Scene fingerprint from scene_info or a receipt; the call is refused if the scene changed since."
     }
    },
-   "required": [
-    "name"
-   ],
    "additionalProperties": false
   }
  },
